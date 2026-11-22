@@ -33,6 +33,7 @@ import {
   sortKey,
   viewW,
   dolly,
+  beyond,
   EYE_NEAREST,
   EYE_FURTHEST,
 } from "../../public/js/viewer/state.js";
@@ -656,6 +657,34 @@ test("a face that reaches behind the eye is drawn in triangles that tile what of
   const behind = [0, 1, 2].map((i) => e[i] + toward[i] * 3);
   const box = (c) => [c, [c[0] + 0.01, c[1], c[2]], [c[0], c[1] + 0.01, c[2]]];
   assert.deepEqual(facePieces(...box(behind)), []);
+});
+
+test("given an area of the screen a face's triangles are its own less those of a part wholly outside the area, every one that reaches into it kept", (t) => {
+  lensed(t, { p: 0.64, dy: 0 }, { yaw: 0, pitch: 22, panX: 0, panY: -0.49 });
+  const face = [
+    [17, 16, 16],
+    [18, 16, 16],
+    [17, 17, 16],
+  ];
+  const all = facePieces(...face);
+  const xs = all.flatMap((p) => [p.ring[0], p.ring[2], p.ring[4]]);
+  const ys = all.flatMap((p) => [p.ring[1], p.ring[3], p.ring[5]]);
+  const left = Math.min(...xs) + (Math.max(...xs) - Math.min(...xs)) / 10;
+  const area = { x0: -1e9, y0: Math.min(...ys), x1: left, y1: Math.max(...ys) };
+  const kept = facePieces(...face, area);
+  const key = (p) => p.ring.join();
+  const keys = new Set(all.map(key));
+  assert.ok(kept.every((p) => keys.has(key(p))));
+  assert.ok(kept.length < all.length, `${kept.length} of ${all.length}`);
+  const reaching = all.filter(
+    (p) =>
+      !beyond(
+        [0, 2, 4].map((i) => p.ring.slice(i, i + 2)),
+        area,
+      ),
+  );
+  const held = new Set(kept.map(key));
+  assert.ok(reaching.every((p) => held.has(key(p))));
 });
 
 test("under a lens the wheel's dolly holds the target where it stands on the screen, bringing the eye along the line through it, and an eye past the wheel's reach comes back at the factor's pace", (t) => {

@@ -822,6 +822,8 @@ Under a lens an opaque texture's triangles each reach half a pixel out at their 
 
 A plain texture's triangles are filled from it as a pattern read through each one's own transform, inside one clip to the face, which costs a canvas far less than a clip for every triangle; a shaded or glowing face's other layers are drawn a triangle at a time, each in a clip of its own.
 
+Under a lens a face, or a part of a textured face, that would land wholly off the canvas is not drawn, which leaves the picture as it was and spares the canvas the triangles it would throw away, most of them where the eye stands among the blocks.
+
 `js/viewer/draw/atlas.js` keeps its atlases by disc and world, a disc's atlas of a world being the US atlas with that disc's sheets drawn over it at the origin in the order its file names them, built once all have landed and said with `atlas-loaded` as the atlas's own landing is, so `js/viewer/draw/blocks.js` and whatever else paints a face asks for the world's atlas alone and carries no branch for the disc.
 
 Where the index the frame draws from marks a block, with the frame of its mark, `js/viewer/draw/blocks.js` hands `faceSkin` in `js/viewer/skins.js` the frames since the mark for each of the block's faces, or with Motion off a count past the whole fade, and `faceSkin` paints such a face as the game paints a block the ball has rolled onto, faded in from grey, so play's marks reach the faces with no branch for play in either module.

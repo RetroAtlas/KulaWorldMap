@@ -284,8 +284,16 @@ const cut = (a, b, wa, wb, near) => a.map((v, k) => v + (b[k] - v) * ((wa - near
 const STRAY = 2.5;
 const PIECES = 5;
 
-/** A face's triangles under a lens, from its texture's corners: screen points and the map of the unit square. */
-export function facePieces(c0, c1, c2) {
+/** Whether every one of the screen points lies past one side of the area. */
+export const beyond = (pts, a) =>
+  pts.every(([x]) => x < a.x0) ||
+  pts.every(([x]) => x > a.x1) ||
+  pts.every(([, y]) => y < a.y0) ||
+  pts.every(([, y]) => y > a.y1);
+
+/** A face's triangles under a lens, from its texture's corners: screen points and the map of the
+    unit square, given an `area` of the screen none from a part of the face wholly outside it. */
+export function facePieces(c0, c1, c2, area = null) {
   const near = state.lens.p * NEAR;
   const at = (u, v) => c0.map((s, k) => s + (c1[k] - s) * u + (c2[k] - s) * v);
   const corners = [at(0, 0), at(1, 0), at(0, 1), at(1, 1)].map((p) => ({ p, w: viewW(...p) }));
@@ -308,13 +316,17 @@ export function facePieces(c0, c1, c2) {
     for (let i = 0; i <= n; i++) {
       const [u, v] = [i / n, j / n];
       const p = at(u, v);
-      grid.push({ p, u, v, w: viewW(...p) });
+      const w = viewW(...p);
+      grid.push({ p, u, v, w, s: w > near ? screen(...p) : null });
     }
   const pieces = [];
   for (let j = 0; j < n; j++)
     for (let i = 0; i < n; i++) {
       const k = j * (n + 1) + i;
-      const ring = clipRing([grid[k], grid[k + 1], grid[k + n + 2], grid[k + n + 1]], near);
+      const quad = [grid[k], grid[k + 1], grid[k + n + 2], grid[k + n + 1]];
+      const seen = quad.map((q) => q.s);
+      if (area && seen.every(Boolean) && beyond(seen, area)) continue;
+      const ring = clipRing(quad, near);
       for (let t = 1; t + 1 < ring.length; t++) {
         const piece = pieceOf(ring[0], ring[t], ring[t + 1]);
         if (piece) pieces.push(piece);
@@ -339,7 +351,7 @@ function clipRing(ring, near) {
 }
 
 function pieceOf(a, b, c) {
-  const [s0, s1, s2] = [a, b, c].map((q) => screen(...q.p));
+  const [s0, s1, s2] = [a, b, c].map((q) => q.s ?? screen(...q.p));
   const [du1, dv1, du2, dv2] = [b.u - a.u, b.v - a.v, c.u - a.u, c.v - a.v];
   const det = du1 * dv2 - du2 * dv1;
   if (Math.abs(det) < 1e-12) return null;

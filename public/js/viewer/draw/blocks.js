@@ -4,6 +4,7 @@ import {
   project,
   facing,
   facingAt,
+  beyond,
   clipPolygon,
   facePieces,
   scaleAt,
@@ -237,22 +238,40 @@ const pathOf = (pts) => {
   return path;
 };
 
-/** `cube` under a lens: each face turned to the eye, cut at the near plane, its texture in pieces. */
+// the pixels past the canvas a face's pieces and outline can still reach into it from
+const REACH = 2;
+
+/** The part of the canvas `g` paints that shows, in the units it is drawn in, `REACH` wider; null
+    under a turned transform. */
+function canvasArea(g) {
+  const m = g.getTransform();
+  if (m.b || m.c) return null;
+  return {
+    x0: -m.e / m.a - REACH,
+    y0: -m.f / m.d - REACH,
+    x1: (g.canvas.width - m.e) / m.a + REACH,
+    y1: (g.canvas.height - m.f) / m.d + REACH,
+  };
+}
+
+/** `cube` under a lens: each face turned to the eye, cut at the near plane, its texture in pieces,
+    none off the canvas. */
 function lensCube(g, c, idx, colour, edge, alpha, skin, kind) {
   const { point, faces } = cornersOf(c);
+  const area = canvasArea(g);
   for (let i = 0; i < FACES.length; i++) {
     const f = FACES[i];
     if (!facingAt(f.n, ...faces[i][0]) || hidden(c, idx, f, kind)) continue;
     const sk = skin ? skin(i) : undefined;
     if (sk === null) continue;
     const pts = clipPolygon(faces[i]);
-    if (!pts) continue;
+    if (!pts || (area && beyond(pts, area))) continue;
     const path = pathOf(pts);
     if (sk) {
       const [c0, c1, c2] = sk.corners.map(point);
       g.save();
       g.clip(path);
-      paintPieces(g, path, facePieces(c0, c1, c2), sk, shadeOf(i, sk.world), alpha);
+      paintPieces(g, path, facePieces(c0, c1, c2, area), sk, shadeOf(i, sk.world), alpha);
       g.restore();
     } else {
       g.fillStyle = colour ? colour(i) : edge;
