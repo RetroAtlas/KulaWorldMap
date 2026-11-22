@@ -218,12 +218,17 @@ export function startEase(from, to, ms, now, done) {
   ease = { from, to, qa: quatOf(from.rot), start: now, ms, done };
 }
 
-/** The ease stepped to `now`: whether it has ended, its done run. */
+/** The ease stepped to `now`: whether it has ended, landing on the view it went to, its done
+    run. */
 export function easing(now) {
   const e = ease;
   const t = Math.max(0, Math.min(1, (now - e.start) / e.ms));
   if (t >= 1) {
     ease = null;
+    state.cam.zoom = e.to.zoom;
+    state.cam.panX = e.to.panX;
+    state.cam.panY = e.to.panY;
+    state.target = [...e.to.target()];
     e.done();
     return true;
   }

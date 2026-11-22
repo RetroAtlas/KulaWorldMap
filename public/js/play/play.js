@@ -168,7 +168,11 @@ function advance() {
   let moved = live ? stepped(dt) : false;
   // after the step, so the ease ends on this frame
   if (easeOn()) {
-    if (easing(now)) writeHash();
+    if (easing(now)) {
+      // the view it went to was framed as it started, at the size the canvas had then
+      if (state.framing === fit) fit();
+      writeHash();
+    }
     invalidatePick();
   }
   if (!live) return;

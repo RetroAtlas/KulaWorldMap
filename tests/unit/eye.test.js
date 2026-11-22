@@ -325,6 +325,36 @@ test("the ease runs from one view to another by the clock it is given, the rotat
   assert.equal(easeOn(), false);
 });
 
+test("the ease goes less than a quarter of its way in the first quarter of its time and more than three quarters by the last, and lands exactly on the view it goes to before its done runs, the target a copy of the one handed", () => {
+  fresh();
+  const from = { rot: viewOf(null, 45, 35), zoom: 1, panX: 0, panY: 0, target: [17, 17, 17] };
+  const end = [10, 10, 10];
+  const to = { rot: () => viewOf(null, 45, 35), zoom: 4, panX: 2, panY: -2, target: () => end };
+  let landed = null;
+  startEase(from, to, 600, 1000, () => {
+    landed = {
+      zoom: state.cam.zoom,
+      panX: state.cam.panX,
+      panY: state.cam.panY,
+      target: state.target,
+    };
+  });
+  const way = () => [
+    Math.log(state.cam.zoom) / Math.log(4),
+    state.cam.panX / 2,
+    state.cam.panY / -2,
+  ];
+  easing(1150);
+  for (const v of way()) assert.ok(v > 0 && v < 0.25, `${v}`);
+  easing(1450);
+  for (const v of way()) assert.ok(v > 0.75 && v < 1, `${v}`);
+  assert.equal(easing(1599), false);
+  assert.equal(landed, null);
+  assert.equal(easing(1600), true);
+  assert.deepEqual(landed, { zoom: 4, panX: 2, panY: -2, target: [10, 10, 10] });
+  assert.notEqual(landed.target, end);
+});
+
 test("the target draws after the ball as drawn, with Motion on approaching over the follow's time and without at once, landing on it within a hair, and the frame is the ball's, which the follow reports as it changes", () => {
   fresh();
   const live = playOn();
