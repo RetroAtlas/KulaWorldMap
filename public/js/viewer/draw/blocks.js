@@ -1,4 +1,16 @@
-import { state, BLOCK, project, facing, screen, sliceZ, effectsOn } from "../state.js";
+import {
+  state,
+  BLOCK,
+  project,
+  facing,
+  facingAt,
+  clipPolygon,
+  facePieces,
+  scaleAt,
+  screen,
+  sliceZ,
+  effectsOn,
+} from "../state.js";
 import { cellKey, FACE_NORMAL, KIND } from "../../format/lattice.js";
 import {
   OFF_LATTICE,
@@ -13,7 +25,7 @@ import {
 import { blockPhase, lightOn, cornersLit } from "../motion.js";
 import { ballsFor } from "./things.js";
 import { platformPlace, faceSkin } from "../skins.js";
-import { paint, NEUTRAL } from "./atlas.js";
+import { paint, paintPieces, NEUTRAL } from "./atlas.js";
 
 const rgb = (hex) => {
   const n = parseInt(hex.slice(1), 16);
@@ -132,6 +144,13 @@ function hiddenBehind(kind, nb, idx) {
 const shownToward = (idx, nb, kind) =>
   kind !== KIND.PLATFORM && !!idx.breaking?.has(cellKey(nb.x, nb.y, nb.z));
 
+/** Whether the face `f` of the block at `c` is left out behind its neighbour. */
+function hidden(c, idx, f, kind) {
+  if (c.size !== undefined) return false;
+  const nb = idx.cells.get(cellKey(c.x + f.d[0], c.y + f.d[1], c.z + f.d[2]));
+  return !!nb && nb.z >= sliceZ() && hiddenBehind(kind, nb, idx) && !shownToward(idx, nb, kind);
+}
+
 /** The cube the block at `c` is drawn as, in blocks: the unit cube at the cell, or for a cell
     carrying its `size` in the game's units the cube of that side about the cell's middle, as the
     game lays a breaking block's faces. */
@@ -167,15 +186,14 @@ export function hasFace(idx, c, g) {
     unless that block is breaking up, and a breaking block's own faces are
     drawn whole as it shrinks. */
 export function cube(g, c, idx, colour, edge, alpha, skin, kind) {
+  if (state.lens) {
+    lensCube(g, c, idx, colour, edge, alpha, skin, kind);
+    return;
+  }
   const { at, side, ox, oy, s } = placed(c);
   for (let i = 0; i < FACES.length; i++) {
     const f = FACES[i];
-    if (!facing(f.n)) continue;
-    if (c.size === undefined) {
-      const nb = idx.cells.get(cellKey(c.x + f.d[0], c.y + f.d[1], c.z + f.d[2]));
-      if (nb && nb.z >= sliceZ() && hiddenBehind(kind, nb, idx) && !shownToward(idx, nb, kind))
-        continue;
-    }
+    if (!facing(f.n) || hidden(c, idx, f, kind)) continue;
     const sk = skin ? skin(i) : undefined;
     if (sk === null) continue;
     const pts = f.c.map(([dx, dy, dz]) => {
@@ -203,6 +221,68 @@ export function cube(g, c, idx, colour, edge, alpha, skin, kind) {
       g.stroke();
     }
   }
+}
+
+/** The world points of each face of the cube at `c`, in the order of `FACES`. */
+function cornersOf(c) {
+  const { at, side } = boxOf(c, blockUnits());
+  const point = ([dx, dy, dz]) => [at[0] + dx * side, at[1] + dy * side, at[2] + dz * side];
+  return { point, faces: FACES.map((f) => f.c.map(point)) };
+}
+
+const pathOf = (pts) => {
+  const path = new Path2D();
+  pts.forEach(([x, y], k) => (k ? path.lineTo(x, y) : path.moveTo(x, y)));
+  path.closePath();
+  return path;
+};
+
+/** `cube` under a lens: each face turned to the eye, cut at the near plane, its texture in pieces. */
+function lensCube(g, c, idx, colour, edge, alpha, skin, kind) {
+  const { point, faces } = cornersOf(c);
+  for (let i = 0; i < FACES.length; i++) {
+    const f = FACES[i];
+    if (!facingAt(f.n, ...faces[i][0]) || hidden(c, idx, f, kind)) continue;
+    const sk = skin ? skin(i) : undefined;
+    if (sk === null) continue;
+    const pts = clipPolygon(faces[i]);
+    if (!pts) continue;
+    const path = pathOf(pts);
+    if (sk) {
+      const [c0, c1, c2] = sk.corners.map(point);
+      g.save();
+      g.clip(path);
+      paintPieces(g, path, facePieces(c0, c1, c2), sk, shadeOf(i, sk.world), alpha);
+      g.restore();
+    } else {
+      g.fillStyle = colour ? colour(i) : edge;
+      g.fill(path);
+    }
+    if (edge) {
+      g.strokeStyle = edge;
+      g.lineWidth = 1;
+      g.stroke(path);
+    }
+  }
+}
+
+/** The faces of the cube at `c` turned to the eye, cut at the near plane, and given the index,
+    those the frame draws. */
+function lensFaces(c, idx = null) {
+  const { faces } = cornersOf(c);
+  const kind = idx && kindAt(c, idx);
+  return FACES.flatMap((f, i) => {
+    if (!facingAt(f.n, ...faces[i][0]) || (idx && hidden(c, idx, f, kind))) return [];
+    const pts = clipPolygon(faces[i]);
+    return pts ? [{ f, pts }] : [];
+  });
+}
+
+/** Paint the cube at `c` one colour for the pick, under a lens without the faces the frame leaves
+    out. */
+export function pickCube(g, c, idx, colour) {
+  if (state.lens) lensCube(g, c, idx, () => colour, null, 1, null, kindAt(c, idx));
+  else cube(g, c, { cells: new Map() }, () => colour, null, 1, null);
 }
 
 function kindTint(tint, kind) {
@@ -301,6 +381,11 @@ function kindOf(c, idx, key) {
   return idx.records.get(key)?.[0]?.kind ?? 0;
 }
 
+const kindAt = (c, idx) => {
+  const home = c.home || c;
+  return kindOf(c, idx, cellKey(home.x, home.y, home.z));
+};
+
 /** Returns whether the block changes by the next frame. */
 export function drawBlock(ctx, c, home, key, ghost, sel, hov, scene) {
   const { l, idx, tint, skins, atlas, look, frame, effect, edges, lights, seeing } = scene;
@@ -382,6 +467,10 @@ const pointsOf = (f, ox, oy, s) =>
 
 /** The screen points of a face of the cube at `c`, by the game's number. */
 export function facePoints(c, game) {
+  if (state.lens) {
+    const i = FACES.findIndex((f) => f.game === game);
+    return clipPolygon(cornersOf(c).faces[i]) ?? [];
+  }
   const { ox, oy, s } = placed(c);
   return pointsOf(
     FACES.find((f) => f.game === game),
@@ -392,8 +481,10 @@ export function facePoints(c, game) {
 }
 
 /** The game's number of the face of the block at `c` that the point lies on,
-    among the faces turned to the camera, or null where none covers it. */
-export function faceAt(c, x, y) {
+    among the faces turned to the camera, or null where none covers it; under
+    a lens, given the index, among the faces the frame draws. */
+export function faceAt(c, x, y, idx = null) {
+  if (state.lens) return lensFaces(c, idx).find(({ pts }) => inside(pts, x, y))?.f.game ?? null;
   const { ox, oy, s } = placed(c);
   for (const f of FACES) {
     if (!facing(f.n)) continue;
@@ -402,16 +493,22 @@ export function faceAt(c, x, y) {
   return null;
 }
 
-export const covers = (c, x, y) => faceAt(c, x, y) !== null;
+export const covers = (c, x, y, idx = null) => faceAt(c, x, y, idx) !== null;
 
-export function outlineStroke(ctx, colour, dash = []) {
+export function outlineStroke(ctx, colour, dash = [], zoom = state.cam.zoom) {
   ctx.strokeStyle = colour;
   ctx.lineWidth = 1.6;
-  ctx.setLineDash(dash.map((d) => d * Math.max(0.5, state.cam.zoom)));
+  ctx.setLineDash(dash.map((d) => d * Math.max(0.5, zoom)));
 }
 
 export function outline(ctx, c, idx, colour, dash = []) {
   ctx.save();
+  if (state.lens) {
+    outlineStroke(ctx, colour, dash, scaleAt(c.x + 0.5, c.y + 0.5, c.z + 0.5) / BLOCK);
+    for (const { pts } of lensFaces(c)) ctx.stroke(pathOf(pts));
+    ctx.restore();
+    return;
+  }
   outlineStroke(ctx, colour, dash);
   const { ox, oy, s } = placed(c);
   for (const f of FACES) {

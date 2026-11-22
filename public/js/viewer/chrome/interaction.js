@@ -1,5 +1,5 @@
 import { $, emit, on, typing } from "../ui/dom.js";
-import { state, BLOCK, PITCH_MIN, PITCH_MAX, ZOOM_MIN, ZOOM_MAX, pivot } from "../state.js";
+import { state, BLOCK, PITCH_MIN, PITCH_MAX, ZOOM_MIN, ZOOM_MAX, dolly, pivot } from "../state.js";
 import { drawSoon, cellAt, invalidatePick, pointing, onResize } from "../draw/render.js";
 import { chip, writeHash, stepLevel, fit, setSlice } from "./navigate.js";
 import { showCell, clearDetail } from "./detail.js";
@@ -269,6 +269,12 @@ function onWheel(e) {
 export function zoomAt(px, py, factor) {
   if (!Number.isFinite(factor)) return;
   hold();
+  if (state.lens?.p > 0) {
+    dolly(factor);
+    redraw();
+    writeHash();
+    return;
+  }
   const { w, h } = state.view;
   const before = state.cam.zoom * BLOCK;
   state.cam.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, state.cam.zoom * factor));

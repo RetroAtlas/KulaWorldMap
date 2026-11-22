@@ -15,6 +15,7 @@ const SWAPPED = [
   "cam",
   "target",
   "frame",
+  "lens",
   "view",
   "slice",
   "show",
@@ -33,6 +34,7 @@ function framed() {
     cam: { yaw: 10, pitch: 20, zoom: 2, panX: 1, panY: -1 },
     target: [1, 2, 3],
     frame: [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    lens: { p: 0.5, dy: -30 },
     view: { w: 800, h: 600, dpr: 2 },
     slice: 12,
     show: { ...state.show, outlines: true, labels: true, base: true, camera: true, through: true },
@@ -48,11 +50,12 @@ function framed() {
 const same = (was) => Object.fromEntries(Object.keys(was).map((k) => [k, state[k] === was[k]]));
 const every = (was, v) => Object.fromEntries(Object.keys(was).map((k) => [k, v]));
 
-test("inside stilled the frame's fields are a still's own, the whole level in the slice, turned about no frame, with every circuit as the level starts and nothing selected or hovered, and the index is untouched", () => {
+test("inside stilled the frame's fields are a still's own, the whole level in the slice, turned about no frame and drawn through no lens, with every circuit as the level starts and nothing selected or hovered, and the index is untouched", () => {
   const was = framed();
   const seen = stilled(() => ({
     fresh: same(was),
     frame: state.frame,
+    lens: state.lens,
     slice: state.slice,
     show: state.show,
     hidden: state.hiddenKinds.size,
@@ -63,6 +66,7 @@ test("inside stilled the frame's fields are a still's own, the whole level in th
   }));
   assert.deepEqual(seen.fresh, { ...every(was, false), idx: true });
   assert.equal(seen.frame, null);
+  assert.equal(seen.lens, null);
   assert.equal(seen.slice, SIDE - 1);
   for (const k of ["objects", "models"]) assert.equal(seen.show[k], true, k);
   for (const k of ["outlines", "labels", "base", "camera", "through"])

@@ -1,5 +1,5 @@
 import { $, on, emit } from "../ui/dom.js";
-import { state, screen, sliceZ, effectFrame } from "../state.js";
+import { state, sliceZ, effectFrame } from "../state.js";
 import {
   worldTint,
   motionTable,
@@ -15,8 +15,8 @@ import { slotOf } from "../permalink.js";
 import { walkers, probe, advance, place, dice } from "../travel.js";
 import { lookOf } from "../skins.js";
 import { atlasFor } from "./atlas.js";
-import { cube, outline, covers, faceAt } from "./blocks.js";
-import { visible, reaches, paintCells } from "./cells.js";
+import { pickCube, outline, covers, faceAt } from "./blocks.js";
+import { visible, inView, paintCells } from "./cells.js";
 import { drawBase, drawCamera, drawScale, drawLink } from "./overlays.js";
 import { drawThing, thingDisc } from "./things.js";
 import { drawCompass } from "./compass.js";
@@ -263,7 +263,7 @@ export function draw() {
   if (pickFrom && (pickFrom.shift[0] !== shift[0] || pickFrom.shift[1] !== shift[1]))
     pickStale = true;
   if (pickStale) {
-    pickFrom = { cells, l, shift };
+    pickFrom = { cells, l, shift, idx };
     pickStale = false;
     painted = null;
   }
@@ -350,7 +350,7 @@ export function drawSoon() {
     its place in the list whether painted or not, so a colour read means the
     same cell whatever part was painted. */
 function paintPick(area) {
-  const { cells, l, shift } = pickFrom;
+  const { cells, l, shift, idx } = pickFrom;
   pickList = [];
   const { w, h } = state.view;
   if (laid === WHOLE || area === WHOLE) pick.clearRect(0, 0, w, h);
@@ -371,8 +371,7 @@ function paintPick(area) {
   const view = back({ x0: 0, y0: 0, x1: w, y1: h });
   const about = back(area);
   for (const c of cells) {
-    const at = screen(c.x, c.y, c.z);
-    if (!reaches(at, view)) continue;
+    if (!inView(c, view)) continue;
     const home = c.home || c;
     if (home.z < sliceZ() || c.beams || c.rails || c.mark) continue;
     if (c.thing) {
@@ -380,9 +379,8 @@ function paintPick(area) {
       continue;
     }
     pickList.push({ home, at: c });
-    if (!reaches(at, about)) continue;
-    const col = pickColour(pickList.length);
-    cube(pick, c, { cells: new Map() }, () => col, null, 1, null);
+    if (!inView(c, about)) continue;
+    pickCube(pick, c, idx, pickColour(pickList.length));
   }
   pick.restore();
   laid = painted = area;
@@ -400,7 +398,7 @@ function pickGoing(going, home, l, area) {
   };
   const [x, y, r] = thingDisc(m, where, l);
   pickList.push({ home, disc: [x, y, r], face: going.w.face });
-  if (x + r < area.x0 || x - r > area.x1 || y + r < area.y0 || y - r > area.y1) return;
+  if (r <= 0 || x + r < area.x0 || x - r > area.x1 || y + r < area.y0 || y - r > area.y1) return;
   pick.fillStyle = pickColour(pickList.length);
   pick.beginPath();
   pick.arc(x, y, r, 0, 7);
@@ -424,8 +422,8 @@ const TRIES = [
   [0, 0.5],
   [1, 0.5],
 ];
-const shows = (e, x, y) =>
-  e.disc ? Math.hypot(x - e.disc[0], y - e.disc[1]) <= e.disc[2] : covers(e.at, x, y);
+const shows = (e, x, y, idx) =>
+  e.disc ? Math.hypot(x - e.disc[0], y - e.disc[1]) <= e.disc[2] : covers(e.at, x, y, idx);
 
 /** The cell under a point of the canvas, with the face the point lies on,
     and for a platform's block the cell it stands in at rest, as `body`, with
@@ -456,17 +454,20 @@ export function cellAt(cx, cy, near = false) {
   }
   const front = [...proposed].sort((a, b) => b - a);
   const dpr = state.view.dpr;
-  const [sx, sy] = pickFrom.shift;
+  const { shift, idx } = pickFrom;
+  const [sx, sy] = shift;
   for (const [dx, dy] of TRIES) {
     const x = (px + dx) / dpr - sx;
     const y = (py + dy) / dpr - sy;
-    const id = front.find((v) => shows(pickList[v - 1], x, y));
+    const id = front.find((v) => shows(pickList[v - 1], x, y, idx));
     if (id) {
       const e = pickList[id - 1];
       // the face is read at the point itself, taken back by the shift, which the
       // probe may have left by a fraction of a pixel, and at the probe where the
       // point is off the cube
-      const face = e.disc ? e.face : (faceAt(e.at, cx - sx, cy - sy) ?? faceAt(e.at, x, y));
+      const face = e.disc
+        ? e.face
+        : (faceAt(e.at, cx - sx, cy - sy, idx) ?? faceAt(e.at, x, y, idx));
       return e.at?.body ? { ...e.home, face, body: e.at.body, k: e.at.k } : { ...e.home, face };
     }
   }

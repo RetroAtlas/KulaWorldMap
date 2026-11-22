@@ -197,40 +197,117 @@ export function paint(g, [p0, p1, p3], sk, shade, alpha) {
     g.drawImage(through(sk, shade, sk.shaded), 0, 0);
   }
   g.setTransform(...base);
-  if (sk.colour && !sk.add) {
-    const [r, gg, b] = sk.colour;
-    if (r === gg && gg === b) {
-      if (r !== NEUTRAL) {
-        g.globalCompositeOperation = "source-over";
-        g.fillStyle =
-          r < NEUTRAL
-            ? `rgba(0 0 0 / ${alpha * (1 - r / NEUTRAL)})`
-            : `rgba(255 255 255 / ${alpha * Math.min(1, (r - NEUTRAL) / NEUTRAL)})`;
-        g.fill();
-      }
-    } else {
-      g.globalCompositeOperation = "multiply";
-      const ch = (v) => Math.min(255, Math.round((v * 255) / NEUTRAL));
-      g.fillStyle = `rgba(${ch(r)} ${ch(gg)} ${ch(b)} / ${alpha})`;
-      g.fill();
-    }
-  }
+  colourOver(g, sk, alpha);
   if (sk.glow) {
     g.transform(ex[0], ex[1], ey[0], ey[1], p0[0], p0[1]);
     g.globalCompositeOperation = "lighter";
     g.globalAlpha = alpha;
-    // a multiply takes a texel at most once over, so a gain past it is added again
-    let gain = sk.glow.map((rgb) => rgb.map((v) => (v * 255) / NEUTRAL));
-    while (gain.some((rgb) => rgb.some((v) => v > 0))) {
-      const pass = gain.map((rgb) => [
-        ...rgb.map((v) => Math.round(Math.max(0, Math.min(255, v)))),
-        255,
-      ]);
-      g.drawImage(litFace(sk, shade, pass), 0, 0);
-      gain = gain.map((rgb) => rgb.map((v) => v - 255));
-    }
+    for (const pass of glowPasses(sk)) g.drawImage(litFace(sk, shade, pass), 0, 0);
     g.setTransform(...base);
   }
   g.globalCompositeOperation = "source-over";
   g.globalAlpha = 1;
+}
+
+/** The face's colour over what is drawn of it, on `path` or the path the canvas holds. */
+function colourOver(g, sk, alpha, path = null) {
+  if (!sk.colour || sk.add) return;
+  const fill = () => (path ? g.fill(path) : g.fill());
+  const [r, gg, b] = sk.colour;
+  if (r === gg && gg === b) {
+    if (r !== NEUTRAL) {
+      g.globalCompositeOperation = "source-over";
+      g.fillStyle =
+        r < NEUTRAL
+          ? `rgba(0 0 0 / ${alpha * (1 - r / NEUTRAL)})`
+          : `rgba(255 255 255 / ${alpha * Math.min(1, (r - NEUTRAL) / NEUTRAL)})`;
+      fill();
+    }
+  } else {
+    g.globalCompositeOperation = "multiply";
+    const ch = (v) => Math.min(255, Math.round((v * 255) / NEUTRAL));
+    g.fillStyle = `rgba(${ch(r)} ${ch(gg)} ${ch(b)} / ${alpha})`;
+    fill();
+  }
+}
+
+// a multiply takes a texel at most once over, so a gain past it is added again
+function glowPasses(sk) {
+  const passes = [];
+  let gain = sk.glow.map((rgb) => rgb.map((v) => (v * 255) / NEUTRAL));
+  while (gain.some((rgb) => rgb.some((v) => v > 0))) {
+    passes.push(
+      gain.map((rgb) => [...rgb.map((v) => Math.round(Math.max(0, Math.min(255, v)))), 255]),
+    );
+    gain = gain.map((rgb) => rgb.map((v) => v - 255));
+  }
+  return passes;
+}
+
+// how far an opaque face's piece moves each corner out from its middle, in pixels, so no seam shows
+const OVERLAP = 0.5;
+
+/** `paint` under a lens: each of the face's `pieces` lands its share of the texture by its own map. */
+export function paintPieces(g, path, pieces, sk, shade, alpha) {
+  const n = ATLAS.size;
+  // a layer that is added or shows through would be laid twice where its pieces overlap
+  const lay = (draw, over = 0) => {
+    for (const { ring, map } of pieces) {
+      g.save();
+      g.beginPath();
+      widened(g, ring, over);
+      g.clip();
+      g.transform(map[0] / n, map[1] / n, map[2] / n, map[3] / n, map[4], map[5]);
+      draw();
+      g.restore();
+    }
+  };
+  if (sk.add) g.globalCompositeOperation = "lighter";
+  if (!sk.shaded || sk.fill) {
+    const level = sk.colour ? (sk.colour[0] + sk.colour[1] + sk.colour[2]) / 3 : NEUTRAL;
+    g.globalAlpha = sk.add ? alpha * Math.min(1, level / NEUTRAL) : alpha;
+    if (sk.shaded) {
+      const face = through(
+        sk,
+        shade,
+        sk.shaded.map((v) => NEUTRAL - v),
+      );
+      lay(() => g.drawImage(face, 0, 0));
+    } else
+      lay(
+        () =>
+          g.drawImage(sk.atlas.img, sk.tex * n + 0.5, shade * n + 0.5, n - 1, n - 1, 0, 0, n, n),
+        alpha >= 1 && !sk.add ? OVERLAP : 0,
+      );
+  }
+  if (sk.shaded) {
+    g.globalAlpha = alpha;
+    const face = through(sk, shade, sk.shaded);
+    lay(() => g.drawImage(face, 0, 0));
+  }
+  colourOver(g, sk, alpha, path);
+  if (sk.glow) {
+    g.globalCompositeOperation = "lighter";
+    g.globalAlpha = alpha;
+    for (const pass of glowPasses(sk)) {
+      const face = litFace(sk, shade, pass);
+      lay(() => g.drawImage(face, 0, 0));
+    }
+  }
+  g.globalCompositeOperation = "source-over";
+  g.globalAlpha = 1;
+}
+
+/** The path of the triangle `ring`, each corner moved `over` pixels out from its middle. */
+function widened(g, [x0, y0, x1, y1, x2, y2], over) {
+  const cx = (x0 + x1 + x2) / 3;
+  const cy = (y0 + y1 + y2) / 3;
+  const out = (x, y) => {
+    const l = Math.hypot(x - cx, y - cy) || 1;
+    return [x + ((x - cx) / l) * over, y + ((y - cy) / l) * over];
+  };
+  g.moveTo(...out(x0, y0));
+  g.lineTo(...out(x1, y1));
+  g.lineTo(...out(x2, y2));
+  g.closePath();
 }

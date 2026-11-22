@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { objects, mapData } from "./fixtures.js";
 import { FACE_NORMAL } from "../../public/js/format/lattice.js";
-import { state, screen } from "../../public/js/viewer/state.js";
+import { state, screen, camera } from "../../public/js/viewer/state.js";
 import {
   setObjects,
   startsOf,
@@ -44,6 +44,32 @@ test("a thing with no entry of its own stands its reach below its origin off the
   const [x, y, r] = thingDisc(m, m, l);
   assert.deepEqual([x, y], screen(...lifted(m, m.face, rest)));
   assert.ok(r > 0);
+});
+
+test("under a lens a thing's disc is larger the nearer the eye it stands, and one past the eye has none to be picked by", (t) => {
+  const l = levelNamed("LEVEL 1");
+  const [m] = startsOf(l);
+  const was = structuredClone({ cam: state.cam, target: state.target, models: state.show.models });
+  t.after(() => {
+    Object.assign(state.cam, was.cam);
+    state.target = was.target;
+    state.show.models = was.models;
+    state.lens = null;
+  });
+  state.target = [m.x + 0.5, m.y + 0.5, m.z + 0.5];
+  const { toward } = camera();
+  for (const models of [true, false]) {
+    state.show.models = models;
+    state.lens = null;
+    const flat = thingDisc(m, m, l)[2];
+    state.lens = { p: 0.5, dy: 0 };
+    const at = (k) =>
+      thingDisc(m, { x: m.x + toward[0] * k, y: m.y + toward[1] * k, z: m.z + toward[2] * k }, l);
+    const [far, close] = [at(-3), at(1)].map(([, , r]) => r);
+    assert.ok(close > far, `${close} against ${far}`);
+    assert.ok(Number.isFinite(flat));
+    for (const k of [6, 40]) assert.deepEqual(at(k), [0, 0, 0]);
+  }
 });
 
 test("a thing the game keeps an entry for stands where the entry puts it", () => {

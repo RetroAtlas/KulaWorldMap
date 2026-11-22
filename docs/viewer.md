@@ -796,6 +796,10 @@ A still draws the world's textures where they have landed and the world's flat t
 
 The frame draws the blocks through `js/viewer/draw/blocks.js`, which lays each world's textures from `js/viewer/draw/atlas.js` and the light a device casts on them from `js/viewer/draw/lights.js`, which casts a light a module hands it through `lightsWith` as it casts a device's light, from a cell and a face in a colour of the module's own, on the faces a device there would light and at the same levels, so that nothing on the blocks changes until a module hands one.
 
+Under a lens a textured face is drawn in triangles, each landing its share of the texture by an affine transform of its own, as the PlayStation's own primitive does, in more of them the larger the face stands on the screen and the more its depth varies over it, up to six a side, so a near face strays little from true perspective.
+
+Under a lens an opaque texture's triangles each reach half a pixel out at their corners, so no seam shows between them, and a layer added over the texture or showing through is laid in triangles that do not, since it would show twice where they overlap.
+
 `js/viewer/draw/atlas.js` keeps its atlases by disc and world, a disc's atlas of a world being the US atlas with that disc's sheets drawn over it at the origin in the order its file names them, built once all have landed and said with `atlas-loaded` as the atlas's own landing is, so `js/viewer/draw/blocks.js` and whatever else paints a face asks for the world's atlas alone and carries no branch for the disc.
 
 Where the index the frame draws from marks a block, with the frame of its mark, `js/viewer/draw/blocks.js` hands `faceSkin` in `js/viewer/skins.js` the frames since the mark for each of the block's faces, or with Motion off a count past the whole fade, and `faceSkin` paints such a face as the game paints a block the ball has rolled onto, faded in from grey, so play's marks reach the faces with no branch for play in either module.
@@ -1090,7 +1094,29 @@ The camera is a plain orbit: a yaw and a pitch give three unit vectors, and ever
 
 A module may hand `js/viewer/state.js` a frame, a rotation in world coordinates, and the three are then turned about it, so the yaw and pitch count from the frame's axes rather than the world's axes and the compass turns with them; and a module may park the camera, the target, the framing and the slice as they were and frame the view in the fit's place through `fitWith` in `js/viewer/chrome/navigate.js`, so that `f`, the button and a resize go through it, the button is dim while it holds the view, and a link written meanwhile carries the parked view rather than the one on screen.
 
+A module may hand `js/viewer/state.js` a lens, one over the eye's distance from the target's depth and how far the view's middle stands below the canvas's, and every point is then projected through an eye that far before the target along the view and moved by the pan, so a point at the target's depth lands where the orbit puts it, moved down by the drop, a nearer one further off the middle and a further one nearer, and through a lens with no depth and no drop exactly where the orbit puts it.
+
 Cubes are drawn back to front by that depth, which is exact for equal cubes on a lattice, and a face is drawn only when its outward normal turns toward the camera and no block the game hides that face behind stands against it.
+
+Under a lens cubes are drawn back to front by the distance from the eye to their middles, which is exact for equal cubes on a lattice too: one cube can hide another only where every plane between them along the axes leaves the eye on its side, which puts it nearer the eye along every axis they differ on.
+
+Under a lens a face is drawn where the eye stands on its outward side.
+
+Under a lens every thing on a face sorts as the cell it stands in, whichever way the face turns, which an eye so near the blocks asks of the order.
+
+Under a lens a thing that travels sorts as the cells it stands in over the blocks its footprint overlaps, leaving out any a block fills, so a wall beside it nearer the eye paints over it and neither the block it leaves nor the one it rolls onto does.
+
+Under a lens things that stand in one cell are drawn further first by the points they stand at.
+
+Under a lens what stands before the eye is cut a sixteenth of a block before it: a face at that plane, a line where it crosses it, and a thing's polygon that reaches past it is left out.
+
+Under a lens a block's pixels are the zoom's at the target's depth and more nearer, which every width, mark and label drawn at a point takes, and the scale bar, which no one length would hold, is not drawn.
+
+Under a lens the pick paints a block's faces as the frame draws them, leaving out a face behind a neighbour, which an eye inside that neighbour would otherwise pick, and a thing past the eye is not picked.
+
+Under a lens the wheel, a pinch and `+` and `-` bring the eye nearer the target or take it further along the line through it, the target holding its place on the screen and the focal length kept, from half a block to 32 blocks off, and an eye a module stood past that reach comes back to it at the wheel's pace.
+
+A still is painted through no lens, whatever lens the frame holds.
 
 Straight above and straight below, the pitch's cosine is held at exactly nothing rather than the hair a float leaves, so the four sides of every block lie exactly along the view, none of them is drawn, outlined or picked, and the blocks of a layer stand at one depth.
 

@@ -1,4 +1,16 @@
-import { state, BLOCK, depth, facing, screen, sliceZ } from "../state.js";
+import {
+  state,
+  BLOCK,
+  NEAR,
+  depth,
+  facing,
+  facingAt,
+  keyAt,
+  screen,
+  sliceZ,
+  sortKey,
+  viewW,
+} from "../state.js";
 import { cellKey, FACE_NORMAL, KIND } from "../../format/lattice.js";
 import { platformCells } from "../data.js";
 import { under } from "../travel.js";
@@ -7,7 +19,14 @@ import { drawBlock, outline } from "./blocks.js";
 import { drawRails } from "./overlays.js";
 import { drawThing, quietAmongModels } from "./things.js";
 
-export const away = (face) => face !== null && face !== undefined && !facing(FACE_NORMAL[face]);
+/** Whether a face of the cell `c` turns away from the view, which under a lens depends on where the
+    face stands. */
+export const away = (face, c) => {
+  if (face === null || face === undefined) return false;
+  const n = FACE_NORMAL[face];
+  if (!state.lens) return !facing(n);
+  return !facingAt(n, c.x + 0.5 + n[0] / 2, c.y + 0.5 + n[1] / 2, c.z + 0.5 + n[2] / 2);
+};
 
 /** What to draw, back to front. */
 export function visible(idx, moving) {
@@ -24,10 +43,12 @@ export function visible(idx, moving) {
         // stands in, behind its block, so the block hides only what it covers.
         if (cells !== idx.cells) continue;
         for (const m of idx.markers.get(key) || []) {
-          if (!away(m.face)) continue;
+          if (state.lens ? m.face === null || m.face === undefined : !away(m.face)) continue;
           const n = FACE_NORMAL[m.face];
-          const d = depth(c.x + n[0], c.y + n[1], c.z + n[2]);
-          out.push({ x: c.x + n[0], y: c.y + n[1], z: c.z + n[2], d: d + 1e-6, home: c, mark: m });
+          const d = sortKey(c.x + n[0], c.y + n[1], c.z + n[2]);
+          const e = { x: c.x + n[0], y: c.y + n[1], z: c.z + n[2], d: d + 1e-6, home: c, mark: m };
+          if (state.lens) e.tie = keyAt(...[c.x, c.y, c.z].map((v, i) => v + 0.5 + n[i] / 2));
+          out.push(e);
         }
         continue;
       }
@@ -55,15 +76,23 @@ export function visible(idx, moving) {
       const { w, offset } = going;
       if (w.face === undefined) continue;
       const at = [w.c.x, w.c.y, w.c.z].map((v, i) => v + 0.5 + offset[i]);
-      out.push({
+      const e = {
         x: at[0],
         y: at[1],
         z: at[2],
         d: going.depth ?? sortDepth(idx, w, offset),
         home: w.c,
         thing: going,
-      });
+      };
+      if (state.lens) e.tie = keyAt(...at);
+      out.push(e);
     }
+  }
+  // under a lens things that sort as one cell are drawn further first, by the points they stand at
+  if (state.lens) {
+    const keyed = out.map((e) => [e.d ?? sortKey(e.x, e.y, e.z), e.tie ?? 0, e]);
+    keyed.sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+    return keyed.map(([, , e]) => e);
   }
   const far = (e) => e.d ?? depth(e.x, e.y, e.z);
   out.sort((a, b) => far(b) - far(a));
@@ -74,7 +103,23 @@ function sortDepth(idx, w, offset) {
   const cells = under(w, offset);
   const blocks = cells.filter((c) => idx.cells.has(cellKey(...c)));
   // over no block, it sorts as if one were under its middle
-  const below = (blocks.length ? blocks : cells.slice(0, 1)).map((c) => depth(...c));
+  const stood = blocks.length ? blocks : cells.slice(0, 1);
+  if (state.lens) {
+    // the cells it stands in, over the blocks its footprint overlaps, and never one a block fills
+    const n = FACE_NORMAL[w.face];
+    const home = [w.c.x, w.c.y, w.c.z];
+    const at = home.map((v, i) => v + 0.5 + offset[i]);
+    const overlaps = (c) => c.every((v, i) => n[i] || Math.abs(v + 0.5 - at[i]) < 1 - 1e-6);
+    const up = (c) => c.map((v, i) => (v === home[i] ? v + n[i] : v));
+    const open = stood
+      .filter(overlaps)
+      .map(up)
+      .filter((c) => !idx.cells.has(cellKey(...c)));
+    const ins = (open.length ? open : [up(cells[0])]).map((c) => sortKey(...c));
+    const [x, y, z] = cells[0];
+    return away(w.face, { x, y, z }) ? Math.max(...ins) + 1e-6 : Math.min(...ins) - 1e-6;
+  }
+  const below = stood.map((c) => depth(...c));
   return away(w.face)
     ? Math.max(...below) + depth(...FACE_NORMAL[w.face]) + 1e-6
     : Math.min(...below) - 1e-6;
@@ -84,6 +129,23 @@ function sortDepth(idx, w, offset) {
     whole cube about its corner is well within twice its side of. */
 export function reaches([px, py], area) {
   const r = BLOCK * state.cam.zoom * 2;
+  return px >= area.x0 - r && px <= area.x1 + r && py >= area.y0 - r && py <= area.y1 + r;
+}
+
+// the reach about a cell's middle that holds its block and what stands on it, in blocks
+const HOLDS = 1.5;
+
+/** Whether the cell at `c` can reach into the area, under a lens by a sphere about its middle,
+    where a travelling thing stands already. */
+export function inView(c, area) {
+  if (!state.lens) return reaches(screen(c.x, c.y, c.z), area);
+  const [x, y, z] = c.thing ? [c.x, c.y, c.z] : [c.x + 0.5, c.y + 0.5, c.z + 0.5];
+  const { p } = state.lens;
+  const w = viewW(x, y, z);
+  if (w + HOLDS * p < p * NEAR) return false;
+  if (w - HOLDS * p <= p * NEAR) return true;
+  const [px, py] = screen(x, y, z);
+  const r = (HOLDS * state.cam.zoom * BLOCK) / (w - HOLDS * p);
   return px >= area.x0 - r && px <= area.x1 + r && py >= area.y0 - r && py <= area.y1 + r;
 }
 
@@ -112,7 +174,7 @@ export function paintCells(
     if (drawThing(ctx, ...t)) live = true;
     const [m, , , , home, going] = t;
     const covered =
-      away(m.face) && (state.show.through || cellKey(home.x, home.y, home.z) === chosen);
+      away(m.face, home) && (state.show.through || cellKey(home.x, home.y, home.z) === chosen);
     if (going?.through) through.push([...t.slice(0, 5), { ...going, shadow: false }]);
     else if (covered) through.push(t);
   };
@@ -123,7 +185,7 @@ export function paintCells(
   };
 
   for (const c of cells) {
-    if (!reaches(screen(c.x, c.y, c.z), view)) continue;
+    if (!inView(c, view)) continue;
     const home = c.home || c;
     const ghost = home.z < sliceZ();
     if (c.beams) {
@@ -149,7 +211,9 @@ export function paintCells(
     for (const fn of hooks.block) fn(ctx, c, home, key, ghost, scene);
 
     if (state.show.objects && !ghost && !c.k) {
-      for (const m of idx.markers.get(key) || []) if (!away(m.face)) mark(m, c, home, key);
+      for (const m of idx.markers.get(key) || [])
+        if (state.lens ? m.face === null || m.face === undefined : !away(m.face))
+          mark(m, c, home, key);
     }
     if (sel || hov) outline(ctx, c, idx, sel ? "#ffffff" : "#ffffffb0");
     for (const fn of hooks.cell) fn(ctx, c, home, key, ghost, scene);

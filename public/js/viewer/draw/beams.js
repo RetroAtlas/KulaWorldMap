@@ -1,4 +1,4 @@
-import { state, screen, effectsOn } from "../state.js";
+import { state, clipPolygon, clipSegment, viewW, effectsOn } from "../state.js";
 import { kindMotion, litNow, circuitColour } from "../data.js";
 import { seed } from "../hash.js";
 import { outlineStroke } from "./blocks.js";
@@ -35,14 +35,17 @@ export function drawBeams(ctx, c, ghost, frame) {
       p[ray.axis] += t;
       p[u] += du;
       p[v] += dv;
-      return screen(...p);
+      return p;
     };
     const reach = (beam?.reach ?? BLOCK / 2) / BLOCK;
-    const [p, q] = [at(-reach, 0, 0), at(reach, 0, 0)];
+    const ends = clipSegment(at(-reach, 0, 0), at(reach, 0, 0));
+    if (!ends) continue;
+    const [p, q] = ends;
+    const zoom = state.cam.zoom / viewW(...centre);
     ctx.save();
     ctx.globalAlpha = ghost ? 0.16 : 1;
     if (!lit) {
-      outlineStroke(ctx, circuitColour(ray.colour) ?? `rgb(${INK.join(" ")})`, DARK_DASH);
+      outlineStroke(ctx, circuitColour(ray.colour) ?? `rgb(${INK.join(" ")})`, DARK_DASH, zoom);
       ctx.globalAlpha *= DARK_ALPHA;
       ctx.lineDashOffset = k * Math.hypot(q[0] - p[0], q[1] - p[1]);
       line(ctx, p, q);
@@ -51,7 +54,7 @@ export function drawBeams(ctx, c, ghost, frame) {
     }
     if (!beam) {
       ctx.strokeStyle = `rgb(${INK.join(" ")})`;
-      ctx.lineWidth = Math.max(1, 1.2 * state.cam.zoom);
+      ctx.lineWidth = Math.max(1, 1.2 * zoom);
       line(ctx, p, q);
       ctx.restore();
       continue;
@@ -82,7 +85,8 @@ export function drawBeams(ctx, c, ghost, frame) {
         at(-reach, du - half, dv),
         at(-reach, du + half, dv),
       ]);
-      line(ctx, at(-reach, du, dv), at(reach, du, dv));
+      const middle = clipSegment(at(-reach, du, dv), at(reach, du, dv));
+      if (middle) line(ctx, ...middle);
     });
     ctx.restore();
   }
@@ -99,7 +103,9 @@ function line(ctx, p, q) {
   ctx.stroke();
 }
 
-function quad(ctx, pts) {
+function quad(ctx, corners) {
+  const pts = clipPolygon(corners);
+  if (!pts) return;
   ctx.beginPath();
   pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   ctx.closePath();

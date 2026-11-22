@@ -1,4 +1,17 @@
-import { state, BLOCK, camera, depth, facing, screen, screenTo, effectFrame } from "../state.js";
+import {
+  state,
+  BLOCK,
+  NEAR,
+  camera,
+  depth,
+  facing,
+  facingAt,
+  inFront,
+  scaleAt,
+  screen,
+  screenTo,
+  effectFrame,
+} from "../state.js";
 import { cellKey, FACE_NORMAL, FACE_NAME, TYPE } from "../../format/lattice.js";
 import {
   markerColour,
@@ -45,18 +58,19 @@ import { NEUTRAL } from "./atlas.js";
 export const quietAmongModels = (m, painted, selected) =>
   markerGroup(m) === "settings" ? !selected : painted && markerGroup(m) !== "object";
 
+/** The zoom a thing at the world point `p` is drawn at, nearer larger under a lens. */
+const zoomAt = (p) => (state.lens ? scaleAt(...p) / BLOCK : state.cam.zoom);
+
+/** The disc a thing is picked by, its middle and radius on the screen, the radius nothing where a
+    lens's eye stands past it. */
 export function thingDisc(m, where, l) {
   const model = state.show.models ? markerModel(m, l) : null;
-  let p, r;
-  if (model) {
-    const [lo, hi] = model.box;
-    p = off(where, m.face, restOf(motionOf(m), model, modelUnit()));
-    r = Math.max(...hi, ...lo.map((v) => -v)) * modelUnit() * state.cam.zoom * BLOCK;
-  } else {
-    p = off(where, m.face, OBJECT_HOVER);
-    r = Math.max(4, 7 * state.cam.zoom);
-  }
-  return [p[0], p[1], r];
+  const spot = at(where, m.face, model ? restOf(motionOf(m), model, modelUnit()) : OBJECT_HOVER);
+  if (!inFront(...spot)) return [0, 0, 0];
+  const [x, y] = screen(...spot);
+  if (!model) return [x, y, Math.max(4, 7 * zoomAt(spot))];
+  const [lo, hi] = model.box;
+  return [x, y, Math.max(...hi, ...lo.map((v) => -v)) * modelUnit() * zoomAt(spot) * BLOCK];
 }
 
 const switchedOff = (m) => markerNow(m) === "off";
@@ -145,8 +159,9 @@ export function drawThing(ctx, m, c, l, frame, home = c, going = null) {
     lit,
     light,
   });
-  if (state.show.labels && state.cam.zoom > 0.45) {
-    const [px, py] = off(where, m.face, OBJECT_HOVER);
+  const spot = at(where, m.face, OBJECT_HOVER);
+  if (state.show.labels && zoomAt(spot) > 0.45 && inFront(...spot)) {
+    const [px, py] = screen(...spot);
     const dark = switchedOff(m) ? " · off" : "";
     const side = state.show.faces ? ` · ${FACE_NAME[m.face]}` : "";
     label(ctx, markerLabel(m) + dark + side, px + 8, py + 4, "#e8eefb");
@@ -246,7 +261,9 @@ function drawObject(ctx, m, c, model, motion, frame, phase, extras) {
   const n = shown.length / 3;
   const polys = polygonsOf(model);
   const { sorted } = model;
-  const { spots, depths, far } = scratch(n, polys.length);
+  const { spots, depths, far, ws } = scratch(n, polys.length);
+  const { lens } = state;
+  const front = lens ? lens.p * NEAR : 0;
   const [[a0, a1, a2], [b0, b1, b2], [d0, d1, d2]] = axes ?? laid;
   for (let v = 0; v < n; v++) {
     const i = 3 * v;
@@ -258,7 +275,8 @@ function drawObject(ctx, m, c, model, motion, frame, phase, extras) {
       wy = o[1] + b0 * x + b1 * y,
       wz = o[2] + d0 * x + d1 * y;
     const pressed = z * height;
-    screenTo(spots, 2 * v, wx + a2 * pressed, wy + b2 * pressed, wz + d2 * pressed);
+    const w = screenTo(spots, 2 * v, wx + a2 * pressed, wy + b2 * pressed, wz + d2 * pressed);
+    if (lens) ws[v] = w;
     if (!sorted) continue;
     depths[v] = depth(wx + a2 * z, wy + b2 * z, wz + d2 * z);
   }
@@ -282,6 +300,7 @@ function drawObject(ctx, m, c, model, motion, frame, phase, extras) {
   for (let j = 0; j < polys.length; j++) {
     const k = order ? order[j] : j;
     const { ring, corners, cull, blend } = polys[k];
+    if (lens && ring.some((i) => ws[i] <= front)) continue;
     if (cull && !towardView(spots, corners)) continue;
     const fill = lit?.[k] ?? under[k];
     if (blend !== op) ctx.globalCompositeOperation = op = blend;
@@ -462,11 +481,13 @@ const buffers = {
   spots: new Float64Array(0),
   depths: new Float64Array(0),
   far: new Float64Array(0),
+  ws: new Float64Array(0),
 };
 function scratch(corners, polys) {
   if (buffers.depths.length < corners) {
     buffers.spots = new Float64Array(2 * corners);
     buffers.depths = new Float64Array(corners);
+    buffers.ws = new Float64Array(corners);
   }
   if (buffers.far.length < polys) buffers.far = new Float64Array(polys);
   return buffers;
@@ -487,16 +508,15 @@ function drawFacing(ctx, m, c, face, colour) {
   if (d === null) return;
   const n = FACE_NORMAL[d];
   const from = at(c, face, OBJECT_HOVER);
+  const to = [0, 1, 2].map((i) => from[i] + n[i] * FACING_REACH);
+  if (!inFront(...from) || !inFront(...to)) return;
   const [px, py] = screen(...from);
-  const [qx, qy] = screen(
-    from[0] + n[0] * FACING_REACH,
-    from[1] + n[1] * FACING_REACH,
-    from[2] + n[2] * FACING_REACH,
-  );
-  const r = Math.max(2, 3 * state.cam.zoom);
+  const [qx, qy] = screen(...to);
+  const zoom = zoomAt(from);
+  const r = Math.max(2, 3 * zoom);
   ctx.strokeStyle = colour;
   ctx.fillStyle = colour;
-  ctx.lineWidth = Math.max(1.5, 2 * state.cam.zoom);
+  ctx.lineWidth = Math.max(1.5, 2 * zoom);
   ctx.beginPath();
   ctx.moveTo(px, py);
   ctx.lineTo(qx, qy);
@@ -512,9 +532,12 @@ function drawMarker(ctx, m, c) {
   const dark = switchedOff(m);
   const colour = markerColour(m);
   const ink = "rgba(9 13 20 / 0.9)";
+  const spot = at(c, face, OBJECT_HOVER);
+  if (!inFront(...spot) || !inFront(...at(c, face))) return;
   const [fx, fy] = off(c, face);
-  const [px, py] = off(c, face, OBJECT_HOVER);
-  const r = Math.max(4, 7 * state.cam.zoom);
+  const [px, py] = screen(...spot);
+  const zoom = zoomAt(spot);
+  const r = Math.max(4, 7 * zoom);
   ctx.save();
   ctx.strokeStyle = "rgba(232 238 251 / 0.35)";
   ctx.lineWidth = 1;
@@ -545,7 +568,7 @@ function drawMarker(ctx, m, c) {
     ctx.textAlign = "start";
     ctx.textBaseline = "alphabetic";
   }
-  if (state.show.labels && state.cam.zoom > 0.45) {
+  if (state.show.labels && zoom > 0.45) {
     const side = m.face !== null && state.show.faces ? ` · ${FACE_NAME[m.face]}` : "";
     label(ctx, markerLabel(m) + (dark ? " · off" : "") + side, px + r + 4, py + 4, "#e8eefb");
   }
@@ -593,17 +616,20 @@ export function shadowStrength(shade, bounce, h) {
 function drawShadow(ctx, m, c, shade, unit, offset, along, strength, scale) {
   const up = FACE_NORMAL[m.face];
   const sprite = spriteOf(shade.sprite);
-  if (!sprite || strength <= 0 || !facing(up)) return;
+  if (!sprite || strength <= 0 || (!state.lens && !facing(up))) return;
   const half = motionTable().shadow.half * unit * scale;
   const o = at(c, m.face, shade.off * unit);
   if (offset) for (let i = 0; i < 3; i++) o[i] += offset[i];
+  if (state.lens && !facingAt(up, ...o)) return;
   const across = cross(up, along);
   const t = ctx.getTransform();
-  const corner = (i, j) => {
-    const [x, y] = screen(...o.map((v, k) => v + (along[k] * i + across[k] * j) * half));
+  const spot = (i, j) => o.map((v, k) => v + (along[k] * i + across[k] * j) * half);
+  const square = [spot(-1, -1), spot(1, -1), spot(-1, 1), spot(1, 1)];
+  if (!square.every((q) => inFront(...q))) return;
+  const p = square.map((q) => {
+    const [x, y] = screen(...q);
     return t.transformPoint(new DOMPoint(x, y));
-  };
-  const p = [corner(-1, -1), corner(1, -1), corner(-1, 1), corner(1, 1)];
+  });
   const x0 = Math.max(0, Math.floor(Math.min(...p.map((q) => q.x))));
   const y0 = Math.max(0, Math.floor(Math.min(...p.map((q) => q.y))));
   const x1 = Math.min(ctx.canvas.width, Math.ceil(Math.max(...p.map((q) => q.x))));
@@ -617,12 +643,38 @@ function drawShadow(ctx, m, c, shade, unit, offset, along, strength, scale) {
   ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
   ctx.globalCompositeOperation = "lighter";
   ctx.globalAlpha = Math.min(1, strength / NEUTRAL);
-  const [a, b, d] = p;
-  ctx.setTransform((b.x - a.x) / n, (b.y - a.y) / n, (d.x - a.x) / n, (d.y - a.y) / n, a.x, a.y);
-  ctx.drawImage(sprite, 0, 0);
+  const [a, b, d, e] = p;
+  if (state.lens) {
+    // in perspective the square is no parallelogram, so each half lands by a map of its own
+    spriteHalf(ctx, sprite, [a, b, d], [b.x - a.x, b.y - a.y, d.x - a.x, d.y - a.y, a.x, a.y]);
+    spriteHalf(
+      ctx,
+      sprite,
+      [e, d, b],
+      [e.x - d.x, e.y - d.y, e.x - b.x, e.y - b.y, b.x + d.x - e.x, b.y + d.y - e.y],
+    );
+  } else {
+    ctx.setTransform((b.x - a.x) / n, (b.y - a.y) / n, (d.x - a.x) / n, (d.y - a.y) / n, a.x, a.y);
+    ctx.drawImage(sprite, 0, 0);
+  }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = "difference";
   ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  ctx.restore();
+}
+
+/** The sprite inside the triangle of device points `tri`, mapped by `[ux, uy, vx, vy, ox, oy]`, its
+    whole side along u and v. */
+function spriteHalf(ctx, sprite, tri, [ux, uy, vx, vy, ox, oy]) {
+  const n = sprite.width;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.beginPath();
+  tri.forEach((q, k) => (k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+  ctx.closePath();
+  ctx.clip();
+  ctx.setTransform(ux / n, uy / n, vx / n, vy / n, ox, oy);
+  ctx.drawImage(sprite, 0, 0);
   ctx.restore();
 }

@@ -1,4 +1,13 @@
-import { state, BLOCK, screen } from "../state.js";
+import {
+  state,
+  BLOCK,
+  clipPolygon,
+  clipSegment,
+  inFront,
+  scaleAt,
+  screen,
+  viewW,
+} from "../state.js";
 import { cellKey, FACE_NORMAL } from "../../format/lattice.js";
 import { startsOf, markerHeading, cross, viewInPlay } from "../data.js";
 import { bow, arrow } from "./arrow.js";
@@ -13,7 +22,7 @@ export function drawRails(ctx, c, ghost, moving) {
     const at = (v) => {
       const p = [c.x + 0.5, c.y + 0.5, c.z + 0.5];
       p[axis] = v;
-      return screen(...p);
+      return p;
     };
     const offset = moving?.get(`${cellKey(...cell)}/null`)?.offset ?? [0, 0, 0];
     const near = cell[axis] + offset[axis];
@@ -21,20 +30,24 @@ export function drawRails(ctx, c, ghost, moving) {
     const t = [c.x, c.y, c.z][axis];
     const from = Math.max(t, lo);
     const to = Math.min(t + 1, hi);
-    const [p, q] = [at(lo), at(lo + 1)];
-    const block = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const middle = [c.x + 0.5, c.y + 0.5, c.z + 0.5];
+    const [p, q] = [screen(...at(lo)), screen(...at(lo + 1))];
+    const block = state.lens ? scaleAt(...middle) : Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const zoom = state.cam.zoom / viewW(...middle);
     ctx.save();
     ctx.strokeStyle = "rgba(232 238 251 / 0.5)";
     ctx.globalAlpha = ghost ? 0.16 : 1;
-    ctx.lineWidth = Math.max(1, 1.5 * state.cam.zoom);
-    ctx.setLineDash([2 * state.cam.zoom, 5 * state.cam.zoom]);
+    ctx.lineWidth = Math.max(1, 1.5 * zoom);
+    ctx.setLineDash([2 * zoom, 5 * zoom]);
     for (const [s, e] of [
       [from, Math.min(to, near)],
       [Math.max(from, far), to],
     ]) {
       if (e <= s) continue;
       ctx.lineDashOffset = (s - lo) * block;
-      const [u, v] = [at(s), at(e)];
+      const seg = clipSegment(at(s), at(e));
+      if (!seg) continue;
+      const [u, v] = seg;
       ctx.beginPath();
       ctx.moveTo(u[0], u[1]);
       ctx.lineTo(v[0], v[1]);
@@ -49,13 +62,15 @@ const LINK_RIM = "rgba(9 13 20 / 0.8)";
 export function drawLink(ctx, from, to, colour, dark) {
   const at = (c) => {
     const n = FACE_NORMAL[c.face];
-    return screen(...[c.x, c.y, c.z].map((v, i) => v + 0.5 + n[i] * (0.5 + LINK_HOVER)));
+    return [c.x, c.y, c.z].map((v, i) => v + 0.5 + n[i] * (0.5 + LINK_HOVER));
   };
+  const [a, b] = [at(from), at(to)];
+  if (!inFront(...a) || !inFront(...b)) return;
   const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
-  const block = state.cam.zoom * BLOCK;
+  const block = state.lens ? scaleAt(...a) : state.cam.zoom * BLOCK;
   const width = clamp(block / 16, 1.75, 3);
   const head = clamp(block / 3, 9, 15);
-  const curve = bow(...at(from), ...at(to), { min: 2 * head, loop: 3 * head });
+  const curve = bow(...screen(...a), ...screen(...b), { min: 2 * head, loop: 3 * head });
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -122,29 +137,34 @@ export function startCamera(l) {
 export function drawCamera(ctx, l) {
   const camera = startCamera(l);
   if (!camera) return;
-  const corners = camera.sees.map((p) => screen(...p));
-  const [ex, ey] = screen(...camera.eye);
+  const corners = clipPolygon(camera.sees);
+  const rays = camera.sees.map((p) => clipSegment(camera.eye, p)).filter(Boolean);
   const colour = "#ffcf6f";
   ctx.save();
   ctx.strokeStyle = colour;
   ctx.fillStyle = colour;
   ctx.lineWidth = 1.5;
-  ctx.globalAlpha = 0.12;
+  if (corners) {
+    ctx.globalAlpha = 0.12;
+    ctx.beginPath();
+    corners.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.stroke();
+  }
   ctx.beginPath();
-  corners.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-  ctx.closePath();
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.stroke();
-  ctx.beginPath();
-  for (const [x, y] of corners) {
+  for (const [[ex, ey], [x, y]] of rays) {
     ctx.moveTo(ex, ey);
     ctx.lineTo(x, y);
   }
   ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(ex, ey, Math.max(3, 3 * state.cam.zoom), 0, 7);
-  ctx.fill();
+  if (inFront(...camera.eye)) {
+    const [ex, ey] = screen(...camera.eye);
+    ctx.beginPath();
+    ctx.arc(ex, ey, Math.max(3, 3 * (state.cam.zoom / viewW(...camera.eye))), 0, 7);
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -155,8 +175,9 @@ export function drawBase(ctx, l) {
   ctx.strokeStyle = "#ffffff20";
   ctx.lineWidth = 1;
   const line = (a, b) => {
-    const p = screen(...a),
-      q = screen(...b);
+    const seg = clipSegment(a, b);
+    if (!seg) return;
+    const [p, q] = seg;
     ctx.beginPath();
     ctx.moveTo(p[0], p[1]);
     ctx.lineTo(q[0], q[1]);
@@ -167,6 +188,7 @@ export function drawBase(ctx, l) {
 }
 
 export function drawScale(ctx) {
+  if (state.lens) return;
   const n = 4;
   const px = 18,
     py = state.view.h - 26;

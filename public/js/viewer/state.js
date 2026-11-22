@@ -7,6 +7,9 @@ export const PITCH_MIN = -90;
 export const PITCH_MAX = 90;
 export const ZOOM_MIN = 0.08;
 export const ZOOM_MAX = 5;
+// the nearest and the furthest the wheel takes a lens's eye from the target, in blocks
+export const EYE_NEAREST = 0.5;
+export const EYE_FURTHEST = 32;
 
 /** The Display switches before a link, a kept choice or a preference of the browser sets any. */
 export const SHOW_DEFAULTS = Object.freeze({
@@ -45,6 +48,9 @@ export const state = {
   anchored: false,
   // what a module parked as it took the view, the view as it was among it, or null; links carry that view
   parked: null,
+  // a lens a module hands to draw in perspective, { p: 1 / the eye's distance, dy: the middle's
+  // drop }, or null
+  lens: null,
   slice: SIDE - 1,
   view: { w: 0, h: 0, dpr: 1 },
   show: { ...SHOW_DEFAULTS },
@@ -124,23 +130,33 @@ export function depth(x, y, z) {
 
 export const facing = (n) => dot(n, camera().toward) > 0;
 
-// The orbit target's projection, kept while the camera and the target hold.
-let aim = { c: null, x: NaN, y: NaN, z: NaN, px: 0, py: 0 };
+// The orbit target's projection and depth, kept while the camera and the target hold.
+let aim = { c: null, x: NaN, y: NaN, z: NaN, px: 0, py: 0, pz: 0 };
 function aimAt(c) {
   const t = state.target;
   if (aim.c !== c || aim.x !== t[0] || aim.y !== t[1] || aim.z !== t[2]) {
     const [px, py] = project(t[0], t[1], t[2]);
-    aim = { c, x: t[0], y: t[1], z: t[2], px, py };
+    aim = { c, x: t[0], y: t[1], z: t[2], px, py, pz: depth(t[0], t[1], t[2]) };
   }
   return aim;
 }
 
 /** As `screen`, written into `out` at `i`, so placing many points makes no
-    array for each. */
+    array for each; under a lens it returns the point's `viewW`. */
 export function screenTo(out, i, x, y, z) {
   const c = camera();
   const a = aimAt(c);
   const { zoom, panX, panY } = state.cam;
+  const { lens } = state;
+  if (lens) {
+    const w = 1 + lens.p * (-(x * c.toward[0] + y * c.toward[1] + z * c.toward[2]) - a.pz);
+    const k = (zoom * BLOCK) / w;
+    out[i] =
+      (x * c.right[0] + y * c.right[1] + z * c.right[2] - a.px - panX) * k + state.view.w / 2;
+    out[i + 1] =
+      (-(x * c.up[0] + y * c.up[1] + z * c.up[2]) - a.py - panY) * k + state.view.h / 2 + lens.dy;
+    return w;
+  }
   out[i] =
     (x * c.right[0] + y * c.right[1] + z * c.right[2] - a.px - panX) * zoom * BLOCK +
     state.view.w / 2;
@@ -152,6 +168,188 @@ export function screen(x, y, z) {
   const out = [0, 0];
   screenTo(out, 0, x, y, z);
   return out;
+}
+
+// --- the lens --------------------------------------------------------------------------------
+
+/** How far before the eye a lens cuts what it draws, in blocks. */
+export const NEAR = 1 / 16;
+
+/** A point's offsets across and down from the target less the pan, its depth behind it, and its
+    divisor. */
+function viewOf(x, y, z) {
+  const c = camera();
+  const a = aimAt(c);
+  const { panX, panY } = state.cam;
+  const d = -(x * c.toward[0] + y * c.toward[1] + z * c.toward[2]) - a.pz;
+  return {
+    c,
+    d,
+    X: x * c.right[0] + y * c.right[1] + z * c.right[2] - a.px - panX,
+    Y: -(x * c.up[0] + y * c.up[1] + z * c.up[2]) - a.py - panY,
+    w: 1 + (state.lens?.p ?? 0) * d,
+  };
+}
+
+/** The divisor a lens projects a point by, its depth from the eye over the target's; 1 without a
+    lens. */
+export const viewW = (x, y, z) => (state.lens ? viewOf(x, y, z).w : 1);
+
+/** Whether a point stands before the lens's near plane; every point does without a lens. */
+export const inFront = (x, y, z) => !state.lens || viewW(x, y, z) > state.lens.p * NEAR;
+
+/** Pixels a block at a point: the zoom's, at the target's depth, and nearer larger under a lens. */
+export const scaleAt = (x, y, z) =>
+  state.lens ? (state.cam.zoom * BLOCK) / viewW(x, y, z) : state.cam.zoom * BLOCK;
+
+/** The eye under a lens, in blocks, or null without one. */
+export function eye() {
+  const { lens } = state;
+  if (!(lens?.p > 0)) return null;
+  const { right, up, toward } = camera();
+  const { panX, panY } = state.cam;
+  return state.target.map((t, i) => t + toward[i] / lens.p + panX * right[i] - panY * up[i]);
+}
+
+/** Whether a face of normal `n` through the point turns to the view, to the eye under a lens. */
+export function facingAt(n, x, y, z) {
+  const { lens } = state;
+  if (!lens) return facing(n);
+  const { c, X, Y, w } = viewOf(x, y, z);
+  return lens.p * (Y * dot(n, c.up) - X * dot(n, c.right)) + w * dot(n, c.toward) > 0;
+}
+
+/** Larger is further: a point's depth, or under a lens its distance from the eye. */
+export function keyAt(x, y, z) {
+  const { lens } = state;
+  if (!lens) return depth(x, y, z);
+  const { X, Y, d } = viewOf(x, y, z);
+  return d + (lens.p / 2) * (X * X + Y * Y + d * d);
+}
+
+/** Larger is further: a unit cube's depth by its corner, or under a lens its middle's distance from
+    the eye. */
+export const sortKey = (x, y, z) =>
+  state.lens ? keyAt(x + 0.5, y + 0.5, z + 0.5) : depth(x, y, z);
+
+/** Bring a lens's eye nearer the target by `factor`, or take it further, the target held where it
+    stands on the screen; an eye past the wheel's reach comes back to it at the factor's pace. */
+export function dolly(factor) {
+  const { lens, cam } = state;
+  const want = lens.p * factor;
+  const p =
+    factor > 1
+      ? Math.min(want, Math.max(lens.p, 1 / EYE_NEAREST))
+      : Math.max(want, Math.min(lens.p, 1 / EYE_FURTHEST));
+  const k = p / lens.p;
+  cam.zoom *= k;
+  cam.panX /= k;
+  cam.panY /= k;
+  state.lens = { ...lens, p };
+}
+
+/** A polygon of world points on the screen, cut at the near plane under a lens; null where none is
+    left. */
+export function clipPolygon(points) {
+  if (!state.lens) return points.map((p) => screen(...p));
+  const near = state.lens.p * NEAR;
+  const ws = points.map((p) => viewW(...p));
+  const out = [];
+  points.forEach((a, i) => {
+    const j = (i + 1) % points.length;
+    if (ws[i] > near) out.push(screen(...a));
+    if (ws[i] > near !== ws[j] > near) out.push(screen(...cut(a, points[j], ws[i], ws[j], near)));
+  });
+  return out.length >= 3 ? out : null;
+}
+
+/** A segment between world points on the screen, cut at the near plane under a lens; null where
+    none is left. */
+export function clipSegment(a, b) {
+  if (!state.lens) return [screen(...a), screen(...b)];
+  const near = state.lens.p * NEAR;
+  const [wa, wb] = [viewW(...a), viewW(...b)];
+  if (wa <= near && wb <= near) return null;
+  return [
+    screen(...(wa > near ? a : cut(a, b, wa, wb, near))),
+    screen(...(wb > near ? b : cut(b, a, wb, wa, near))),
+  ];
+}
+
+const cut = (a, b, wa, wb, near) => a.map((v, k) => v + (b[k] - v) * ((wa - near) / (wa - wb)));
+
+// the pixels a piece's texture may stray from true perspective, and the most pieces a side is cut in
+const STRAY = 1.5;
+const PIECES = 6;
+
+/** A face's triangles under a lens, from its texture's corners: screen points and the map of the unit square. */
+export function facePieces(c0, c1, c2) {
+  const near = state.lens.p * NEAR;
+  const at = (u, v) => c0.map((s, k) => s + (c1[k] - s) * u + (c2[k] - s) * v);
+  const corners = [at(0, 0), at(1, 0), at(0, 1), at(1, 1)].map((p) => ({ p, w: viewW(...p) }));
+  const ws = corners.map((q) => q.w);
+  const least = Math.min(...ws);
+  const most = Math.max(...ws);
+  if (most <= near) return [];
+  let n = PIECES;
+  if (least > near) {
+    const [a, b, c, d] = corners.map((q) => screen(...q.p));
+    const span = Math.max(
+      Math.hypot(d[0] - a[0], d[1] - a[1]),
+      Math.hypot(c[0] - b[0], c[1] - b[1]),
+    );
+    const stray = (span * Math.log(most / least)) / (4 * STRAY);
+    n = Math.max(1, Math.min(PIECES, Math.ceil(Math.sqrt(stray))));
+  }
+  const grid = [];
+  for (let j = 0; j <= n; j++)
+    for (let i = 0; i <= n; i++) {
+      const [u, v] = [i / n, j / n];
+      const p = at(u, v);
+      grid.push({ p, u, v, w: viewW(...p) });
+    }
+  const pieces = [];
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const k = j * (n + 1) + i;
+      const ring = clipRing([grid[k], grid[k + 1], grid[k + n + 2], grid[k + n + 1]], near);
+      for (let t = 1; t + 1 < ring.length; t++) {
+        const piece = pieceOf(ring[0], ring[t], ring[t + 1]);
+        if (piece) pieces.push(piece);
+      }
+    }
+  return pieces;
+}
+
+function clipRing(ring, near) {
+  if (ring.every((q) => q.w > near)) return ring;
+  const out = [];
+  ring.forEach((a, i) => {
+    const b = ring[(i + 1) % ring.length];
+    if (a.w > near) out.push(a);
+    if (a.w > near !== b.w > near) {
+      const t = (a.w - near) / (a.w - b.w);
+      const p = a.p.map((v, k) => v + (b.p[k] - v) * t);
+      out.push({ p, u: a.u + (b.u - a.u) * t, v: a.v + (b.v - a.v) * t, w: near });
+    }
+  });
+  return out.length >= 3 ? out : [];
+}
+
+function pieceOf(a, b, c) {
+  const [s0, s1, s2] = [a, b, c].map((q) => screen(...q.p));
+  const [du1, dv1, du2, dv2] = [b.u - a.u, b.v - a.v, c.u - a.u, c.v - a.v];
+  const det = du1 * dv2 - du2 * dv1;
+  if (Math.abs(det) < 1e-12) return null;
+  const [dx1, dy1, dx2, dy2] = [s1[0] - s0[0], s1[1] - s0[1], s2[0] - s0[0], s2[1] - s0[1]];
+  const ma = (dx1 * dv2 - dx2 * dv1) / det;
+  const mb = (dy1 * dv2 - dy2 * dv1) / det;
+  const mc = (dx2 * du1 - dx1 * du2) / det;
+  const md = (dy2 * du1 - dy1 * du2) / det;
+  return {
+    ring: [...s0, ...s1, ...s2],
+    map: [ma, mb, mc, md, s0[0] - ma * a.u - mc * a.v, s0[1] - mb * a.u - md * a.v],
+  };
 }
 
 /** Move the point the view turns about without moving anything on screen. */

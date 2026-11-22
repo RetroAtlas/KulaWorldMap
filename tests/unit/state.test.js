@@ -15,11 +15,26 @@ import {
   depth,
   facing,
   screen,
+  screenTo,
   retarget,
   pivot,
   fitLevel,
   framing,
   levelCentre,
+  NEAR,
+  BLOCK,
+  clipPolygon,
+  clipSegment,
+  eye,
+  facePieces,
+  facingAt,
+  inFront,
+  scaleAt,
+  sortKey,
+  viewW,
+  dolly,
+  EYE_NEAREST,
+  EYE_FURTHEST,
 } from "../../public/js/viewer/state.js";
 import { SIDE, cellKey, FACE_NORMAL } from "../../public/js/format/lattice.js";
 import { heading } from "../../public/js/viewer/travel.js";
@@ -385,4 +400,289 @@ test("the target holds where it was put while anchored, whatever is selected", (
   state.anchored = false;
   pivot();
   assert.deepEqual(state.target, levelCentre(state.lvl));
+});
+
+// --- the lens ---------------------------------------------------------------------------------
+
+/** The view a lens test stands at, turned and panned off the orbit's rest, put back as the test
+    found it once it is done. */
+const restored = new WeakSet();
+function lensed(t, lens, cam = {}) {
+  if (!restored.has(t)) {
+    restored.add(t);
+    const was = structuredClone({ cam: state.cam, target: state.target, view: state.view });
+    t.after(() => {
+      Object.assign(state.cam, was.cam);
+      state.target = was.target;
+      state.view = was.view;
+      state.frame = null;
+      state.lens = null;
+    });
+  }
+  Object.assign(state.cam, { yaw: 37, pitch: 24, zoom: 1.7, panX: 0.4, panY: -0.6, ...cam });
+  state.target = [17.5, 16.5, 15.25];
+  state.view = { w: 800, h: 600, dpr: 1 };
+  state.frame = null;
+  state.lens = lens;
+}
+
+/** A run of numbers the same on every run. */
+function dice(seed) {
+  let s = seed;
+  return () => {
+    s = (s * 1103515245 + 12345) % 2147483648;
+    return s / 2147483648;
+  };
+}
+
+const minus = (a, b) => a.map((v, i) => v - b[i]);
+
+test("a lens with no depth to it and no drop draws every point where the orbit does, and hands back a divisor of one", (t) => {
+  lensed(t, null);
+  const points = [
+    [3, 5, 7],
+    [17, 17, 17],
+    [30.5, 2.25, 11],
+  ];
+  const flat = points.map((p) => screen(...p));
+  state.lens = { p: 0, dy: 0 };
+  points.forEach((p, i) => {
+    const out = [0, 0];
+    assert.equal(screenTo(out, 0, ...p), 1);
+    near(out[0], flat[i][0]);
+    near(out[1], flat[i][1]);
+  });
+});
+
+test("under a lens a point lands as far off the view's middle as the orbit puts it over its divisor, the middle dropped, and the target's divisor is one", (t) => {
+  lensed(t, null);
+  const roll = dice(7);
+  const points = Array.from({ length: 40 }, () => [0, 1, 2].map(() => 10 + roll() * 14));
+  const flat = points.map((p) => screen(...p));
+  state.lens = { p: 0.3, dy: -40 };
+  const middle = [400, 300];
+  points.forEach((p, i) => {
+    const w = viewW(...p);
+    const [x, y] = screen(...p);
+    near(x - middle[0], (flat[i][0] - middle[0]) / w, 1e-6);
+    near(y - middle[1] + 40, (flat[i][1] - middle[1]) / w, 1e-6);
+  });
+  near(viewW(...state.target), 1);
+});
+
+test("under a lens the eye stands the inverse of the lens's depth along the view from the target, moved by the pan, and a point's divisor is its depth from the eye over the target's", (t) => {
+  lensed(t, { p: 0.4, dy: 0 });
+  const { right, up, toward } = camera();
+  const e = eye();
+  const along = (v, k) => v.map((x) => x * k);
+  const expect = state.target.map(
+    (v, i) =>
+      v +
+      along(toward, 1 / 0.4)[i] +
+      along(right, state.cam.panX)[i] -
+      along(up, state.cam.panY)[i],
+  );
+  for (const i of [0, 1, 2]) near(e[i], expect[i]);
+  for (const p of [
+    [16, 15, 15],
+    [20, 13, 18],
+  ])
+    near(viewW(...p), dot(minus(e, p), toward) * 0.4);
+  state.lens = null;
+  assert.equal(eye(), null);
+});
+
+test("under a lens a face turns to the view exactly where the eye stands on its outward side, and to the orbit's way without one", (t) => {
+  const roll = dice(11);
+  for (let k = 0; k < 200; k++) {
+    lensed(t, { p: 0.1 + roll() * 0.8, dy: 0 }, { yaw: roll() * 360, pitch: roll() * 180 - 90 });
+    const e = eye();
+    const n = FACE_NORMAL[Math.floor(roll() * 6)];
+    const p = [0, 1, 2].map(() => 12 + roll() * 10);
+    const side = dot(n, minus(e, p));
+    if (Math.abs(side) > 1e-9) assert.equal(facingAt(n, ...p), side > 0, `case ${k}`);
+  }
+  state.lens = null;
+  assert.equal(facingAt(FACE_NORMAL[0], 1, 2, 3), facing(FACE_NORMAL[0]));
+});
+
+test("under a lens the sort key orders cubes by their middles' distance from the eye, and puts every cube that could hide another after it", (t) => {
+  const roll = dice(23);
+  const middle = (c) => c.map((v) => v + 0.5);
+  /** Whether `b` may hide `a` from `e`: every plane between them along an axis leaves the eye on
+      b's side. */
+  const mayHide = (b, a, e) =>
+    [0, 1, 2].every((k) => b[k] === a[k] || (b[k] > a[k] ? e[k] > b[k] : e[k] < b[k] + 1));
+  let hiders = 0;
+  for (let k = 0; k < 1000; k++) {
+    lensed(t, { p: 0.05 + roll() * 1.5, dy: 0 }, { yaw: roll() * 360, pitch: roll() * 180 - 90 });
+    const e = eye();
+    const a = [0, 1, 2].map(() => Math.floor(12 + roll() * 10));
+    const b = a.map((v) => v + Math.floor(roll() * 5) - 2);
+    if (a.every((v, i) => v === b[i])) continue;
+    const [da, db] = [a, b].map((c) => Math.hypot(...minus(middle(c), e)));
+    if (Math.abs(da - db) > 1e-6) assert.equal(sortKey(...a) > sortKey(...b), da > db, `case ${k}`);
+    if (mayHide(b, a, e)) {
+      hiders += 1;
+      assert.ok(sortKey(...b) < sortKey(...a), `case ${k}: ${b} may hide ${a} from ${e}`);
+    }
+  }
+  assert.ok(hiders > 100, `${hiders}`);
+  state.lens = null;
+  assert.equal(sortKey(3, 4, 5), depth(3, 4, 5));
+});
+
+test("a block's pixels at a point are the zoom's at the target's depth, and under a lens a step across the view there spans that many", (t) => {
+  lensed(t, { p: 0.5, dy: 12 });
+  near(scaleAt(...state.target), state.cam.zoom * BLOCK);
+  const { right } = camera();
+  for (const p of [
+    [15, 15, 15],
+    [19.5, 14, 16],
+  ]) {
+    const step = 1e-4;
+    const [x0, y0] = screen(...p);
+    const [x1, y1] = screen(...p.map((v, i) => v + right[i] * step));
+    near(Math.hypot(x1 - x0, y1 - y0) / step, scaleAt(...p), 1e-3);
+  }
+  state.lens = null;
+  assert.equal(scaleAt(1, 2, 3), state.cam.zoom * BLOCK);
+});
+
+test("under a lens a segment and a polygon keep what stands before the near plane, and none is left of what stands behind the eye", (t) => {
+  lensed(t, { p: 0.6, dy: 0 });
+  const e = eye();
+  const { toward } = camera();
+  const ahead = (k) => e.map((v, i) => v - toward[i] * k);
+  const [front, behind] = [ahead(3), ahead(-2)];
+  assert.ok(inFront(...front));
+  assert.ok(!inFront(...behind));
+  assert.ok(!inFront(...ahead(NEAR / 2)));
+  assert.equal(clipSegment(behind, ahead(-1)), null);
+  const { right, up } = camera();
+  const aside = front.map((v, i) => v + right[i] * 0.7 + up[i] * 0.3);
+  const below = behind.map((v, i) => v - right[i] * 0.4 - up[i] * 0.9);
+  const seg = clipSegment(aside, below);
+  assert.deepEqual(seg[0], screen(...aside));
+  const at = (k) => aside.map((v, i) => v + (below[i] - v) * k);
+  let [lo, hi] = [0, 1];
+  for (let k = 0; k < 60; k++)
+    [lo, hi] = inFront(...at((lo + hi) / 2)) ? [(lo + hi) / 2, hi] : [lo, (lo + hi) / 2];
+  const cut = screen(...at(lo));
+  near(seg[1][0], cut[0], 1e-6);
+  near(seg[1][1], cut[1], 1e-6);
+  assert.deepEqual(clipSegment(front, ahead(5)), [screen(...front), screen(...ahead(5))]);
+  const corner = (a, b, k) => e.map((v, i) => v + right[i] * a + up[i] * b - toward[i] * k);
+  const across = clipPolygon([
+    corner(-1, -1, 2),
+    corner(1, -1, 2),
+    corner(1, 1, -2),
+    corner(-1, 1, -2),
+  ]);
+  assert.equal(across.length, 4);
+  assert.ok(across.flat().every(Number.isFinite));
+  assert.equal(clipPolygon([corner(-1, -1, -2), corner(1, -1, -2), corner(0, 1, -2)]), null);
+  state.lens = null;
+  assert.deepEqual(clipSegment([1, 2, 3], [4, 5, 6]), [screen(1, 2, 3), screen(4, 5, 6)]);
+});
+
+test("a face under a lens is drawn in triangles that tile its place on the screen, each mapping its share of the texture onto its corners, and in more of them the nearer and the steeper it stands", (t) => {
+  lensed(t, { p: 0.64, dy: 0 }, { yaw: 0, pitch: 22, panX: 0, panY: -0.49 });
+  const area = ([x0, y0, x1, y1, x2, y2]) =>
+    Math.abs((x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)) / 2;
+  const quad = (c0, c1, c2) => {
+    const c3 = c1.map((v, i) => v + c2[i] - c0[i]);
+    const [a, b, d, c] = [c0, c1, c3, c2].map((p) => screen(...p));
+    return area([...a, ...b, ...d]) + area([...a, ...d, ...c]);
+  };
+  // the floor under the target, a block long, and one a long way off
+  const top = (x, y, z) => [
+    [x, y, z],
+    [x + 1, y, z],
+    [x, y + 1, z],
+  ];
+  const under = top(17, 16, 16);
+  const pieces = facePieces(...under);
+  assert.ok(pieces.length > 2, `${pieces.length}`);
+  const tiled = pieces.reduce((sum, p) => sum + area(p.ring), 0);
+  assert.ok(
+    Math.abs(tiled - quad(...under)) < 1e-6 * quad(...under),
+    `${tiled} against ${quad(...under)}`,
+  );
+  assert.equal(facePieces(...top(17, -40, 16)).length, 2);
+  for (const face of [under, top(17, -40, 16), top(15, 14, 17)]) landing(face, facePieces(...face));
+});
+
+/** Assert that each corner of every piece is where the screen puts the point of the face its map
+    takes it to, inside the texture. */
+function landing([c0, c1, c2], pieces) {
+  for (const { ring, map } of pieces) {
+    const [a, b, c, d, e, f] = map;
+    const det = a * d - b * c;
+    for (let k = 0; k < 3; k++) {
+      const [x, y] = [ring[2 * k] - e, ring[2 * k + 1] - f];
+      const [u, v] = [(d * x - c * y) / det, (a * y - b * x) / det];
+      assert.ok(u > -1e-9 && u < 1 + 1e-9 && v > -1e-9 && v < 1 + 1e-9, `${u}, ${v}`);
+      const [sx, sy] = screen(...c0.map((s, i) => s + (c1[i] - s) * u + (c2[i] - s) * v));
+      near(sx, ring[2 * k], 1e-6);
+      near(sy, ring[2 * k + 1], 1e-6);
+    }
+  }
+}
+
+test("a face that reaches behind the eye is drawn in triangles that tile what of it stands before the near plane, and one wholly behind it in none", (t) => {
+  lensed(t, { p: 0.64, dy: 0 }, { yaw: 0, pitch: 22, panX: 0, panY: -0.49 });
+  const e = eye();
+  const { right, up, toward } = camera();
+  const area = ([x0, y0, x1, y1, x2, y2]) =>
+    Math.abs((x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)) / 2;
+  const polygon = (pts) =>
+    pts.reduce((sum, [x, y], i) => {
+      const [nx, ny] = pts[(i + 1) % pts.length];
+      return sum + (x * ny - nx * y) / 2;
+    }, 0);
+  const c0 = e.map((v, i) => v - up[i] * 0.4 - right[i] * 0.5 + toward[i]);
+  const c1 = c0.map((v, i) => v + right[i]);
+  const c2 = c0.map((v, i) => v - toward[i] * 3);
+  const c3 = c1.map((v, i) => v + c2[i] - c0[i]);
+  assert.ok(!inFront(...c0) && !inFront(...c1) && inFront(...c2) && inFront(...c3));
+  const pieces = facePieces(c0, c1, c2);
+  assert.ok(pieces.length > 0);
+  assert.ok(pieces.every((p) => p.ring.every(Number.isFinite) && p.map.every(Number.isFinite)));
+  const tiled = pieces.reduce((sum, p) => sum + area(p.ring), 0);
+  const kept = Math.abs(polygon(clipPolygon([c0, c1, c3, c2])));
+  assert.ok(Math.abs(tiled - kept) < 1e-6 * kept, `${tiled} against ${kept}`);
+  landing([c0, c1, c2], pieces);
+  const behind = [0, 1, 2].map((i) => e[i] + toward[i] * 3);
+  const box = (c) => [c, [c[0] + 0.01, c[1], c[2]], [c[0], c[1] + 0.01, c[2]]];
+  assert.deepEqual(facePieces(...box(behind)), []);
+});
+
+test("under a lens the wheel's dolly holds the target where it stands on the screen, bringing the eye along the line through it, and an eye past the wheel's reach comes back at the factor's pace", (t) => {
+  lensed(t, { p: 0.64, dy: 30 }, { panX: 0.3, panY: -0.49 });
+  const target = state.target;
+  const [sx, sy] = screen(...target);
+  const from = minus(eye(), target);
+  dolly(2);
+  near(state.lens.p, 1.28);
+  near(state.lens.dy, 30);
+  const [ax, ay] = screen(...target);
+  near(ax, sx, 1e-9);
+  near(ay, sy, 1e-9);
+  minus(eye(), target).forEach((v, i) => near(v, from[i] / 2, 1e-9));
+  dolly(4);
+  near(state.lens.p, 1 / EYE_NEAREST);
+  state.lens = { p: 3, dy: 0 };
+  dolly(1.5);
+  near(state.lens.p, 3);
+  dolly(0.5);
+  near(state.lens.p, 1.5);
+  state.lens = { p: 1 / 64, dy: 0 };
+  dolly(0.5);
+  near(state.lens.p, 1 / 64);
+  dolly(1.5);
+  near(state.lens.p, 1.5 / 64);
+  state.lens = { p: 1.2 / EYE_FURTHEST, dy: 0 };
+  dolly(0.5);
+  near(state.lens.p, 1 / EYE_FURTHEST);
 });

@@ -120,3 +120,24 @@ test("a face toward a crumbling block is left out until the block breaks up, whe
     "every face turned to the camera as it shrinks",
   );
 });
+
+test("under a lens, given the frame's index, a point reads no face the frame leaves out behind a neighbour, which an eye inside that neighbour would see", (t) => {
+  const was = structuredClone({ cam: state.cam, target: state.target });
+  t.after(() => {
+    Object.assign(state.cam, was.cam);
+    state.target = was.target;
+    state.lens = null;
+  });
+  Object.assign(state.cam, { yaw: -90, pitch: 0, zoom: 1, panX: 0, panY: 0 });
+  state.target = [12.5, 10.5, 10.5];
+  state.lens = { p: 1 / 1.8, dy: 0 };
+  const idx = indexOf([
+    [{ x: 10, y: 10, z: 10 }, KIND.PLAIN],
+    [{ x: 11, y: 10, z: 10 }, KIND.PLAIN],
+  ]);
+  const next = idx.cells.get(cellKey(11, 10, 10));
+  const [x, y] = screen(11, 10.5, 10.5);
+  assert.equal(faceAt(next, x, y), 4);
+  assert.equal(faceAt(next, x, y, idx), null);
+  assert.equal(covers(next, x, y, idx), false);
+});

@@ -1,6 +1,6 @@
 // Paints a course over the blocks: its ribbon, chevrons, stops, jumps, leaps and rings; nothing of
 // the page.
-import { state, BLOCK, screen, facing } from "../state.js";
+import { state, BLOCK, screen, facingAt, clipSegment, inFront, scaleAt } from "../state.js";
 import { FACE_NORMAL } from "../../format/lattice.js";
 import { blockUnits, cross, jumpTable } from "../data.js";
 import { lifted } from "../walk.js";
@@ -31,8 +31,9 @@ const JUMP_LIFT = 4 / 3;
 
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 const along = (p, v, k) => p.map((c, i) => c + v[i] * k);
-const widths = () => {
-  const block = state.cam.zoom * BLOCK;
+/** A block's pixels at the point `at`, and the ribbon's core there. */
+const widths = (at) => {
+  const block = state.lens ? scaleAt(...at) : state.cam.zoom * BLOCK;
   return { block, core: clamp(block / 14, 1.6, 4) };
 };
 const dotRadius = (core) => clamp(core * 1.6, 3, 7);
@@ -40,9 +41,10 @@ const dotRadius = (core) => clamp(core * 1.6, 3, 7);
 /** One block's pieces of the course; `slide` moves the shimmer along it, and
     null leaves the ribbon still. */
 export function drawPieces(ctx, pieces, { slide = null } = {}) {
-  const shown = pieces.filter((p) => facing(FACE_NORMAL[p.face]));
-  if (!shown.length) return;
-  const { block, core } = widths();
+  const shown = pieces.filter((p) => facingAt(FACE_NORMAL[p.face], ...p.from));
+  const front = shown.flatMap((p) => [p.from, p.to]).find((q) => inFront(...q));
+  if (!front) return;
+  const { block, core } = widths(front);
   const lines = shown.filter((p) => !p.stop);
   ctx.save();
   ctx.lineCap = "round";
@@ -51,8 +53,9 @@ export function drawPieces(ctx, pieces, { slide = null } = {}) {
     const line = new Path2D();
     const vee = new Path2D();
     for (const p of lines) {
-      const [ax, ay] = screen(...p.from);
-      const [bx, by] = screen(...p.to);
+      const seg = clipSegment(p.from, p.to);
+      if (!seg) continue;
+      const [[ax, ay], [bx, by]] = seg;
       line.moveTo(ax, ay);
       line.lineTo(bx, by);
       if (p.chevron) chevron(vee, p);
@@ -87,9 +90,11 @@ function chevron(path, piece) {
   const s = cross(FACE_NORMAL[piece.face], t);
   const apex = along(piece.from, t, CHEVRON_AT);
   const back = along(apex, t, -CHEVRON_BACK);
+  const wings = [along(back, s, CHEVRON_SIDE), along(back, s, -CHEVRON_SIDE)];
+  if (![apex, ...wings].every((p) => inFront(...p))) return;
   const [ax, ay] = screen(...apex);
-  const [lx, ly] = screen(...along(back, s, CHEVRON_SIDE));
-  const [rx, ry] = screen(...along(back, s, -CHEVRON_SIDE));
+  const [lx, ly] = screen(...wings[0]);
+  const [rx, ry] = screen(...wings[1]);
   if (Math.hypot(lx - ax, ly - ay) < CHEVRON_MIN) return;
   path.moveTo(lx, ly);
   path.lineTo(ax, ay);
@@ -104,8 +109,9 @@ function shimmer(ctx, lines, core, block, slide) {
   ctx.setLineDash(DASH.map((d) => d * block));
   for (const p of lines) {
     ctx.lineDashOffset = (p.i + (p.chevron ? 0 : 0.5) - slide * SLIDE) * block;
-    const [ax, ay] = screen(...p.from);
-    const [bx, by] = screen(...p.to);
+    const seg = clipSegment(p.from, p.to);
+    if (!seg) continue;
+    const [[ax, ay], [bx, by]] = seg;
     ctx.beginPath();
     ctx.moveTo(ax, ay);
     ctx.lineTo(bx, by);
@@ -115,6 +121,7 @@ function shimmer(ctx, lines, core, block, slide) {
 }
 
 function dot(ctx, piece, core) {
+  if (!inFront(...piece.from)) return;
   const [x, y] = screen(...piece.from);
   const r = dotRadius(core);
   ctx.beginPath();
@@ -142,14 +149,15 @@ function hop(sx, sy, tx, ty, o) {
     end clear of the stop's dot, drawn over everything. */
 export function drawLeaps(ctx, leaps) {
   if (!leaps.length) return;
-  const { block, core } = widths();
-  const head = clamp(block / 3, 9, 15);
-  const clear = dotRadius(core) + LEAP_CLEAR;
-  const o = { share: LEAP_BOW.share, min: LEAP_BOW.min * block, max: LEAP_BOW.max * block };
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   for (const { from, to, near, far } of leaps) {
+    if (!inFront(...from) || !inFront(...to)) continue;
+    const { block, core } = widths(from);
+    const head = clamp(block / 3, 9, 15);
+    const clear = dotRadius(core) + LEAP_CLEAR;
+    const o = { share: LEAP_BOW.share, min: LEAP_BOW.min * block, max: LEAP_BOW.max * block };
     const [sx, sy] = screen(...from);
     const [tx, ty] = screen(...to);
     const len = Math.hypot(tx - sx, ty - sy);
@@ -192,22 +200,24 @@ function jumpHeight() {
 /** Solid arrows from stop to stop, bowed along the take-off normal by the jump's height. */
 export function drawJumps(ctx, jumps) {
   if (!jumps.length) return;
-  const { block, core } = widths();
-  const head = clamp(block / 3, 9, 15);
-  const clear = dotRadius(core) + LEAP_CLEAR;
   const rise = JUMP_LIFT * jumpHeight();
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   for (const { from, to, up, near, far } of jumps) {
+    const third = to.map((v, i) => (v - from[i]) / 3);
+    const lifts = [along(along(from, third, 1), up, rise), along(along(to, third, -1), up, rise)];
+    if (![from, to, ...lifts].every((p) => inFront(...p))) continue;
+    const { block, core } = widths(from);
+    const head = clamp(block / 3, 9, 15);
+    const clear = dotRadius(core) + LEAP_CLEAR;
     const [sx, sy] = screen(...from);
     const [tx, ty] = screen(...to);
     const c0 = clear + (near ? LEAP_THING * block : 0);
     const c1 = clear + (far ? LEAP_THING * block : 0);
     if (Math.hypot(tx - sx, ty - sy) <= c0 + c1) continue;
-    const third = to.map((v, i) => (v - from[i]) / 3);
-    const [ax, ay] = screen(...along(along(from, third, 1), up, rise));
-    const [bx, by] = screen(...along(along(to, third, -1), up, rise));
+    const [ax, ay] = screen(...lifts[0]);
+    const [bx, by] = screen(...lifts[1]);
     const curve = trimmed([sx, sy, ax, ay, bx, by, tx, ty], c0, c1);
     for (const [ink, extra] of [
       [RIM, RIM_EXTRA],
@@ -226,13 +236,15 @@ export function drawJumps(ctx, jumps) {
 /** Dashed rings at the face centres of stations that no longer stand. */
 export function drawRings(ctx, stations) {
   if (!stations.length) return;
-  const { block, core } = widths();
-  const r = clamp(block / 6, 5, 11);
-  const k = Math.max(0.5, state.cam.zoom);
   ctx.save();
-  ctx.setLineDash([3 * k, 3 * k]);
   for (const s of stations) {
-    const [x, y] = screen(...lifted(s));
+    const at = lifted(s);
+    if (!inFront(...at)) continue;
+    const { block, core } = widths(at);
+    const r = clamp(block / 6, 5, 11);
+    const k = Math.max(0.5, state.lens ? block / BLOCK : state.cam.zoom);
+    ctx.setLineDash([3 * k, 3 * k]);
+    const [x, y] = screen(...at);
     ctx.beginPath();
     ctx.arc(x, y, r, 0, 7);
     ctx.strokeStyle = RIM;
