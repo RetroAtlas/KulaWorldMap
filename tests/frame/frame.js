@@ -9,14 +9,15 @@
 //
 //     npm run frame -- [<ref>] [--views a,b] [--dpr 1,3] [--rate 4] [--secs 4]
 //         [--rounds 2] [--size 412x915] [--pointer hover|drag|zoom]
-//         [--show key=value,...] [--detail] [--lines <file pattern>]
+//         [--show key=value,...] [--play] [--detail] [--lines <file pattern>]
 //
 // A view is one of VIEWS by name or a permalink's hash. --pointer moves the
 // mouse over the map for the whole run, pressed or not, or holds it still
 // over the middle and zooms there, in for a spell and then out, through the
 // viewer's own zoom rather than a stream of wheel events, whose handling the
 // browser charges to the frame as well; --show sets display
-// switches; --detail names what each part spends its time in; --lines counts
+// switches; --play stands the ball on the level first, so the frames are play's;
+// --detail names what each part spends its time in; --lines counts
 // the time in each line of the files whose names the pattern matches.
 //
 // The full Chromium draws on the GPU. The headless shell that Playwright
@@ -80,6 +81,9 @@ const show = Object.fromEntries(
 );
 const lines = option("--lines", null);
 const detail = flag("--detail");
+const play = flag("--play");
+// the view's ease into play, with room for a page slowed by the throttle
+const ARRIVE_MS = 1500;
 const ref = args[0] || null;
 
 /** Every animation frame's script, summed over the callbacks it runs. */
@@ -120,6 +124,11 @@ async function open(browser, base, view, dpr) {
       gpu: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "unknown",
     };
   }, show);
+  if (play) {
+    await page.keyboard.press("p");
+    await page.locator("#play").waitFor({ state: "visible" });
+    await page.waitForTimeout(ARRIVE_MS);
+  }
   return { page, about };
 }
 
@@ -297,6 +306,7 @@ try {
   browser = await chromium.launch({ channel: "chromium" });
   console.log(
     `CPU throttled ${rate}x, ${width}x${height}, ${secs}s a run, ${ref ? rounds : 1} round${ref && rounds > 1 ? "s" : ""}` +
+      (play ? ", the ball on the level" : "") +
       (pointer === "zoom" ? ", the view zooming under the mouse" : "") +
       (pointer && pointer !== "zoom"
         ? `, the mouse ${pointer === "drag" ? "dragging" : "hovering"}`
