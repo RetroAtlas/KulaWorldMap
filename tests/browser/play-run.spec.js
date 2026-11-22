@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { frozen, onward, trackErrors } from "./helpers.js";
 import {
-  DONE,
-  IDENTITY,
-  WAY_OUT,
   betweenFrames,
+  DONE,
+  flatView,
+  IDENTITY,
   jumped,
   line,
   listening,
@@ -16,6 +16,7 @@ import {
   status,
   stepTo,
   toggled,
+  WAY_OUT,
   wentOut,
 } from "./playhelpers.js";
 import { ENDED } from "../../public/js/play/phrases.js";
@@ -97,6 +98,7 @@ test("with Play on through the levels on a way out goes on to the level the game
 }) => {
   const errors = trackErrors(page);
   await opened(page);
+  await flatView(page);
   await toggled(page, "playOn", "off by default");
   await startPlay(page);
   await expect(line(page)).toHaveText("Playing · on the top of 17,18,17, facing -y");

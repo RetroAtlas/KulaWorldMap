@@ -46,6 +46,7 @@ export const probe = (page) =>
       playing: P.playing(),
       station: P.station(),
       frame: state.frame && state.frame.map((v) => round(v) + 0),
+      lens: state.lens && { p: round(state.lens.p) + 0, dy: round(state.lens.dy) + 0 },
       cam: Object.fromEntries(Object.entries(state.cam).map(([k, v]) => [k, round(v) + 0])),
       target: state.target.map(round),
       slice: state.slice,
@@ -230,6 +231,13 @@ export async function opened(page, { motion = true, hash = LEVEL } = {}) {
   // the frame the map asked for while Motion ran still lands after it is switched off
   if (!motion) await expect.poll(() => drawn(page, 2, 0)).toBe(0);
 }
+
+/** Turn Perspective off where it is on, so that play keeps the map's flat view behind the ball. */
+export const flatView = (page) =>
+  page.evaluate(() => {
+    const box = document.getElementById("playPerspective");
+    if (box.checked) box.click();
+  });
 
 /** Press p, and wait for play to load and the strip to show. */
 export async function startPlay(page) {

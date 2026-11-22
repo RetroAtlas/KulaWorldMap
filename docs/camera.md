@@ -18,6 +18,10 @@ The projection is done by the coprocessor, with a screen distance of 160 (`0x800
 
 The table ships the view's pitch and the two depths of its translation as the ball's `look`, its `pitch`, `below` and `ahead`, beside the further pitch a fall gives the view, which the paragraphs after this read; the fly-in's own copies of the three are held equal to them.
 
+The viewer's view in play, with Perspective on, is this view: no yaw and this pitch, the eye where this translation puts it, and the field the screen's figures give, which comes out 90 degrees across and 77 from top to bottom on all three discs, the PAL disc's taller screen and unscaled height seeing as far down as this disc's; the game's screen fills the map's width or the height the strip leaves, the map showing more beyond it at the sides or above and below ([viewer.md](viewer.md)).
+
+With Perspective off the viewer's view in play is its own orbit, turned a little to one side behind the ball so that the blocks keep their depth.
+
 The rows the view is built from are the ball's side, normal and heading as the view last took them, with a yaw and a pitch of the record's own added, which a turn and a face change ramp from the old frame to the new over 19, 13 or 16 frames ([motion.md](motion.md)), and at rest both are zero.
 
 While the ball falls, or in a jump while its count at 404 is under 10, its last seven rows, over no block, a word at 504 of the record pitches the view further down: it grows each frame by a rate that rises by one a frame from 3, so by 4, 5 and on to 32, until the word passes 550, then by a rate that falls by one a frame to no less than 10 until the word reaches 650 (`0x80035050` to `0x80035128`), 57 degrees in all; once the ball is neither falling nor in those rows the rate is 3 again (`0x8003512c`), and on a frame the word has not grown, over a block or at rest, it comes back by 18 (`0x80035180`, `0x800351a8`).
@@ -36,7 +40,7 @@ The words load as 4096 and 3840 and are put back to those as a level is left (`0
 
 On the PAL disc both words load as 4096 and are put back to it (`SCES_010.00`, `0x80020b10` to `0x80020b24`), and the pill's stretch takes its sine from 4096 as the scale down (`0x8002100c`), so that disc draws the scene as high as the coprocessor projects it; the Japanese disc keeps this disc's 3840 (`SCPS_100.64`, `0x8002570c`, `0x80021178`).
 
-The table ships the words as they load as `play.screen.scale`, which the map reads with the screen's height for how far down the view sees: the PAL disc's 256 lines unscaled see as far down as this disc's 240 at 3840, 77 degrees, so the start camera the map draws sees as high on every disc.
+The table ships the words as they load as `play.screen.scale`, which the map reads with the screen's height for how far down the view sees: the PAL disc's 256 lines unscaled see as far down as this disc's 240 at 3840, 77 degrees, so the start camera the map draws and play's view through the game's eye see as high on every disc.
 
 The view routine reads the lethargy pill's word at 548 of the record, `0x800ba338` ([motion.md](motion.md)), and while it is positive (`0x80035268`, `0x8003531c`) rolls the view about its line of sight (`0x80035360`, `0x80035364`) by the sine of 64 times the word, taken modulo a turn (`0x80035324`, `0x80035334` to `0x80035340`, `0x8003533c`), rounded toward nothing and shifted down by 5 (`0x80035344`, `0x8003534c`, `0x80035358`): 128 either way at most, 11 degrees, a cycle every 32 passes as the word comes down by 2, over the 180 passes the word is positive, 6 s at the two-blank wait the pill brings.
 
@@ -113,7 +117,9 @@ The one mode whose word at `0x800a33b0` is 1, the Simon rooms' mode, in which th
 
 The table ships the flight as `play`'s `flight`: the hold and the gate it holds at, the 1 it ends with, the parameter's end and steps and the frames flown, the yaw and the bank it undoes, the pitch, the depths and the curve's points as shifts along the ball's frame.
 
-The viewer leaves the fly-in out, its flight undrawn and its hold unkept. The map's camera is an orthographic orbit about its target with a zoom for its distance ([viewer.md](viewer.md)), with no eye to fly along the curve, so the flight could only be faked as a turning and zooming orbit, a different picture from the game's swoop in from far off, upside down and to the ball's left, and one that adds nothing to how a level plays; and a pad dead for 69 frames with no flight to watch would read as lag, so the hold goes with the flight.
+The viewer leaves the fly-in out, its flight undrawn and its hold unkept. The map's flat view is an orthographic orbit about its target with a zoom for its distance ([viewer.md](viewer.md)), with no eye to fly along the curve, so there the flight could only be faked as a turning and zooming orbit, a different picture from the game's swoop in from far off, upside down and to the ball's left, and one that adds nothing to how a level plays; and a pad dead for 69 frames with no flight to watch would read as lag, so the hold goes with the flight.
+
+The view through the game's eye, Perspective on, has an eye that could fly the curve, and drawing the flight there, with its hold, is an open question ([backlog item 40](../backlog/item-040-the-fly-in-through-the-games-eye.md)).
 
 A level opens in the viewer by the start's own words, the pad dead for 19 frames and read from the 20th and the platforms and the captivators moving from the first, as the Simon rooms open in the game ([motion.md](motion.md)), and in the flight's place the view eases from where it stood to the ball's view over 600 ms with Motion on, and cuts to it without, as play enters a level, as a level starts again and as a run goes on to the next level.
 
@@ -136,3 +142,5 @@ At 0, the arcade's mode, it stands the free camera's distance plus 1400 from the
 The ball is not drawn while the outcome stands (`0x80036980`, `0x80036988`), and the level that follows, the same after a death, opens with the fly-in.
 
 The viewer stands the eye by the level's mode word in the three cases, the arcade's swing at 0, the Simon rooms included, the quicker and wider swing at 1 and the still eye at 2, and runs each for the frames one swing of the arcade's eye takes, the still eye for the same count ([motion.md](motion.md)).
+
+Through the game's eye, Perspective on, the viewer stands its eye that far off the level's middle at the view in play's field, the level's radius, half its box's diagonal, standing in for the free camera's distance, whose margin past the furthest cell the table does not ship; in the flat view the zoom stands in for how large the level looks from the eye ([viewer.md](viewer.md)).

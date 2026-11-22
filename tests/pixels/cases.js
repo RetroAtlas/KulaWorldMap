@@ -248,7 +248,7 @@ export const live = [
 // after it, with Motion off, with the pad shown, on a face of a case's choosing, and an ending
 // with the clock run out, which stays on the level with Play on off. Every case pins the
 // switches play reads along with Motion.
-const PLAYING = { motion: true, dust: true, playfrom: false, playon: false };
+const PLAYING = { motion: true, dust: true, perspective: true, playfrom: false, playon: false };
 export const play = [];
 const start = (id, level, [yaw, pitch], extra = {}) =>
   play.push({
@@ -269,6 +269,12 @@ for (const name of ["L1", "B15", "S8"]) start(`${name}/pad`, name, V1, { pad: tr
 start("L1/+x", "L1", V1, { at: { face: 1 } });
 start("LESSON/under", "LESSON", V3, { at: { face: 5 } });
 start("B1/ending", "B1", V1, { ending: true, frames: [0] });
+// and the map's flat view behind the ball, Perspective off
+const FLAT = { perspective: false };
+for (const name of ["L1", "LESSON", "OBJ"]) start(`${name}/flat`, name, V1, { show: FLAT });
+start("L1/flat-still", "L1", V1, { show: { ...FLAT, motion: false }, frames: [0] });
+start("LESSON/under-flat", "LESSON", V3, { at: { face: 5 }, show: FLAT });
+start("B1/ending-flat", "B1", V1, { ending: true, frames: [0], show: FLAT });
 for (const c of play) {
   if (seen.has(c.id)) throw new Error(`duplicate case ${c.id}`);
   seen.add(c.id);

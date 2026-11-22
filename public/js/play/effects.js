@@ -1,11 +1,12 @@
 // The game's bursts: the particles the rules resolved this pass, each a sprite of the sheet on a
 // square turned by its angle and added to the frame, and a world effect's light on the faces
 // about the pickup, cast as a device's is.
-import { BLOCK, screen, state } from "../viewer/state.js";
+import { BLOCK, scaleAt, screen, state, viewW } from "../viewer/state.js";
 import { blockUnits, motionTable, sparksSheet } from "../viewer/data.js";
 import { lightsWith } from "../viewer/draw/lights.js";
 import { drawSoon } from "../viewer/draw/render.js";
-import { effectLights, particlesOf } from "./passes.js";
+import { effectLights, particlesOf, worldReach } from "./passes.js";
+import { gameScreen } from "./eye.js";
 
 // the HUD's points the map has a place for; it has none for the icons
 const PLACED = new Set(["teleport"]);
@@ -46,18 +47,23 @@ export function drawEffects(ctx) {
   const { side } = sparksSheet() ?? {};
   if (!side) return;
   const unit = blockUnits();
-  const across = state.view.w / play.screen.wide;
-  const down = state.view.h / play.screen.high;
+  const lens = gameScreen();
+  const across = lens ? lens.across : state.view.w / play.screen.wide;
+  const down = lens ? lens.down : state.view.h / play.screen.high;
+  const [left, top] = lens ? [lens.left, lens.top] : [0, 0];
   const perBlock = state.cam.zoom * BLOCK;
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
   for (const p of particles) {
     let x, y, reach;
     if (p.icon === null) {
-      [x, y] = screen(...p.at.map((v) => v / unit + 0.5));
-      reach = (p.size / effects.size.world / unit) * perBlock;
+      const at = p.at.map((v) => v / unit + 0.5);
+      const away = state.lens?.p > 0 ? viewW(...at) / state.lens.p : Infinity;
+      reach = worldReach(p.size, effects, unit, state.lens ? scaleAt(...at) : perBlock, away);
+      if (reach === null) continue;
+      [x, y] = screen(...at);
     } else {
-      [x, y] = [p.at[0] * across, p.at[1] * down];
+      [x, y] = [left + p.at[0] * across, top + p.at[1] * down];
       reach = (p.size / effects.size.hud) * Math.min(across, down);
     }
     const alpha = p.brightness / effects.sprites.full;

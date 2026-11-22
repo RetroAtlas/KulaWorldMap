@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mapData } from "./fixtures.js";
-import { state, camera, levelCentre } from "../../public/js/viewer/state.js";
+import { state, BLOCK, camera, eye, levelCentre, screen } from "../../public/js/viewer/state.js";
+import { blockUnits, viewInPlay } from "../../public/js/viewer/data.js";
+import { startCamera } from "../../public/js/viewer/draw/overlays.js";
 import { FORM } from "../../public/js/play/game.js";
 import { probeOf } from "../../public/js/play/world.js";
 import { stateOf } from "../../public/js/play/traveller.js";
@@ -11,9 +13,11 @@ import {
   easing,
   eyeOf,
   finishEase,
+  focalOf,
   follow,
   frameBall,
   frameEnding,
+  gameScreen,
   matOf,
   quatOf,
   radiusOf,
@@ -38,13 +42,16 @@ const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
 const unit = (q) => Math.abs(Math.hypot(...q) - 1) < 1e-9;
 const angle = (a, b) => Math.acos(Math.min(1, Math.abs(dot(a, b))));
 
-/** The view as a page opens it, 800 by 600 with the orbit at its default, Motion as given. */
-function fresh(motionOn = true) {
+/** The view as a page opens it, 800 by 600 with the orbit at its default, Motion and Perspective as
+    given. */
+function fresh(motionOn = true, perspective = false) {
   state.cam = { yaw: 45, pitch: 35, zoom: 1, panX: 0, panY: 0 };
   state.target = [17, 17, 17];
   state.frame = null;
+  state.lens = null;
   state.view = { w: 800, h: 600, dpr: 1 };
   state.show.motion = motionOn;
+  state.show.perspective = perspective;
 }
 
 /** Play as it is held on `l`, the ball on the start and the view not yet framed. */
@@ -451,4 +458,193 @@ test("the view comes round behind the ball by an ease from the view given, the f
   arrive(live, from, () => s.centre, 2000);
   assert.equal(easeOn(), false);
   assert.equal(state.frame, live.run.ball.frame);
+});
+
+test("with Perspective on the view behind the ball is the game's the first time it is framed, no yaw and the look's pitch, its eye the look's depths off the ball's centre and the game's screen fitted to the width and the free height, and keeps its turn as turned after", () => {
+  fresh(true, true);
+  const live = playOn();
+  const s = drawnBall(live);
+  const view = viewInPlay();
+  frameBall(live.level, live, s, 500);
+  assert.equal(live.framed, true);
+  assert.deepEqual(state.target, s.centre);
+  assert.deepEqual([state.cam.yaw, state.cam.pitch], [0, view.pitch * 360]);
+  assert.deepEqual([state.cam.panX, state.cam.panY], [0, -view.below]);
+  close(1 / state.lens.p, view.ahead, "the eye's distance: ");
+  close((state.cam.zoom * BLOCK) / state.lens.p, focalOf(view, 500), "the focal length: ");
+  assert.equal(state.lens.dy, -50);
+  state.cam.yaw = 30;
+  frameBall(live.level, live, s, 600);
+  assert.equal(state.cam.yaw, 30);
+  assert.equal(state.lens.dy, 0);
+});
+
+test("with Perspective on the eye behind the ball at the start stands where the start camera says the game's camera rests, and the ball's centre lands below the middle of the game's screen by the look's depths", () => {
+  fresh(true, true);
+  const l = levelNamed("LEVEL 1");
+  const live = playOn(l);
+  const s = drawnBall(live);
+  state.frame = live.run.ball.frame;
+  frameBall(l, live, s, 600);
+  near(eye(), startCamera(l).eye, "the eye: ");
+  const view = viewInPlay();
+  const [x, y] = screen(...s.centre);
+  close(x, 400, "across: ");
+  close(y - 300, (focalOf(view, 600) * view.below) / view.ahead, "below the middle: ");
+});
+
+test("with Perspective on the game's screen lies about the view's middle, a pixel of it spanning its share of the focal length, and there is none without a lens", () => {
+  fresh(true, true);
+  const live = playOn();
+  frameBall(live.level, live, drawnBall(live), 500);
+  const { wide, high } = play.screen;
+  const g = gameScreen();
+  close(g.left + (wide / 2) * g.across, 400, "the middle across: ");
+  close(g.top + (high / 2) * g.down, 300 + state.lens.dy, "the middle down: ");
+  const view = viewInPlay();
+  close(g.across * wide, 2 * view.halfWide * focalOf(view, 500), "across: ");
+  close(g.down * high, 2 * view.halfHigh * focalOf(view, 500), "down: ");
+  state.lens = null;
+  assert.equal(gameScreen(), null);
+});
+
+test("with Perspective on the ending's eye stands the level's radius and the table's offset off its middle at the game's focal length, swinging its reach, and a hidden level's eye holds", () => {
+  for (const form of [FORM.arcade, FORM.hidden]) {
+    fresh(true, true);
+    const live = ended(playOn(levelNamed("LEVEL 1")), form);
+    frameEnding(live, 600);
+    const e = live.ended;
+    const focal = focalOf(viewInPlay(), 600);
+    assert.deepEqual(state.target, levelCentre(live.level));
+    assert.deepEqual([state.cam.panX, state.cam.panY, state.lens.dy], [0, 0, 0]);
+    close(
+      blockUnits() / state.lens.p,
+      e.radius * blockUnits() + e.view.off,
+      "the eye at the start: ",
+    );
+    const aways = [];
+    for (let i = 0; i < 40; i++) {
+      turning(live);
+      close((state.cam.zoom * BLOCK) / state.lens.p, focal, "the focal length: ");
+      aways.push(1 / state.lens.p);
+    }
+    assert.equal(new Set(aways).size > 1, form === FORM.arcade, `form ${form}`);
+  }
+});
+
+test("the ease carries the lens from none to the one it goes to and back by the same share as the rest, lands on that lens or on none, and an ease between flat views carries none", () => {
+  fresh();
+  const flat = { rot: viewOf(null, 45, 35), zoom: 1, panX: 0, panY: 0, target: [17, 17, 17] };
+  const to = {
+    rot: () => viewOf(null, 45, 35),
+    zoom: 4,
+    panX: 0,
+    panY: 0,
+    target: () => [17, 17, 17],
+    lens: { p: 0.5, dy: -20 },
+  };
+  const shares = () => [
+    Math.log(state.cam.zoom) / Math.log(4),
+    state.lens.p / 0.5,
+    state.lens.dy / -20,
+  ];
+  startEase({ ...flat, lens: null }, to, 600, 1000, () => {});
+  easing(1150);
+  const [zoom, ...lens] = shares();
+  for (const v of lens) close(v, zoom, "a quarter of the way through: ");
+  assert.ok(zoom < 0.25, `${zoom}`);
+  assert.equal(easing(1300), false);
+  assert.deepEqual(state.lens, { p: 0.25, dy: -10 });
+  assert.equal(easing(1600), true);
+  assert.deepEqual(state.lens, to.lens);
+  assert.notEqual(state.lens, to.lens);
+  startEase({ ...flat, lens: to.lens }, { ...to, lens: null }, 600, 2000, () => {});
+  easing(2300);
+  assert.deepEqual(state.lens, { p: 0.25, dy: -10 });
+  easing(2599);
+  assert.ok(state.lens.p > 0);
+  assert.equal(easing(2600), true);
+  assert.equal(state.lens, null);
+  startEase(flat, { ...to, lens: undefined }, 600, 3000, () => {});
+  easing(3300);
+  assert.equal(state.lens, null);
+  finishEase();
+});
+
+test("with Perspective on the game's screen stands inside the canvas's width and the free height, centred on them and meeting one, whatever their sizes, and holds while the lens eases", () => {
+  const { wide, high } = play.screen;
+  for (const [w, h, free] of [
+    [800, 600, 520],
+    [360, 740, 600],
+    [1280, 720, 720],
+    [1000, 300, 260],
+  ]) {
+    fresh(true, true);
+    state.view = { w, h, dpr: 1 };
+    const live = playOn();
+    frameBall(live.level, live, drawnBall(live), free);
+    const g = gameScreen();
+    const [across, down] = [wide * g.across, high * g.down];
+    const size = `${w} by ${h}, ${free} free: `;
+    assert.ok(g.left > -1e-9 && g.left + across < w + 1e-9, size);
+    assert.ok(g.top > -1e-9 && g.top + down < free + 1e-9, size);
+    close(g.left + across / 2, w / 2, size);
+    close(g.top + down / 2, free / 2, size);
+    assert.ok(Math.abs(across - w) < 1e-9 || Math.abs(down - free) < 1e-9, size);
+    state.cam.zoom *= 3e-4;
+    state.lens = { ...state.lens, p: state.lens.p * 1e-3 };
+    assert.deepEqual(gameScreen(), g);
+  }
+});
+
+test("with Perspective on the ending's eye draws nearer and further, frame by frame, as the flat view's zoom says the level looks, for every eye a level's mode word stands", () => {
+  for (const form of [FORM.arcade, FORM.bonus, FORM.hidden]) {
+    const run = (perspective) => {
+      fresh(true, perspective);
+      const live = ended(playOn(levelNamed("LEVEL 1")), form);
+      frameEnding(live, 600);
+      const seen = [];
+      for (let i = 0; i < 120; i++) {
+        seen.push(perspective ? 1 / state.lens.p : 1 / state.cam.zoom);
+        turning(live);
+      }
+      return seen;
+    };
+    const [flat, eyes] = [run(false), run(true)];
+    flat.forEach((v, i) => close(eyes[i] / eyes[0], v / flat[0], `form ${form}, frame ${i}: `));
+  }
+});
+
+test("with Perspective off the ending's view draws through no lens, whatever lens stood before", () => {
+  fresh(true, true);
+  const live = ended(playOn(levelNamed("LEVEL 1")));
+  frameEnding(live, 600);
+  assert.notEqual(state.lens, null);
+  state.show.perspective = false;
+  turning(live);
+  assert.equal(state.lens, null);
+});
+
+test("while a level is edited with the ball on it, Perspective on, the view behind the ball and the ending's draw through no lens, as the editor's tools draw", () => {
+  fresh(true, true);
+  const live = { ...playOn(levelNamed("LEVEL 1")), editing: true };
+  frameBall(live.level, live, drawnBall(live), 600);
+  assert.equal(state.lens, null);
+  assert.deepEqual([state.cam.yaw, state.cam.pitch], [20, 30]);
+  ended(live);
+  frameEnding(live, 600);
+  assert.equal(state.lens, null);
+});
+
+test("with Perspective off the view behind the ball draws through no lens, whatever lens stood before", () => {
+  fresh(true, true);
+  const live = playOn();
+  const s = drawnBall(live);
+  frameBall(live.level, live, s, 600);
+  assert.notEqual(state.lens, null);
+  state.show.perspective = false;
+  live.framed = false;
+  frameBall(live.level, live, s, 600);
+  assert.equal(state.lens, null);
+  assert.deepEqual([state.cam.yaw, state.cam.pitch], [20, 30]);
 });

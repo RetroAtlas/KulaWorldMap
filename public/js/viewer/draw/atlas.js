@@ -247,20 +247,65 @@ function glowPasses(sk) {
 // how far an opaque face's piece moves each corner out from its middle, in pixels, so no seam shows
 const OVERLAP = 0.5;
 
-/** `paint` under a lens: each of the face's `pieces` lands its share of the texture by its own map. */
+// A texture of an atlas on a canvas of its own, as a pattern its pieces are filled from.
+const patterns = new WeakMap();
+function patternOf(g, sk, shade) {
+  let kept = patterns.get(g);
+  if (!kept) patterns.set(g, (kept = new Map()));
+  const key = `${sk.atlas.key}/${sk.tex}/${shade}`;
+  let pattern = kept.get(key);
+  if (!pattern) {
+    if (kept.size >= 4 * KEPT) kept.clear();
+    const n = ATLAS.size;
+    const cell = Object.assign(document.createElement("canvas"), { width: n, height: n });
+    cell.getContext("2d").drawImage(sk.atlas.img, sk.tex * n, shade * n, n, n, 0, 0, n, n);
+    pattern = g.createPattern(cell, "repeat");
+    kept.set(key, pattern);
+  }
+  return pattern;
+}
+
+/** `paint` under a lens: each of the face's `pieces` lands its share of the texture by its own
+    map. */
 export function paintPieces(g, path, pieces, sk, shade, alpha) {
   const n = ATLAS.size;
+  const m = g.getTransform();
+  const base = [m.a, m.b, m.c, m.d, m.e, m.f];
   // a layer that is added or shows through would be laid twice where its pieces overlap
-  const lay = (draw, over = 0) => {
+  const lay = (draw) => {
     for (const { ring, map } of pieces) {
       g.save();
       g.beginPath();
-      widened(g, ring, over);
+      widened(g, ring, 0);
       g.clip();
       g.transform(map[0] / n, map[1] / n, map[2] / n, map[3] / n, map[4], map[5]);
       draw();
       g.restore();
     }
+  };
+  // a pattern is read through the transform at the fill, after the path is laid in the canvas's own
+  const fill = (pattern) => {
+    const [A, B, C, D, E, F] = base;
+    const k = 1 / (n - 1);
+    const over = alpha >= 1 && !sk.add ? OVERLAP : 0;
+    g.fillStyle = pattern;
+    for (const { ring, map } of pieces) {
+      g.setTransform(A, B, C, D, E, F);
+      g.beginPath();
+      widened(g, ring, over);
+      const [a, b, c, d] = [map[0] * k, map[1] * k, map[2] * k, map[3] * k];
+      const [e, f] = [map[4] - (a + c) / 2, map[5] - (b + d) / 2];
+      g.setTransform(
+        A * a + C * b,
+        B * a + D * b,
+        A * c + C * d,
+        B * c + D * d,
+        A * e + C * f + E,
+        B * e + D * f + F,
+      );
+      g.fill();
+    }
+    g.setTransform(A, B, C, D, E, F);
   };
   if (sk.add) g.globalCompositeOperation = "lighter";
   if (!sk.shaded || sk.fill) {
@@ -273,12 +318,7 @@ export function paintPieces(g, path, pieces, sk, shade, alpha) {
         sk.shaded.map((v) => NEUTRAL - v),
       );
       lay(() => g.drawImage(face, 0, 0));
-    } else
-      lay(
-        () =>
-          g.drawImage(sk.atlas.img, sk.tex * n + 0.5, shade * n + 0.5, n - 1, n - 1, 0, 0, n, n),
-        alpha >= 1 && !sk.add ? OVERLAP : 0,
-      );
+    } else fill(patternOf(g, sk, shade));
   }
   if (sk.shaded) {
     g.globalAlpha = alpha;
@@ -299,15 +339,14 @@ export function paintPieces(g, path, pieces, sk, shade, alpha) {
 }
 
 /** The path of the triangle `ring`, each corner moved `over` pixels out from its middle. */
-function widened(g, [x0, y0, x1, y1, x2, y2], over) {
-  const cx = (x0 + x1 + x2) / 3;
-  const cy = (y0 + y1 + y2) / 3;
-  const out = (x, y) => {
-    const l = Math.hypot(x - cx, y - cy) || 1;
-    return [x + ((x - cx) / l) * over, y + ((y - cy) / l) * over];
-  };
-  g.moveTo(...out(x0, y0));
-  g.lineTo(...out(x1, y1));
-  g.lineTo(...out(x2, y2));
+function widened(g, ring, over) {
+  const cx = (ring[0] + ring[2] + ring[4]) / 3;
+  const cy = (ring[1] + ring[3] + ring[5]) / 3;
+  for (let i = 0; i < 6; i += 2) {
+    const [x, y] = [ring[i], ring[i + 1]];
+    const k = over / (Math.hypot(x - cx, y - cy) || 1);
+    if (i) g.lineTo(x + (x - cx) * k, y + (y - cy) * k);
+    else g.moveTo(x + (x - cx) * k, y + (y - cy) * k);
+  }
   g.closePath();
 }

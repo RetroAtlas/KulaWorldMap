@@ -5,7 +5,7 @@ import { current } from "../viewer/chrome/course.js";
 import { ageDust, drawDust, dustAlive, resetDust, travelDust } from "./dust.js";
 import { drawEffects, effectsWith, wireEffects } from "./effects.js";
 import { flashing, screened } from "./screen.js";
-import { state } from "../viewer/state.js";
+import { state, ZOOM_MAX } from "../viewer/state.js";
 import { BASE, current as disc, rulesOf } from "../viewer/release.js";
 import { SIDE, cellKey, TYPE } from "../format/lattice.js";
 import {
@@ -391,6 +391,7 @@ function enter(at = null) {
     kept: null,
     redraw: false,
     changing: false,
+    editing: false,
   };
   const ball = run.ball;
   live.still = stateOf(ball, live.probe);
@@ -420,6 +421,7 @@ function enter(at = null) {
 
 function leave({ restore = true } = {}) {
   if (!live) return;
+  const from = viewNow();
   finishEase();
   const parked = state.parked;
   // the view and the presses go back only where the level shown is the one they were parked on
@@ -437,8 +439,11 @@ function leave({ restore = true } = {}) {
   emit("play-changed", false);
   const done = () => {
     state.frame = null;
+    state.lens = null;
     state.anchored = false;
     state.parked = null;
+    // a lens's zoom at the target can stand past the most the orbit takes
+    state.cam.zoom = Math.min(ZOOM_MAX, state.cam.zoom);
     if (restore && home()) {
       Object.assign(state.cam, parked.cam);
       state.target = [...parked.target];
@@ -463,8 +468,9 @@ function leave({ restore = true } = {}) {
     panX: parked.cam.panX,
     panY: parked.cam.panY,
     target: () => parked.target,
+    lens: null,
   };
-  startEase(viewNow(), to, LEAVE_MS, performance.now(), done);
+  startEase(from, to, LEAVE_MS, performance.now(), done);
   invalidatePick();
   drawSoon();
   sayLeaving(LEFT_PLAY_RESTORED);
@@ -473,6 +479,18 @@ function leave({ restore = true } = {}) {
 export function togglePlay() {
   if (live) leave();
   else enter();
+}
+
+/** Take the game's eye or the flat view as Perspective or editing turns, easing round behind the
+    ball from the view on screen. */
+function relook() {
+  const from = viewNow();
+  finishEase();
+  live.framed = false;
+  fit();
+  if (!live.ended) arrive(live, from, () => shown(live).centre, performance.now());
+  invalidatePick();
+  drawSoon();
 }
 
 /** Stand the live ball at rest on `at`, the keys having it, the view cut to it and the way it has
@@ -595,6 +613,12 @@ export function bootPlay() {
   });
   on("show-changed", (key) => {
     if (key === "dust" && live && !state.show.dust) resetDust(worldTint(live.level.theme));
+    if (key === "perspective" && live) relook();
+  });
+  on("editing-changed", (editing) => {
+    if (!live || live.editing === editing) return;
+    live.editing = editing;
+    if (state.show.perspective) relook();
   });
   sync(live);
 }

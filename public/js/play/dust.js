@@ -1,6 +1,6 @@
 // Golden dust behind the ball: born along its footprint, lifting off the face and settling,
 // twinkling and fading.
-import { state, screen } from "../viewer/state.js";
+import { state, BLOCK, inFront, scaleAt, screen } from "../viewer/state.js";
 import { hashes } from "../viewer/hash.js";
 import { cellKey } from "../format/lattice.js";
 
@@ -164,12 +164,14 @@ export function drawDust(ctx, key) {
     if (alpha < LEAST_ALPHA) continue;
     const t = gone * (p.colours.length - 1);
     const k = Math.min(p.colours.length - 2, Math.floor(t));
-    const [x, y] = screen(...p.at.map((c, i) => c + p.n[i] * p.lift));
+    const at = p.at.map((c, i) => c + p.n[i] * p.lift);
+    if (!inFront(...at)) continue;
+    const [x, y] = screen(...at);
     shown.push({
       sparkle: p.sparkle,
       x,
       y,
-      size: p.size * zoom,
+      size: p.size * (state.lens ? Math.max(0.5, scaleAt(...at) / BLOCK) : zoom),
       colour: mix(p.colours[k], p.colours[k + 1], t - k).join(" "),
       alpha,
     });

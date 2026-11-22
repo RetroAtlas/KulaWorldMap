@@ -1,11 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { drafted, faced, frozen, onward, stepUntil, trackErrors, unmarking } from "./helpers.js";
 import {
-  IDENTITY,
   arcadeDraft,
   clockLine,
   clockOf,
+  flatView,
   flipped,
+  IDENTITY,
   jumped,
   line,
   presses,
@@ -39,6 +40,7 @@ test("time runs out into the strip's verdict with the pad dead and the view let 
 }) => {
   const errors = trackErrors(page);
   await arcadeDraft(page, { time: 2, motion: false });
+  await flatView(page);
   const { play } = await table(page);
   await startPlay(page);
   await expect(line(page)).toHaveText("Playing · on the top of 17,17,17, facing -y");
@@ -178,6 +180,7 @@ test("when the time runs out with Motion on, the view lets go of the ball and tu
   const errors = trackErrors(page);
   // a key makes the level an arcade one, whose ending's view swings the slower way
   await arcadeDraft(page, { time: 2 });
+  await flatView(page);
   const { hz, play } = await table(page);
   await startPlay(page);
   await frozen(page);

@@ -1323,9 +1323,13 @@ Each pass, as the screen's words step, every effect draws the row of its frame c
 
 The frame draws a world particle where the map's camera puts its place: the sheet's sprite on a square turned by its angle, its corners the size from the middle in 16ths of a unit, in blocks at the map's zoom, or, where the size is negative, standing off the point from the sprite's third corner, turned a quarter on from the angle, added to the frame at the brightness over the texture's own brightness, twice where that is above one, and nothing at a brightness of nothing.
 
-The camera is orthographic, so the game's scaling of the size by the screen's distance over the depth, and its skipping of a particle nearer than the table's depth, have no counterpart.
+In the flat view the camera is orthographic, so the game's scaling of the size by the screen's distance over the depth, and its skipping of a particle nearer than the table's depth, have no counterpart there.
+
+Through the game's eye, Perspective on ([camera.md](camera.md)), the frame scales a world particle's size by the screen's distance over its depth, as the game does, and skips one whose depth before the eye is under the table's `near`.
 
 A HUD particle is drawn at its point scaled from the game's screen to the canvas, its size in 64ths of a pixel scaled the same way, and only the teleporter's particles, below the screen's middle, are drawn: the key's, the fruit's and the hourglass's HUD effects stand at the game's HUD's icons, and the map's HUD plays no burst, so they are kept in the list, taking a slot of the sixteen, and not drawn.
+
+Through the game's eye a HUD particle stands at its point of the game's screen as the view lays that screen on the canvas, so the teleporter's burst stands on the ball, as in the game.
 
 The particles draw over the scene, before the pill's screen and the flash, and with Motion off step with the game frames as everything does.
 

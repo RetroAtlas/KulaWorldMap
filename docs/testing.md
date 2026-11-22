@@ -44,6 +44,8 @@ The matrix runs with the editor absent and again with it loaded by a level kept 
 
 The matrix also stands levels on the other discs, such a case naming its disc in its id, `A/B1/jp/v1`, which the harness sets through the release model before it selects the level and puts back once the case is captured, so a ref from before that model runs those cases on the US disc.
 
+The play cases stand the ball with Perspective on, through the game's eye, and a few with it off, in the flat view, their ids saying so, `play/L1/flat`.
+
 `npm run styles` opens the page at the working tree and at a ref, `HEAD` unless one is given, in each interface state of `tests/styles/states.js`, and compares the computed style of every element and of every `::before` and `::after` it draws, naming every state in which one differs, with the elements and the properties; it proves a change to the stylesheet meant to show as before, a rule moved or a file cut, and is not run for one meant to show differently.
 
 A state is a size and kind of screen, what is kept in storage or answered for a file before the page loads, what the page is asked to open through its own controls, or through its modules or an event the browser would send where no control serves, and a selector that stands once it is open and is absent from the plain map, so a state that fails to open fails the run; each is opened on a page of its own at both trees, and a new surface earns a state there.
@@ -123,6 +125,8 @@ A game formula is never re-derived in a test; the test reads the table's word an
 A spec file is one subject, named for it: a new browser test goes in the spec of its subject, and a new spec is made only for a subject no spec holds. The helpers two specs need live in a helper module beside them, `tests/browser/helpers.js` for what the map's specs share and `playhelpers.js`, `drafthelpers.js`, `patchhelpers.js` and `communityhelpers.js` for their areas; a helper one spec needs stays at that spec's head. Read a helper module's exports before writing a helper of your own.
 
 A browser test of play holds the page's clock before its first step of the game, through `frozen`, `onward` and `stepUntil` in `helpers.js`, opens its level through `drafted` or the play helpers' drafts, and reads the frames it means; it waits on the wall clock only where the wall clock is its subject. The live region, the toasts, the drawer and the hash's deferred write run on timers and animation frames the held clock does not drive, and a held-clock test awaits or flushes them, or installs Playwright's own clock before the page loads where a timer is what it waits for.
+
+A browser test of play whose subject is not the view, and which reads the flat view's figures or a point the ball covers through the game's eye, turns Perspective off through `flatView` in `playhelpers.js` before play starts, since play opens through the game's eye.
 
 With the page's clock running, a key tapped to move the ball while a level's opening holds the pad dead is pressed through `betweenFrames` in `playhelpers.js`, which holds the clock over the press: Playwright sends a key's down and its up as two events, and a frame of the opening that runs between them takes the key as held, so the tap is not kept for the frame that reads the pad.
 

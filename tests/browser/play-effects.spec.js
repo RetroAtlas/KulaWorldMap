@@ -1,15 +1,16 @@
 import { test, expect } from "@playwright/test";
 import { frozen, onward, textured, trackErrors } from "./helpers.js";
 import {
-  BONUS_LEVEL,
-  WAY_OUT,
   betweenFrames,
+  BONUS_LEVEL,
+  flatView,
   line,
   opened,
   probe,
   startPlay,
   teleportDraft,
   toggled,
+  WAY_OUT,
 } from "./playhelpers.js";
 import { TYPE } from "../../public/js/format/lattice.js";
 
@@ -329,6 +330,7 @@ test("a teleport's shell is laid as the game lays it: the sprite's third corner 
 }) => {
   const errors = trackErrors(page);
   await teleportDraft(page);
+  await flatView(page);
   await startPlay(page);
   await expect(line(page)).toHaveText("Playing · on the top of 17,17,17, facing -y");
   await frozen(page);

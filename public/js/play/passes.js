@@ -105,6 +105,11 @@ export function particlesOf(live) {
   });
 }
 
+/** A world particle's reach at `scale` pixels a block, or null nearer the eye than the table's
+    near, as the game skips it. */
+export const worldReach = (size, effects, unit, scale, away = Infinity) =>
+  away * unit < effects.near ? null : (size / effects.size.world / unit) * scale;
+
 /** The lights the world's effects cast this pass, each from the pickup's cell and face in the
     colour its particles summed to. */
 export const effectLights = (live) => live.words.effects.filter((e) => e.light).map((e) => e.light);

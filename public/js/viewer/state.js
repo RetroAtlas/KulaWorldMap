@@ -29,6 +29,7 @@ export const SHOW_DEFAULTS = Object.freeze({
   note: true,
   course: false,
   dust: true,
+  perspective: true,
   playfrom: false,
   playon: false,
 });
@@ -278,9 +279,10 @@ export function clipSegment(a, b) {
 
 const cut = (a, b, wa, wb, near) => a.map((v, k) => v + (b[k] - v) * ((wa - near) / (wa - wb)));
 
-// the pixels a piece's texture may stray from true perspective, and the most pieces a side is cut in
-const STRAY = 1.5;
-const PIECES = 6;
+// the pixels a piece's texture may stray from true perspective, and the most pieces a side is cut
+// in
+const STRAY = 2.5;
+const PIECES = 5;
 
 /** A face's triangles under a lens, from its texture's corners: screen points and the map of the unit square. */
 export function facePieces(c0, c1, c2) {

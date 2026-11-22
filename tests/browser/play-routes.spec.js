@@ -12,6 +12,7 @@ import {
 import {
   arcadeDraft,
   clockOf,
+  flatView,
   jumped,
   line,
   listening,
@@ -72,6 +73,7 @@ test("Keep hands the way the ball has come to the planner and goes on handing it
   const errors = trackErrors(page);
   const golden = async (c) => (await topPixels(page, c)).filter(gold).length;
   await opened(page, { motion: false });
+  await flatView(page);
   const { hz } = await table(page);
   await startPlay(page);
   await frozen(page);

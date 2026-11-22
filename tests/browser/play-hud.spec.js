@@ -1,6 +1,14 @@
 import { test, expect } from "@playwright/test";
 import { trackErrors } from "./helpers.js";
-import { BONUS_LEVEL, anchor, clockLine, opened, startPlay, stopOn } from "./playhelpers.js";
+import {
+  anchor,
+  BONUS_LEVEL,
+  clockLine,
+  flatView,
+  opened,
+  startPlay,
+  stopOn,
+} from "./playhelpers.js";
 
 test("the play strip ends short of the corner's widgets once Follow shows, its buttons wrapping rather than its line's words, so the corner's ball button can still be pressed", async ({
   page,
@@ -52,6 +60,7 @@ test("the HUD takes the level line's place while the ball is on the level, namin
 }) => {
   const errors = trackErrors(page);
   await opened(page, { motion: false });
+  await flatView(page);
   const hud = page.locator("#hud");
   const chip = page.locator("#chip");
   await expect(chip).toBeVisible();

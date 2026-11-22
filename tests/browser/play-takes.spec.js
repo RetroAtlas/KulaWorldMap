@@ -2,10 +2,10 @@ import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { drafted, frame, frozen, stepUntil, textured, trackErrors } from "./helpers.js";
 import {
-  DONE,
-  TAKEN,
   about,
   betweenFrames,
+  DONE,
+  flatView,
   jumped,
   line,
   opened,
@@ -15,6 +15,7 @@ import {
   startPlay,
   status,
   table,
+  TAKEN,
   toggled,
   top,
 } from "./playhelpers.js";
@@ -111,6 +112,7 @@ test("the ball takes the coin it rolls onto, which is gone from the frame, rolli
 }) => {
   const errors = trackErrors(page);
   await opened(page, { motion: false });
+  await flatView(page);
   await toggled(page, "playOn", "off by default");
   const { hz } = await table(page);
   await startPlay(page);

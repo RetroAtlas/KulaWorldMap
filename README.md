@@ -12,6 +12,8 @@ A level is titled by the number the game's pause screen gives it, which the engi
 
 A route can be planned over a level's blocks, stop by stop, drawn the way the ball would roll between them by the game's own rules for a step, and the ball itself can be rolled over the level by the keys, or along the planned route, as the game rolls it, the level turning with it round an edge or up a wall.
 
+Play is seen as the game shows it, through the game's own camera behind the ball.
+
 The data is read from all three discs the game shipped on, Roll Away in North America (SLUS-00724), Kula World in PAL territories (SCES-01000) and Kula Quest in Japan (SCPS-10064), which share 213 of their 230 levels byte for byte, the PAL disc differing in five slots and the Japanese in thirteen.
 
 The map shows whichever disc a visitor chooses, every level as that disc ships it, and where a level differs between the discs its note says what changed.

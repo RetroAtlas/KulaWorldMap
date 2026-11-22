@@ -1,10 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { frozen, onward, stepUntil, trackErrors } from "./helpers.js";
 import {
-  IDENTITY,
   ballOver,
   betweenFrames,
+  flatView,
   flipped,
+  IDENTITY,
   line,
   opened,
   pixelAt,
@@ -42,6 +43,7 @@ test("p stands the ball on the start and takes its view, the arrows roll it, and
   const requested = [];
   page.on("request", (r) => requested.push(new URL(r.url()).pathname));
   await opened(page, { motion: false });
+  await flatView(page);
   expect(requested.filter((p) => PLAY_FILES.test(p))).toEqual([]);
   const start = [17, 18, 17];
   const withBall = await pixelAt(page, ballOver(start));

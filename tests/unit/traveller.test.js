@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { state } from "../../public/js/viewer/state.js";
+import { state, eye } from "../../public/js/viewer/state.js";
 import { index } from "../../public/js/viewer/data.js";
 import { faceAxes } from "../../public/js/viewer/motion.js";
 import { probeOf } from "../../public/js/viewer/walk.js";
@@ -8,8 +8,10 @@ import { FACE_NORMAL } from "../../public/js/format/lattice.js";
 import { LEFT, PAD, REST, ROLLING } from "../../public/js/play/ball.js";
 import { frame } from "../../public/js/play/rules.js";
 import { glowOf, glowStep } from "../../public/js/play/passes.js";
+import { gameScreen } from "../../public/js/play/eye.js";
 import {
   bodyOf,
+  covered,
   firstStandable,
   flashed,
   glowed,
@@ -278,5 +280,50 @@ test("the frame is handed the shake's shift in canvas pixels, the words' offset 
   } finally {
     state.view = view;
     state.show = show;
+  }
+});
+
+test("through a lens the frame is handed the shake's shift in pixels of the game's screen as the lens lays it, rounded", () => {
+  const l = level(row(10, 18), [start()]);
+  const run = begin(l);
+  const live = { level: l, run, ended: null };
+  const { view, show, lens, cam } = state;
+  try {
+    state.show = { ...show, motion: true };
+    state.view = { w: 800, h: 600, dpr: 1 };
+    state.cam = { ...cam, zoom: 4 };
+    state.lens = { p: 0.5, dy: -40 };
+    run.words.shift = [2, -1];
+    const g = gameScreen();
+    assert.deepEqual(sourceOf(live, l).shift, [Math.round(2 * g.across), Math.round(-g.down)]);
+  } finally {
+    Object.assign(state, { view, show, lens, cam });
+  }
+});
+
+test("through a lens the ball shows through a block between it and the eye, but not through the block the eye stands in, nor where the way to the eye is open, however far off the eye stands", () => {
+  const { target, lens, cam, frame } = state;
+  try {
+    state.frame = null;
+    state.cam = { ...cam, yaw: 0, pitch: 22, panX: 0, panY: -0.5 };
+    state.target = [17.5, 17.5, 16.7];
+    state.lens = { p: 0.64, dy: 0 };
+    const centre = state.target;
+    const e = eye();
+    const at = (k) => centre.map((v, i) => Math.floor(v + (e[i] - v) * k));
+    const probe = (cells) => ({ filled: (c) => cells.some((d) => d.every((v, i) => v === c[i])) });
+    assert.equal(covered(probe([]), centre), false);
+    assert.equal(covered(probe([at(0.6)]), centre), true);
+    assert.equal(covered(probe([e.map(Math.floor)]), centre), false);
+    // an eye as far off as an ease from the flat view starts it, the way past the lattice unwalked
+    state.lens = { p: 1e-9, dy: 0 };
+    const far = eye();
+    const near = centre.map((v, i) =>
+      Math.floor(v + ((far[i] - v) / Math.hypot(...far.map((w, k) => w - centre[k]))) * 2),
+    );
+    assert.equal(covered(probe([]), centre), false);
+    assert.equal(covered(probe([near]), centre), true);
+  } finally {
+    Object.assign(state, { target, lens, cam, frame });
   }
 });

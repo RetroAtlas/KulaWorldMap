@@ -19,6 +19,7 @@ import {
   shaken,
   startEffect,
   startShake,
+  worldReach,
 } from "../../public/js/play/passes.js";
 import { settle, startGame } from "../../public/js/play/game.js";
 import {
@@ -683,4 +684,17 @@ test("a teleporter starts its HUD kind at the screen's teleport point as its cou
   assert.equal(w.effects[0].count, frames);
   frame(live, 0);
   assert.deepEqual(w.effects, []);
+});
+
+test("a world particle reaches its size in 16ths of a unit at the scale it is drawn at, a size of 2580 reaching 161 units, and is skipped where it stands nearer the eye than the table's near", () => {
+  const { effects } = motion;
+  const pixelPerUnit = UNIT;
+  assert.equal(Math.floor(worldReach(2580, effects, UNIT, pixelPerUnit)), 161);
+  assert.equal(
+    worldReach(2580, effects, UNIT, 2 * pixelPerUnit),
+    2 * worldReach(2580, effects, UNIT, pixelPerUnit),
+  );
+  assert.equal(worldReach(2580, effects, UNIT, pixelPerUnit, (effects.near - 1) / UNIT), null);
+  assert.notEqual(worldReach(2580, effects, UNIT, pixelPerUnit, effects.near / UNIT), null);
+  assert.notEqual(worldReach(2580, effects, UNIT, pixelPerUnit), null);
 });

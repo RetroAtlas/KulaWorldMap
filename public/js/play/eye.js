@@ -12,7 +12,7 @@ import {
   fitLevel,
   levelCentre,
 } from "../viewer/state.js";
-import { blockUnits, motionTable } from "../viewer/data.js";
+import { blockUnits, motionTable, viewInPlay } from "../viewer/data.js";
 import { offsetFrame, turned } from "./ball.js";
 import { crumble } from "./hazards.js";
 import { drawn, rockOf, shaken } from "./passes.js";
@@ -31,6 +31,40 @@ let ease = null;
 let rolled = null;
 
 const motionOn = () => state.show.motion;
+// the editor's tools draw in the flat view, so a level edited with the ball on it keeps that
+const lensOn = (live) => state.show.perspective && !live.editing;
+// the lens a flat view stands for in an ease: no depth to it and the view's middle the canvas's
+const FLAT = { p: 0, dy: 0 };
+
+/** The game's screen fitted to the canvas's width and the `free` height: its pixels a unit a block
+    ahead. */
+export const focalOf = (view, free) =>
+  Math.min(state.view.w / (2 * view.halfWide), free / (2 * view.halfHigh));
+
+/** A lens whose eye stands `away` blocks before the target, the zoom keeping `focal` and the middle
+    the `free` height's. */
+function lensAt(away, free, focal) {
+  state.cam.zoom = focal / (away * BLOCK);
+  state.lens = { p: 1 / away, dy: (free - state.view.h) / 2 };
+}
+
+/** The game's screen fitted to the canvas and the height the lens's drop leaves free, a pixel of it
+    `across` and `down` canvas pixels from `left` and `top`; null without a lens. */
+export function gameScreen() {
+  const { lens } = state;
+  if (!lens) return null;
+  const view = viewInPlay();
+  const { wide, high } = motionTable().play.screen;
+  const focal = focalOf(view, state.view.h + 2 * lens.dy);
+  const across = (focal * 2 * view.halfWide) / wide;
+  const down = (focal * 2 * view.halfHigh) / high;
+  return {
+    across,
+    down,
+    left: state.view.w / 2 - (wide / 2) * across,
+    top: state.view.h / 2 + lens.dy - (high / 2) * down,
+  };
+}
 const rockTable = () => motionTable().types[String(TYPE.LETHARGY_PILL)].lasts.rock;
 const smooth = (t) => t * t * (3 - 2 * t);
 
@@ -122,10 +156,13 @@ export function rocked(live, frame) {
 export function frameBall(l, live, s, free) {
   if (!live || l !== live.level) {
     state.frame = null;
+    state.lens = null;
     return fitLevel(l);
   }
   if (live.ended) return frameEnding(live, free);
   state.target = [...s.centre];
+  if (lensOn(live)) return frameEye(live, free);
+  state.lens = null;
   if (!live.framed) {
     state.cam.yaw = YAW;
     state.cam.pitch = PITCH;
@@ -136,6 +173,19 @@ export function frameBall(l, live, s, free) {
   state.cam.zoom = zoom;
   state.cam.panX = 0;
   state.cam.panY = -(free * (0.5 + BELOW) - h / 2) / (zoom * BLOCK);
+}
+
+/** The game's view behind the ball, turned as the game turns it the first time it is framed. */
+function frameEye(live, free) {
+  const view = viewInPlay();
+  if (!live.framed) {
+    state.cam.yaw = 0;
+    state.cam.pitch = view.pitch * 360;
+    live.framed = true;
+  }
+  state.cam.panX = 0;
+  state.cam.panY = -view.below;
+  lensAt(view.ahead, free, focalOf(view, free));
 }
 
 /** Draw the view's target after the ball as drawn, `s`, with Motion on by the follow's time over
@@ -156,8 +206,9 @@ export function follow(live, s, dt) {
 /** Half the level's box's diagonal, in blocks: no cell of it lies further from its middle. */
 export const radiusOf = (l) => Math.hypot(...[0, 1, 2].map((i) => l.max[i] - l.min[i] + 1)) / 2;
 
-/** Frame the ending's view: the level's middle in the middle of what the strip leaves `free`,
-    zoomed so that the whole level fits with the eye at its mean distance. */
+/** Frame the ending's view: the level's middle in the middle of what the strip leaves `free`, the
+    game's eye at its distance through a lens, and in the flat view zoomed so that the whole level
+    fits. */
 export function frameEnding(live, free) {
   const e = live.ended;
   state.target = levelCentre(live.level);
@@ -177,14 +228,21 @@ export const eyeOf = (view, form) => {
   return view;
 };
 
-// The orbit has no eye, so the zoom stands in for how large the level looks from the game's eye,
-// which stands the level's radius and an offset off the middle and swings its reach, where it
-// has one, nearer and further by turns.
+// The eye stands the level's radius, in for the free camera's distance, and the table's offset off
+// the middle and swings its reach, where it has one, nearer and further by turns; the orbit has no
+// eye, so in the flat view the zoom stands in for how large the level looks from it.
 function swung(live) {
   const e = live.ended;
   const { turn } = motionTable();
   const eye = (theta) =>
     e.radius * blockUnits() + e.view.off + e.view.reach * Math.sin((theta / turn) * 2 * Math.PI);
+  if (lensOn(live)) {
+    state.cam.panX = 0;
+    state.cam.panY = 0;
+    lensAt(eye(e.theta) / blockUnits(), e.free, focalOf(viewInPlay(), e.free));
+    return;
+  }
+  state.lens = null;
   const zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, (e.base * eye(0)) / eye(e.theta)));
   state.cam.zoom = zoom;
   state.cam.panX = 0;
@@ -229,6 +287,7 @@ export function easing(now) {
     state.cam.panX = e.to.panX;
     state.cam.panY = e.to.panY;
     state.target = [...e.to.target()];
+    state.lens = e.to.lens ? { ...e.to.lens } : null;
     e.done();
     return true;
   }
@@ -243,6 +302,9 @@ export function easing(now) {
   state.cam.panY = e.from.panY + (e.to.panY - e.from.panY) * k;
   const target = e.to.target();
   state.target = e.from.target.map((v, i) => v + (target[i] - v) * k);
+  const [a, b] = [e.from.lens ?? FLAT, e.to.lens ?? FLAT];
+  state.lens =
+    a === FLAT && b === FLAT ? null : { p: a.p + (b.p - a.p) * k, dy: a.dy + (b.dy - a.dy) * k };
   return false;
 }
 
@@ -261,6 +323,7 @@ export const viewNow = () => ({
   panX: state.cam.panX,
   panY: state.cam.panY,
   target: [...state.target],
+  lens: state.lens && { ...state.lens },
 });
 
 /** Bring the view round behind the ball from `from`, easing with Motion on and at once without. */
@@ -273,5 +336,7 @@ export function arrive(live, from, centreNow, now) {
   startEase(from, to, ENTER_MS, now, () => {
     state.frame = live?.run.ball.frame ?? state.frame;
   });
-  if (ease) state.frame = mul(from.rot, transpose(basisOf(state.cam.yaw, state.cam.pitch)));
+  if (!ease) return;
+  state.frame = mul(from.rot, transpose(basisOf(state.cam.yaw, state.cam.pitch)));
+  state.lens = from.lens ?? null;
 }

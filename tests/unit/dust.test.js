@@ -121,3 +121,47 @@ test("a still level's motes stand where they were born over a step, where a movi
   assert.ok(places(true) <= PER_BLOCK);
   assert.ok(places(false) > PER_BLOCK);
 });
+
+test("through a lens a mote is drawn larger than the flat view draws it nearer the eye than the target and smaller further off, and not at all past the eye", (t) => {
+  const was = structuredClone({ cam: state.cam, target: state.target, view: state.view });
+  t.after(() => {
+    Object.assign(state.cam, was.cam);
+    state.target = was.target;
+    state.view = was.view;
+    state.lens = null;
+  });
+  resetDust(null);
+  for (const y of [8, 14]) burstDust(foot(y + 0.5), TOP, block(y), BURST, false);
+  Object.assign(state.cam, { yaw: 0, pitch: 10, zoom: 1, panX: 0, panY: 0 });
+  state.target = [17.5, 12, 17];
+  state.view = { w: 800, h: 600, dpr: 1 };
+  const sizes = (y) => {
+    const out = [];
+    const nothing = () => {};
+    drawDust(
+      {
+        arc: (px, py, r) => out.push(r),
+        save: nothing,
+        restore: nothing,
+        beginPath: nothing,
+        fill: nothing,
+        stroke: nothing,
+        moveTo: nothing,
+        lineTo: nothing,
+      },
+      cellKey(...block(y)),
+    );
+    return out;
+  };
+  state.lens = null;
+  const [far, near] = [sizes(8), sizes(14)];
+  state.lens = { p: 1 / 4, dy: 0 };
+  const [further, nearer] = [sizes(8), sizes(14)];
+  assert.equal(nearer.length, near.length);
+  nearer.forEach((r, i) => assert.ok(r > near[i], `${r} against ${near[i]}`));
+  assert.equal(further.length, far.length);
+  further.forEach((r, i) => assert.ok(r < far[i], `${r} against ${far[i]}`));
+  state.lens = { p: 1 / 1.5, dy: 0 };
+  assert.deepEqual(sizes(14), []);
+  assert.equal(sizes(8).length, far.length);
+});

@@ -4,6 +4,7 @@ import {
   IDENTITY,
   anchor,
   clockLine,
+  flatView,
   frameAt,
   line,
   opened,
@@ -12,6 +13,8 @@ import {
   seconds,
   startPlay,
   table,
+  toggled,
+  top,
 } from "./playhelpers.js";
 import { TYPE } from "../../public/js/format/lattice.js";
 
@@ -76,6 +79,7 @@ test("f in play frames the ball again and dims the fit button, after a drag has 
 }) => {
   const errors = trackErrors(page);
   await opened(page, { motion: false });
+  await flatView(page);
   await startPlay(page);
   const framed = await probe(page);
   expect(framed.fitted).toBe(true);
@@ -225,5 +229,83 @@ test("out of an inner corner the ball climbs the wall ahead, and shows through t
   });
   await expect(say(page)).toHaveText("17,16,16, +y side");
   expect(await throughDrawn(page)).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test("play opens through the game's eye, the ball's centre in the middle across and below the middle of the height the strip leaves free", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await opened(page, { motion: false });
+  await startPlay(page);
+  expect((await probe(page)).lens).not.toBeNull();
+  const spot = await anchor(page);
+  const cv = await page.locator("#cv").boundingBox();
+  expect(Math.abs(spot.x - cv.x - spot.w / 2)).toBeLessThan(1);
+  expect(spot.y - cv.y).toBeGreaterThan(spot.free / 2);
+  expect(spot.y - cv.y).toBeLessThan(spot.free);
+  expect(errors).toEqual([]);
+});
+
+test("leaving play takes the game's eye away", async ({ page }) => {
+  const errors = trackErrors(page);
+  await opened(page, { motion: false });
+  await startPlay(page);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#play")).toBeHidden();
+  expect((await probe(page)).lens).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test("Perspective turned off while the ball is on the level takes the flat view behind it, and turned on again the game's eye", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await opened(page, { motion: false });
+  await startPlay(page);
+  expect((await probe(page)).lens).not.toBeNull();
+  await toggled(page, "playPerspective", "on by default");
+  const flat = await probe(page);
+  expect(flat.playing).toBe(true);
+  expect(flat.lens).toBeNull();
+  await toggled(page, "playPerspective", "");
+  expect((await probe(page)).lens).not.toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test("editing a level of your own with the ball on it takes the flat view behind the ball, and the game's eye again as editing ends", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await drafted(page, { blocks: [[[18, 17, 17], { kind: 0 }]], motion: false });
+  await startPlay(page);
+  const edit = page.locator("#editBtn");
+  await expect(edit).toHaveAttribute("aria-pressed", "false");
+  expect((await probe(page)).lens).not.toBeNull();
+  await page.keyboard.press("w");
+  await expect(edit).toHaveAttribute("aria-pressed", "true");
+  const editing = await probe(page);
+  expect(editing.playing).toBe(true);
+  expect(editing.lens).toBeNull();
+  await page.keyboard.press("w");
+  await expect(edit).toHaveAttribute("aria-pressed", "false");
+  expect((await probe(page)).lens).not.toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test("a click through the game's eye selects the block drawn under the pointer, on the face drawn there", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await opened(page, { motion: false });
+  await startPlay(page);
+  const at = await top(page, [17, 16, 17]);
+  await page.mouse.click(at.x, at.y);
+  const picked = await page.evaluate(async () => {
+    const { state } = await import(new URL("js/viewer/state.js", location.href).href);
+    const s = state.selected;
+    return s && [s.x, s.y, s.z, s.face];
+  });
+  expect(picked).toEqual([17, 16, 17, 0]);
   expect(errors).toEqual([]);
 });

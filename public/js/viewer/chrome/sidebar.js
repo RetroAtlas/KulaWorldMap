@@ -34,6 +34,7 @@ const SHOWN = [
   ["showInvisible", "invisible"],
   ["showCourse", "course"],
   ["showDust", "dust"],
+  ["playPerspective", "perspective"],
   ["playFrom", "playfrom"],
   ["playOn", "playon"],
 ];

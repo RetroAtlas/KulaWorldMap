@@ -1,6 +1,16 @@
 import { test, expect } from "@playwright/test";
 import { overlaps, trackErrors } from "./helpers.js";
-import { anchor, hold, line, opened, probe, startPlay, status, top } from "./playhelpers.js";
+import {
+  anchor,
+  flatView,
+  hold,
+  line,
+  opened,
+  probe,
+  startPlay,
+  status,
+  top,
+} from "./playhelpers.js";
 import { FOLLOWING_PAD } from "../../public/js/play/phrases.js";
 
 test.describe("with a touch screen", () => {
@@ -68,6 +78,7 @@ test.describe("with a touch screen", () => {
     }) => {
       const errors = trackErrors(page);
       await opened(page, { motion: false });
+      await flatView(page);
       await startPlay(page);
       await expect(page.locator("#pad")).toBeVisible();
       const spot = await anchor(page);

@@ -135,30 +135,36 @@ export const drawn = (page, frames = 24, ms = 400) =>
 /** The red, green and blue of every pixel of the top of the block at `cell`, drawn afresh. */
 export const topPixels = (page, cell) =>
   page.evaluate(async ([x, y, z]) => {
-    const { state, screen } = await import(new URL("js/viewer/state.js", location.href).href);
+    const { state, clipPolygon } = await import(new URL("js/viewer/state.js", location.href).href);
     const { draw } = await import(new URL("js/viewer/draw/render.js", location.href).href);
     state.hover = null;
     draw();
     const g = document.getElementById("cv").getContext("2d");
     const k = state.view.dpr;
-    const quad = [
-      [0, 0],
-      [1, 0],
-      [1, 1],
-      [0, 1],
-    ].map(([dx, dy]) => screen(x + dx, y + dy, z).map((v) => v * k));
+    // the top as drawn, cut where the game's eye leaves part of it behind, and boxed to the canvas
+    const quad = (
+      clipPolygon(
+        [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 1],
+        ].map(([dx, dy]) => [x + dx, y + dy, z]),
+      ) ?? []
+    ).map((p) => p.map((v) => v * k));
+    if (!quad.length) return [];
     const xs = quad.map((p) => p[0]);
     const ys = quad.map((p) => p[1]);
-    const x0 = Math.floor(Math.min(...xs));
-    const y0 = Math.floor(Math.min(...ys));
-    const w = Math.ceil(Math.max(...xs)) - x0 + 1;
-    const h = Math.ceil(Math.max(...ys)) - y0 + 1;
+    const x0 = Math.max(0, Math.floor(Math.min(...xs)));
+    const y0 = Math.max(0, Math.floor(Math.min(...ys)));
+    const w = Math.max(1, Math.min(g.canvas.width, Math.ceil(Math.max(...xs)) + 1) - x0);
+    const h = Math.max(1, Math.min(g.canvas.height, Math.ceil(Math.max(...ys)) + 1) - y0);
     const d = g.getImageData(x0, y0, w, h).data;
     const inside = (px, py) => {
       let turn = 0;
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < quad.length; i++) {
         const [ax, ay] = quad[i];
-        const [bx, by] = quad[(i + 1) % 4];
+        const [bx, by] = quad[(i + 1) % quad.length];
         const s = Math.sign((bx - ax) * (py - ay) - (by - ay) * (px - ax));
         if (s && turn && s !== turn) return false;
         turn ||= s;
@@ -224,16 +230,21 @@ export const stepUntil = (page, until, most, readings = {}) =>
   page.evaluate(
     async ([until, most, readings]) => {
       const at = (p) => import(new URL(`js/${p}`, location.href).href);
-      const [{ state, screen }, { draw, clock, overlayWith }, { motionTable }, P, { easeOn }] =
-        await Promise.all(
-          [
-            "viewer/state.js",
-            "viewer/draw/render.js",
-            "viewer/data.js",
-            "play/play.js",
-            "play/eye.js",
-          ].map(at),
-        );
+      const [
+        { state, screen, clipPolygon },
+        { draw, clock, overlayWith },
+        { motionTable },
+        P,
+        { easeOn },
+      ] = await Promise.all(
+        [
+          "viewer/state.js",
+          "viewer/draw/render.js",
+          "viewer/data.js",
+          "play/play.js",
+          "play/eye.js",
+        ].map(at),
+      );
       const g = document.getElementById("cv").getContext("2d");
       const status = document.getElementById("playStatus");
       const k = state.view.dpr;
@@ -242,24 +253,30 @@ export const stepUntil = (page, until, most, readings = {}) =>
         return [...g.getImageData(Math.round(px * k), Math.round(py * k), 1, 1).data.slice(0, 3)];
       };
       const top = ([x, y, z]) => {
-        const quad = [
-          [0, 0],
-          [1, 0],
-          [1, 1],
-          [0, 1],
-        ].map(([dx, dy]) => screen(x + dx, y + dy, z).map((v) => v * k));
+        // as topPixels lays it
+        const quad = (
+          clipPolygon(
+            [
+              [0, 0],
+              [1, 0],
+              [1, 1],
+              [0, 1],
+            ].map(([dx, dy]) => [x + dx, y + dy, z]),
+          ) ?? []
+        ).map((p) => p.map((v) => v * k));
+        if (!quad.length) return 0;
         const xs = quad.map((p) => p[0]);
         const ys = quad.map((p) => p[1]);
-        const x0 = Math.floor(Math.min(...xs));
-        const y0 = Math.floor(Math.min(...ys));
-        const w = Math.ceil(Math.max(...xs)) - x0 + 1;
-        const h = Math.ceil(Math.max(...ys)) - y0 + 1;
+        const x0 = Math.max(0, Math.floor(Math.min(...xs)));
+        const y0 = Math.max(0, Math.floor(Math.min(...ys)));
+        const w = Math.max(1, Math.min(g.canvas.width, Math.ceil(Math.max(...xs)) + 1) - x0);
+        const h = Math.max(1, Math.min(g.canvas.height, Math.ceil(Math.max(...ys)) + 1) - y0);
         const d = g.getImageData(x0, y0, w, h).data;
         const inside = (px, py) => {
           let turn = 0;
-          for (let i = 0; i < 4; i++) {
+          for (let i = 0; i < quad.length; i++) {
             const [ax, ay] = quad[i];
-            const [bx, by] = quad[(i + 1) % 4];
+            const [bx, by] = quad[(i + 1) % quad.length];
             const s = Math.sign((bx - ax) * (py - ay) - (by - ay) * (px - ax));
             if (s && turn && s !== turn) return false;
             turn ||= s;

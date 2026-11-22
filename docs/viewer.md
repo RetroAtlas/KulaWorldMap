@@ -89,7 +89,9 @@ Among them, `c` draws where the game's camera comes to rest at the level's start
 
 Invisible blocks, on by default so that the map shows the whole level, draws every invisible block in the look it has beside the ball; off, one is drawn only where the game would show it, beside the ball or beside the selected block or the pointer, which stand in for the ball on the map, while the sunglasses in play still show them all.
 
-Under Play, the golden dust the ball leaves, which comes from the map and not from the game, can be put away.
+Under Play, Perspective, on by default, shows play through the game's own camera, in perspective from where the game stands its eye behind the ball; off, play keeps the map's flat view, turned to stand behind the ball ("Rolling the ball" below).
+
+Under Play too, the golden dust the ball leaves, which comes from the map and not from the game, can be put away.
 
 Play from a block's panel, off by default so that the map opens as a map, gives the panel a Play from here button, which stands the ball on the face you clicked.
 
@@ -552,7 +554,11 @@ While the ball is on the level, Follow on the play strip rolls it along the rout
 
 `p` or the ball at the map's bottom right stands the ball on the level at its start, where the game puts it, and with Play from a block's panel on in Settings a block's panel stands it on the face you clicked; while the ball is on the level the start's own ball is not drawn, so the level shows one ball wherever play began.
 
-Either way the map takes the ball's view: the camera stands behind the ball and above it, looking the way it faces, with the face it stands on for the floor, and a little to one side so that the blocks keep their depth.
+Either way the map takes the ball's view: the camera stands behind the ball and above it, looking the way it faces, with the face it stands on for the floor.
+
+With Perspective on in Settings it is the game's own camera, its eye a block and a quarter behind the ball's centre and a block above it, looking down as the game's does and seeing as much as the game's screen, which fills the map's width or the height the strip leaves, the map showing more beyond it at the sides or above and below ([camera.md](camera.md)).
+
+With Perspective off the view is the map's own flat one, a little to one side so that the blocks keep their depth.
 
 A level with no start stands the ball on the first face it could, and says so.
 
@@ -659,6 +665,8 @@ The level's clock counts down as the game's clock does while the ball is on the 
 
 When the time runs out, the ball is lost or the level is done, the level has ended: the ball is gone, the keys and the pad move nothing, the strip says how the level ended, in the word the game's end screen shows for a death or the clock running out, and the view lets go of the ball and turns about the level's middle as the game's view does at an ending.
 
+With Perspective on the ending's eye stands off the level's middle at the game's field of view, the level's radius standing in for the game's own distance, and swings nearer and further as the game's does; in the flat view the zoom stands in for it.
+
 The ending lasts until Space, Enter or a tap on the pad, or the time one of the slower swings takes, near six seconds on any level, and the level then starts again from its start, as the game loads a level after an ending, unless a run goes on to the level the game picks.
 
 With Motion off the view cuts to the level and stands, and the ending waits for the key.
@@ -669,9 +677,21 @@ A level of your own and a final start again from their own start after every end
 
 Dragging turns the view about the ball, the wheel zooms, and `f` frames the ball again.
 
+With Perspective on the wheel, a pinch and `+` and `-` bring the eye nearer the ball or take it further, the ball holding its place on the screen and the game's field of view kept.
+
+With Perspective on `f` takes the eye back to the game's distance behind the ball, keeping the turn a drag gave the view.
+
+Through an ending's swing the eye stands each frame where the swing puts it, so the wheel does not move it, nor zoom the flat view.
+
+Turning Perspective on or off while the ball is on the level takes the other view, easing round behind the ball with Motion on, from the view on screen.
+
+While a level of your own is edited with the ball on it, play keeps the flat view, which the editor's tools draw in, and takes the game's eye again as editing ends.
+
 `Esc` leaves play with the view and the slice as they were before, or with the ball's view where the run has gone on to another level since, and choosing a level, opening a link, going to a find on another level or a click on the name a teleporter's panel gives for where it leads leaves play too, keeping the view it goes to; a find on the level shown selects its block while play goes on.
 
 With Motion on the level runs as the game's level does while the ball rests, and the view eases round behind the ball as play starts and back as it leaves; with Motion off the view cuts, the ball jumps from one block's middle to the next and the level waits between moves.
+
+Through the game's eye the ease brings the eye in from afar as play starts, the perspective deepening as it comes, and takes it away again as play leaves, the map flat once more.
 
 ## Permalinks
 
@@ -796,9 +816,11 @@ A still draws the world's textures where they have landed and the world's flat t
 
 The frame draws the blocks through `js/viewer/draw/blocks.js`, which lays each world's textures from `js/viewer/draw/atlas.js` and the light a device casts on them from `js/viewer/draw/lights.js`, which casts a light a module hands it through `lightsWith` as it casts a device's light, from a cell and a face in a colour of the module's own, on the faces a device there would light and at the same levels, so that nothing on the blocks changes until a module hands one.
 
-Under a lens a textured face is drawn in triangles, each landing its share of the texture by an affine transform of its own, as the PlayStation's own primitive does, in more of them the larger the face stands on the screen and the more its depth varies over it, up to six a side, so a near face strays little from true perspective.
+Under a lens a textured face is drawn in triangles, each landing its share of the texture by an affine transform of its own, as the PlayStation's own primitive does, in more of them the larger the face stands on the screen and the more its depth varies over it, up to five a side, so a near face strays little from true perspective.
 
 Under a lens an opaque texture's triangles each reach half a pixel out at their corners, so no seam shows between them, and a layer added over the texture or showing through is laid in triangles that do not, since it would show twice where they overlap.
+
+A plain texture's triangles are filled from it as a pattern read through each one's own transform, inside one clip to the face, which costs a canvas far less than a clip for every triangle; a shaded or glowing face's other layers are drawn a triangle at a time, each in a clip of its own.
 
 `js/viewer/draw/atlas.js` keeps its atlases by disc and world, a disc's atlas of a world being the US atlas with that disc's sheets drawn over it at the origin in the order its file names them, built once all have landed and said with `atlas-loaded` as the atlas's own landing is, so `js/viewer/draw/blocks.js` and whatever else paints a face asks for the world's atlas alone and carries no branch for the disc.
 
@@ -874,13 +896,13 @@ The viewer tells the editor, the planner and play what has changed through the `
 - `link-opening`, which the funnel says as a link opens, once the link's level is installed and before its view is laid, on which play lets the ball go and the Level card gives the level's time in the fold's line as the link's disc counts it.
 - `selection-changed`, which the panel says as the cell it shows changes or it closes, and which the editor follows.
 - `go-to`, which the panel says with the cell a click on a name in it leads to, on which the search finds that cell and play centres the view there and lets the ball go.
-- `show-changed`, which the sidebar says with a switch's key as it is turned and the level line as its note folds, on which play puts the dust away as its switch goes off.
+- `show-changed`, which the sidebar says with a switch's key as it is turned and the level line as its note folds, on which play puts the dust away as its switch goes off and takes the game's eye or the flat view as Perspective turns.
 - `density-changed`, which the frame says once the canvas is sized again for a change in the screen's pixel density, on which whatever paints an icon or a tile paints it again.
 - `atlas-loaded`, which `js/viewer/draw/atlas.js` says with the world as that world's textures land, and again as the disc's sheets are drawn over them, on which the editor draws its palette, its icons and the tiles of that world's levels among your levels again.
 - `slice-changed`, which whatever moves the slice says, play among them as it takes the view and gives it back, and which the slice's control follows.
 - `release-changed`, which the disc's bar says with the disc as a press chooses another and never for a disc a link brings, on which the Level card gives the level's time in the fold's line as that disc counts it.
 - `course-changed`, which the planner says with the route as it changes, on which Follow and Keep let go of a route that no longer stands.
-- `editing-changed`, which the editor says as editing turns on or off, on which the planner drops the refusal its strip shows.
+- `editing-changed`, which the editor says as editing turns on or off, on which the planner drops the refusal its strip shows and play takes the flat view while the ball is on the level being edited, and the game's eye again after.
 - `drafts-moved`, which the editor says with the ids it moves drafts from and to, on which the planner moves the routes it keeps for those drafts to their new ids.
 - `play-changed`, which play says as the ball is put on the map or taken off, on which the editor ends editing and the disc's bar is disabled.
 
@@ -1019,6 +1041,8 @@ The screen's shake is among its words too, which a break and the thud landing st
 - It ends editing through an event the editor listens to.
 - It draws, behind a switch of Settings, the dust of `js/play/dust.js`, born over a block and drawn in its cell hook, on by default and neither born nor kept while its switch is off, `js/play/dust.js` checking the switch itself as it is asked for dust.
 - It draws the game's bursts through `js/play/effects.js` in the frame hook, before the pill's screen, from the rows the rules resolved, each particle a sprite of the sheet on a square turned by its angle and added to the frame, a world effect's particles where the camera puts its place and the teleporter's particles at its point of the game's screen scaled to the canvas, the sheet fetched as the first burst needs it, which casts a world effect's light on the faces about the pickup through `lightsWith` in the colour the rules summed.
+- Through the game's eye it sizes a world particle by the screen's distance over its depth and leaves out one nearer the eye than the table's near, as the game does, and stands the teleporter's particles on the game's screen as the lens lays it, where the ball stands.
+- Through the game's eye it sizes a mote of the dust at the mote's own depth, larger the nearer the eye, and leaves out one past the eye.
 
 ### The ball as the frame draws it
 
@@ -1026,6 +1050,8 @@ The screen's shake is among its words too, which a break and the thud landing st
 
 - It hands the frame play's own clock, the frame the rules last ran, which is the one the game's frame draws after its step, the level's index less what the ball has taken and less the hidden exits while a key remains, the walkers as the rules stepped them and whether every invisible block is seen through `runWith`, so the phases, the lights and what travels draw as the game's frame draws them, a taken thing is neither drawn nor picked and the face it stood on is painted bare, and while the sunglasses last, and in the on spells of their blink, the blocks light no invisible face and every one keeps the look the map draws it in out of the light.
 - It hands the frame the shake's shift of the scene, the words' offset in the game's screen pixels scaled to the canvas by the lesser of the canvas's width over the game's screen's and its height over it and rounded to whole pixels, as the game's display jolts, right and down where its origin rests at nothing and up as well on the PAL disc, and nothing with Motion off, when the words run and the picture stands still.
+- Through the game's eye it scales the shake's offset by the game's screen as the lens lays it, fitted to the canvas and the height the lens's drop leaves free, which holds while the lens eases.
+- Through the game's eye it shows the ball through a block that stands between it and the eye, short of the block the eye stands in, which hides nothing.
 - It tints the ball through the traveller's tint by its heat, its melt and its cold as the game tints the ball's light, each into its own channel and off the other two, raises it red, green and blue in turn by the game's counter while the invincibility pill's word stands, the counter stepping on each frame the ball is drawn under the pill and kept for the page's life as the game keeps it, and flashes it between white and black by the game's own angle while it is marked dying.
 - It lends the things on the blocks the live ball's point in place of the starts' points.
 - It says through `tipWith` in `js/viewer/chrome/interaction.js` and the panel's `onShow` that a thing the level as installed still lists is taken.
@@ -1036,7 +1062,11 @@ The screen's shake is among its words too, which a break and the thud landing st
 
 The ease lands exactly on the view it went to, and `js/play/play.js` runs the fit again as it lands, since the view it went to was framed at the size the canvas had as it started.
 
-- Once the level has ended, by its clock, the ball lost off the lattice, a death, the exit or the last block of a level with no key, it shows no ball, reads no key, lets the camera's frame go and turns the view about the level's middle by the game's own angles, the yaw by the third of the three, which the game turns about the lattice's upright, and the pitch by the first, which it turns about the view's own across, the second, whose axis the orbit has not, left out, and with the zoom standing in for the game's eye, since the orbit has none, the eye standing the level's radius and the table's offset off the middle and swinging its reach nearer and further by turns, and the zoom following how large the level would look from it, for the length of one swing of an arcade level's eye, whichever figures the level's own eye swings by, or until Space, Enter or a tap of the pad starts the level again, the view easing back behind the ball.
+With Perspective on it hands `js/viewer/state.js` a lens: the game's view in play as `viewInPlay` in `js/viewer/data.js` reads it off the table, no yaw and the view's own pitch the first time it frames, its eye the view's depths off the ball's centre, the game's screen fitted to the canvas's width and the free height, and at an ending an eye off the level's middle at the same field of view, the level's radius standing in for the free camera's distance.
+
+The ease carries the lens with the rest of the view, from none as play opens and back to none as it leaves, and leaving without the view going back drops the lens at once and keeps the zoom within the orbit's most.
+
+- Once the level has ended, by its clock, the ball lost off the lattice, a death, the exit or the last block of a level with no key, it shows no ball, reads no key, lets the camera's frame go and turns the view about the level's middle by the game's own angles, the yaw by the third of the three, which the game turns about the lattice's upright, and the pitch by the first, which it turns about the view's own across, the second, whose axis the orbit has not, left out, and the eye standing the level's radius, which stands in for the free camera's distance, and the table's offset off the middle and swinging its reach nearer and further by turns, in the flat view with the zoom standing in for it, since the orbit has none, the zoom following how large the level would look from it, for the length of one swing of an arcade level's eye, whichever figures the level's own eye swings by, or until Space, Enter or a tap of the pad starts the level again, the view easing back behind the ball.
 - It takes the camera through the frame, the anchored target and the parked view in `js/viewer/state.js` and frames it in the fit's place through `js/viewer/chrome/navigate.js`.
 - Each frame of the ending's view steps the screen's shake, breaks the crumbling blocks on and steps the screen's words, as the game's loop and its draw run them on through an ending, so a block breaking as the level ends shrinks and goes on the frames it would have, its fall handed to the page as an event.
 

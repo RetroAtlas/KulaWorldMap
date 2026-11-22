@@ -1,8 +1,8 @@
 // The ball as the frame draws it: the ball as one of the frame's travellers, what the frame draws
 // at and with while the ball is on the map, the ball's tint, the start the game takes and the
 // ball as it last stood.
-import { state, camera, depth } from "../viewer/state.js";
-import { cellKey, FACE_NORMAL, KIND, TYPE } from "../format/lattice.js";
+import { state, camera, eye, sortKey } from "../viewer/state.js";
+import { SIDE, cellKey, FACE_NORMAL, KIND, TYPE } from "../format/lattice.js";
 import {
   TANGENT,
   layHeading,
@@ -16,6 +16,7 @@ import { faceAxes } from "../viewer/motion.js";
 import { blockUnder, centreOf, clearance, faceUnder, positionOf } from "./ball.js";
 import { frameShown, travelOf, viewOf as drawnIndex } from "./world.js";
 import { glowOf, glowStep, seeing } from "./passes.js";
+import { gameScreen } from "./eye.js";
 
 // the ball's key among the frame's travellers, which no thing of the level's answers to
 export const BALL = "ball";
@@ -35,6 +36,11 @@ const glowTable = () => motionTable().types[String(TYPE.INVINCIBILITY_PILL)].las
     pixels, and nothing with Motion off, when the words run and the picture stands still. */
 function offsetOf(live) {
   if (!motionOn()) return [0, 0];
+  const screen = gameScreen();
+  if (screen) {
+    const [x, y] = live.run.words.shift;
+    return [Math.round(x * screen.across), Math.round(y * screen.down)];
+  }
   const { wide, high } = motionTable().play.screen;
   const k = Math.min(state.view.w / wide, state.view.h / high);
   return live.run.words.shift.map((v) => Math.round(v * k));
@@ -81,8 +87,24 @@ export const sourceOf = (live, l) =>
       }
     : null;
 
-/** Whether a block stands between `centre`, in blocks, and the camera, within the cover's reach. */
-function covered(probe, centre) {
+/** Whether a block stands between `centre`, in blocks, and the camera: under a lens short of the
+    eye's own cell. */
+export function covered(probe, centre) {
+  const e = eye();
+  if (e) {
+    const to = e.map((v, i) => v - centre[i]);
+    const length = Math.hypot(...to);
+    // a way from inside the lattice has left it by twice its side, so no cell further on can hold a
+    // block
+    const reach = Math.min(length, 2 * SIDE);
+    const own = e.map(Math.floor);
+    for (let t = COVER.step; t < reach; t += COVER.step) {
+      const cell = centre.map((v, i) => Math.floor(v + (to[i] / length) * t));
+      if (cell.every((v, i) => v === own[i])) break;
+      if (probe.filled(cell)) return true;
+    }
+    return false;
+  }
   const { toward } = camera();
   for (let t = COVER.step; t <= COVER.reach; t += COVER.step)
     if (probe.filled(centre.map((v, i) => Math.floor(v + toward[i] * t)))) return true;
@@ -128,7 +150,7 @@ export function travellerOf(live, l) {
     // sorts by its cell's depth, rather than by the block under it
     depth:
       live.run.ball.ramp?.kind === "climb" || live.run.ball.riding
-        ? depth(...s.centre.map((v) => v - 0.5))
+        ? sortKey(...s.centre.map((v) => v - 0.5))
         : undefined,
   };
   return new Map([[BALL, going]]);
