@@ -1,11 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mapData, annotations } from "./fixtures.js";
+import { mapData, annotations, objects, releases } from "./fixtures.js";
 import { state } from "../../public/js/viewer/state.js";
-import { setAnnotations } from "../../public/js/viewer/data.js";
+import { setAnnotations, setObjects, viewInPlay } from "../../public/js/viewer/data.js";
+import { setCurrent, setReleases } from "../../public/js/viewer/release.js";
 import { startCamera } from "../../public/js/viewer/draw/overlays.js";
 
 setAnnotations(annotations);
+setObjects(objects);
+setReleases(releases);
 state.data = mapData;
 
 const levelNamed = (name) => mapData.levels.find((l) => l.name === name);
@@ -13,6 +16,26 @@ const near = (a, b, what) =>
   a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1 / 512, `${what}: ${a} against ${b}`));
 const minus = (a, b) => a.map((v, i) => v - b[i]);
 const length = (v) => Math.hypot(...v);
+
+test("on every disc the view in play is pitched down by the ball's look, its target as far below and ahead as the look ships, and sees 90 degrees across and 77 from top to bottom", (t) => {
+  t.after(() => setCurrent("us"));
+  const degrees = (half) => Math.round((2 * Math.atan(half) * 180) / Math.PI);
+  for (const { id } of releases) {
+    setCurrent(id);
+    const { turn, types } = objects.motion;
+    const { look } = {
+      ...types[30],
+      ...releases.find((r) => r.id === id).objects?.motion?.types?.[30],
+    };
+    const view = viewInPlay();
+    assert.deepEqual(
+      [view.pitch, view.below, view.ahead],
+      [look.pitch / turn, look.below / 512, look.ahead / 512],
+      id,
+    );
+    assert.deepEqual([degrees(view.halfWide), degrees(view.halfHigh)], [90, 77], id);
+  }
+});
 
 test("the start camera stands 648 units behind the ball's centre and 531 above it, the centre 100 off its face", () => {
   // LEVEL 1's ball faces -y from the top of its block, HIDDEN 10's ball faces

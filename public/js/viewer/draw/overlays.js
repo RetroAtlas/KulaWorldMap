@@ -1,6 +1,6 @@
 import { state, BLOCK, screen } from "../state.js";
 import { cellKey, FACE_NORMAL } from "../../format/lattice.js";
-import { startsOf, markerHeading, cross } from "../data.js";
+import { startsOf, markerHeading, cross, viewInPlay } from "../data.js";
 import { bow, arrow } from "./arrow.js";
 
 // A route is drawn a cell at a time, its dashes carried across the cells so it
@@ -83,16 +83,8 @@ export function label(ctx, text, x, y, colour) {
   ctx.fillText(text, x, y);
 }
 
-// The game's view at rest, in its own units: pitched down from the ball's
-// heading, the ball's centre, a radius off its face, below the view's middle and
-// ahead of the eye, on a screen given as its half-width and half-height over its
-// distance, the scene squashed top to bottom.
-const PITCH = (250 / 4096) * 2 * Math.PI;
+// The ball's centre stands a radius off its face, in blocks.
 const RADIUS = 100 / 512;
-const BELOW = 250 / 512;
-const AHEAD = 800 / 512;
-const HALF_WIDE = 160 / 160;
-const HALF_HIGH = 120 / 160 / (3840 / 4096);
 
 const along = (p, ...terms) => terms.reduce((q, [k, v]) => q.map((c, i) => c + k * v[i]), p);
 
@@ -102,20 +94,27 @@ export function startCamera(l) {
   const start = startsOf(l).at(-1);
   const heading = start && markerHeading(start);
   if (!heading) return null;
+  const view = viewInPlay();
   const up = FACE_NORMAL[start.face];
   const right = cross(heading, up);
-  const [c, s] = [Math.cos(PITCH), Math.sin(PITCH)];
+  const pitch = view.pitch * 2 * Math.PI;
+  const [c, s] = [Math.cos(pitch), Math.sin(pitch)];
   const ahead = along([0, 0, 0], [c, heading], [-s, up]);
   const down = along([0, 0, 0], [-c, up], [-s, heading]);
   const centre = along([start.x + 0.5, start.y + 0.5, start.z + 0.5], [0.5 + RADIUS, up]);
-  const eye = along(centre, [-AHEAD, ahead], [-BELOW, down]);
+  const eye = along(centre, [-view.ahead, ahead], [-view.below, down]);
   const sees = [
     [-1, -1],
     [1, -1],
     [1, 1],
     [-1, 1],
   ].map(([x, y]) =>
-    along(eye, [AHEAD, ahead], [x * AHEAD * HALF_WIDE, right], [y * AHEAD * HALF_HIGH, down]),
+    along(
+      eye,
+      [view.ahead, ahead],
+      [x * view.ahead * view.halfWide, right],
+      [y * view.ahead * view.halfHigh, down],
+    ),
   );
   return { eye, sees };
 }

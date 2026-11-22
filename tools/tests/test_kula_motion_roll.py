@@ -78,6 +78,7 @@ class Roll(unittest.TestCase):
                 self.assertEqual((r["fall"]["top"], r["fall"]["hop"], r["fall"]["lost"]), (pins["fall"], pins["hop"], [-2, 36]))
                 self.assertEqual((r["fall"]["wall"], r["fall"]["behind"], r["fall"]["hold"]), (409, 103, [411, 102]))
                 self.assertEqual((r["spin"], r["squash"]["least"], r["look"]["far"]), (pins["spin"], 20, 650))
+                self.assertEqual((r["look"]["pitch"], r["look"]["below"], r["look"]["ahead"]), (250, 250, 800))
                 self.assertEqual(r["fall"]["spin"], {"gain": 6, "wane": 1})
                 self.assertEqual(r["fall"]["shake"], pins["shake"])
 

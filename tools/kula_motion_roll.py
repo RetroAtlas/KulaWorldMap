@@ -720,7 +720,7 @@ def roll(r):
                    "ease": -r["squash.ease"], "least": r["squash.least"]},
         "look": {"from": r["look.rate"], "to": r["look.to"], "near": r["look.near"], "far": r["look.far"],
                  "least": r["look.least"], "back": -r["look.back"], "held": r["look.held"], "pitch": r["look.pitch"],
-                 "rows": r["look.rows"]},
+                 "below": r["look.below"], "ahead": r["look.ahead"], "rows": r["look.rows"]},
     }
 
 

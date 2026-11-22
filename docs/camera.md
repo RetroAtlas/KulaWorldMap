@@ -12,9 +12,11 @@ The start ([level-format.md](level-format.md)) calls `0x80038178` with the start
 
 ## The view in play
 
-`0x80034a50` builds the view each frame from the ball's frame: its rows are right, the normal negated and ahead, pitched down by 250 (`0x80060f58` turns a view about its right axis), which is 22 degrees. Its translation puts the ball's centre, 100 off its face, with a platform's travel added (`0x8002f3c0`), 250 below the middle of the view and 800 ahead of the eye, so the eye stands 648 units behind that point and 531 above it, a block and a quarter back and a block up.
+`0x80034a50` builds the view each frame from the ball's frame: its rows are right, the normal negated and ahead, pitched down by 250 (`0x80060f58` turns a view about its right axis), which is 22 degrees. Its translation puts the ball's centre, 100 off its face, with a platform's travel added (`0x8002f3c0`), 250 below the middle of the view and 800 ahead of the eye (`0x80035528`, `0x80035544`), so the eye stands 648 units behind that point and 531 above it, a block and a quarter back and a block up.
 
 The projection is done by the coprocessor, with a screen distance of 160 (`0x800a33e4`, set through `0x800607a8` and written nowhere) on a screen 320 wide and 240 high with its middle at the centre (`0x8004ee90`): 90 degrees across and, the scene squashed to 15 of 16 top to bottom by the scale below, 77 from top to bottom. The ball's centre is 47 lines below the middle and a block is a third of the screen wide there.
+
+The table ships the view's pitch and the two depths of its translation as the ball's `look`, its `pitch`, `below` and `ahead`, beside the further pitch a fall gives the view, which the paragraphs after this read; the fly-in's own copies of the three are held equal to them.
 
 The rows the view is built from are the ball's side, normal and heading as the view last took them, with a yaw and a pitch of the record's own added, which a turn and a face change ramp from the old frame to the new over 19, 13 or 16 frames ([motion.md](motion.md)), and at rest both are zero.
 
@@ -33,6 +35,8 @@ Each copy reaches the coprocessor with its first row and its translation across 
 The words load as 4096 and 3840 and are put back to those as a level is left (`0x80041ba8`, `0x80020238` to `0x80020250`), so at rest the scene is drawn 15 of 16 as high as the coprocessor projects it, which is what a game authored for 256 lines does with 240 ([motion.md](motion.md)).
 
 On the PAL disc both words load as 4096 and are put back to it (`SCES_010.00`, `0x80020b10` to `0x80020b24`), and the pill's stretch takes its sine from 4096 as the scale down (`0x8002100c`), so that disc draws the scene as high as the coprocessor projects it; the Japanese disc keeps this disc's 3840 (`SCPS_100.64`, `0x8002570c`, `0x80021178`).
+
+The table ships the words as they load as `play.screen.scale`, which the map reads with the screen's height for how far down the view sees: the PAL disc's 256 lines unscaled see as far down as this disc's 240 at 3840, 77 degrees, so the start camera the map draws sees as high on every disc.
 
 The view routine reads the lethargy pill's word at 548 of the record, `0x800ba338` ([motion.md](motion.md)), and while it is positive (`0x80035268`, `0x8003531c`) rolls the view about its line of sight (`0x80035360`, `0x80035364`) by the sine of 64 times the word, taken modulo a turn (`0x80035324`, `0x80035334` to `0x80035340`, `0x8003533c`), rounded toward nothing and shifted down by 5 (`0x80035344`, `0x8003534c`, `0x80035358`): 128 either way at most, 11 degrees, a cycle every 32 passes as the word comes down by 2, over the 180 passes the word is positive, 6 s at the two-blank wait the pill brings.
 

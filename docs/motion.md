@@ -1376,8 +1376,6 @@ Which of the two tangents a pill flips about and a fruit tilts about rests on th
 
 Of the Japanese Simon rooms, what the word at `0x8009f530` holds as the menu starts the mode and as each room ends, whether every pass of the level loop counts it and whether anything clears it in a block, and what the branch's `div` leaves where no world is finished and the divisor is nothing ("The Simon rooms" above), are not read, so which world a fresh save's first room opens in there is for an emulator to show.
 
-The view's scale down, 3840 of 4096 on this disc and the Japanese and 4096 on the PAL ([camera.md](camera.md)), ships in the table as `play.screen.scale`, which the map reads nowhere: its view in play stands the same height on every disc, and the start camera it draws sees as high as this disc's on each.
-
 The laser's beam was not looked at for a pulse.
 
 On a crumbling block, h is scaled by a table before the shadow's strength is taken from it (`0x8003237c`), which the map does not draw.

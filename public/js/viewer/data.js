@@ -55,6 +55,21 @@ export const jumpTable = () => {
   const own = releaseOf(current())?.objects?.jump;
   return own?.rows?.length ? own : (shapes.jump ?? { count: 0, rows: [] });
 };
+/** The game's view in play on the disc shown: pitch in turns, depths in blocks, the screen's reach
+    a block ahead. */
+export const viewInPlay = () => {
+  const { turn, types, play } = motionTable();
+  const { pitch, below, ahead } = types[String(TYPE.START)].look;
+  const { wide, high, distance, scale } = play.screen;
+  const unit = blockUnits();
+  return {
+    pitch: pitch / turn,
+    below: below / unit,
+    ahead: ahead / unit,
+    halfWide: wide / 2 / distance,
+    halfHigh: high / 2 / ((distance * scale.down) / scale.across),
+  };
+};
 export const skinsTable = () => tablesOf(current()).skins;
 export const worldTint = (world) => {
   const c = releaseOf(current())?.art?.tint?.[world] ?? shapes.skins?.tint?.[world];

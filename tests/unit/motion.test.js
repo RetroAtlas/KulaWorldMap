@@ -624,6 +624,8 @@ test("the fall, the landing's squash and the view's extra pitch ship their steps
     back: 18,
     held: 21,
     pitch: 250,
+    below: 250,
+    ahead: 800,
     rows: 10,
   });
   assert.equal(spin, -5);
@@ -825,7 +827,8 @@ test("the lethargy pill halves the pace for 192 passes, rolls the view 128 eithe
   while ((magnitude -= pill.screen.wane) > 0) stretched++;
   assert.equal(stretched, 155);
   assert.equal(Math.floor(table.turn / pill.screen.step), 19);
-  const { screen, flight } = table.play;
+  const { screen } = table.play;
+  const { look } = table.types[30];
   assert.deepEqual(screen, {
     wide: 320,
     high: 240,
@@ -837,7 +840,7 @@ test("the lethargy pill halves the pace for 192 passes, rolls the view 128 eithe
   const degrees = (half, distance) => Math.round((2 * Math.atan(half / distance) * 180) / Math.PI);
   assert.equal(degrees(screen.wide / 2, screen.distance), 90);
   assert.equal(degrees(screen.high / 2, screen.distance * down), 77);
-  assert.equal(Math.round((screen.distance * flight.below * down) / flight.ahead), 47);
+  assert.equal(Math.round((screen.distance * look.below * down) / look.ahead), 47);
 });
 
 test("the exits are shut by the loader and opened by the last key", () => {
@@ -946,8 +949,11 @@ test("the fly-in flies 68 frames, holds the pad for 69 and the platforms for 67,
     left: [4096, 1707, 0, 0],
   });
   assert.deepEqual([flight.yaw, flight.bank], [-table.turn / 4, table.turn / 2]);
-  assert.deepEqual([flight.pitch, flight.below, flight.ahead], [250, 250, 800]);
-  assert.equal(flight.pitch, table.types[30].look.pitch);
+  const { look } = table.types[30];
+  assert.deepEqual(
+    [flight.pitch, flight.below, flight.ahead],
+    [look.pitch, look.below, look.ahead],
+  );
   // the parameter at the top of each frame, the wait as the pad's gate reads it after the frame's countdown,
   // and the live word the view in play marks at a frame's end, which the pad routine asks before it reads
   let t = 0;
