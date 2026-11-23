@@ -1,6 +1,6 @@
 # The sounds
 
-This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, and the helpers that follow, lower, cut and free them.
+This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, the helpers that follow, lower, cut and free them, and the moments of a level heard at the ball, by what plays each.
 
 Every figure of the bank is measured on the discs with `tools/kula_sfx.py`, which reads the US disc's bank unless `--release` names another, and its `--check` holds that disc's bank to the readings below.
 
@@ -146,3 +146,67 @@ It reads that voice's sample word back after freeing it, so it writes the sides 
 So a one-shot's voice is free two passes after its sound ends, keyed off on the first and freed on the second, and a voice cut falls silent on the reaper's next pass, the envelope's release never moving it, and is free at once, the cut having freed its entry; the motion table ships the three as `sound.passes`.
 
 On the Japanese disc the cuts key a voice off and free nothing, leaving its entry to the reaper, which reads the sample word before it frees it, silences the voice through its own record and passes over one whose entry names no sample, so a voice cut is free with its silence (`SCPS_100.64`, `0x80051a34`, `0x80051aac`, `0x80051b30`, `0x800510cc`, `0x80051170`).
+
+## The moments heard at the ball
+
+Every moment below is a call of the sound routine handed nothing for its tag and a vector of nothing for its position, so its distance is nothing, both its sides take its level, the volume times the options' 12 over 12, and neither a press of Start nor the outcome's first frame cuts its voice ("The sound call" and "The helpers" above); each is read where its call is made, as a number and a volume, and every number is one the table takes to a sample.
+
+Every one of them plays at a volume of 7000 but a block marked, which plays at 5000 (below).
+
+The vectors are three halfwords of nothing in the executable's data, the call reading all three (`0x8004de70`, `0x8004de80`, `0x8004de8c`): `0x800a335c` for the takes, the devices, the crumbling block, the spikes and the catch, `0x800a3340` for the landings, `0x800a334c` for the landings on a platform and `0x800a3460` for the level's start, each built by a lui and an addiu into `$a2` beside its call, and `0x800a3338`, which the marking copies onto its stack as it opens and hands the call the copy of (`0x8002dc5c` to `0x8002dc80`, `0x8002dcc4`).
+
+No store through gp or `$at` reaches a byte of them, and every address built into one is a call's position or the start of a copy's loads, the marking's and three the level's load makes into the ball's record (`0x80035ecc`, `0x80035efc`, `0x80035f30`), on all three discs.
+
+The PAL disc makes the same calls with the same numbers and volumes at addresses of its own (`SCES_010.00`), its vectors at `0x800a2df4`, `0x800a2dd8`, `0x800a2de4`, `0x800a2f04` and `0x800a2dd0`.
+
+The Japanese disc makes them too, its vectors at `0x8009f468`, `0x8009f450`, `0x8009f458` and `0x8009f568`, and its marking clears the vector on its stack through the library's memset rather than copying one (`SCPS_100.64`, `0x8002dde8` to `0x8002ddf8`, `0x8002dec8`).
+
+The motion table ships each moment as its number and its volume under `sound`: a type's under `sound.types` and a kind's under `sound.kinds`, keyed by the game's number as the table's own types and kinds are, the one the ball's meeting plays first, a key's take before its last and a switch's throw off before its throw on, and the ball's and the level's own under `sound.moments`, every landing as the one `land`.
+
+A call two types share is read once and shipped under each, the catch's under all five captivators and the key's under the lethargy pill as its take.
+
+### The takes
+
+A pickup's take plays its own type as its number: a key 31 while keys are left (`0x80038a40`, its call at `0x80038a9c`), the hourglass 35 (`0x80039048`, `0x80039058`), a gem 36 (`0x80038ae4`, `0x80038b0c`), a coin 37 (`0x80038b54`, `0x80038b64`), the sunglasses 38 (`0x800388cc`, `0x800388dc`) and each fruit, types 43 to 47, its own (`0x80038c64`, `0x80038d0c`, `0x80038db4`, `0x80038e5c`, `0x80038f04`), five numbers the table takes to one sample.
+
+The last key plays 114 as it opens the exits, set over the 31 of the branch's delay slot on the path where no key is left (`0x80038a3c` to `0x80038a44`, its call at `0x80038a80`).
+
+The pills' numbers do not follow their types: the lethargy pill, type 32, plays 32, its case going on to the key's call with the number in its jump's delay slot (`0x800387fc`, `0x80038800`), the invincibility pill, type 34, plays 32 as well (`0x8003883c`, `0x80038858`), and the bouncy pill, type 33, plays 34 (`0x800388a0`, `0x800388bc`), so the lethargy and the invincibility pills sound alike and no call plays 33, which the table takes to their sample.
+
+The lethargy pill's case starts the screen's effect, which writes the pill's mode word in a game of one player, before it goes on to the call, so the reverb takes the pill's own sound (`0x800387d8`, `0x80020210`, "The sound call" above).
+
+The contact walk's case for type 27, which nothing reaches, plays 47 for its five fruit at once (`0x80039000`, `0x80039010`), and the table ships nothing of it.
+
+### The devices and the hazards
+
+A switch thrown plays by its own `f4` before the throw turns its colour over: 9 where it is 1, on, so that the throw turns it off, and 100 where it is off, the 100 set in the delay slot of the branch on the `f4` and the 9 after it on the path where it is 1 (`0x8003a418` to `0x8003a428`, its call at `0x8003a438`).
+
+A teleporter plays 5 as it sends the ball, its count run out (`0x8003a698`, `0x8003a6b0`).
+
+A boost button plays 10 as it launches the ball (`0x8003b280`, `0x8003b290`).
+
+A crumbling block plays 101 as the ball first stands on it whole, as it scores and breaks it (`0x8003afe0`, `0x8003aff0`).
+
+Spikes, type 12, play 11 as they kill an unharmed ball with no wait running (`0x8003b05c`, `0x8003b06c`), and the moving spikes, type 11, play 11 as well while they are deadly and the ball unharmed, from one call for a ball that has just landed on them and one for a ball that stands there with no wait running (`0x8003b134`, `0x8003b144`, `0x8003b1a8`, `0x8003b1b8`).
+
+A captivator's catch plays 113, one call for all five types, 50 to 53 and 56 (`0x800367c0`, `0x800367cc`), and passes over a ball whose ending is the catch's −5 already, so a captivator touching a ball already caught plays nothing more (`0x800367b8`).
+
+The hedgehog, type 42, is silent in both forms: its brown form's touch writes the −5 ending itself in the contact walk's case, which makes no call, and its green form's take makes none either (`0x800386f8` to `0x80038700`, `0x8003873c` to `0x8003878c`).
+
+### The ball and the level
+
+The ball's landings all play 102: a landing, once the view has marked the ball live, with no teleporter's mark at 492 and the start's guard down (`0x80030c44` to `0x80030c7c`), a hop's end on a block (`0x800301c8`, `0x800301f4`, `0x80030204`), a block met in the air, from every path of the wall test, the arrow's among them (`0x80030840`, `0x8003085c`, `0x800308d0`, `0x80030904`, `0x80030914`), a block above dropping it, from both its paths (`0x80030a28`, `0x80030a74`, `0x80030a84`), and a landing on a platform or against its end (`0x800330c0`, `0x800330d0`, `0x80033240`, `0x80033250`).
+
+A block marked on a level with no key plays 116 at 5000, where the marking sets a mark rather than clearing one (`0x8002dd2c` to `0x8002dd58`).
+
+A level's start plays 30 just before the level's loop is entered, where the game's mode word is nothing, the arcade's, or 2, a mode not read, with the word at `0x800a5928` at 1, so never in the Simon rooms (`0x80040634` to `0x8004066c`).
+
+### The silences
+
+The sound call is reached by `jal` alone on all three discs, no data word holding its address and no code building it, so its calls are every sound the game makes.
+
+Of a level's other calls on the US disc, two are the fire's and the ice's loops (`0x8003aba4`, `0x8003ad20`), five are moving things heard from where they stand, the moving spikes as they rise and retract, a platform as it travels and the quick, the bouncing and the wandering captivators (`0x8002be1c`, `0x80032bc4`, `0x8003c218`, `0x8003c2f0`, `0x8003cbc8`), and one is the clock's last seconds (`0x80041494`), none of them read here.
+
+So the game plays nothing for a jump, a turn or a roll, and on the US and PAL discs nothing as the laser, acid or fire kills the ball, as it falls out of the lattice or as the clock runs out, the fire's loop cut with the other tagged voices on the outcome's first frame.
+
+The PAL disc's calls are the US ones; the Japanese disc adds two calls as a level ends, by its outcome, and one as a Simon room is failed (`SCPS_100.64`, `0x80041b6c`, `0x80041b98`, `0x800366d8`), not read here, so on that disc an ending is heard.

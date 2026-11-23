@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { objects, releases } from "./fixtures.js";
+import { KIND, TYPE } from "../../public/js/format/lattice.js";
 
 const sound = readFileSync(fileURLToPath(new URL("../../docs/sound.md", import.meta.url)), "utf8");
 const number = (s) => Number(s.replace(/,/g, "").replace("\u2212", "-"));
@@ -197,4 +198,143 @@ test("sound.md's helpers give the follow's shift and the reaper's passes on the 
   );
   assert.deepEqual(japanese.passes, { ...base.passes, free: base.passes.silent });
   assert.deepEqual(pal.passes, base.passes);
+});
+
+const { types, kinds, moments } = base;
+const heard = (by) => Object.values(by).flatMap((m) => Object.values(m));
+
+test("sound.md's takes give each pickup its own type for its number and the fruit's one sample, as the table ships them", () => {
+  const [key, glass, gem, coin, glasses, first, last] = line(
+    /^A pickup's take plays its own type as its number: a key (\d+) while keys are left .*?, the hourglass (\d+) .*?, a gem (\d+) .*?, a coin (\d+) .*?, the sunglasses (\d+) .*? and each fruit, types (\d+) to (\d+), its own .*?, five numbers the table takes to one sample\.$/m,
+    "the takes",
+  ).map(number);
+  const pickups = [
+    [TYPE.KEY, key],
+    [TYPE.HOURGLASS, glass],
+    [TYPE.GEM, gem],
+    [TYPE.COIN, coin],
+    [TYPE.SUNGLASSES, glasses],
+  ];
+  for (const [type, said] of pickups) {
+    assert.equal(said, type);
+    assert.equal(types[type].take.number, said, `type ${type}`);
+  }
+  assert.deepEqual([first, last], [TYPE.FRUIT[0], TYPE.FRUIT.at(-1)]);
+  for (const t of TYPE.FRUIT) assert.equal(types[t].take.number, t, `type ${t}`);
+  assert.equal(new Set(TYPE.FRUIT.map((t) => base.table[t])).size, 1);
+});
+
+test("sound.md's last key plays its own number after a key's take, which the table ships second", () => {
+  const [opens] = line(/^The last key plays (\d+) as it opens the exits/m, "the last key").map(
+    number,
+  );
+  const key = types[TYPE.KEY];
+  assert.deepEqual(Object.keys(key), ["take", "last"]);
+  assert.equal(key.last.number, opens);
+});
+
+test("sound.md's pills play numbers that do not follow their types, and nothing plays the number between, which the table takes to the lethargy pill's sample", () => {
+  const [lethargy, slow, invincible, glowing, bouncy, bounding, none] = line(
+    /the lethargy pill, type (\d+), plays (\d+), .*? the invincibility pill, type (\d+), plays (\d+) as well .*? and the bouncy pill, type (\d+), plays (\d+) .*? no call plays (\d+), which the table takes to their sample\.$/m,
+    "the pills",
+  ).map(number);
+  assert.deepEqual(
+    [lethargy, invincible, bouncy],
+    [TYPE.LETHARGY_PILL, TYPE.INVINCIBILITY_PILL, TYPE.BOUNCY_PILL],
+  );
+  assert.deepEqual(
+    [lethargy, invincible, bouncy].map((t) => types[t].take.number),
+    [slow, glowing, bounding],
+  );
+  assert.equal(slow, glowing);
+  assert.ok(!heard(types).some((s) => s.number === none));
+  assert.equal(base.table[none], base.table[slow]);
+});
+
+test("sound.md's switch is thrown off from the f4 an exit opens with and on from any other, the throw off shipped first", () => {
+  const [off, lit, on] = line(
+    /^A switch thrown plays by its own `f4` before the throw turns its colour over: (\d+) where it is (\d+), on, so that the throw turns it off, and (\d+) where it is off/m,
+    "the switch",
+  ).map(number);
+  const thrown = types[TYPE.SWITCH];
+  assert.deepEqual(Object.keys(thrown), ["off", "on"]);
+  assert.deepEqual([thrown.off.number, thrown.on.number], [off, on]);
+  assert.equal(objects.motion.types[TYPE.EXIT].opened.f4, lit);
+});
+
+test("sound.md's teleporter, boost button and crumbling block play the numbers the sound ships under their type and kind", () => {
+  const [send] = line(/^A teleporter plays (\d+) as it sends the ball/m, "the teleporter").map(
+    number,
+  );
+  const [launch] = line(
+    /^A boost button plays (\d+) as it launches the ball/m,
+    "the boost button",
+  ).map(number);
+  const [broken] = line(
+    /^A crumbling block plays (\d+) as the ball first stands on it/m,
+    "the crumbling block",
+  ).map(number);
+  assert.equal(types[TYPE.TELEPORTER].send.number, send);
+  assert.equal(types[TYPE.BOOST_BUTTON].launch.number, launch);
+  assert.equal(kinds[KIND.CRUMBLING].break.number, broken);
+});
+
+test("sound.md's spikes and moving spikes play one number as they kill, and the catch one for all five captivators but none for the hedgehog", () => {
+  const [spikes, pop, moving, popToo] = line(
+    /^Spikes, type (\d+), play (\d+) as they kill .*?, and the moving spikes, type (\d+), play (\d+) as well/m,
+    "the spikes",
+  ).map(number);
+  assert.deepEqual([spikes, moving], [TYPE.SPIKES, TYPE.MOVING_SPIKES]);
+  assert.deepEqual([types[spikes].catch.number, types[moving].catch.number], [pop, popToo]);
+  const [caught, from, to, after] = line(
+    /^A captivator's catch plays (\d+), one call for all five types, (\d+) to (\d+) and (\d+)/m,
+    "the catch",
+  ).map(number);
+  const five = [
+    TYPE.CAPTIVATOR_SLOW,
+    TYPE.ROLLING_STONE,
+    TYPE.CAPTIVATOR_QUICK,
+    TYPE.CAPTIVATOR_WANDERING,
+    TYPE.CAPTIVATOR_BOUNCING,
+  ];
+  assert.deepEqual([from, to, after], [five[0], five[3], five[4]]);
+  for (const t of five) assert.equal(types[t].catch.number, caught, `type ${t}`);
+  const [hedgehog] = line(
+    /^The hedgehog, type (\d+), is silent in both forms/m,
+    "the hedgehog",
+  ).map(number);
+  assert.equal(hedgehog, TYPE.HEDGEHOG);
+  assert.equal(types[hedgehog], undefined);
+});
+
+test("sound.md's landings, block marked and level's start are the ball's and the level's own moments the table ships, every one at the one volume but the marking", () => {
+  const [landing] = line(/^The ball's landings all play (\d+):/m, "the landings").map(number);
+  const [marked, softer] = line(
+    /^A block marked on a level with no key plays (\d+) at (\d+),/m,
+    "the marking",
+  ).map(number);
+  const [start] = line(
+    /^A level's start plays (\d+) just before the level's loop/m,
+    "the start",
+  ).map(number);
+  assert.deepEqual(Object.keys(moments), ["land", "start", "mark"]);
+  assert.deepEqual(
+    [moments.land.number, moments.mark.number, moments.mark.volume, moments.start.number],
+    [landing, marked, softer, start],
+  );
+  const [volume, quieter] = line(
+    /^Every one of them plays at a volume of (\d+) but a block marked, which plays at (\d+)/m,
+    "the volumes",
+  ).map(number);
+  const own = Object.entries(moments).filter(([name]) => name !== "mark");
+  for (const s of [...heard(types), ...heard(kinds), ...own.map(([, s]) => s)])
+    assert.equal(s.volume, volume);
+  assert.equal(quieter, softer);
+});
+
+test("sound.md's PAL and Japanese discs ship the base's moments under the sound", () => {
+  line(/^The PAL disc makes the same calls with the same numbers and volumes/m, "the PAL calls");
+  line(/^The Japanese disc makes them too/m, "the Japanese calls");
+  for (const table of [pal, japanese])
+    assert.deepEqual([table.types, table.kinds, table.moments], [types, kinds, moments]);
 });

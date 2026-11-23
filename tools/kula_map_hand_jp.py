@@ -108,6 +108,18 @@ ABSENT = {
                  "and frees nothing before the key-off, the voice's bit set here where the US frees its sample word and its tag"),
     "cut.all.free": (0x80051b4c, "addu $s0, $zero, $zero", "nor does the cut of every voice, its count started here"),
     0x8004e838: (0x80051b68, "addu $a0, $zero, $zero", "which goes from its test to the key-off, the key's word set here"),
+    0x8002dc5c: (0x8002ddec, "addu $a1, $zero, $zero",
+                 "the marking clears the vector on its stack through the library's memset on this disc, where the US copies "
+                 "a vector of nothing onto it: the memset's byte of nothing, set where the US builds the copy's address"),
+    0x8002dc60: (0x8002ddec, "addu $a1, $zero, $zero", "and its low half"),
+    0x8002dc64: (0x8002ddf0, "addiu $a2, $zero, 8", "the eight bytes the memset writes, where the US loads the vector's"),
+    0x8002dc68: (0x8002ddf0, "addiu $a2, $zero, 8", ""),
+    0x8002dc6c: (0x8002ddf0, "addiu $a2, $zero, 8", ""),
+    0x8002dc70: (0x8002ddf0, "addiu $a2, $zero, 8", ""),
+    0x8002dc74: (0x8002ddf8, "jal 0x800705f8", "and the memset writing them onto the stack, where the US stores them"),
+    0x8002dc78: (0x8002ddf8, "jal 0x800705f8", ""),
+    0x8002dc7c: (0x8002ddf8, "jal 0x800705f8", ""),
+    0x8002dc80: (0x8002ddf8, "jal 0x800705f8", ""),
 }
 
 SHIFTS = {}
@@ -311,6 +323,8 @@ EXTRA = [
     # The reaper.
     (0x80051170, "beq $a0, $s3, 0x80051198",
      "the reaper passes over the silence of a voice keyed off whose entry names no sample, the free mark kept in s3"),
+    # The marking's vector.
+    (0x8002dde8, "addiu $a0, $sp, 24", "the memset's destination, the vector on the marking's stack the call is handed"),
 ]
 
 WORDS = {

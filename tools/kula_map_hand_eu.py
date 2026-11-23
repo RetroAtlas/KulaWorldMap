@@ -243,7 +243,12 @@ MULTIPLIERS = {
     "next.levels.final": (0x800465e0, 1, "v1", "v1", "and the place times two for a final, there"),
 }
 
-EXTRA = []
+EXTRA = [
+    # The moments heard at the ball.
+    (0x80031190, "addu $a1, $zero, $zero",
+     "the sound of a block met in the air untagged on the path from the arrow's second axis, set in that branch's delay "
+     "slot, which jumps past the call's own setting, where the US's branch lands on it"),
+]
 
 WORDS = {
     0: "LOADING!", 2: "SPIKED!", 4: "TIME OUT!", 6: "FELL OFF!", 8: "FIRE!", 10: "CAPTURED!", 12: "Final Completed!",

@@ -1,7 +1,9 @@
-"""The hand's placed rows of the sound call, its voices and its helpers for the Japanese release's map, in the shape
-`kula_map_hand.py` gives the table, gathered by `kula_map_hand_jp.py` with the table's other rows. This disc's sound
-routines reach a record or a voice's entry through a pointer and an offset where the US adds the index to at and loads at
-the absolute address, so most of their instructions stand here with other registers and other offsets.
+"""The hand's placed rows of the sound call, its voices, its helpers and the moments heard at the ball for the Japanese
+release's map, in the shape `kula_map_hand.py` gives the table, gathered by `kula_map_hand_jp.py` with the table's other
+rows. This disc's sound routines reach a record or a voice's entry through a pointer and an offset where the US adds the
+index to at and loads at the absolute address, so most of their instructions stand here with other registers and other
+offsets; the moments' calls are the US ones, but some set the volume before the call rather than in its delay slot, and
+the fruit's and the pickups' cases look so alike that their windows stand at one another's places.
 """
 
 PLACED = {
@@ -76,4 +78,24 @@ PLACED = {
     0x8004e268: (0x80051190, "with the mask of the two sides, stored in its delay slot"),
     0x8004e228: (0x80051194, "the voice's sample word freed after the silence"),
     0x8004e280: (0x800511a0, "the walk over the voices"),
+    # The moments heard at the ball.
+    0x80038848: (0x80038e08, "the invincibility pill's vector's low half added into a2, as on the US"),
+    0x8003885c: (0x80038e0c, "its volume, set before the call where the US sets it in the call's delay slot"),
+    0x80038858: (0x80038e14, "and the call, with the pill's word stored through the record in its delay slot"),
+    0x800388ac: (0x80038e68, "the bouncy pill's vector's low half"),
+    0x800388c0: (0x80038e6c, "its volume, set before the call"),
+    0x800388bc: (0x80038e74, "and the call, the pill's word stored in its delay slot"),
+    0x80038a50: (0x80039060, "the last key's vector's low half, as on the US"),
+    0x80038a54: (0x80039064, "and its volume, before the exits' words are written"),
+    0x80038b10: (0x80039124, "a gem's volume, in the delay slot of its call as on the US"),
+    0x80038b54: (0x80039168, "a coin's number, after its effect's call"),
+    0x80038c64: (0x80039278, "a fruit of type 43's number, after its effect's call"),
+    0x80038d0c: (0x80039328, "44's"),
+    0x80038db4: (0x800393d8, "45's"),
+    0x80038e5c: (0x80039488, "46's"),
+    0x80038f04: (0x80039538, "and 47's"),
+    0x8003b068: (0x8003b57c, "the spikes' vector's low half, before their call"),
+    0x8003b1b4: (0x8003b688, "the moving spikes' for a ball that stands, before their call"),
+    0x8002dcc4: (0x8002dec8, "the marking hands the call the vector on its stack beside the call, where the US sets it "
+                             "in a delay slot at the marking's first test"),
 }

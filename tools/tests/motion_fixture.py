@@ -370,6 +370,25 @@ GAME = {
                              7489, 7507, 7524, 7542, 7559, 7576, 7594, 7611, 7628, 7645, 7662, 7680, 7697, 7714, 7731,
                              7747, 7764, 7781, 7798, 7815, 7832, 7848, 7865, 7882, 7898, 7915, 7931, 7948, 7964, 7981,
                              7997, 8014, 8030, 8046, 8062, 8079, 8095, 8111, 8127, 8143, 8159, 8175]},
+    "heard.lethargy": 32, "heard.key": 31, "heard.key.volume": 7000, "heard.invincible": 32,
+    "heard.invincible.volume": 7000, "heard.bouncy": 34, "heard.bouncy.volume": 7000, "heard.sunglasses": 38,
+    "heard.sunglasses.volume": 7000, "heard.key.last": 114, "heard.key.last.volume": 7000, "heard.gem": 36,
+    "heard.gem.volume": 7000, "heard.coin": 37, "heard.coin.volume": 7000, "heard.fruit.43": 43,
+    "heard.fruit.43.volume": 7000, "heard.fruit.44": 44, "heard.fruit.44.volume": 7000, "heard.fruit.45": 45,
+    "heard.fruit.45.volume": 7000, "heard.fruit.46": 46, "heard.fruit.46.volume": 7000, "heard.fruit.47": 47,
+    "heard.fruit.47.volume": 7000, "heard.hourglass": 35, "heard.hourglass.volume": 7000, "heard.switch.lit": 1,
+    "heard.switch.off": 9, "heard.switch.on": 100, "heard.switch.volume": 7000, "heard.send": 5, "heard.send.volume": 7000,
+    "heard.crumble": 101, "heard.crumble.volume": 7000, "heard.spikes12": 11, "heard.spikes12.volume": 7000,
+    "heard.spikes11.landing": 11, "heard.spikes11.landing.volume": 7000, "heard.spikes11.standing": 11,
+    "heard.spikes11.standing.volume": 7000, "heard.boost": 10, "heard.boost.volume": 7000, "heard.catch": 113,
+    "heard.catch.volume": 7000, "heard.land": 102, "heard.land.volume": 7000, "heard.hop": 102, "heard.hop.volume": 7000,
+    "heard.wall": 102, "heard.wall.above": 102, "heard.wall.floor": 102, "heard.wall.arrow": 102,
+    "heard.wall.volume": 7000, "heard.drop": 102, "heard.drop.behind": 102, "heard.drop.volume": 7000, "heard.ride": 102,
+    "heard.ride.volume": 7000, "heard.ride.end": 102, "heard.ride.end.volume": 7000, "heard.mark": 116,
+    "heard.mark.volume": 5000, "heard.start": 30, "heard.start.volume": 7000,
+    "heard.at": {0x800a335c: [0, 0, 0], 0x800a3340: [0, 0, 0], 0x800a334c: [0, 0, 0], 0x800a3338: [0, 0, 0],
+                 0x800a3460: [0, 0, 0]},
+    "heard.writes": [],
     "names": {name: value for name, (_, value) in registry().items()},
 }
 
@@ -430,6 +449,8 @@ EU = {
                     1440, 1524, 1613, 1708, 1808, 1914, 2048, 2167, 2294, 2429, 2570, 2721, 2880, 3049, 3227, 3416,
                     3616, 3828, 4096, 4335, 4589, 4858, 5141, 5443, 5761, 6098, 6455, 6833, 7233, 7657, 8192, 8670,
                     9178, 9716, 10282, 10886, 11522, 12196, 12910, 13666, 14466, 15314] + [16383] * 24 + [0] * 44,
+    "heard.at": {0x800a2df4: [0, 0, 0], 0x800a2dd8: [0, 0, 0], 0x800a2de4: [0, 0, 0], 0x800a2dd0: [0, 0, 0],
+                 0x800a2f04: [0, 0, 0]},
     "names": names_on("eu"),
 }
 GAME_EU = {**GAME, **EU}
@@ -463,6 +484,7 @@ JP = {
     "invisible.also": None, "crumbling.below": 3, "crumbling.a": None,
     "sound.bound": 130, "sound.table": GAME["sound.table"][:115] + [-1, 32, -1, 28, 33, 34, 35, 36] + [-1] * 7,
     "sound.reverb": 0x800a12e4, "cut.free": None, "cut.tagged.free": None, "cut.all.free": None,
+    "heard.at": {0x8009f468: [0, 0, 0], 0x8009f450: [0, 0, 0], 0x8009f458: [0, 0, 0], 0x8009f568: [0, 0, 0]},
     "names": names_on("jp"),
 }
 GAME_JP = {**GAME, **JP}

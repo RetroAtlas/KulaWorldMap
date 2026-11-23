@@ -19,6 +19,7 @@ from kula_motion_effects import effects  # noqa: E402
 from kula_motion_harms import harms  # noqa: E402
 from kula_motion_light import GLOW_CASES, glint  # noqa: E402
 from kula_motion_run import NEXT_MODE, play  # noqa: E402
+from kula_motion_sound import moments, sound  # noqa: E402
 from kula_motion_things import QUARTER, SPUN_AT  # noqa: E402
 from kula_skins import CHECKS as SKIN_CHECKS, IMMEDIATES as SKIN_IMMEDIATES  # noqa: E402
 from motion_fixture import (AT, GAME, GAME_EU, GAME_JP, addiu, addu, beq, code, j, jal, jalr, jr, lh, lui, lw, ori, sb,  # noqa: E402
@@ -570,6 +571,7 @@ class Table(unittest.TestCase):
         self.assertEqual(t["effects"]["size"], {"hud": 64, "world": 16})
         self.assertEqual(t["effects"]["kinds"]["7"], "2")
         self.assertEqual(t["play"], play(GAME))
+        self.assertEqual(t["sound"], {**sound(GAME), **moments(GAME)})
         self.assertEqual(t["kinds"]["1"], {**harms(GAME)["kinds"][1], "standing": 1})
         self.assertEqual(t["kinds"]["4"], {**harms(GAME)["kinds"][4], "standing": 4})
         self.assertEqual(t["kinds"]["8"]["harm"], {"cell": -2, "heat": 1900})
@@ -602,10 +604,10 @@ class Lists(unittest.TestCase):
                "effect.colours", "effect.tables", "effect.sine.at", "effect.sine.one", "effect.hud.at", "effect.table.at",
                "names", *(f"screen.load.{name}" for name in ("wide", "high", "distance", "across", "down")),
                "screen.origin.x", "screen.origin.y", "sound.table", "sound.reverb", "sound.swaps", "sound.notes",
-               "sound.root"}
+               "sound.root", "heard.at", "heard.writes"}
 
     def test_the_six_lists_hold_their_counts_and_every_check_is_an_address_an_instruction_and_a_sentence(self):
-        self.assertEqual([len(t) for t in (CHECKS, IMMEDIATES, MULTIPLIERS, DIVISORS, GREYS, SCANS)], [2407, 796, 69, 14, 7, 2])
+        self.assertEqual([len(t) for t in (CHECKS, IMMEDIATES, MULTIPLIERS, DIVISORS, GREYS, SCANS)], [2550, 861, 69, 14, 7, 2])
         self.assertEqual({tuple(type(x) for x in check) for check in CHECKS}, {(int, str, str)})
 
     def test_every_key_is_read_once_and_none_of_them_is_set_by_hand(self):

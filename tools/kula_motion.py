@@ -47,8 +47,8 @@ from kula_motion_light import (GLINT_RECORDS, GLINT_STATE, GLINT_TIMES, LIGHT_RO
 from kula_motion_roll import body, moves, roll
 from kula_motion_run import GAME_MODE_READ, LEVEL_MODE_READ, NEXT_ROUND, WORDS_TABLE, play, words
 from kula_motion_simon import SIMON_FILL, SIMON_STORE
-from kula_motion_sound import (ENVELOPE_AT, NOTE_CALL, SOUND_REVERB, SOUND_TABLE, SWAP_READ, envelope, note_routine,
-                               pitches, root_routine, sound, table_of)
+from kula_motion_sound import (ENVELOPE_AT, HEARD_AT, NOTE_CALL, SOUND_REVERB, SOUND_TABLE, SWAP_READ, envelope,
+                               handed, moments, note_routine, pitches, root_routine, sound, still, table_of)
 from kula_motion_take import devices, end_cases, exits, take
 from kula_motion_things import (BUTTON_REACH, DICE_TIMES, LASER_LEVELS, QUARTER, QUARTERED, WORLD_AXES, laser,
                                 spin_orders)
@@ -218,6 +218,7 @@ def readings(code):
     out["sound.swaps"] = sorted(a for a, _ in code.stores_to(code.named("SOUND_SWAP")[0]))
     out["sound.notes"] = pitches(code, out["sound.sample"])
     out["sound.root"] = root_routine(code)[0]
+    out["heard.at"], out["heard.writes"] = still(code)
     moves(code, out)
     dispatch(code, code.named("TAKE_TYPES"), code.named("TAKE_CASES"), code.named("TAKE_TAIL"), "the contact walk")
     dispatch(code, code.named("LOADER_TYPES"), code.named("LOADER_CASES"), code.named("LOADER_PLAIN"), "the loader")
@@ -251,7 +252,8 @@ def table(r, platform_speed, hz):
     entries are what moves, as do the effects a pickup or a teleport starts,
     their tables, their sprites' colours and the flash, under `effects`, and
     the sound call, its table, the pitch of a note and its voices, under
-    `sound`; the frames of a second ship as given.
+    `sound`, with the moments heard at the ball by type, by kind and the
+    ball's and the level's own; the frames of a second ship as given.
     """
     bob = {"rate": r["coin.bob"], "reach": r["coin.bob.reach"]}
     fruit = {"turn": r["fruit.turn"],
@@ -366,7 +368,7 @@ def table(r, platform_speed, hz):
             "glow": {**r["glow"], "colours": colours},
             "play": play(r),
             "effects": effects(r),
-            "sound": sound(r),
+            "sound": {**sound(r), **moments(r)},
             "types": {str(t): types[t] for t in sorted(types)},
             "kinds": {str(k): kinds[k] for k in sorted(kinds)}}
 
@@ -465,6 +467,12 @@ def show_readings(code, hz):
                  code.at(SWAP_READ), len(run["sound.swaps"])))
     for what, at, value in root_routine(code)[1]:
         rows.append(("the sound call", f"the root: {what}", at, value))
+    for at, calls in handed(code).items():
+        rows.append(("the moments heard at the ball", f"the halfwords of the vector at 0x{at:08x}, which {len(calls)} of "
+                     f"the calls {'is' if len(calls) == 1 else 'are'} handed", code.at(calls[0]),
+                     ",".join(map(str, run["heard.at"][at]))))
+    rows.append(("the moments heard at the ball", "stores through gp or $at to the vectors' bytes",
+                 code.at(min(HEARD_AT)), len(run["heard.writes"])))
     order = {g: i for i, g in enumerate(dict.fromkeys(r[0] for r in rows))}
     rows.sort(key=lambda r: (order[r[0]], r[2]))
     last = None
