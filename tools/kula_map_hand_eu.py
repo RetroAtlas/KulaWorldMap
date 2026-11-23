@@ -82,6 +82,7 @@ PLACED = {
                              "loads through a lui and tests in turn, each lying at another offset on this disc"),
     0x80041cc0: (0x800423b4, "the world word's test against 10, which ends the game, after its load off gp and the sign "
                              "test of the word before it, as on the US with both words at other offsets from gp"),
+    0x80040ca4: (0x8004149c, "the level loop's call of the reaper once a pass, after the same call before it as on the US"),
     # The wall test in the air and the air test.
     0x800308cc: (0x80031178, "the first axis test of the heading against the arrow's way, the way read off gp on this disc"),
     0x800308e4: (0x8003118c, "the second"),

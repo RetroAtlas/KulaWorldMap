@@ -101,7 +101,7 @@ test("the PAL table and the PAL rules agree where both readers read the same ins
 
 test("the Japanese table runs sixty frames a second as the base's does, its clock filling 60 ticks a second, the breath measured against 7200 and a fiftieth, the hourglass turning the clock from 7199 with no seconds and no points, and the ending's view stepping -5, 2 and 7", () => {
   const m = jp.objects.motion;
-  assert.deepEqual(Object.keys(m).sort(), ["play", "types"]);
+  assert.deepEqual(Object.keys(m).sort(), ["play", "sound", "types"]);
   assert.deepEqual(Object.keys(m.types).sort(), ["30", "35", "52"]);
   assert.equal(m.play.clock.second, 60);
   assert.equal(motion.play.clock.second, 50);
@@ -214,7 +214,7 @@ test("under the PAL release the viewer's tables are the base's with the PAL file
   assert.equal(s.shade, skins.shade);
 });
 
-test("under the Japanese release the viewer's tables are the base's with the Japanese file's keys written over, its play, its three types and its cycles the file's own objects and the rest the base's", (t) => {
+test("under the Japanese release the viewer's tables are the base's with the Japanese file's keys written over, its play, its sound, its three types and its cycles the file's own objects and the rest the base's", (t) => {
   setCurrent("jp");
   t.after(() => setCurrent(BASE));
   const m = motionTable();
@@ -222,6 +222,7 @@ test("under the Japanese release the viewer's tables are the base's with the Jap
   assert.equal(motionTable(), m);
   assert.notEqual(m, motion);
   assert.equal(m.play, jp.objects.motion.play);
+  assert.equal(m.sound, jp.objects.motion.sound);
   assert.equal(m.glow, motion.glow);
   for (const type of ["30", "35", "52"])
     assert.equal(m.types[type], jp.objects.motion.types[type], type);

@@ -46,6 +46,7 @@ import kula_motion_light
 import kula_motion_roll
 import kula_motion_run
 import kula_motion_simon
+import kula_motion_sound
 import kula_motion_take
 import kula_motion_things
 import kula_skins
@@ -55,7 +56,8 @@ from mips import decode
 
 # The readers whose lists hold the anchors, in the order the printouts take them, and the lists.
 MODULES = (kula_motion_code, kula_motion_things, kula_motion_light, kula_motion_roll, kula_motion_jump, kula_motion_take,
-           kula_motion_harms, kula_motion_blocks, kula_motion_run, kula_motion_simon, kula_motion_effects, kula_skins)
+           kula_motion_harms, kula_motion_blocks, kula_motion_run, kula_motion_simon, kula_motion_effects, kula_motion_sound,
+           kula_skins)
 LISTS = ("CHECKS", "IMMEDIATES", "MULTIPLIERS", "DIVISORS", "GREYS", "SCANS")
 
 RADII = (10, 5, 3)      # the windows tried about an anchor, widest first

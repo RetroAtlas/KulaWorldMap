@@ -26,6 +26,7 @@ KEYED = {entry[1] for module in MODULES for name in ("IMMEDIATES", "MULTIPLIERS"
          for entry in getattr(module, name, ())}
 OFFSETS = {key: name for module in MODULES for name, entry in module.NAMED.items()
            if entry[0] == "offset" for key in (entry[2] if len(entry) > 2 else ())}
+COUNTED = {"sound.table": "sound.bound"}    # a table read by hand to the length a keyed reading gives
 
 
 def hz(release):
@@ -70,8 +71,9 @@ class Release:
     def relation_of(self, key, us, value):
         """How a reading of the release stands to the base's: a keyed row's as the map writer relates it, None where
         the hand table lists the reading as absent, the map's places for a registered name, the hand table's words for
-        the end screen's pairs, an address or a structure of addresses the release's own, and a word of the release's
-        own data in the base's shape; None where it stands in none of these."""
+        the end screen's pairs, an address or a structure of addresses the release's own, a table as long as the
+        reading that counts it on the release, and a word of the release's own data in the base's shape; None where it
+        stands in none of these."""
         if key in self.absent:
             return "absent" if value is None else None
         if value is None:
@@ -88,12 +90,15 @@ class Release:
             return "words" if value == WORDS[self.release] else None
         if addressed(value):
             return "address"
+        if key in COUNTED:
+            return "counted" if len(value) == self.game[COUNTED[key]] and {shape(v) for v in value} == {shape(v) for v in us} \
+                else None
         return "data" if shape(value) == shape(us) else None
 
 
 EU, JP = Release("eu", GAME_EU), Release("jp", GAME_JP)
 REACHED = {"eu": {"rate", "count", "tuned", "absent", "address", "names", "words", "data"},
-           "jp": {"tuned", "absent", "address", "names", "words"}}
+           "jp": {"tuned", "absent", "address", "names", "words", "counted"}}
 
 
 class Overrides(unittest.TestCase):

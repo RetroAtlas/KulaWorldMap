@@ -1,13 +1,15 @@
 """The hand's rows for the Japanese release's map, each table in the shape `kula_map_hand.py` gives it, the placed
-rows gathered from `kula_map_hand_jp_placed.py`, a module of their own.
+rows gathered from `kula_map_hand_jp_placed.py`, a module of their own, and the sound's from
+`kula_map_hand_jp_placed_sound.py`.
 """
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kula_map_hand_jp_placed
+import kula_map_hand_jp_placed_sound
 
-PLACED = kula_map_hand_jp_placed.PLACED
+PLACED = {**kula_map_hand_jp_placed.PLACED, **kula_map_hand_jp_placed_sound.PLACED}
 
 TUNED = {
     "ball.breathe.full": "7200 against 6000, the ticks the breath measures the clock short of, a tick past the 7199 this disc's "
@@ -37,6 +39,8 @@ TUNED = {
                        "of 2, its range of two from 2 and its kind 4, so the kinds are one set on both",
     "land.under": "101 against 100, the landing looks a unit past the ball's rest under its centre on this disc, into the block under "
                   "the face it stands on, where the US looks exactly to the face; the lift back is 100 on both",
+    "sound.bound": "130 against 120, the numbers the sound call takes through its table, which is ten entries longer on this disc and "
+                   "names the samples its bank adds",
 }
 
 ABSENT = {
@@ -94,6 +98,16 @@ ABSENT = {
     0x80040eec: (0x80040d58, "lw $v1, -2900($v1)",
                  "the level loop draws its line without the screen's width on this disc, reading the game's mode here to test it "
                  "against 2 where the US loads the width for the draw's call"),
+    "cut.free": (0x80051a90, "addu $a0, $zero, $zero",
+                 "the cut keys the voice it finds off and frees nothing on this disc, setting the key's word here where the US "
+                 "sets the free mark first, so the reaper frees the voice's entry with its silence"),
+    0x8004e708: (0x80051a90, "addu $a0, $zero, $zero", "and stores no free mark into the voice's sample word"),
+    "cut.tagged.free": (0x80051ac8, "addu $s0, $zero, $zero",
+                        "the cut of the tagged voices keeps no free mark, its count started here where the US sets the mark"),
+    0x8004e798: (0x80051afc, "addiu $a1, $zero, 1",
+                 "and frees nothing before the key-off, the voice's bit set here where the US frees its sample word and its tag"),
+    "cut.all.free": (0x80051b4c, "addu $s0, $zero, $zero", "nor does the cut of every voice, its count started here"),
+    0x8004e838: (0x80051b68, "addu $a0, $zero, $zero", "which goes from its test to the key-off, the key's word set here"),
 }
 
 SHIFTS = {}
@@ -235,6 +249,8 @@ MULTIPLIERS = {
     "land.under": (0x80030c8c, 6, "a0", "v0",
                    "the landing's look under the centre from a0 by shifts of 1 and 3 with adds, a shift of 2 and one add more, 101, where "
                    "the US's six make 100 from v1"),
+    "follow.falloff": (0x800512b4, 2, "v0", "a2", "the follow's root times 3 in two instructions as on the US, into a2 where the US "
+                                                  "has it in a1"),
 }
 
 EXTRA = [
@@ -292,6 +308,9 @@ EXTRA = [
     (0x80042e78, "slti $v0, $a1, 3", "counts its halfwords at 1 against 3"),
     (0x80042e80, "xori $v0, $v0, 1",
      "and answers 1 where three or more rooms are done, where the US asks whether the slot is at nothing"),
+    # The reaper.
+    (0x80051170, "beq $a0, $s3, 0x80051198",
+     "the reaper passes over the silence of a voice keyed off whose entry names no sample, the free mark kept in s3"),
 ]
 
 WORDS = {

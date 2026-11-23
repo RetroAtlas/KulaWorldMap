@@ -13,8 +13,9 @@ Another release's executable is read through its map under maps/, which says
 where each instruction matched on the US executable stands on it, and where
 the release has no instruction for a reading, the one that stands in its
 place is matched and the reading is null, which stops this too wherever the
-table has no rule for a null. The game runs its loop once per vertical
-blank.
+table has no rule for a null. A library routine a mapped call reaches is read
+at the executable's own address, since a release may link a version of its
+own. The game runs its loop once per vertical blank.
 """
 import argparse
 import json
@@ -31,6 +32,7 @@ import kula_motion_light
 import kula_motion_roll
 import kula_motion_run
 import kula_motion_simon
+import kula_motion_sound
 import kula_motion_take
 import kula_motion_things
 from kula_disc import BASE, RELEASES, open_release
@@ -45,6 +47,8 @@ from kula_motion_light import (GLINT_RECORDS, GLINT_STATE, GLINT_TIMES, LIGHT_RO
 from kula_motion_roll import body, moves, roll
 from kula_motion_run import GAME_MODE_READ, LEVEL_MODE_READ, NEXT_ROUND, WORDS_TABLE, play, words
 from kula_motion_simon import SIMON_FILL, SIMON_STORE
+from kula_motion_sound import (ENVELOPE_AT, NOTE_CALL, SOUND_REVERB, SOUND_TABLE, SWAP_READ, envelope, note_routine,
+                               pitches, root_routine, sound, table_of)
 from kula_motion_take import devices, end_cases, exits, take
 from kula_motion_things import (BUTTON_REACH, DICE_TIMES, LASER_LEVELS, QUARTER, QUARTERED, WORLD_AXES, laser,
                                 spin_orders)
@@ -63,6 +67,7 @@ CHECKS = [
     *kula_motion_run.CHECKS,
     *kula_motion_simon.CHECKS,
     *kula_motion_effects.CHECKS,
+    *kula_motion_sound.CHECKS,
 ]
 
 # A number that is the immediate of one instruction: the pattern is the
@@ -79,6 +84,7 @@ IMMEDIATES = [
     *kula_motion_run.IMMEDIATES,
     *kula_motion_simon.IMMEDIATES,
     *kula_motion_effects.IMMEDIATES,
+    *kula_motion_sound.IMMEDIATES,
 ]
 
 # A number that is the multiplier a run of shifts and adds applies to what a
@@ -96,6 +102,7 @@ MULTIPLIERS = [
     *kula_motion_run.MULTIPLIERS,
     *kula_motion_simon.MULTIPLIERS,
     *kula_motion_effects.MULTIPLIERS,
+    *kula_motion_sound.MULTIPLIERS,
 ]
 
 # A divisor the compiler turned into a multiply by a reciprocal and a shift:
@@ -112,6 +119,7 @@ DIVISORS = [
     *kula_motion_run.DIVISORS,
     *kula_motion_simon.DIVISORS,
     *kula_motion_effects.DIVISORS,
+    *kula_motion_sound.DIVISORS,
 ]
 
 # A brightness or a step of one, a grey held as a colour word in two halves.
@@ -127,6 +135,7 @@ GREYS = [
     *kula_motion_run.GREYS,
     *kula_motion_simon.GREYS,
     *kula_motion_effects.GREYS,
+    *kula_motion_sound.GREYS,
 ]
 
 # A stretch of code whose every store the scan resolves to an address, none within a span of the
@@ -145,6 +154,7 @@ SCANS = [
     *kula_motion_run.SCANS,
     *kula_motion_simon.SCANS,
     *kula_motion_effects.SCANS,
+    *kula_motion_sound.SCANS,
 ]
 
 
@@ -203,6 +213,11 @@ def readings(code):
     out["effect.sine.at"], out["effect.sine.one"] = effect_sine(code)
     out["effect.hud.at"] = effect_places(code)
     out["effect.table.at"] = [code.address(*pair) for pair in EFFECT_TABLE]
+    out["sound.table"] = table_of(code, out["sound.bound"])
+    out["sound.reverb"] = code.address(*SOUND_REVERB)
+    out["sound.swaps"] = sorted(a for a, _ in code.stores_to(code.named("SOUND_SWAP")[0]))
+    out["sound.notes"] = pitches(code, out["sound.sample"])
+    out["sound.root"] = root_routine(code)[0]
     moves(code, out)
     dispatch(code, code.named("TAKE_TYPES"), code.named("TAKE_CASES"), code.named("TAKE_TAIL"), "the contact walk")
     dispatch(code, code.named("LOADER_TYPES"), code.named("LOADER_CASES"), code.named("LOADER_PLAIN"), "the loader")
@@ -234,8 +249,9 @@ def table(r, platform_speed, hz):
     sit under `play`. The devices' light and each device's colours, by world
     and then by circuit where it has one, sit apart from the types, whose
     entries are what moves, as do the effects a pickup or a teleport starts,
-    their tables, their sprites' colours and the flash, under `effects`; the
-    frames of a second ship as given.
+    their tables, their sprites' colours and the flash, under `effects`, and
+    the sound call, its table, the pitch of a note and its voices, under
+    `sound`; the frames of a second ship as given.
     """
     bob = {"rate": r["coin.bob"], "reach": r["coin.bob.reach"]}
     fruit = {"turn": r["fruit.turn"],
@@ -350,6 +366,7 @@ def table(r, platform_speed, hz):
             "glow": {**r["glow"], "colours": colours},
             "play": play(r),
             "effects": effects(r),
+            "sound": sound(r),
             "types": {str(t): types[t] for t in sorted(types)},
             "kinds": {str(k): kinds[k] for k in sorted(kinds)}}
 
@@ -432,6 +449,22 @@ def show_readings(code, hz):
     for name in ("clock", "teleport"):
         rows.append(("the effects", f"the HUD point the {name}'s effect starts at, x, y and the third word",
                      code.address(*EFFECT_HUD[name]), ",".join(map(str, run["effect.hud.at"][name]))))
+    version, _, note_rows, _ = note_routine(code)
+    for what, at, value in note_rows:
+        rows.append(("the voices", f"the {version} note to pitch: {what}", at, value))
+    for at, what, value in zip(ENVELOPE_AT, ("first", "second"), envelope(run)):
+        rows.append(("the voices", f"the {what} envelope word the library packs from the loader's record", code.at(at),
+                     f"0x{value:04x}"))
+    rows.append(("the voices", "the pitch of the sample note against itself", code.at(NOTE_CALL),
+                 run["sound.notes"][run["sound.sample"] >> 8]))
+    rows.append(("the sound call", f"the table of samples by number at 0x{code.address(*SOUND_TABLE):08x}, its entries",
+                 code.at(SOUND_TABLE[0]), len(run["sound.table"])))
+    rows.append(("the sound call", "the word the reverb send reads, the lethargy pill's mode word",
+                 code.at(SOUND_REVERB[0]), f"0x{run['sound.reverb']:08x}"))
+    rows.append(("the sound call", f"stores to the swap word at 0x{code.named('SOUND_SWAP')[0]:08x}",
+                 code.at(SWAP_READ), len(run["sound.swaps"])))
+    for what, at, value in root_routine(code)[1]:
+        rows.append(("the sound call", f"the root: {what}", at, value))
     order = {g: i for i, g in enumerate(dict.fromkeys(r[0] for r in rows))}
     rows.sort(key=lambda r: (order[r[0]], r[2]))
     last = None
