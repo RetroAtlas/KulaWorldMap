@@ -18,11 +18,15 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kula_build import (  # noqa: E402
+    BANK,
+    BANKS,
     BASE,
     IDENTITY,
     NESTED,
     PUBLIC,
     Tables,
+    bank_at,
+    bank_of,
     base_art,
     base_objects,
     code_of,
@@ -35,6 +39,7 @@ from kula_build import (  # noqa: E402
     motion_overlay,
     other_release,
     packs_json,
+    read_bank,
     release_art,
     release_json,
     release_objects,
@@ -45,8 +50,11 @@ from kula_build import (  # noqa: E402
     slot_problems,
     tgis_of,
     variants,
+    with_bank,
+    write_bank,
 )
 from kula_disc import DISC_VARS, RELEASES, RELEASE_FILES, open_release, packs  # noqa: E402
+from kula_ggi import OBJECTS  # noqa: E402
 from kula_kwl import (  # noqa: E402
     CAPS,
     CAPTIVATORS,
@@ -64,6 +72,7 @@ from kula_motion_code import Readings  # noqa: E402
 from kula_pak import Pak  # noqa: E402
 from kula_place import RECOMPRESS, ROOM  # noqa: E402
 from kula_sector import USER, sectors_of  # noqa: E402
+from kula_sfx import FILE as SFX  # noqa: E402
 from kula_skins import tint  # noqa: E402
 from kula_tex import OUT as TEX, SHARED, digest, mean  # noqa: E402
 from png import read_png  # noqa: E402
@@ -379,6 +388,43 @@ class TheTables(unittest.TestCase):
                 self.assertIn(what, str(stop.exception))
 
 
+class TheBanks(unittest.TestCase):
+    def test_the_bases_bank_stands_at_the_banks_root_and_another_releases_under_its_id(self):
+        self.assertEqual(bank_at(BASE), BANK)
+        self.assertEqual(BANK, PUBLIC / "sfx" / "HIRO.sfx")
+        self.assertEqual(bank_at("jp"), BANKS / "jp" / "HIRO.sfx")
+
+    def test_a_release_whose_bank_is_the_bases_byte_for_byte_names_the_bases_file_and_lays_none(self):
+        self.assertEqual(bank_of("eu", b"bank", b"bank"), ("sfx/HIRO.sfx", None))
+        self.assertEqual(bank_of("jp", b"other", b"bank"), ("sfx/jp/HIRO.sfx", b"other"))
+
+    def test_the_sound_names_its_bank_first_and_the_rest_of_the_table_stands(self):
+        motion = {"hz": 60, "sound": {"table": [1, -1], "bank": "sfx/old.sfx", "full": 16383}, "types": {}}
+        named = with_bank(motion, "sfx/jp/HIRO.sfx")
+        self.assertEqual(list(named), ["hz", "sound", "types"])
+        self.assertEqual(named["sound"], {"bank": "sfx/jp/HIRO.sfx", "table": [1, -1], "full": 16383})
+        self.assertEqual(list(named["sound"]), ["bank", "table", "full"])
+        self.assertEqual(motion["sound"]["bank"], "sfx/old.sfx")
+
+    def test_a_releases_own_bank_is_laid_under_its_id_and_taken_away_where_it_has_none(self):
+        with tempfile.TemporaryDirectory() as folder:
+            banks = Path(folder)
+            with mock.patch.multiple("kula_build", BANKS=banks, BANK=banks / "HIRO.sfx"):
+                self.assertEqual(write_bank("jp", b"bank"), banks / "jp" / "HIRO.sfx")
+                self.assertEqual((banks / "jp" / "HIRO.sfx").read_bytes(), b"bank")
+                self.assertIsNone(write_bank("jp", None))
+                self.assertFalse((banks / "jp" / "HIRO.sfx").exists())
+                self.assertEqual(write_bank(BASE, b"base"), banks / "HIRO.sfx")
+
+    def test_a_disc_with_no_bank_or_one_out_of_its_shape_stops_the_build(self):
+        with self.assertRaises(SystemExit) as stop:
+            read_bank(SimpleNamespace(files={}))
+        self.assertEqual(str(stop.exception), f"the disc has no {SFX}, the game's one sound bank")
+        with self.assertRaises(SystemExit) as stop:
+            read_bank(SimpleNamespace(files={SFX: (0, 4)}, read_file=lambda path: bytes(4)))
+        self.assertEqual(str(stop.exception), "the bank counts no samples")
+
+
 RECORD = {"readings": {"jump.skip": None},
           "motion": {"play": {"clock": {"tick": 1, "second": 50}, "wait": {"fire": 21}}, "kinds": {"5": {"speed": 25, "dwell": 40}}},
           "skins": {"hides": {"other": [1, 2]}}}
@@ -508,6 +554,13 @@ class ReleaseFile:
                 self.assertEqual(size(PUBLIC / p), size(TEX / f"{world}.png"), p)
         folder = TEX / self.release
         self.assertEqual(set(folder.glob("*.png")) if folder.is_dir() else set(), named)
+
+    def test_the_bank_its_sound_names_is_its_discs_byte_for_byte_and_nothing_else_lies_in_its_folder(self):
+        base = json.loads(OBJECTS.read_text())["motion"]["sound"]
+        path = PUBLIC / self.data["objects"]["motion"].get("sound", base)["bank"]
+        self.assertEqual(path.read_bytes(), self.disc.read_file(SFX))
+        folder = BANKS / self.release
+        self.assertEqual(set(folder.iterdir()) if folder.is_dir() else set(), {path} - {BANK})
 
 
 @unittest.skipUnless(os.environ.get(DISC_VARS["us"]), f"needs the disc under ${DISC_VARS['us']}")

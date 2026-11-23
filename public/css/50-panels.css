@@ -111,11 +111,18 @@
   padding-right: 50px;
 }
 .detail .press,
-.detail .put {
+.detail .put,
+.detail .sound {
   margin: 0 0 8px;
 }
+.detail .sound {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 .detail .press button,
-.detail .put button {
+.detail .put button,
+.detail .sound button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -129,8 +136,17 @@
   font-size: 11.5px;
 }
 .detail .press button:hover,
-.detail .put button:hover {
+.detail .put button:hover,
+.detail .sound button:hover {
   border-color: var(--accent-dim);
+}
+.detail .sound button.busy {
+  color: var(--dim);
+  cursor: progress;
+}
+.detail .sound button.playing {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .detail .lamp,
 .yours .card .lamp {

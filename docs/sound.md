@@ -1,6 +1,6 @@
 # The sounds
 
-This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, the helpers that follow, lower, cut and free them, and the moments of a level heard at the ball, by what plays each.
+This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, the helpers that follow, lower, cut and free them, and the moments of a level heard at the ball, by what plays each; and last what the map plays of them.
 
 Every figure of the bank is measured on the discs with `tools/kula_sfx.py`, which reads the US disc's bank unless `--release` names another, and its `--check` holds that disc's bank to the readings below.
 
@@ -10,6 +10,7 @@ Every figure of the executable's is `tools/kula_motion_sound.py`'s, which `pytho
 python3 tools/kula_sfx.py                        # each sample: its offset, blocks, note word, shape and seconds
 python3 tools/kula_sfx.py --release jp --check   # the Japanese disc's bank held to the readings, the summary alone
 python3 tools/kula_sfx.py --wav out/sfx          # each sample as a WAV, into a directory that stands
+python3 tools/kula_sfx.py --vectors tests/fixtures/adpcm-vectors.json   # the decoder's vectors, from no disc
 python3 tools/kula_motion.py --release eu        # the PAL executable's readings, the sound call's among them
 ```
 
@@ -46,6 +47,8 @@ The US bank's words are 0x0d00, 0x1900, 0x1f00, 0x2200 and 0x2400, whole semiton
 It stops at the first sample that does not hold, naming it and, where a block is at fault, the first such block, and otherwise prints one line saying the bank holds, with its count and its loops.
 
 `--wav` writes each sample as a 16-bit mono WAV, a loop as its first pass followed by one repeat, to listen to while naming them, at its note's rate by equal temperament, 44,100 × 2^((n − 0x2400) / 3072) Hz to the hertz for a word `n`, which lies within a few hertz of the rate the voice plays it at, and the printout gives each sample's seconds at the same rate.
+
+`--vectors` writes the decoder's vectors to the path it is given and reads no disc: runs of synthetic blocks through every range and every filter, the floors of the two products, both ends of the clamp and the history from block to block, each with the history it is decoded from, its samples and the history it leaves, a bank of two samples with its header read, and a one-shot and a loop whose block 1 has a filter as a voice plays them, every byte and every sample an integer, for the viewer's decoder to be held to ("What the map plays" below).
 
 The PAL disc's bank is the US one byte for byte.
 
@@ -210,3 +213,23 @@ Of a level's other calls on the US disc, two are the fire's and the ice's loops 
 So the game plays nothing for a jump, a turn or a roll, and on the US and PAL discs nothing as the laser, acid or fire kills the ball, as it falls out of the lattice or as the clock runs out, the fire's loop cut with the other tagged voices on the outcome's first frame.
 
 The PAL disc's calls are the US ones; the Japanese disc adds two calls as a level ends, by its outcome, and one as a Simon room is failed (`SCPS_100.64`, `0x80041b6c`, `0x80041b98`, `0x800366d8`), not read here, so on that disc an ending is heard.
+
+## What the map plays
+
+The build ships each disc's bank whole, header and all, as the disc stores it, once the bank holds to the shapes `--check` holds: the US disc's at `public/sfx/HIRO.sfx`, and for a disc whose bank is not the US one byte for byte a bank of its own under `public/sfx/<id>/`, the Japanese disc's at `public/sfx/jp/HIRO.sfx`, any bank an earlier build left there removed.
+
+The motion table's sound names the bank its numbers take their samples from as `sound.bank`, a path under `public/`, the PAL disc's naming the US file, which its bank is byte for byte, so no disc's numbers are read against another disc's samples.
+
+`public/js/viewer/adpcm.js` reads a bank's header and decodes a sample as `kula_sfx.py` does, a one-shot through its last block heard and a loop's first pass followed by one repeat, with where the repeat begins and ends, holding the header and every block to the same shapes; `tests/unit/adpcm.test.js` holds it to the vectors `--vectors` writes and to every sample of the banks the build ships.
+
+A thing's panel, and a block's where its kind sounds, has a button for each moment the motion table ships under its type or its kind, the one the ball's meeting plays first, and none for a moment whose number takes no sample or whose level is nothing, which the game plays silent ([viewer.md](viewer.md)).
+
+A switch's first moment is the throw its next press would make, the throw off while the switch is on and the throw on while it is off, as the game plays a switch's throw by its own `f4`.
+
+A press plays its moment's sample centred, both sides at the moment's level, its volume times the options' level over the divisor, as a gain of the full side, and at the pitch the table gives the sample's note over the pitch it gives the sample note, the PAL disc's pitches on that disc.
+
+One sound plays at a time, each cutting the one before it with a fade of 30 ms, and a loop plays its first pass alone, fading over its last 100 ms where the game would go back to its block 1.
+
+The sounds run through a master gain of a half, for headroom, into a limiter, so sounds that add up past full scale are held under it rather than clipped, as the SPU clamps its sum.
+
+A disc's bank is fetched the first time a press wants one of its sounds and never on a plain visit, the US and the PAL discs sharing theirs, and a sample is decoded the first time it plays; a bank that does not land is said once, and the next press fetches it again.

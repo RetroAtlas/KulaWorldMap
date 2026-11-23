@@ -8,6 +8,8 @@ Every check of the repo lives where what it checks is computed: a unit test for 
 
 `patch.test.js` holds the placer and the patch writers to the digests of `tests/fixtures/patch-digests.json`, and `patchread.test.js` the patch readers to the same digests, applying each patch the writers make over the synthetic image, naming the slots it changes and refusing a damaged window or a block check of another image; a test of each runs over the disc where `KULA_DISC` names it and is skipped where it does not.
 
+`adpcm.test.js` holds the viewer's decoder of the sound bank to the vectors of `tests/fixtures/adpcm-vectors.json`, which `python3 tools/kula_sfx.py --vectors` writes from synthetic blocks with the Python decoder, to every refusal of a bank or a sample out of its shape, and to every sample of the banks the release files name.
+
 `community.test.js` holds the committed index of the community levels, `public/community/index.json`, to the records under `catalogue/levels/` and the ledger `catalogue/ids.json` through the functions of `tools/community.js`, the one tool under `tools/` whose check runs under `npm test` rather than the Python suite, every id the ledger has issued to exactly one of a record and a retired id, the tool's refusals to hostile documents built in the test, its command over a scratch root, and the lines of `docs/tools.md` and `docs/community.md` that count the tools and say what this one refuses.
 
 The unit tests also hold the repo to its conventions: `imports.test.js` the layers, the preloads, the pure modules of play, the page's wiring to the boot and every module to parsing in older WebKit and in the Wayback Machine, `prose.test.js` the docs' one-point lines, `sizes.test.js` every module, stylesheet partial, spec, unit test, other script under `tests/` and tool to a size, and `stylesheet.test.js` the stylesheet's partials to the two pages' links.
@@ -106,9 +108,13 @@ A reading only the disc can hold is held by the tool's own check against each of
 
 `test_kula_sfx.py`'s disc classes run per release the same way, each where its variable is set, holding that disc's bank to the readings `python3 tools/kula_sfx.py --check` holds, its count and its loops, and the PAL bank to the US bank's digest.
 
+`test_kula_sfx.py` holds the committed `tests/fixtures/adpcm-vectors.json` to what `python3 tools/kula_sfx.py --vectors` writes, needing no disc, so the vectors the viewer's decoder is held to are the Python decoder's own.
+
 The release files are held the same way, each to its own disc: `test_kula_build.py`'s class for each runs where the release's variable is set and holds the committed file to what the build writes for that disc, and `python3 tools/kula_build.py --all` with the three variables set changes nothing committed.
 
 The sheets a release file names are held by the same class to files under `public/tex/<id>/` of the atlas's size, none lying there unnamed, and by the rebuild, which writes them again byte for byte.
+
+The bank a release's sound names is held by the same class to that disc's own bank byte for byte, the PAL's to the US file it names, with nothing else lying under `public/sfx/<id>/`, and `releases.test.js` holds the files under `public/sfx/` to the banks the release files name without a disc.
 
 The release reader's table of addresses is held to the three executables by its own run, `python3 tools/kula_release.py --release <id>` with that release's disc variable set, which stops at the first instruction that is not the one expected.
 
@@ -124,7 +130,11 @@ A game formula is never re-derived in a test; the test reads the table's word an
 
 ## How a test is added
 
-A spec file is one subject, named for it: a new browser test goes in the spec of its subject, and a new spec is made only for a subject no spec holds. The helpers two specs need live in a helper module beside them, `tests/browser/helpers.js` for what the map's specs share and `playhelpers.js`, `drafthelpers.js`, `patchhelpers.js` and `communityhelpers.js` for their areas; a helper one spec needs stays at that spec's head. Read a helper module's exports before writing a helper of your own.
+A spec file is one subject, named for it: a new browser test goes in the spec of its subject, and a new spec is made only for a subject no spec holds. The helpers two specs need live in a helper module beside them, `tests/browser/helpers.js` for what the map's specs share and `playhelpers.js`, `drafthelpers.js`, `patchhelpers.js`, `communityhelpers.js` and `soundhelpers.js` for their areas; a helper one spec needs stays at that spec's head. Read a helper module's exports before writing a helper of your own.
+
+A browser test of the game's sounds, in `sounds.spec.js`, reads what sounds through `voices` in `js/viewer/chrome/sound.js`, frame by frame through `heard` in `soundhelpers.js`, since a short sound can start and end between two of Playwright's polls, and holds the audio graph reached by one spy on `AudioBufferSourceNode.prototype.start`, which `listening` installs before the page loads.
+
+The suite runs in Chromium, where Playwright grants the page activation, so no browser test holds the unlock a press makes in a browser that starts a page's sound only from a press; `js/viewer/ui/audio.js` keeps that unlock within the press, before anything is awaited.
 
 A browser test of play holds the page's clock before its first step of the game, through `frozen`, `onward` and `stepUntil` in `helpers.js`, opens its level through `drafted` or the play helpers' drafts, and reads the frames it means; it waits on the wall clock only where the wall clock is its subject. The live region, the toasts, the drawer and the hash's deferred write run on timers and animation frames the held clock does not drive, and a held-clock test awaits or flushes them, or installs Playwright's own clock before the page loads where a timer is what it waits for.
 

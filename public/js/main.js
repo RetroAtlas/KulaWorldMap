@@ -162,7 +162,8 @@ function showAbout(opener) {
     its note.</p>
     <p>Blocks wear the game's own textures, painted face by face and shaded as the game does
     it, and the objects are the game's own models in its own colours, standing on the faces the
-    game puts them on and moving at its pace.</p>
+    game puts them on and moving at its pace. A thing's panel plays the sound the game makes for
+    it, the game's own, at the game's pitch and volume.</p>
     <p>The game never names its objects; the names here were settled against the game's data and
     in play, with Syonyx's Roll Away walkthrough (GameFAQs, 2006) as a guide. The Cutting Room
     Floor's Roll Away page first named most of what the Japanese and PAL releases changed.</p>

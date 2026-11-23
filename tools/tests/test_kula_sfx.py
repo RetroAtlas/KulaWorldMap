@@ -6,6 +6,7 @@ $KULA_DISC_JP, each skipped without its variable.
 """
 
 import hashlib
+import json
 import os
 import struct
 import subprocess
@@ -19,17 +20,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kula_disc import DISC_VARS, open_release  # noqa: E402
 from kula_sfx import (  # noqa: E402
-    BLOCK, END, FILE, PER_BLOCK, REPEAT, START, bank, decode, pcm, rate, shape, write_wav)
+    BLOCK, END, FILE, FILTERS, PER_BLOCK, RANGES, REPEAT, RUNS, SAMPLES, START, bank, block, decode, pcm, rate,
+    shape, vectors, write_wav)
 
 TOOL = Path(__file__).resolve().parents[1] / "kula_sfx.py"
+VECTORS = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "adpcm-vectors.json"
 # The SHA-256 of the US disc's bank.
 US_BANK = "e9f8ac957562133905245f4bc702c8ab2928c15c0167dd96692b2a8aee2c1930"
-
-
-def block(nibbles=(), shift=0, filt=0, flag=0):
-    """A block of the four-bit samples given, low nibble first, and nothing after them."""
-    n = [v & 15 for v in nibbles] + [0] * (PER_BLOCK - len(nibbles))
-    return bytes([filt << 4 | shift, flag]) + bytes(n[k] | n[k + 1] << 4 for k in range(0, PER_BLOCK, 2))
 
 
 NOTHING = bytes(BLOCK)
@@ -250,10 +247,53 @@ class TheWav(unittest.TestCase):
         self.assertEqual(len(first + repeat), 5 * PER_BLOCK)
 
 
+class TheVectors(unittest.TestCase):
+    def test_the_committed_vectors_are_what_the_tool_writes(self):
+        self.assertEqual(VECTORS.read_text(), vectors())
+
+    def test_they_run_every_range_and_every_filter_and_reach_both_ends_of_the_clamp(self):
+        shown = json.loads(vectors())
+        names = [run["name"] for run in shown["runs"]]
+        for r in range(RANGES + 1):
+            self.assertIn(f"range {r}", names)
+        for f in range(len(FILTERS)):
+            self.assertIn(f"filter {f}", names)
+        heard = [s for run in shown["runs"] for s in run["pcm"]]
+        self.assertEqual((max(heard), min(heard)), (32767, -32768))
+
+    def test_a_run_of_several_blocks_decodes_each_from_the_history_the_one_before_it_leaves(self):
+        across = next(data for _, data, _ in RUNS if len(data) > BLOCK)
+        apart = [s for k in range(0, len(across), BLOCK) for s in decode(across[k:k + BLOCK])[0]]
+        self.assertNotEqual(decode(across)[0], apart)
+
+    def test_their_samples_hold_their_shapes_and_the_loops_repeat_decodes_block_1_otherwise(self):
+        samples = bank(laid(*(body for _, body in SAMPLES)))
+        self.assertEqual([(s.heard, s.loop) for s in samples], [(2, None), (3, 1)])
+        first, repeat = pcm(samples[1].body, 3, 1)
+        self.assertNotEqual(repeat[:PER_BLOCK], first[PER_BLOCK:2 * PER_BLOCK])
+        self.assertEqual(repeat[-2:], first[-2:])
+
+    def test_they_are_integers_alone(self):
+        def numbers(value):
+            if isinstance(value, dict):
+                return all(numbers(v) for k, v in value.items() if k != "name")
+            if isinstance(value, list):
+                return all(numbers(v) for v in value)
+            return value is None or type(value) is int
+        self.assertTrue(numbers(json.loads(vectors())))
+
+
 class TheTool(unittest.TestCase):
     def run_tool(self, *args):
         env = {k: v for k, v in os.environ.items() if k not in DISC_VARS.values()}
         return subprocess.run([sys.executable, TOOL, *map(str, args)], capture_output=True, text=True, env=env)
+
+    def test_vectors_writes_the_vectors_where_it_is_told_and_reads_no_disc(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            path = Path(scratch) / "vectors.json"
+            done = self.run_tool("--vectors", path)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertEqual(path.read_text(), vectors())
 
     def test_a_wav_directory_that_does_not_stand_is_refused_in_a_sentence_before_the_disc_is_asked_for(self):
         with tempfile.TemporaryDirectory() as scratch:

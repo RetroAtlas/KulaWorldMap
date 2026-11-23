@@ -1,0 +1,47 @@
+// What the game sounds and how, read off the sound table of the disc shown: the sample a number
+// names, the rate a note plays it at, the level of a moment and the moments a thing sounds.
+import { markerNow, soundTable } from "./data.js";
+
+/** The sample the game plays for sound `number`, or null where it plays none. */
+export function sampleOf(number, sound = soundTable()) {
+  const { table } = sound;
+  const sample = number < table.length ? table[number] : number;
+  return sample < 0 ? null : sample;
+}
+
+/** The rate a sample of note word `note` plays at against its own, the pitch the table gives the
+    note over the one it gives the sample note, a semitone lower under a tag past the table's. */
+export function rateOf(note, tag = 0, sound = soundTable()) {
+  const { pitch } = sound;
+  const word = tag > sound.tag.over ? note - sound.tag.step : note;
+  return pitch.notes[word >> 8] / pitch.notes[pitch.sample >> 8];
+}
+
+/** The level a moment plays at, its volume times the options' level over the divisor. */
+export const levelOf = (moment, sound = soundTable()) =>
+  Math.trunc((moment.volume * sound.level.options) / sound.level.over);
+
+/** A moment's level as a gain of the voice's full side, nothing for a level under nothing. */
+export const gainOf = (moment, sound = soundTable()) =>
+  Math.max(0, levelOf(moment, sound)) / sound.full;
+
+const heard = (entry, sound) =>
+  Object.entries(entry ?? {})
+    .map(([name, moment]) => ({ name, ...moment }))
+    .filter((m) => sampleOf(m.number, sound) !== null && levelOf(m, sound) > 0);
+
+/** The moments a kind of block sounds, in the table's order, leaving out any it plays silent. */
+export const kindMoments = (kind, sound = soundTable()) =>
+  sound ? heard(sound.kinds[String(kind)], sound) : [];
+
+/** The moments marker `m` sounds, in the table's order but for a thing on or off now, whose first
+    is the throw its next press makes: the first is the one its meeting with the ball plays. */
+export function momentsOf(m, sound = soundTable()) {
+  if (!sound) return [];
+  if (m.face === null) return kindMoments(m.kind, sound);
+  const moments = heard(sound.types[String(m.type)], sound);
+  const now = markerNow(m);
+  const next = moments.findIndex((s) => s.name === (now === "on" ? "off" : "on"));
+  if (now === null || next <= 0) return moments;
+  return [moments[next], ...moments.filter((_, i) => i !== next)];
+}

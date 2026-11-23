@@ -23,9 +23,11 @@ sample's rate is 44100 * 2 ** ((note - 0x2400) / 3072) Hz.
     python3 tools/kula_sfx.py                         # every sample of the US disc's bank
     python3 tools/kula_sfx.py --release jp --check    # the Japanese disc's bank held to its shapes
     python3 tools/kula_sfx.py --wav out/sfx           # every sample as a WAV, into a directory that stands
+    python3 tools/kula_sfx.py --vectors tests/fixtures/adpcm-vectors.json   # the decoder's vectors, no disc
 """
 import argparse
 import errno
+import json
 import os
 import stat
 import struct
@@ -212,6 +214,69 @@ def line(s):
     return f"{s.index:3}  at {s.at:7,}  {s.blocks:5} blocks  note {s.note:#06x}  {held:<34} {s.seconds:6.3f} s"
 
 
+# The decoder's vectors, synthetic blocks written as integers for the viewer's port to be held to.
+
+def block(nibbles=(), shift=0, filt=0, flag=0):
+    """A block of the four-bit samples given, low nibble first, and nothing after them."""
+    n = [v & 15 for v in nibbles] + [0] * (PER_BLOCK - len(nibbles))
+    return bytes([filt << 4 | shift, flag]) + bytes(n[k] | n[k + 1] << 4 for k in range(0, PER_BLOCK, 2))
+
+
+EVERY = [*range(-8, 8), *range(7, -5, -1)]
+SOME = [3, -2, 7, -8, 0, 1, -1, 5, -6, 2, 4, -3, 6, -7, 1, 0, -4, 3, -5, 7, 2, -1, -8, 6, 0, -2, 5, 1]
+# ends a loop on the history its first pass ends on, since filter 0 reads no history
+TAIL = [0] * 26 + [3, -2]
+
+RUNS = [
+    *((f"range {r}", block(EVERY, shift=r), (0, 0)) for r in range(RANGES + 1)),
+    *((f"filter {f}", block(SOME, shift=8, filt=f), (1000, -700)) for f in range(len(FILTERS))),
+    ("each product floored on its own", block(filt=2), (-1, 1)),
+    ("the clamp at the top, fed back", block([7] * PER_BLOCK, filt=1), (32767, 0)),
+    ("the clamp at the bottom, fed back", block([-8] * PER_BLOCK, filt=1), (-32768, 0)),
+    ("the history from block to block",
+     block(TAIL, shift=6) + block(SOME, shift=12, filt=2) + block(EVERY, shift=4, filt=3), (0, 0)),
+]
+
+SAMPLES = [
+    ("a one-shot, its last block unheard",
+     bytes(BLOCK) + block(SOME, shift=4, filt=1) + block(EVERY, shift=6, filt=3, flag=END)
+     + block(EVERY, shift=2, filt=2, flag=END | REPEAT | START)),
+    ("a loop whose block 1 has a filter, with its repeat",
+     bytes(BLOCK) + block(SOME, shift=5, filt=1, flag=START | REPEAT) + block(EVERY, shift=7, filt=2, flag=REPEAT)
+     + block(TAIL, shift=6, flag=END | REPEAT)),
+]
+
+
+def vectors():
+    """The vectors' text: each run of blocks with the history it is decoded from, its samples and the history it
+    leaves; each sample of a laid bank, with its first byte, the byte after its last and its note word; and each
+    sample as a voice plays it, a loop's first pass and repeat with where the repeat begins and ends."""
+    runs = []
+    for name, data, history in RUNS:
+        out, left = decode(data, *history)
+        runs.append({"name": name, "bytes": list(data), "history": list(history), "pcm": out, "left": list(left)})
+    samples = [body for _, body in SAMPLES]
+    notes = [0x2400, 0x0d00]
+    head, at = struct.pack("<I", len(samples)), 4 + 8 * len(samples)
+    for body, note in zip(samples, notes):
+        head += struct.pack("<2I", at, note)
+        at += len(body)
+    laid = head + b"".join(samples)
+    banks = [{"name": "two samples", "bytes": list(laid),
+              "samples": [[s.at, s.at + len(s.body), s.note] for s in bank(laid)]}]
+    played = []
+    for name, body in SAMPLES:
+        heard, loop = shape(body, 0)
+        first, repeat = pcm(body, heard, loop)
+        span = [len(first), len(first) + len(repeat)] if loop is not None else None
+        played.append({"name": name, "bytes": list(body), "pcm": first + repeat, "loop": span})
+
+    def listed(key, items):
+        return f' "{key}": [\n' + ",\n".join("  " + json.dumps(i, separators=(",", ":")) for i in items) + "\n ]"
+
+    return "{\n" + ",\n".join([listed("runs", runs), listed("banks", banks), listed("samples", played)]) + "\n}\n"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--release", choices=list(RELEASES), default=BASE, help="the release whose disc is read")
@@ -220,7 +285,16 @@ def main():
     ap.add_argument("--wav", metavar="DIR", default=None,
                     help="write every sample into the directory as a WAV at its note's rate, a loop once round "
                          "and once more")
+    ap.add_argument("--vectors", metavar="PATH", default=None,
+                    help="write the decoder's vectors from synthetic blocks to the path and read no disc")
     args = ap.parse_args()
+    if args.vectors:
+        try:
+            Path(args.vectors).write_text(vectors())
+        except OSError as e:
+            sys.exit(f"{args.vectors} cannot be written: {e.strerror}")
+        print(f"{args.vectors}: {len(RUNS)} runs of blocks, a bank and {len(SAMPLES)} samples")
+        return
     folder = directory_at(args.wav, "--wav") if args.wav else None
     with open_release(args.release, args.disc) as disc:
         if FILE not in disc.files:

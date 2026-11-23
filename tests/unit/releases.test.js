@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
   annotations,
@@ -232,6 +232,36 @@ test("a release's sheets are files under its own directory of the US atlas's siz
     const lying = existsSync(folder) ? readdirSync(folder).filter((f) => f.endsWith(".png")) : [];
     assert.deepEqual(lying.sort(), [...named].sort(), r.id);
   }
+});
+
+/** Every file under `path` of public/, as a path under public/. */
+const filesUnder = (path) =>
+  existsSync(under(path))
+    ? readdirSync(under(path), { recursive: true })
+        .map((f) => `${path}/${f}`)
+        .filter((f) => statSync(under(f)).isFile())
+    : [];
+
+test("the bank a release's sound names is a file under sfx/, the base's at its root and another's under its own directory, and nothing else lies there", () => {
+  setObjects(objects);
+  setReleases(releases);
+  const named = new Set();
+  for (const r of releases) {
+    const { bank } = motionTableOf(r.id).sound;
+    const own = bank !== objects.motion.sound.bank;
+    assert.match(bank, own ? new RegExp(`^sfx/${r.id}/HIRO\\.sfx$`) : /^sfx\/HIRO\.sfx$/, r.id);
+    assert.ok(existsSync(under(bank)), `${r.id} ${bank}`);
+    named.add(bank);
+  }
+  assert.deepEqual(filesUnder("sfx").sort(), [...named].sort());
+});
+
+test("the US and PAL discs play the base's bank and the Japanese disc a bank of its own", () => {
+  setObjects(objects);
+  setReleases(releases);
+  const banks = releases.map((r) => motionTableOf(r.id).sound.bank);
+  assert.deepEqual(banks, ["sfx/HIRO.sfx", "sfx/HIRO.sfx", "sfx/jp/HIRO.sfx"]);
+  assert.equal(objects.motion.sound.bank, banks[0]);
 });
 
 test("a release's tint names only worlds of the data, a triple of bytes each, none the US tint of its world", () => {

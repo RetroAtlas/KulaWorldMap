@@ -31,8 +31,10 @@ import {
   VALUE_KEY,
   markerStats,
 } from "../data.js";
+import { kindMoments, momentsOf } from "../sounds.js";
 import { blockIcon, markerIcon } from "../draw/icons.js";
 import { draw, clock } from "../draw/render.js";
+import { preview } from "./sound.js";
 
 const stats = new Map();
 let folded = false;
@@ -116,6 +118,57 @@ const exitPress = (m) => {
     ${open ? "Open" : "Shut"} · press to ${open ? "shut" : "open"}</button></p>`;
 };
 
+// A thing's sounds, each moment its button, the first the one its meeting with the ball plays, and
+// the moment pressed last by its cell, its thing and its name, on its way and then playing.
+const MOMENT = { last: "last key", off: "turning off", on: "turning on" };
+let moments = new Map();
+let sounding = null;
+
+const soundRow = (list, at) => {
+  if (!list.length) return "";
+  const buttons = list.map((s, i) => {
+    moments.set(`${at} ${s.name}`, s);
+    const said = i ? `Play sound: ${MOMENT[s.name] ?? s.name}` : "Play sound";
+    return `<button type="button" data-sound="${s.name}" data-at="${at}">${said}</button>`;
+  });
+  return `<p class="sound">${buttons.join("")}</p>`;
+};
+
+const pressed = (b) => ({ key: state.selected?.key, at: b.dataset.at, sound: b.dataset.sound });
+const same = (a, b) => a.key === b.key && a.at === b.at && a.sound === b.sound;
+
+/** Mark the panel's sound buttons as the moment pressed last stands, on its way or playing. */
+function markSounds(box) {
+  for (const b of box.querySelectorAll("button[data-sound]")) {
+    const mine = sounding !== null && same(sounding, pressed(b));
+    b.classList.toggle("busy", mine && sounding.busy);
+    b.classList.toggle("playing", mine && !sounding.busy);
+    if (mine && sounding.busy) b.setAttribute("aria-busy", "true");
+    else b.removeAttribute("aria-busy");
+  }
+}
+
+function playSound(b) {
+  const asked = pressed(b);
+  if (sounding?.busy && same(sounding, asked)) return;
+  const mine = { ...asked, busy: true };
+  sounding = mine;
+  markSounds($("detail"));
+  preview(moments.get(`${asked.at} ${asked.sound}`)).then((seconds) => {
+    if (sounding !== mine) return;
+    if (seconds === null) sounding = null;
+    else {
+      mine.busy = false;
+      setTimeout(() => {
+        if (sounding !== mine) return;
+        sounding = null;
+        markSounds($("detail"));
+      }, seconds * 1000);
+    }
+    markSounds($("detail"));
+  });
+}
+
 const placed = (m) => {
   const s = stats.get(current()).get(m.id);
   if (!s) return "";
@@ -128,7 +181,13 @@ const placed = (m) => {
 export function showCell(c, { raise = true } = {}) {
   const l = state.lvl;
   const key = cellKey(c.x, c.y, c.z);
+  const focused = document.activeElement;
+  const voiced =
+    state.selected?.key === key && focused?.matches("#detail button[data-sound]")
+      ? pressed(focused)
+      : null;
   state.selected = { ...c, key };
+  moments = new Map();
   const records = state.idx.records.get(key) || [];
   const marks = state.idx.markers.get(key) || [];
   const release = current();
@@ -154,6 +213,7 @@ export function showCell(c, { raise = true } = {}) {
       the level loads, as one end of a laser.</p>`;
   else if (kindNote(kind)) html += `<p class="sub">${kindNote(kind)}</p>`;
   if (farEnd(kind, end)) html += `<p class="sub">One end of a laser.</p>`;
+  if (kind !== null) html += soundRow(kindMoments(kind), `k${kind}`);
   html += `<table>${own ? decoded(own, c) : ""}${STORED}`;
   html += `${row("cell", `${c.x}, ${c.y}, ${c.z}`)}${row("cell value", off ? "empty" : c.v)}`;
   if (!plain && !off) html += row("record", c.v - state.data.firstRecord);
@@ -173,6 +233,7 @@ export function showCell(c, { raise = true } = {}) {
     if (note) html += `<p class="sub">${note}</p>`;
     if (isSwitch(m)) html += press(m);
     else if (isExit(m) && holdsKey(l)) html += exitPress(m);
+    html += soundRow(momentsOf(m), m.face ?? `k${m.kind}`);
     html += `<table>${decoded(m, c)}${STORED}${fields(m)}</table>${placed(m)}`;
   }
   const folding = document.activeElement === box.querySelector(".fold");
@@ -186,7 +247,7 @@ export function showCell(c, { raise = true } = {}) {
     fold(box);
   };
   if (folding) box.querySelector(".fold").focus();
-  for (const b of box.querySelectorAll(".press button")) {
+  for (const b of box.querySelectorAll(".press button[data-circuit]")) {
     b.onclick = () => {
       flip(Number(b.dataset.circuit), clock());
       showCell(state.selected);
@@ -194,6 +255,10 @@ export function showCell(c, { raise = true } = {}) {
       draw();
     };
   }
+  for (const b of box.querySelectorAll("button[data-sound]")) b.onclick = () => playSound(b);
+  markSounds(box);
+  if (voiced)
+    box.querySelector(`button[data-sound="${voiced.sound}"][data-at="${voiced.at}"]`)?.focus();
   for (const b of box.querySelectorAll(".goto")) {
     const [x, y, z] = b.dataset.to.split(",").map(Number);
     b.onclick = () => {

@@ -6,7 +6,7 @@ import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
-const BINARY = new Set([".png", ".ico", ".bin", ".cue"]);
+const BINARY = new Set([".png", ".ico", ".bin", ".cue", ".sfx"]);
 const GENERATED = new Set(["public/map_data.json", "public/objects.json", "package-lock.json"]);
 const VENDORED = "public/js/vendor/";
 

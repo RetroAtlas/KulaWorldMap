@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { trackErrors, settle, landed, textured, drawn, frame } from "./helpers.js";
+import { panelOn } from "./soundhelpers.js";
+import { TYPE } from "../../public/js/format/lattice.js";
 
 const WORLDS = 10;
 /** The paths the page asks for, as it asks for them. */
@@ -70,6 +72,20 @@ test("a browser set to save data gets the shown world's textures and no other wo
   await frame(page);
   expect(textures(asked)).toEqual(["/tex/HAZE.png"]);
   expect(errors).toEqual([]);
+});
+
+test("a plain visit asks for no sound bank, a panel with a thing's Play sound in it included", async ({
+  page,
+}) => {
+  const asked = record(page);
+  await page.goto("/#HIRO/0/45,35/fit/33");
+  await settle(page);
+  await landed(page);
+  await panelOn(page, TYPE.COIN);
+  await expect(page.locator("#detail .sound button")).toHaveCount(1);
+  // the other worlds' textures come once the page is idle, after all it asks for of itself
+  await expect.poll(() => textures(asked).length).toBeGreaterThan(1);
+  expect(asked.filter((p) => p.startsWith("/sfx/"))).toEqual([]);
 });
 
 test("a link to a draft preloads no texture, and the level shown asks for its own texture once", async ({

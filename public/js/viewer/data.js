@@ -51,6 +51,8 @@ function tablesOf(id) {
 /** The motion table of the release `id`, the base's where the map knows no such release. */
 export const motionTableOf = (id) => tablesOf(id).motion;
 export const motionTable = () => motionTableOf(current());
+/** The sound table of the release `id`, the disc shown's by default, with the bank it plays. */
+export const soundTable = (id = current()) => motionTableOf(id)?.sound ?? null;
 export const jumpTable = () => {
   const own = releaseOf(current())?.objects?.jump;
   return own?.rows?.length ? own : (shapes.jump ?? { count: 0, rows: [] });

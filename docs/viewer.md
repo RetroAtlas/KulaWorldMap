@@ -44,6 +44,14 @@ Where a level has more than one exit, or more than one hidden exit, the button o
 
 A teleporter's panel names the teleporter it sends the ball to, which the map draws an arrow to while it is selected, and a click on the name goes there as a find does; a teleporter's facing is the way the ball faces as it comes out of it.
 
+Under a thing the game makes a sound for, and under the block's name where its kind makes one, Play sound plays the game's own sound for it, the one the ball's meeting with it makes, from the disc shown ([sound.md](sound.md)).
+
+A thing with more than one sound has a button for each, a key's last key as it opens the exits and a switch's throw as it turns its colour on and off, the switch's first the throw its next press would make; a thing the game is silent for has none.
+
+A sound plays centred at the game's volume and pitch for it, one at a time, a press cutting the sound before it, and a loop plays once round with a short fade.
+
+A pressed button waits, dimmed, until its sound starts, as the first press of a disc's sounds fetches them, a second press meanwhile doing nothing more, and is marked while its sound plays; where the sounds do not arrive the map says so once, and the next press tries again.
+
 The panel folds to its title line, and stays folded from block to block until it is opened again.
 
 ## The legend
@@ -753,7 +761,7 @@ The partials are named for what they hold, and the page links them in this order
 - `27-yours.css` holds Your levels: the On screen line, a level's row, a bundle with its bar, the Level card and the bundle's card with their way back, and the tiles and the row that stands above a list and sorts and filters it, both worn by the community levels too.
 - `30-map.css` holds the map and its canvas.
 - `40-readouts.css` holds the readout, the corner with its buttons and the compass, the tip and the toasts.
-- `50-panels.css` holds the panel, which a click on a block opens, with its form, and the tags.
+- `50-panels.css` holds the panel, which a click on a block opens, with its form and its rows of sounds, and the tags.
 - `70-chrome.css` holds the menu button, the scrim, the level line with its notes, the rules the three strips share and the planner's strip.
 - `72-play.css` holds play's strip, the HUD, the pad and the jump.
 - `75-palette.css` holds the palette.
@@ -787,6 +795,8 @@ A disc that draws a world otherwise names sheets of the atlas's size, transparen
 A module may ask `js/viewer/draw/atlas.js` whether a world's textures have landed on the disc shown, the sheets drawn over them where the disc names any, without starting their fetch, so what paints a world's blocks before its textures arrive can draw them flat and wait on `atlas-loaded` rather than put the atlas ahead of whatever the page asks for itself.
 
 Beside the worlds' atlases under `tex/` the build lays the sheet of the seven sprites the game's effects draw, for play alone, which the page does not preload.
+
+A disc's sound bank under `sfx/`, the game's own as the disc stores it and named by the disc's sound table, is fetched the first time a sound of that disc is pressed and never on a plain visit, the US and PAL discs sharing one; a bank that does not arrive is said once in a toast and fetched again by the next press.
 
 A link that carries a level fetches the community module and what it imports beside the data, since the level comes whole in the link; the page cannot read the world off the segment before the decode, so that world's textures are fetched once the level is decoded, as a draft's textures are.
 
@@ -837,6 +847,22 @@ A disc's motion and skins tables reach the frame, the legend and play the same w
 The caches keyed by a level or its index, the light sets in `js/viewer/data.js`, the invisible block's light in `js/viewer/draw/blocks.js` and the devices' takes in `js/viewer/draw/lights.js`, are keyed first by the table they read, so a slot the discs share never serves another disc's sets or takes after a change of disc.
 
 The frame's run keeps the time the level's clock started at and reads its frame from the time since at the rate of the table shown, the time the page was hidden added to the start, so a change of disc keeps a level's elapsed time and counts its frames at the new rate, and lays what travels afresh where it was laid from another table.
+
+### Playing a sound
+
+`js/viewer/adpcm.js`, at the model's root, reads a bank's header and decodes a sample as the SPU plays it, holding both to the shapes the bank's reader under `tools/` holds ([sound.md](sound.md)).
+
+`js/viewer/sounds.js`, at the model's root too, reads the sound table of the disc shown through `soundTable` in `js/viewer/data.js`, which lays a release's table over the base's as the rest of the motion table is laid: the sample a number names, the rate a note plays at, a moment's level and its gain, and the moments a thing or a block's kind sounds, a switch's next throw first.
+
+`js/viewer/ui/audio.js`, a primitive that knows nothing of the map, holds the one audio context, made or woken by `unlock` within a press, a master with headroom into a limiter, the named buses into the master, buffers at the SPU's 44,100 Hz and the voices, each a source at its pitch's playback rate into two gains, its left and its right, merged into its bus, its gains eased with `setTargetAtTime` and stopped with a short fade.
+
+`js/viewer/ui/audio.js` suspends the context while the page is hidden and wakes it as the page shows where it was running, and with no Web Audio it makes no context and every call does nothing.
+
+`js/viewer/chrome/sound.js` fetches a disc's bank as a press first wants one of its sounds, keeping the promise by the bank's path, decodes a sample as it first plays and keeps its buffer, and plays a preview through `preview`, which hands the press a promise of the seconds its sound plays, the same promise for a press of the moment on its way.
+
+`js/viewer/chrome/sound.js` says what sounds now through `voices`, each voice by its bus, the number it plays, its sample, whether that loops and its two gains, which the browser tests read.
+
+`js/viewer/chrome/detail.js` lays a thing's row of sounds and keeps the moment pressed last, on its way and then playing, so a panel built again marks its button and keeps the focus on a sound button it held.
 
 ### The seams
 
@@ -930,7 +956,9 @@ What a module does as it is imported is declare and look things up, none of whic
 
 `js/format/sectors.js` fills its three tables in loops as it is imported, as a reader or writer may, reaching no page.
 
-A primitive with nothing to hear until it is first used wires itself on that use and has no function for the boot to call: `js/viewer/ui/dialog.js` its key trap and its popstate listener as the first dialog opens, and `js/viewer/ui/keycap.js` its keyup and blur as the first cap is lit.
+A primitive with nothing to hear until it is first used wires itself on that use and has no function for the boot to call: `js/viewer/ui/dialog.js` its key trap and its popstate listener as the first dialog opens, `js/viewer/ui/keycap.js` its keyup and blur as the first cap is lit, and `js/viewer/ui/audio.js` its visibilitychange and pagehide listeners as a press first makes its context.
+
+`js/viewer/chrome/sound.js` hears nothing of its own either, a press of the panel calling it, so it has no function for the boot to call.
 
 ### Loading the editor and play mode
 

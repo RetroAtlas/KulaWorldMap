@@ -2,7 +2,9 @@
 """Read every level off the disc and write public/map_data.json; every
 object's mesh, with how everything moves and what every face wears, and write
 public/objects.json; the sprites the game's effects draw, and write their
-sheet to public/tex/sparks.png; and for each release its file under
+sheet to public/tex/sparks.png; the sound bank, held to its shapes, and write
+it whole to public/sfx/HIRO.sfx, which the motion table's sound names; and
+for each release its file under
 public/releases/, its identity, the rules of its executable, its packs'
 layout, from which a level is fitted to a slot without the image, the levels
 of its disc that differ from the US data, its artwork against the US
@@ -12,7 +14,9 @@ colours otherwise, its objects against the US models, the model lists of the
 types its mesh file draws otherwise and the jump's arc where that differs,
 and, where the release has a map under maps/, what its executable's motion
 and skins tables change from the US tables, kept from its committed file
-while the map has rows pending.
+while the map has rows pending, its sound naming the bank the release plays,
+the US one where its disc's is that one byte for byte and its own, laid
+under public/sfx/<id>/, where it is not.
 
     export KULA_DISC="/path/to/Roll Away.bin"
     python3 tools/kula_build.py                 # the US data and public/releases/us.json
@@ -49,12 +53,16 @@ from kula_place import RECOMPRESS, ROOM
 from kula_release import rules as release_rules
 from kula_score import HOURGLASS
 from kula_sector import USER, sectors_of
+from kula_sfx import FILE as SFX, bank as sound_bank
 from kula_skins import copycat_worlds, table as skins_table, tint
 from kula_tex import base_atlases, digest, sheet_at, sheets, write_sheets
 from png import write_png
 
 OUT = Path(__file__).resolve().parent.parent / "public" / "map_data.json"
 PUBLIC = OUT.parent
+BANKS = PUBLIC / "sfx"
+BANK_NAME = f"{Path(SFX).stem}.sfx"
+BANK = BANKS / BANK_NAME
 WORLD_LEVELS = 15
 FINAL_LEVELS = 2
 IDENTITY = ("label", "name", "region", "serial", "boot", "sectors")
@@ -269,6 +277,47 @@ def release_objects(g, base, readings, sheet=None, motion=None, skins=None):
     return {"readings": readings, **overlay(g, base, readings, sheet), "motion": motion or {}, "skins": skins or {}}
 
 
+def bank_at(release):
+    """Where a release's own sound bank stands, the base's at the banks' root and another's under its id."""
+    return BANK if release == BASE else BANKS / release / BANK_NAME
+
+
+def read_bank(disc):
+    """The disc's sound bank as it stores it, or the tool's exit where it has none or a sample of it does not hold
+    its shape."""
+    if SFX not in disc.files:
+        sys.exit(f"the disc has no {SFX}, the game's one sound bank")
+    blob = disc.read_file(SFX)
+    sound_bank(blob)
+    return blob
+
+
+def bank_of(release, blob, base):
+    """The bank a release plays, as a path under public/, and the bytes to lay there, none where the release's bank
+    is the base's byte for byte and so names the base's file."""
+    if blob == base:
+        return BANK.relative_to(PUBLIC).as_posix(), None
+    return bank_at(release).relative_to(PUBLIC).as_posix(), blob
+
+
+def with_bank(motion, path):
+    """The motion table with its sound naming first the bank its numbers take a sample of."""
+    sound = {k: v for k, v in motion["sound"].items() if k != "bank"}
+    return {**motion, "sound": {"bank": path, **sound}}
+
+
+def write_bank(release, blob):
+    """Lay a release's own bank where it stands, or take away one an earlier build left there where it has none of
+    its own; the path written, or None."""
+    path = bank_at(release)
+    if blob is None:
+        path.unlink(missing_ok=True)
+        return None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(blob)
+    return path
+
+
 def table_overlay(theirs, base, nested=()):
     """What a release's table changes from the base's: every key whose value is
     not the base's, whole, but for the keys in `nested`, whose entries are
@@ -439,8 +488,10 @@ def other_release(disc, release):
     read, so a room that is not the base's cannot be placed and is refused,
     and the tables are the base's. A map with rows pending is read as no map
     but for the tables and the readings, which the release's committed file
-    keeps, the base's only where that lacks a key."""
-    missing = [p.name for p in (OUT, OBJECTS, SPARKS, RELEASE_FILES[BASE]) if not p.exists()]
+    keeps, the base's only where that lacks a key. Its sound bank is held to its
+    shapes and to the committed base's, which the release names where the two
+    are one byte for byte, and its own bytes come back where they are not."""
+    missing = [p.name for p in (OUT, OBJECTS, SPARKS, RELEASE_FILES[BASE], BANK) if not p.exists()]
     if missing:
         sys.exit(f"no {' or '.join(missing)} to write {release} against; build the base first")
     base = {slot(l): l for l in json.loads(OUT.read_text())["levels"]}
@@ -471,9 +522,11 @@ def other_release(disc, release):
         mesh = mesh_readings(r)
     else:
         mesh, theirs = held.readings, held.motion
+    path, own = bank_of(release, read_bank(disc), BANK.read_bytes())
+    theirs = with_bank(theirs, path)
     motion, faces = motion_overlay(theirs, shapes["motion"]), skins_overlay(skins, shapes["skins"], art["tint"])
     models = release_objects(Ggi(disc.read_file(GGI)), shapes, mesh, motion=motion, skins=faces)
-    return release_json(release, rules, layout_of(disc), art, models, levels), read, pixels
+    return release_json(release, rules, layout_of(disc), art, models, levels), read, pixels, own
 
 
 def laid_out(data):
@@ -555,6 +608,8 @@ def build_base(disc):
     r = readings(code)
     motion = table(r, next(iter(read.speeds)), rules["hz"])
     hold_to_rules(motion, rules)
+    sounds = read_bank(disc)
+    motion = with_bank(motion, BANK.relative_to(PUBLIC).as_posix())
     for path in sorted(MAPS.glob("*.json")):
         check_base(code, path)
     if skins["copycat"] not in {l["pack"] for l in levels}:
@@ -569,6 +624,7 @@ def build_base(disc):
 
     SPARKS.parent.mkdir(parents=True, exist_ok=True)
     write_png(SPARKS, side * burst["count"], side, sheet)
+    write_bank(BASE, sounds)
     shapes = write_objects(g, OBJECTS, placed, motion, skins, cast, arc, burst)
     OUT.write_text(json.dumps(data, indent=1))
     own = write_release(BASE, release_json(BASE, rules, layout, base_art(tgis), base_objects(mesh), {}))
@@ -580,6 +636,7 @@ def build_base(disc):
           f"the skins of {len(skins['sets'])} sets of faces, {len(shapes['shadows'])} shadows, the jump's "
           f"{len(arc['rows'])} rows and the effects' {burst['count']} sprites -> {written(OBJECTS)}")
     print(f"{burst['count']} sprites of {side} a side -> {written(SPARKS)}")
+    print(f"the sound bank's {len(sound_bank(sounds))} samples, as the disc stores them -> {written(BANK)}")
     held = sum(p["size"] for p in layout["packs"])
     capacity = sum(p["capacity"] for p in layout["packs"])
     print(f"the rules of {RELEASES[BASE]['boot']} beside the layout of {len(layout['packs'])} packs holding "
@@ -589,8 +646,9 @@ def build_base(disc):
 
 
 def build_release(disc, release):
-    data, read, pixels = other_release(disc, release)
+    data, read, pixels, bank = other_release(disc, release)
     files = write_sheets(release, pixels)
+    banked = write_bank(release, bank)
     path = write_release(release, data)
     report(read)
     print(f"{counted(read.levels)}, {len(data['levels'])} differing from the base's, with the rules of "
@@ -609,6 +667,10 @@ def build_release(disc, release):
     within = " and ".join(f"{len(motion.get(k, {}))} of {len(shapes['motion'][k])} {k}" for k in NESTED)
     print(f"{own} and {arc} of its own, {len(motion)} of the motion table's {len(shapes['motion'])} keys, "
           f"{within} among them, and {len(skins)} of the skins' {len(shapes['skins'])}, the rest the base's")
+    if banked:
+        print(f"a sound bank of its own, as the disc stores it -> {written(banked)}")
+    else:
+        print(f"the base's sound bank byte for byte, which its sound names -> {written(BANK)}")
 
 
 def main():

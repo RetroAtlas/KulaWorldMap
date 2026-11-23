@@ -37,6 +37,20 @@ export const viewerStates = [
       stands: "#detail:not([hidden]) .press .lamp.off",
     },
     {
+      name: "the panel on a pill, its sound playing",
+      link: `${LESSON}/13,20,17`,
+      steps: (page) => page.locator("#detail .sound button").first().click(),
+      stands: "#detail:not([hidden]) .sound button.playing",
+    },
+    {
+      name: "the panel on a key, its sound on its way",
+      link: `${LESSON}/21,17,17`,
+      // a bank that never answers holds the press on its way
+      stub: (page) => page.route("**/sfx/**", () => {}),
+      steps: (page) => page.locator("#detail .sound button").first().click(),
+      stands: '#detail:not([hidden]) .sound button.busy[aria-busy="true"]',
+    },
+    {
       name: "the panel on a teleporter beside the level's settings",
       link: `${LESSON}/29,14,17`,
       stands: "#detail:not([hidden]) .goto .at",

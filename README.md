@@ -14,6 +14,8 @@ A route can be planned over a level's blocks, stop by stop, drawn the way the ba
 
 Play is seen as the game shows it, through the game's own camera behind the ball.
 
+The sounds are the game's own: a thing's panel plays the sample the game plays for it, from the disc's own sound bank, at the game's pitch and volume.
+
 The data is read from all three discs the game shipped on, Roll Away in North America (SLUS-00724), Kula World in PAL territories (SCES-01000) and Kula Quest in Japan (SCPS-10064), which share 213 of their 230 levels byte for byte, the PAL disc differing in five slots and the Japanese in thirteen.
 
 The map shows whichever disc a visitor chooses, every level as that disc ships it, and where a level differs between the discs its note says what changed.
@@ -55,13 +57,15 @@ export KULA_DISC="/path/to/Roll Away.bin"
 python3 tools/kula_build.py
 ```
 
-That writes `public/map_data.json` and `public/objects.json`, the levels and the objects' meshes, `public/tex/sparks.png`, the sprites the game's effects draw, and `public/releases/us.json`, the release's rules, its packs' layout, a digest of each world's model table and quads and the readings of its executable the meshes are read with, all four generated **and committed**, so regenerate them rather than hand-editing.
+That writes `public/map_data.json` and `public/objects.json`, the levels and the objects' meshes, `public/tex/sparks.png`, the sprites the game's effects draw, `public/sfx/HIRO.sfx`, the game's sound bank whole as the disc stores it, and `public/releases/us.json`, the release's rules, its packs' layout, a digest of each world's model table and quads and the readings of its executable the meshes are read with, all five generated **and committed**, so regenerate them rather than hand-editing.
 
 The other two discs are read the same way, `$KULA_DISC_EU` naming the PAL image and `$KULA_DISC_JP` the Japanese one: `python3 tools/kula_build.py --release eu` writes `public/releases/eu.json`, that release's rules, its packs' layout and the levels of its disc that differ from the North American data, and `--release jp` writes `public/releases/jp.json` the same way, both generated and committed too.
 
 Each of those two runs also lays, under `public/tex/eu/` or `public/tex/jp/`, sheets of the atlases' size carrying only the textures its disc draws differently from the North American one, which its release file names world by world beside the tint of any world whose blocks that disc colours otherwise, the sheets generated and committed too.
 
 Each of those two runs also records in its release file, against `public/objects.json`, the whole model list of every object type its disc draws otherwise and the jump's arc where its disc has another, the rest of the meshes being the North American ones.
+
+Each of those two runs also names in its release file the sound bank its disc plays: the North American one where the disc's is that one byte for byte, as the PAL disc's is, and otherwise one of its own laid under `public/sfx/eu/` or `public/sfx/jp/`, as the Japanese disc's is, generated and committed too.
 
 A run whose release has a map under `tools/maps/` reads that release's executable through it and records in the release file, against `public/objects.json` again, what the executable's motion and skins tables change from the North American ones, a key of either table whole and a type's or a kind's entry of the motion table whole, the rest of the tables being the North American ones; a release with no map records nothing there.
 
@@ -79,7 +83,7 @@ A map that still has pending rows is not read through, the run saying so, since 
 - [docs/level-format.md](docs/level-format.md): the level file, reading by reading, with what each rests on, the object catalogue and the cheat that reaches any level.
 - [docs/tgi.md](docs/tgi.md): the artwork, and the rule that paints each face.
 - [docs/ggi.md](docs/ggi.md): the objects' meshes, colours and sprites.
-- [docs/sound.md](docs/sound.md): the sound bank, its samples and how the SPU plays each, the sound call, its voices and its helpers, and what of a level is heard at the ball.
+- [docs/sound.md](docs/sound.md): the sound bank, its samples and how the SPU plays each, the sound call, its voices and its helpers, what of a level is heard at the ball, and what the map plays of it.
 - [docs/motion.md](docs/motion.md): what the executable does to each thing every frame.
 - [docs/camera.md](docs/camera.md): how the game frames a level.
 - [docs/annotations.md](docs/annotations.md): what each curated name, point value and note rests on.
