@@ -78,7 +78,7 @@ A declaration is compared only in a state where it decides, so one that another 
 
 `npm run frame -- --play` stands the ball on the level and lets the view come round behind it before it measures, so the frames are play's, the level running at rest.
 
-`python3 -m unittest discover -s tools/tests` runs the tools' tests without the disc, the motion reader's one file a module, `test_kula_motion_<subject>.py`, over the shared `motion_fixture.py`, the atlas writer's tests and the build's artwork tests over the worlds `tgi_fixture.py` builds, the aligner's in `test_kula_align.py` and the map writer's in `test_kula_map.py` over the executables `align_fixture.py` lays out, a few routines and copies of them laid out as another release lays out the same code, and the tests of the level writer's disc check in `test_kula_kwl_check.py` beside the writer's own `test_kula_kwl.py`; `python3 -m compileall -q tools/` and `ruff check tools/` at the release [.github/workflows/ci.yml](../.github/workflows/ci.yml) pins complete the Python checks.
+`python3 -m unittest discover -s tools/tests` runs the tools' tests without the disc, the motion reader's one file a module, `test_kula_motion_<subject>.py`, over the shared `motion_fixture.py`, the atlas writer's tests and the build's artwork tests over the worlds `tgi_fixture.py` builds, the aligner's in `test_kula_align.py` and the map writer's in `test_kula_map.py` over the executables `align_fixture.py` lays out, a few routines and copies of them laid out as another release lays out the same code, the tests of the level writer's disc check in `test_kula_kwl_check.py` beside the writer's own `test_kula_kwl.py`, and the sound bank reader's in `test_kula_sfx.py` over the banks it lays out itself; `python3 -m compileall -q tools/` and `ruff check tools/` at the release [.github/workflows/ci.yml](../.github/workflows/ci.yml) pins complete the Python checks.
 
 The motion reader's tests run over a hand-typed fixture of the readings, `motion_fixture.py`'s `GAME` for the base's executable and `GAME_EU` and `GAME_JP` for the PAL and the Japanese executables' where they differ, a reading an executable has no instruction for None, which covers most of the readings' keys, so each module's table functions and the relations they hold run over all three and a relation false on any executable's readings fails without a disc.
 
@@ -103,6 +103,8 @@ A reading only the disc can hold is held by the tool's own check against each of
 `test_kula_kwl_check.py` holds the check the same way, a class for each release that runs where that release's variable is set and holds every level of its disc, rebuilt, to the disc in play and to that release's tables of the words the rebuild writes differently and of the levels whose records it does not keep one for one.
 
 `test_kula_sector.py`'s disc class runs per release the same way, each where its variable is set, holding the pack, directory and sampled sectors it rebuilds to that image's counts.
+
+`test_kula_sfx.py`'s disc classes run per release the same way, each where its variable is set, holding that disc's bank to the readings `python3 tools/kula_sfx.py --check` holds, its count and its loops, and the PAL bank to the US bank's digest.
 
 The release files are held the same way, each to its own disc: `test_kula_build.py`'s class for each runs where the release's variable is set and holds the committed file to what the build writes for that disc, and `python3 tools/kula_build.py --all` with the three variables set changes nothing committed.
 

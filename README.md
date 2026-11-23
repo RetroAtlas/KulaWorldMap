@@ -79,6 +79,7 @@ A map that still has pending rows is not read through, the run saying so, since 
 - [docs/level-format.md](docs/level-format.md): the level file, reading by reading, with what each rests on, the object catalogue and the cheat that reaches any level.
 - [docs/tgi.md](docs/tgi.md): the artwork, and the rule that paints each face.
 - [docs/ggi.md](docs/ggi.md): the objects' meshes, colours and sprites.
+- [docs/sound.md](docs/sound.md): the sound bank, its samples and how the SPU plays each.
 - [docs/motion.md](docs/motion.md): what the executable does to each thing every frame.
 - [docs/camera.md](docs/camera.md): how the game frames a level.
 - [docs/annotations.md](docs/annotations.md): what each curated name, point value and note rests on.
