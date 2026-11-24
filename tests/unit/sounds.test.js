@@ -17,6 +17,7 @@ import {
 import { BASE, setCurrent, setReleases } from "../../public/js/viewer/release.js";
 import {
   gainOf,
+  heardAt,
   kindMoments,
   levelOf,
   momentsOf,
@@ -89,6 +90,23 @@ test("a voice sounds a one-shot for as long as its decoded samples last at the r
     assert.ok(Math.abs(secondsOf(i) - pcm.length / BUFFERS / rateOf(note)) < 1e-12, `sample ${i}`);
     assert.ok(secondsOf(i, base.tag.over + 1) > secondsOf(i), `sample ${i}`);
   }
+});
+
+test("a voice plays its first pass and then its repeat again and again where its sample loops, and a one-shot nothing past its end", () => {
+  const note = base.pitch.sample;
+  const sound = {
+    ...base,
+    samples: [
+      { note, heard: 280, loop: 28 },
+      { note, heard: 280, loop: null },
+    ],
+  };
+  const at = (sample, samples) => Math.round(heardAt(sample, samples / BUFFERS, 0, sound) ?? -1);
+  assert.deepEqual(
+    [100, 279, 280, 280 + 252, 280 + 252 + 5, 280 + 3 * 252 + 7].map((n) => at(0, n)),
+    [100, 279, 280, 280, 285, 287],
+  );
+  assert.deepEqual([at(1, 279), at(1, 280)], [279, -1]);
 });
 
 test("a moment's level is its volume times the options' level over the divisor, toward nothing, and its gain that level over the full side, nothing below nothing", () => {

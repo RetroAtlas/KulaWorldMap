@@ -244,7 +244,7 @@ A press of Start or the outcome's first frame cuts either loop with the other ta
 
 The motion table ships each as the one moment of its kind and of its type, the same on both, fire's `burn` with its tag and its hold and ice's `slide` with its tag, under `sound.kinds` and `sound.types`.
 
-Play sounds neither loop; a thing's panel and a pick play a loop's first pass ("What the map plays" below).
+Play sounds both loops as the game does, and a thing's panel and a pick play a loop's first pass ("What the map plays" below).
 
 ## What moves, heard from where it stands
 
@@ -372,13 +372,21 @@ One sound plays at a time, each cutting the one before it with a fade of 30 ms, 
 
 With Sound effects on, play sounds every moment heard at the ball but the clock's last seconds as the game sounds it, each game frame making the game's calls from what happened in it: a thing's take by its type, the last key's in place of a key's as it opens the exits, a switch's throw by the state it stood in, a teleporter's send, a boost button's launch, a crumbling block's break once, as the ball first stands on the block whole, the spikes' and a captivator's catch and never the hedgehog's, every landing, a block marked on a level with no key, and the level's start as the run begins, never in the Simon rooms.
 
+Play sounds fire's and ice's loops as the game does, each under its tag, by the word for what the ball stood on as the frame before left it, on the frames whose hazards run: fire's called where its count stands at nothing on a frame on fire on the ground, the count set to its hold there, neither restarting nor falling in the air over fire and falling a frame on anything else, the loop cut as the count reaches nothing; ice's called on the first frame on ice on the ground and cut on the first frame the word is anything else.
+
+The outcome's first frame cuts every voice whose tag is not nothing, the loops among them, and the others ring on; a cut voice falls silent at once, and its entry is free at once on the US and PAL discs and on the reaper's next pass on the Japanese disc, as `sound.passes.free` ships.
+
 A landing on a block sounds only once the view has marked the ball live, which play's view, having no fly-in, does on the run's first frame after that frame's landings, with no teleporter's mark and the start's guard down, while a landing on a platform, a hop's end and a block met in the air sound whatever those hold.
 
 Play keeps the game's 24 voices in the game's frames whether the switch is on or not: a call whose number takes no sample takes no voice, a call with no voice free plays nothing, and a voice is freed the reaper's passes after its sound ends, the sound lasting its sample's heard samples at the rate its note plays at in the SPU's own time, so where the game's passes wait longer, under the lethargy pill's screen or a teleport's flash, a voice is freed in fewer frames.
 
 The voices start afresh with each run, as the game cuts every voice once the level's loop returns.
 
-Each draw, a voice new to the table starts on play's own bus, centred at its level and at its sample's rate, as far into its sample as the frames since its call have taken, and a voice gone from the table stops; leaving play or starting the level again cuts what play's bus plays, and a sound called while the switch is off or the bank is on its way is never heard.
+Each draw, a voice new to the table starts on play's own bus, centred at its level and at its sample's rate, as far into its sample as the frames since its call have taken, a loop's voice playing its first pass and then its repeat over and over, decoded as `public/js/viewer/adpcm.js` gives it, and a voice gone from the table or cut stops, ramping down over 5 ms as the SPU keys a voice off; leaving play or starting the level again cuts what play's bus plays.
+
+A one-shot called while the switch is off or the bank is on its way is never heard, where a loop standing in the table starts once the switch is on and the bank has landed, as far into its repeat as the frames since its call take it.
+
+While play's frames stand, as with Motion off and the ball at rest or while an ending waits for a key, play's loops fade out over 30 ms and its one-shots ring on, and the loops sound again as the frames run.
 
 The sounds run through a master gain of a half, for headroom, into a limiter, so sounds that add up past full scale are held under it rather than clipped, as the SPU clamps its sum.
 

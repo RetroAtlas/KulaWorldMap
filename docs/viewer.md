@@ -709,13 +709,15 @@ Through the game's eye the ease brings the eye in from afar as play starts, the 
 
 ### What play sounds
 
-With Sound effects on in Settings, play sounds what the ball takes and meets as the game does, with the game's own samples at its pitch and volume: a thing's take, the last key as it opens the exits, a switch's throw, a teleporter's send, a boost button's launch, a crumbling block's break, the spikes' and a captivator's catch, every landing, a block marked on a level with no key, and the level's start.
+With Sound effects on in Settings, play sounds what the ball takes and meets as the game does, with the game's own samples at its pitch and volume: a thing's take, the last key as it opens the exits, a switch's throw, a teleporter's send, a boost button's launch, a crumbling block's break, the spikes' and a captivator's catch, every landing, a block marked on a level with no key, the level's start, and the loops fire and ice play while the ball is on them, which an ending cuts as the game's does while the rest ring on.
 
 What the game leaves silent stays silent: a jump, a turn and a roll, the hedgehog in both its forms, and the laser, acid and fire as they kill the ball.
 
 The game plays its sounds on 24 voices, each free again soon after its sound ends, and play counts them as the game does, so a sound the game would find no voice for is not heard.
 
 Turning the switch off, leaving play or starting the level again cuts what play sounds, and a sound play makes while the game's sounds are still on their way is not heard late.
+
+A loop still playing as the switch is turned on, or as the game's sounds arrive, is heard from then, and while play's frames stand, as with Motion off once the ball rests or while an ending waits for a key, its loops fade out and come back as the frames run again.
 
 ## Permalinks
 
@@ -890,9 +892,9 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/chrome/sound.js` plays a pick's sound as it hears `picked` and a press's through `aloud`, each only while Sound effects is on and dropped where its bank keeps it waiting past half a second, the pick's never while editing, which it hears from the editor's `editing-changed`; turning the switch off cuts what the previews' bus plays.
 
-`js/viewer/chrome/sound.js` sounds a game's voice table through `voicing`, once a draw, on the bus its caller names: a voice new since the last call starts centred at its level's gain and its sample's rate, as far into its sample as the table's frames since its call have taken, a voice gone from the table stops, and one new while Sound effects is off or its bank is on its way is dropped and never heard late; turning the switch off cuts them too, and `voices` says them with the preview's.
+`js/viewer/chrome/sound.js` sounds a game's voice table through `voicing`, once a draw, on the bus its caller names: a voice new since the last call starts centred at its level's gain and its sample's rate, as far into its sample as the table's frames since its call have taken, through `heardAt` in `js/viewer/sounds.js`, a loop playing its first pass and then its repeat over and over, a voice gone from the table or cut ramps down over 5 ms, and a one-shot new while Sound effects is off or its bank is on its way is dropped and never heard late, where a loop standing in the table starts once both allow; turning the switch off cuts them too, and `voices` says them with the preview's.
 
-`js/viewer/chrome/sound.js` never suspends the context for a caller's frames, so a voice started rings on while the frames that called it stand.
+`js/viewer/chrome/sound.js` never suspends the context for a caller's frames, so a voice started rings on while the frames that called it stand, but while its caller says those frames are held it fades the caller's loops over 30 ms, and starts them again as far into their repeat as the table's time takes them once the frames run.
 
 `js/viewer/chrome/detail.js` lays a thing's row of sounds and keeps the moment pressed last, on its way and then playing, so a panel built again marks its button and keeps the focus on a sound button it held.
 
@@ -936,7 +938,7 @@ A module may reinstall the slot shown in place through `reshow` in `js/viewer/ch
 
 A module may answer a link's slot with a level of its own through `provideLevels` in `js/viewer/chrome/navigate.js`, each source asked with the slot the link names, in upper case, and answering with a level or nothing; a link to a slot a source answers installs the level where that slot is not the one shown, whatever level is on screen, which is a change of level, or an update where the level's own slot is the one shown, while a link to the slot shown installs nothing and lays its view on the level there.
 
-A module that keeps the game's voices may hand them to `js/viewer/chrome/sound.js` through `voicing`, once a draw, a table of its voices in the game's frames with the time it stands at and its frames a second, on a bus of its own naming, and with no table stops every voice it handed, which is how play's sounds reach the page with nothing of the sound asking whether play is on.
+A module that keeps the game's voices may hand them to `js/viewer/chrome/sound.js` through `voicing`, once a draw, a table of its voices in the game's frames with the time it stands at and its frames a second, on a bus of its own naming, saying whether its frames are held, and with no table stops every voice it handed, which is how play's sounds reach the page with nothing of the sound asking whether play is on.
 
 A module may answer `[` and `]` on a level that is not among the disc's levels through `stepWith` in `js/viewer/chrome/navigate.js`, each one registered asked with the step until one says the level on screen is its own, which is how the editor steps through your levels in its list's order; a level no module answers for stays where it is.
 
@@ -1088,6 +1090,8 @@ The screen's shake is among its words too, which a break and the thud landing st
 
 `js/play/sounds.js` keeps the game's voices in the game's frames: a call takes the first free voice for as long as its sample sounds at its note's rate, none where its number takes no sample or no voice is free, and a voice is freed the reaper's passes after its sound ends, the time on by the blanks each frame waited, every count read from the motion table's sound and the whole made afresh with each run.
 
+`js/play/sounds.js` keeps fire's count and ice's flag as the game keeps them, from the word for what the ball stood on as the frame before left it, on the frames whose hazards run, calling and cutting each loop under its tag, and cuts every tagged voice on the outcome's first frame, a cut voice marked silent at once and freed after the passes the table gives a cut.
+
 ### Pad words
 
 `js/play/drive.js` gives pad words per frame, pure too:
@@ -1107,7 +1111,7 @@ The screen's shake is among its words too, which a break and the thud landing st
 - It draws the ball, its dust and the view's target where a platform has carried it.
 - It jolts the picture by the game's shake, through the shift it hands the frame, as a crumbling block breaks under the ball and as the ball lands from the fall's top speed, the hit test following the picture.
 - It shows the cause of a death in red on the strip while its countdown runs.
-- It runs the run's sound of `js/play/sounds.js` on every game frame it steps, the ending's view's among them, made afresh as each run starts, and hands its voices to `js/viewer/chrome/sound.js` through `voicing` on each draw, on play's own bus, which leaving play hushes.
+- It runs the run's sound of `js/play/sounds.js` on every game frame it steps, the ending's view's among them, made afresh as each run starts, and hands its voices to `js/viewer/chrome/sound.js` through `voicing` on each draw, on play's own bus, saying that its frames are held while the level stands, which leaving play hushes.
 - It asks for the next frame through the frame hook while the level runs, the ending's view turns or something moves.
 - It fills the panel through `onShow`.
 - It ends editing through an event the editor listens to.

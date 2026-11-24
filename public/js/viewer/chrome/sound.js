@@ -6,12 +6,15 @@ import { bufferOf, unlock, voice, wantSound } from "../ui/audio.js";
 import { state } from "../state.js";
 import { decodeSample, parseBank } from "../adpcm.js";
 import { soundTable } from "../data.js";
-import { gainOf, pickedMoment, rateOf, sampleOf } from "../sounds.js";
+import { gainOf, heardAt, pickedMoment, rateOf, sampleOf } from "../sounds.js";
 
 const PREVIEWS = "previews";
 // seconds a preview fades over as the next cuts it, and a loop's one pass fades out over
 const CUT = 0.03;
 const LOOP_FADE = 0.1;
+// seconds a game's voice ramps down over as it is keyed off, and a held loop fades over
+const KEY_OFF = 0.005;
+const HELD = 0.03;
 // milliseconds a pick's or a press's sound may wait on its bank before it is dropped
 const LATE = 500;
 const UNLOADED = "The game's sounds could not be loaded; press Play sound again to try once more.";
@@ -135,39 +138,48 @@ export function aloud(moment) {
 
 /** Start voice `v` of a game's table as far into its sample as the frames since its call took. */
 function begun(bank, v, { time, hz }, sound, bus) {
-  const { buffer, note } = decoded(bank, v.sample);
+  const { buffer, loop, note } = decoded(bank, v.sample);
+  const at = heardAt(v.sample, (time - v.start) / hz, v.tag, sound);
+  if (!buffer || at === null) return null;
   const rate = rateOf(note, v.tag, sound);
-  const offset = ((time - v.start) / hz) * rate;
-  if (!buffer || offset >= buffer.duration) return null;
   const gain = gainOf(v, sound);
-  const handle = voice(buffer, { bus, rate, left: gain, right: gain, offset });
+  const offset = at / buffer.sampleRate;
+  const handle = voice(buffer, { bus, rate, left: gain, right: gain, offset, loop });
   if (!handle) return null;
-  const now = { bus, number: v.number, sample: v.sample, loop: false, left: gain, right: gain };
+  const now = { bus, number: v.number, sample: v.sample, loop: !!loop, left: gain, right: gain };
   sounding.add(now);
   handle.ended.then(() => sounding.delete(now));
   return { handle, now };
 }
 
-function stopped(heard) {
+function stopped(heard, fade) {
   if (!heard) return;
-  heard.handle.stop(CUT);
+  heard.handle.stop(fade);
   sounding.delete(heard.now);
 }
 
-/** Sound a game's voice table on `bus` once a draw, its new voices started and those gone stopped. */
-export function voicing(table, bus) {
+/** Sound a game's voice table on `bus` once a draw, a loop faded while its frames are `held`. */
+export function voicing(table, bus, held = false) {
   for (const [v, heard] of games) {
-    if (table?.voices.includes(v)) continue;
-    stopped(heard);
+    if (v.cut === null && table?.voices.includes(v)) continue;
+    stopped(heard, KEY_OFF);
     games.delete(v);
   }
   if (!table) return;
-  const sound = state.show.sound ? soundTable() : null;
+  const sound = soundTable();
+  const on = state.show.sound && sound;
+  const bank = on && landed.get(sound.bank);
   for (const v of table.voices) {
-    if (!v || games.has(v)) continue;
-    const bank = sound && landed.get(sound.bank);
-    if (sound && !bank) fetchBank();
-    games.set(v, bank ? begun(bank, v, table, sound, bus) : null);
+    if (!v || v.cut !== null) continue;
+    const loops = sound.samples[v.sample].loop !== null;
+    const heard = games.get(v);
+    if (heard && loops && held) {
+      stopped(heard, HELD);
+      games.set(v, null);
+    }
+    if (heard || (games.has(v) && !loops)) continue;
+    if (on && !bank) fetchBank();
+    games.set(v, bank && !(loops && held) ? begun(bank, v, table, sound, bus) : null);
   }
 }
 
@@ -178,7 +190,7 @@ function hush() {
   playing?.handle.stop(CUT);
   playing = null;
   for (const [v, heard] of games) {
-    stopped(heard);
+    stopped(heard, KEY_OFF);
     games.set(v, null);
   }
 }

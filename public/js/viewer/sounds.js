@@ -29,6 +29,15 @@ export function secondsOf(sample, tag = 0, sound = soundTable()) {
   return loop === null ? heard / (RATE * rateOf(note, tag, sound)) : Infinity;
 }
 
+/** The decoded sample a voice plays `seconds` after its call, a loop round its repeat, else
+    null. */
+export function heardAt(sample, seconds, tag = 0, sound = soundTable()) {
+  const { note, heard, loop } = sound.samples[sample];
+  const at = seconds * RATE * rateOf(note, tag, sound);
+  if (at < heard) return at;
+  return loop === null ? null : heard + ((at - heard) % (heard - loop));
+}
+
 /** The level a moment plays at, its volume times the options' level over the divisor. */
 export const levelOf = (moment, sound = soundTable()) =>
   Math.trunc((moment.volume * sound.level.options) / sound.level.over);

@@ -169,7 +169,7 @@ function advance() {
   const dt = Math.min(GAP_MS, now - last);
   last = now;
   let moved = live ? stepped(dt) : false;
-  if (live) voicing(live.sound, BUS);
+  if (live) voicing(live.sound, BUS, idle);
   // after the step, so the ease ends on this frame
   if (easeOn()) {
     if (easing(now)) {
@@ -526,7 +526,7 @@ function startOver(opts) {
     return;
   }
   live.sound = soundsOf(live.run);
-  voicing(live.sound, BUS);
+  voicing(live.sound, BUS, idle);
   keys.clear();
   owed = 0;
   last = performance.now();
