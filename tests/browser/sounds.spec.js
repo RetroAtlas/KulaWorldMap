@@ -28,6 +28,17 @@ async function turnSound(page) {
   await page.keyboard.press("Escape");
 }
 
+/** What first sounds, and what sounds just as Sound effects turns off, read in the same task. */
+const hushing = (page) =>
+  page.evaluate(async () => {
+    const { voices } = await import(new URL("js/viewer/chrome/sound.js", location.href).href);
+    const deadline = Date.now() + 3000;
+    while (!voices().length && Date.now() < deadline) await new Promise(requestAnimationFrame);
+    const playing = voices();
+    document.getElementById("soundEffects").click();
+    return [playing, voices()];
+  });
+
 /** Keep each toast the page says from before it loads, again as one still showing is said anew. */
 const keepingToasts = (page) =>
   page.addInitScript(() => {
@@ -307,14 +318,16 @@ test("while a level is edited a pick plays nothing, though Sound effects is on",
 
 test("turning Sound effects off hushes the sound that is playing", async ({ page }) => {
   await soundOn(page);
+  const bank = banked(page);
   await page.goto(LESSON);
   await settle(page);
+  await bank;
   await panelOn(page, TYPE.LETHARGY_PILL);
   await page.locator("#detail .sound button").click();
-  expect(await firstSounds(page)).toHaveLength(1);
-  await turnSound(page);
+  const [playing, hushed] = await hushing(page);
+  expect(playing).toHaveLength(1);
   await expect(page.locator("#soundEffects")).not.toBeChecked();
-  expect(await firstSounds(page, 0)).toEqual([]);
+  expect(hushed).toEqual([]);
 });
 
 test("turning Sound effects off takes the playing mark off the button whose sound it cuts", async ({

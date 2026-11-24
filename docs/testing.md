@@ -174,6 +174,8 @@ A test that wants Sound effects on keeps it on through `soundOn` before the page
 
 A test that lets one sound end before its next press waits through `quiet` in `soundhelpers.js`, which fails where anything still sounds past its deadline rather than leave the test to run out its time.
 
+The test that turning Sound effects off hushes the sound playing reads what sounds, turns the switch off and reads again in one evaluate, through `hushing` at the head of `sounds.spec.js`, since a sound that ended by itself over Playwright's round trips between those steps would leave the test passing whatever the switch did.
+
 A test of what the toasts say keeps each as it appears, through `keepingToasts` at the head of `sounds.spec.js`, which counts a toast said again while it shows as its bar starts afresh, rather than counting the toasts standing, since each leaves on a timer of its own.
 
 A browser test of play's sounds, in `play-sounds.spec.js`, reads play's bus through `voices` and the audio graph through the same spy, awaits the bank through `banked` before it steps the game to a one-shot it reads, or to a loop that must sound before play's frames stand, since a one-shot play calls while the bank is on its way is dropped and a loop waits for it, and steps the game through the shared helpers with the page's clock held.
