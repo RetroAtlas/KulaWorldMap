@@ -449,18 +449,22 @@ test("a run started again starts its sound afresh, the voices the last left gone
 
 // --- what moves --------------------------------------------------------------------------------
 
-/** `n` frames at rest: mover `w` after each, where it lay from the ball, and the voice and call under `tag`. */
+/** `n` frames at rest: mover `w` after each, where it lay from the ball's centre as the frame began and where it stood then, and the voice, the cut voice and the call under `tag`. */
 function moved(live, s, n, tag, w) {
   const out = [];
   for (let i = 0; i < n; i++) {
-    const centre = positionOf(live.ball);
+    const centre = [...positionOf(live.ball)];
+    const stood = [...w.pos];
     sounded(s, live, frame(live, 0), gameView(live));
     const call = s.voices.find((v) => v?.tag === tag && v.start === s.time);
+    const cut = s.voices.find((v) => v?.tag === tag && v.cut !== null);
     out.push({
       frame: live.words.frame - 1,
       mover: { ...w },
       at: w.pos.map((v, k) => v - centre[k]),
+      from: stood.map((v, k) => v - centre[k]),
       voice: tagged(s, tag) && { ...tagged(s, tag) },
+      cut: cut && { ...cut },
       call: call && { ...call },
     });
   }
@@ -486,7 +490,7 @@ function railed(sound = SOUND) {
   return { live, hum, tag, w: live.world.walkers.get(`${cellKey(17, 15, 17)}/null`) };
 }
 
-test("a platform hums under its record's tag on the last frame of its dwell, at the sides it is heard at from where it stands less the ball's centre, follows the hum at half on each frame it moves and cuts it as it arrives, its first leg silent", () => {
+test("a platform hums under its record's tag on the last frame of its dwell, at the sides it is heard at from where it stands less the ball's centre, follows the hum at half from where it stood as each frame it moves began, the frame it arrives on too, and cuts it as it arrives, its first leg silent", () => {
   const { live, hum, tag, w } = railed();
   const frames = moved(live, soundsOf(live), 300, tag, w);
   const { dwell } = motion.kinds[KIND.PLATFORM];
@@ -494,13 +498,21 @@ test("a platform hums under its record's tag on the last frame of its dwell, at 
   const humming = frames.findIndex((f) => f.voice);
   assert.ok(humming > first, "the first leg silent");
   assert.equal(frames[humming].mover.dwell, hum.dwell);
-  const { voice, at } = frames[humming];
+  const { voice, at, from } = frames[humming];
   assert.deepEqual([called(voice), voice.tag, voice.at], [called(hum), tag, at]);
+  assert.deepEqual(from, at, "standing still as it hums");
   assert.deepEqual(sides(voice), sidesOf(hum, at));
   assert.ok(voice.right > voice.left, "louder on the right, where the platform stands");
-  for (const f of frames.slice(humming + 1, second))
-    assert.deepEqual(sides(f.voice), followedOf(hum, f.at), `frame ${f.frame}`);
+  for (const f of frames.slice(humming + 1, second)) {
+    assert.notDeepEqual(f.at, f.from, `moving on frame ${f.frame}`);
+    assert.deepEqual(sides(f.voice), followedOf(hum, f.from), `frame ${f.frame}`);
+  }
   assert.equal(frames[second].voice, null, "cut as it arrives");
+  assert.deepEqual(
+    sides(frames[second].cut),
+    followedOf(hum, frames[second].from),
+    "followed first",
+  );
 });
 
 test("where a disc's load lays a platform's dwell past its hum's count, as the Japanese disc's does, the first leg hums on the frame the count comes down to it, the level's first, and follows as the platform moves", () => {
@@ -513,10 +525,10 @@ test("where a disc's load lays a platform's dwell past its hum's count, as the J
   const frames = moved(live, soundsOf(live), 60, tag, w);
   const humming = frames.findIndex((f) => f.voice);
   assert.equal(humming, hum.laid - hum.dwell - 1);
-  assert.deepEqual(sides(frames[humming].voice), sidesOf(hum, frames[humming].at));
+  assert.deepEqual(sides(frames[humming].voice), sidesOf(hum, frames[humming].from));
   const arrives = frames.findIndex((f) => f.mover.dwell === motion.kinds[KIND.PLATFORM].dwell);
   for (const f of frames.slice(humming + 1, arrives))
-    assert.deepEqual(sides(f.voice), followedOf(hum, f.at), `frame ${f.frame}`);
+    assert.deepEqual(sides(f.voice), followedOf(hum, f.from), `frame ${f.frame}`);
   assert.equal(frames[arrives].voice, null, "cut as it arrives");
 });
 
@@ -526,7 +538,7 @@ function beside(record, blocks = [[record.x, record.y, record.z]]) {
   return standing(l, { cell: [17, 18, 17], face: TOP, h: UP });
 }
 
-test("the fast star sounds under its entry's tag on the frames its sway's angle stands at an angle the table ships, at the sides it is heard at from where it stands less the ball's centre, silent ones too, and follows its voice at half on every other frame", () => {
+test("the fast star sounds under its entry's tag on the frames its sway's angle stands at an angle the table ships, at the sides it is heard at from where it stood as the frame began less the ball's centre, silent ones too, and follows its voice at half on every other frame from there", () => {
   const star = {
     x: 19,
     y: 18,
@@ -550,14 +562,15 @@ test("the fast star sounds under its entry's tag on the frames its sway's angle 
     sway.angles,
   );
   for (const f of calls) {
-    assert.deepEqual([called(f.call), f.call.tag, f.call.at], [called(sway), tag, f.at]);
-    assert.deepEqual(sides(f.call), sidesOf(sway, f.at));
+    assert.deepEqual([called(f.call), f.call.tag, f.call.at], [called(sway), tag, f.from]);
+    assert.deepEqual(sides(f.call), sidesOf(sway, f.from));
   }
   const [near, far] = calls.map((f) => f.call);
   assert.ok(near.right > near.left, "heard on the right as it swings toward the ball");
   assert.deepEqual(sides(far), [0, 0], "silent as it swings away, a voice taken all the same");
   const after = frames[calls[0].frame + 1];
-  assert.deepEqual(sides(after.voice), followedOf(sway, after.at));
+  assert.notDeepEqual(after.at, after.from);
+  assert.deepEqual(sides(after.voice), followedOf(sway, after.from));
 });
 
 test("the corkscrew sounds its landing untagged on the frames it lands, at the sides it is heard at from where it stood as the frame began less the ball's centre", () => {
