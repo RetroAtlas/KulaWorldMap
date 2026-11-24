@@ -14,7 +14,7 @@ A route can be planned over a level's blocks, stop by stop, drawn the way the ba
 
 Play is seen as the game shows it, through the game's own camera behind the ball.
 
-The sounds are the game's own: a thing's panel plays the sample the game plays for it, from the disc's own sound bank, at the game's pitch and volume, and with Sound effects on in Settings so does a pick of it, and play sounds what the ball takes and meets, what moves about it and the clock's last seconds as the game does, ringing in the game's hall while a lethargy pill lasts.
+The sounds are the game's own: a thing's panel plays the sample the game plays for it, from the disc's own sound bank, at the game's pitch and volume, and with Sound effects on in Settings so do a pick of it and the panel's button as it throws a switch or opens the exits, and in play the map makes every sound effect the game makes in a level, except the moving spikes' once the level has ended, the sounds echoing as the game's do while a lethargy pill lasts.
 
 The data is read from all three discs the game shipped on, Roll Away in North America (SLUS-00724), Kula World in PAL territories (SCES-01000) and Kula Quest in Japan (SCPS-10064), which share 213 of their 230 levels byte for byte, the PAL disc differing in five slots and the Japanese in thirteen.
 
@@ -83,7 +83,7 @@ A map that still has pending rows is not read through, the run saying so, since 
 - [docs/level-format.md](docs/level-format.md): the level file, reading by reading, with what each rests on, the object catalogue and the cheat that reaches any level.
 - [docs/tgi.md](docs/tgi.md): the artwork, and the rule that paints each face.
 - [docs/ggi.md](docs/ggi.md): the objects' meshes, colours and sprites.
-- [docs/sound.md](docs/sound.md): the sound bank, its samples and how the SPU plays each, the sound call, its voices and its helpers, what of a level is heard at the ball, and what the map plays of it.
+- [docs/sound.md](docs/sound.md): the sound bank, its samples and how the SPU plays each, the voices, the pitch and the sound call with its helpers, the reverb the lethargy pill's sounds ring in, every moment of a level the game sounds and where each is heard from, how the three discs differ, and what the map plays of it all.
 - [docs/motion.md](docs/motion.md): what the executable does to each thing every frame.
 - [docs/camera.md](docs/camera.md): how the game frames a level.
 - [docs/annotations.md](docs/annotations.md): what each curated name, point value and note rests on.

@@ -107,7 +107,7 @@ Among them, `c` draws where the game's camera comes to rest at the level's start
 
 Invisible blocks, on by default so that the map shows the whole level, draws every invisible block in the look it has beside the ball; off, one is drawn only where the game would show it, beside the ball or beside the selected block or the pointer, which stand in for the ball on the map, while the sunglasses in play still show them all.
 
-Under Audio, Sound effects, off by default so that the map is silent until asked, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above), and in play the game's sounds of what the ball takes and meets, of what moves about it, of the clock's last seconds, of the Japanese disc's endings and of the game's end, ringing in the game's hall while a lethargy pill lasts ("Rolling the ball" below).
+Under Audio, Sound effects, off by default so that the map is silent until asked, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above), and in play every sound effect the game makes in a level, except the moving spikes' once the level has ended, the sounds echoing as the game's do while a lethargy pill lasts ("Rolling the ball" below).
 
 Under Play, Perspective, on by default, shows play through the game's own camera, in perspective from where the game stands its eye behind the ball; off, play keeps the map's flat view, turned to stand behind the ball ("Rolling the ball" below).
 
@@ -212,6 +212,8 @@ The motion follows the disc too: the PAL disc runs fifty frames a second, in pla
 Play's clock follows the disc shown, filled as that disc's game fills it and counted as its HUD counts it, so a 99-second level opens at 83 on the US disc, whose clock runs 82.5 seconds, at 99 on the PAL disc, where it runs its 99, and at 119 on the Japanese disc, where every 99-second level runs 119.
 
 Play's strip gives an ending in the word the disc shown's end screen letters for it, so the Japanese disc's are in Japanese, with that disc's Perfect! where its end screen shows one.
+
+The sounds follow the disc too: each disc's own bank at its own pitches, the PAL disc's a little flat, the PAL disc's clock ticking its last seconds by figures of its own, and the endings only the Japanese disc sounds, for a way out, a perfect one, the clock run out and a Simon room failed ([sound.md](sound.md)).
 
 ## Your levels
 
@@ -1009,7 +1011,7 @@ The viewer tells the editor, the planner and play what has changed through the `
 - `slice-changed`, which whatever moves the slice says, play among them as it takes the view and gives it back, and which the slice's control follows.
 - `release-changed`, which the disc's bar says with the disc as a press chooses another and never for a disc a link brings, on which the Level card gives the level's time in the fold's line as that disc counts it.
 - `course-changed`, which the planner says with the route as it changes, on which Follow and Keep let go of a route that no longer stands.
-- `editing-changed`, which the editor says as editing turns on or off, on which the planner drops the refusal its strip shows and play takes the flat view while the ball is on the level being edited, and the game's eye again after.
+- `editing-changed`, which the editor says as editing turns on or off, on which the planner drops the refusal its strip shows, the sound plays nothing for a pick while editing is on, and play takes the flat view while the ball is on the level being edited, and the game's eye again after.
 - `drafts-moved`, which the editor says with the ids it moves drafts from and to, on which the planner moves the routes it keeps for those drafts to their new ids.
 - `play-changed`, which play says as the ball is put on the map or taken off, on which the editor ends editing and the disc's bar is disabled.
 
@@ -1130,7 +1132,7 @@ The screen's shake is among its words too, which a break and the thud landing st
 
 `js/play/sounds.js` is the game's sounds in play, pure too: each frame's sound calls, made from the frame's events and the run's words as the game makes them for every moment heard at the ball, a landing on a block only once the view has marked the ball live, with no teleporter's mark and the start's guard down, and the level's start as the run's sound is made, in the arcade's mode alone.
 
-`js/play/sounds.js` sounds the clock's last seconds after the frame's other calls, from the run's clock weighed against the clock it kept the frame before, which a run starts at its level's own start, each tick tagged and its volume grown by the table's figures, and none once an outcome stands.
+`js/play/sounds.js` sounds the clock's last seconds after the moving spikes and ahead of the cut on the outcome's first frame, the endings and the game's end, from the run's clock weighed against the clock it kept the frame before, which a run starts at its level's own start, each tick tagged and its volume grown by the table's figures, and none once an outcome stands.
 
 `js/play/sounds.js` keeps the game's voices in the game's frames: a call takes the first free voice for as long as its sample sounds at its note's rate, none where its number takes no sample or no voice is free, and a voice is freed the reaper's passes after its sound ends, the time on by the blanks each frame waited, every count read from the motion table's sound and the whole made afresh with each run.
 
@@ -1142,7 +1144,7 @@ The screen's shake is among its words too, which a break and the thud landing st
 
 `js/play/sounds.js` sounds what moves from what travels as the rules step it, ahead of the hazards' calls: a platform's hum by its dwell, the fast star's whirr by its sway's angle, the corkscrew's landing by `lands` in `js/viewer/motion.js` and the wandering ball's dash by the frame its walker keeps for its shake's end, the captivators standing while a catch's ending stands and nothing of it once the outcome stands, each heard from the ball's centre as the frame began, a platform and the fast star where each stood as the frame began, before the rules stepped it, and a platform followed on the frame it arrives on before its cut.
 
-`js/play/sounds.js` sounds the moving spikes after the frame's other calls, on the frames of their cycle the table gives their phase, heard from the game's view, which it builds through what the caller hands it with the frame on a frame they sound alone, and none while an ending's view turns.
+`js/play/sounds.js` sounds the moving spikes after the calls of the frame's events and ahead of the clock's last seconds, on the frames of their cycle the table gives their phase, heard from the game's view, which it builds through what the caller hands it with the frame on a frame they sound alone, and none while an ending's view turns.
 
 `js/play/sounds.js` marks each voice it calls as sent to the reverb where the lethargy pill's mode word stands as the game's call reads it: as the frame found it for the ball's routine's calls, standing from the pill's take on in the contact walk and for the moving spikes, and as the frame leaves it for the clock's last seconds, the endings and the game's end, the voice keeping the mark for its life.
 

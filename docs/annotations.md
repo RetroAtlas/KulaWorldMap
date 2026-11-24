@@ -225,6 +225,8 @@ LEVEL 1's and LEVEL 2's keys are on the cells the map draws them on, and HIDDEN 
 
 Named for what it does in play: its mode word makes the play loop wait two blanks a pass, so the ball and everything else run at half pace while the screen rocks ([motion.md](motion.md), [camera.md](camera.md)).
 
+The echo its note gives rests on the sound call, which sends every voice it keys on while the pill's mode word stands to the reverb the loader lays out as libspu's hall ([sound.md](sound.md) "The hall under the lethargy pill").
+
 LEVEL 10 carries the game's first four lethargy pills.
 
 How long it lasts rests on the code: its case sets the word at `0x800ba338` to 360 (`0x800387d4`), and the ball's routine, which the play loop runs once a pass, takes 2 off it a pass (`0x8003b388`) and 4 ticks off the clock with it (`0x8003b390`, through `0x8003b468`), testing the word before it counts it down, so the pill lasts 181 passes, six seconds at two blanks each, and costs 724 ticks beyond the clock's own ticks, 14.5 of its seconds at fifty ticks to the second ([motion.md](motion.md)), which the note gives as about fifteen.
