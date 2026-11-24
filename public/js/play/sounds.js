@@ -175,18 +175,31 @@ function momentOf(s, live, e) {
   return null;
 }
 
-/** Where `p` lies from the ball's centre as the frame began, in whole units along the level's axes. */
-const fromBall = (s, p) => p.map((v, i) => Math.round(v - s.centre[i]));
+/** Where `p` lies from the ball's centre `centre`, in whole units along the level's axes. */
+export const fromBall = (centre, p) => p.map((v, i) => Math.round(v - centre[i]));
 
-/** Where walker `w` stood as the frame began, before the rules stepped it, as the game reads a record before its move. */
+/** Where the game's eye `view` hears the block at `cell`, its centre turned and moved by the view,
+    in whole units. */
+export const fromEye = (view, cell, sound) =>
+  view(cell.map((v) => v << sound.from.eye.shift)).map(Math.round);
+
+/** The tag of a moment that steps its tag `per` a record or an entry, with `n` of them laid before
+    its own. */
+export const tagOf = ({ tag, per }, n) => tag + (per.record ?? per.entry) * n;
+
+/** The frame a platform's first leg hums on by the dwell the level's load lays, before the first where it lays none. */
+export const firstHumOf = (hum) => hum.laid - hum.dwell - 1;
+
+/** Where walker `w` stood as the frame began, before the rules stepped it, as the game reads a
+    record before its move. */
 const stood = (s, w) => s.walked.get(w) ?? w.pos;
 
 // The walkers lay every dwell at nothing, so a load that lays more hums the first leg by its count; an arrival follows, then cuts.
 function hummed(s, live, w, n) {
   const { hum } = kindOf(s, KIND.PLATFORM);
-  const tag = hum.tag + hum.per.record * (w.c.v - live.world.first);
-  const at = fromBall(s, stood(s, w));
-  if (w.dwell === hum.dwell || n === hum.laid - hum.dwell - 1) return call(s, hum, tag, at);
+  const tag = tagOf(hum, w.c.v - live.world.first);
+  const at = fromBall(s.centre, stood(s, w));
+  if (w.dwell === hum.dwell || n === firstHumOf(hum)) return call(s, hum, tag, at);
   if (w.dwell === 0 || w.dwell === w.wait) follow(s, tag, at);
   if (w.dwell === w.wait) cutTag(s, tag);
 }
@@ -199,54 +212,65 @@ function captivated(s, live, n) {
     const w = walkers.get(c.slot);
     if (c.m.type === TYPE.CAPTIVATOR_QUICK) {
       const { sway } = of(s, c.m.type);
-      const tag = sway.tag + sway.per.entry * entry;
-      if (sway.angles.includes(w.theta)) call(s, sway, tag, fromBall(s, stood(s, w)));
-      else follow(s, tag, fromBall(s, stood(s, w)));
+      const tag = tagOf(sway, entry);
+      if (sway.angles.includes(w.theta)) call(s, sway, tag, fromBall(s.centre, stood(s, w)));
+      else follow(s, tag, fromBall(s.centre, stood(s, w)));
     } else if (c.m.type === TYPE.CAPTIVATOR_BOUNCING && lands(c.entry, c.m, n))
-      call(s, of(s, c.m.type).bounce, none, fromBall(s, pointOf(live, c, n - 1)));
+      call(s, of(s, c.m.type).bounce, none, fromBall(s.centre, pointOf(live, c, n - 1)));
     else if (c.m.type === TYPE.CAPTIVATOR_WANDERING && w.dashed === n)
-      call(s, of(s, c.m.type).dash, none, fromBall(s, w.pos));
+      call(s, of(s, c.m.type).dash, none, fromBall(s.centre, w.pos));
   });
 }
 
-/** The moving spikes of the run's level, each its block's centre and its phase, laid per world. */
+/** The moving spikes of the run's level, each its block's cell and its phase, laid per world. */
 function spikesOf(s, live) {
   if (s.world === live.world) return s.spikes;
   const { idx } = live.world;
-  const { shift } = s.sound.from.eye;
   s.world = live.world;
   s.spikes = [];
   for (const [key, marks] of idx.markers) {
     const c = idx.cells.get(key);
     for (const m of marks)
       if (m.face !== null && m.type === TYPE.MOVING_SPIKES)
-        s.spikes.push({ at: [c.x, c.y, c.z].map((v) => v << shift), phase: phaseField(m) });
+        s.spikes.push({ cell: [c.x, c.y, c.z], phase: phaseField(m) });
   }
   return s.spikes;
 }
 
+/** The moment a moving spike of `phase` sounds on frame `n`, its rise or its retraction, or
+    null. */
+export function spikeMomentOf(motion, phase, n) {
+  const { rise, retract } = motion.sound.types[String(TYPE.MOVING_SPIKES)];
+  const k = n % motion.types[String(TYPE.MOVING_SPIKES)].cycle[phase].length;
+  return [rise, retract].find((m) => m.frames[phase] === k) ?? null;
+}
+
 // The moving spikes sound as their cycle steps onto each moment's frame, heard from the game's eye, which `eye` builds only then.
 function spiked(s, live, eye, n) {
-  const { rise, retract } = of(s, TYPE.MOVING_SPIKES);
-  const { cycle } = live.tables.motion.types[String(TYPE.MOVING_SPIKES)];
   let view = null;
-  for (const { at, phase } of spikesOf(s, live)) {
-    const k = n % cycle[phase].length;
-    const moment = [rise, retract].find((m) => m.frames[phase] === k);
+  for (const { cell, phase } of spikesOf(s, live)) {
+    const moment = spikeMomentOf(live.tables.motion, phase, n);
     if (!moment) continue;
     view ??= eye();
-    call(s, moment, s.sound.tag.none, view(at).map(Math.round));
+    call(s, moment, s.sound.tag.none, fromEye(view, cell, s.sound));
   }
 }
 
-// The clock's last seconds, as the level's loop reads the clock against the one it kept the pass before.
+/** The tick the clock's last seconds call at `now`, the pass before at `before`: its number, volume
+    and tag, or null. */
+export function tickOf(now, before, sound) {
+  const c = sound.moments.clock;
+  if (now <= 0 || now >= c.below) return null;
+  if (now % c.every < c.past || before % c.every >= c.before) return null;
+  const tag = now % c.tagged.of >= c.tagged.from ? c.tag : sound.tag.none;
+  return { number: c.number, volume: c.volume + c.louder.per * (c.louder.under - now), tag };
+}
+
+// The clock's last seconds, as the level's loop reads the clock against the one it kept the pass
+// before.
 function ticked(s, w) {
-  const c = s.sound.moments.clock;
-  const now = w.clock;
-  if (w.outcome || now <= 0 || now >= c.below) return;
-  if (now % c.every < c.past || s.clock % c.every >= c.before) return;
-  const tag = now % c.tagged.of >= c.tagged.from ? c.tag : s.sound.tag.none;
-  call(s, { number: c.number, volume: c.volume + c.louder.per * (c.louder.under - now) }, tag);
+  const tick = w.outcome ? null : tickOf(w.clock, s.clock, s.sound);
+  if (tick) call(s, tick, tick.tag);
 }
 
 // A Simon room's wrong move, as its verdict becomes the room's ending.

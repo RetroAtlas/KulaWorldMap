@@ -22,9 +22,11 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-under.test.js` holds fire's and ice's loops the same way, each called and cut under its tag by the word for what the ball stood on as the frame before left it, on the ground and in the air.
 
-`play-sounds-moving.test.js` holds what moves the same way, its calls, follows and cuts from what travels as the rules step it, each frame handed what builds the game's view through `gameView` in `js/play/eye.js` as play hands it, the view built only on a frame the moving spikes sound, the sides read through `sidesOf` and `followedOf` in `js/viewer/sounds.js` and the frames through the walkers and `lands` in `js/viewer/motion.js`, so nothing of the call's arithmetic is derived again in the test.
+`play-sounds-moving.test.js` holds what moves the same way, its calls, follows and cuts from what travels as the rules step it, each frame handed what builds the game's view through `gameView` in `js/play/eye.js` as play hands it, the view built only on a frame the moving spikes sound, the sides read through `sidesOf` and `followedOf` in `js/viewer/sounds.js`, the frames through the walkers and `lands` in `js/viewer/motion.js`, and the tags, where each is heard from, the spikes' moments and a load's first hum through `tagOf`, `fromBall`, `fromEye`, `spikeMomentOf` and `firstHumOf` in `js/play/sounds.js`, so nothing of the call's arithmetic is derived again in the test.
 
-`play-sounds-clock.test.js` holds the clock's last seconds over levels run down to them, on the US disc's table and the PAL disc's, each tick's frame read off the drops of the HUD's count through `secondsOf` in `js/play/phrases.js` by the release's own rules.
+`play-sounds-moving.test.js` holds a moving spike's rise to the hazards too, in each phase: the ball stood on the spikes the frame before their rise is caught on the frame after it, as the hazards read the frame before, and not on the frame of the rise.
+
+`play-sounds-clock.test.js` holds the clock's last seconds over levels run down to them, on the US disc's table and the PAL disc's, each tick's frame read off the drops of the HUD's count through `secondsOf` in `js/play/phrases.js` by the release's own rules, and its number, volume and tag off `tickOf` in `js/play/sounds.js`.
 
 `play-sounds-endings.test.js` holds the Japanese disc's endings over levels ended and rooms played under that disc's sound table and rules, a way out at the end screen's perfect score and short of it, the lesson told by its pack's count, the clock run out and a Simon room done and lost, and the US and PAL discs' tables calling nothing at the same endings.
 
@@ -37,6 +39,8 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 The unit tests also hold the repo to its conventions: `imports.test.js` the layers, the preloads, the pure modules of play, the page's wiring to the boot and every module to parsing in older WebKit and in the Wayback Machine, `prose.test.js` the docs' one-point lines, `sizes.test.js` every module, stylesheet partial, spec, unit test, other script under `tests/` and tool to a size, and `stylesheet.test.js` the stylesheet's partials to the two pages' links.
 
 Of the other conventions, `docs.test.js`, `docs-releases.test.js`, `docs-sound.test.js` and `counts.test.js` hold the README's and the docs' figures to the data, `hashes.test.js` that nothing cites a commit by its hash, `kinds.test.js` that every kind and type a script names is one `KIND` and `TYPE` hold, `site.test.js` what the site may say, `address.test.js` that the contact address stands whole in nothing the site serves, `backlog.test.js` the backlog's numbering and links, `ci.test.js` the image of CI's browser job to Playwright's pin, and `frame.test.js` the frame tool's parts to the functions the viewer defines.
+
+`docs-sound.test.js` holds a figure of `docs/sound.md` that the map computes to what the module computing it gives over the shipped tables, the clock's ticks through `tickOf` and a load's first hum through `firstHumOf` in `js/play/sounds.js` and a level's starting clock through `clockFilled` in `js/viewer/release.js`, so it derives none of their arithmetic again.
 
 `imports.test.js` holds its table of layers to an order of its own too, a row naming only itself and the rows beneath it, where a file a row names stands for its folder, so two rows that name each other fail there, a cycle through them named once, though no module yet imports along it.
 

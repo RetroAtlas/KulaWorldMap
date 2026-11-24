@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mapData, releases } from "./fixtures.js";
 import { end, frame } from "../../public/js/play/rules.js";
 import { secondsOf } from "../../public/js/play/phrases.js";
-import { sounded, soundsOf } from "../../public/js/play/sounds.js";
+import { sounded, soundsOf, tickOf } from "../../public/js/play/sounds.js";
 import { begin, level, motion, play, row, start } from "./hazards-level.js";
 import { CLOCK, LETHARGY, PAL, SOUND, eyeOf, heard, sides } from "./play-sounds-run.js";
 
@@ -34,36 +34,40 @@ const drops = (frames, rules, below) =>
 
 const calledOn = (frames) => frames.flatMap((f, i) => f.calls.map(() => i));
 
-test("the clock sounds its last seconds on the frames the HUD's count drops under the table's bound, down to its last second, low, as it is, low, as it is and as it is on the US disc, a low one a semitone lower", () => {
+/** The ticks `tickOf` gives through `frames` under `sound`, each frame's clock against the clock
+    the frame before left. */
+const ticks = (frames, sound = SOUND) =>
+  frames.flatMap((f, i) => {
+    const tick = i ? tickOf(f.clock, frames[i - 1].clock, sound) : null;
+    return tick ? [tick] : [];
+  });
+
+/** A call of the clock's as the tick it plays: its number, its volume and its tag. */
+const played = ({ number, volume, tag }) => ({ number, volume, tag });
+
+test("the clock sounds its last seconds on the frames the HUD's count drops under the table's bound, down to its last second, each the tick of the clock it crosses to, heard at the ball, a tagged one a semitone lower", () => {
   const frames = countedDown(25);
   const calls = frames.flatMap((f) => f.calls);
   assert.deepEqual(calledOn(frames), drops(frames, releases[0].rules, CLOCK.below));
-  assert.equal(calls.length, CLOCK.below / CLOCK.every);
-  assert.ok(calls.every((v) => v.number === CLOCK.number && sides(v)[0] === sides(v)[1]));
-  const low = calls.map((v) => v.tag === CLOCK.tag);
-  assert.deepEqual(low, Array(4).fill([true, false, true, false, false]).flat());
-  assert.ok(calls.every((v) => v.tag === CLOCK.tag || v.tag === SOUND.tag.none));
-  const [tagged, plain] = [calls[0], calls[1]].map((v) => v.end - v.start);
-  assert.ok(tagged > plain, "a low tick lasts longer");
+  assert.deepEqual(calls.map(played), ticks(frames));
+  assert.ok(calls.every((v) => sides(v)[0] === sides(v)[1]));
+  const lasts = (tag) => calls.filter((v) => v.tag === tag).map((v) => v.end - v.start)[0];
+  assert.ok(lasts(CLOCK.tag) > lasts(SOUND.tag.none), "a low tick lasts longer");
 });
 
-test("the PAL disc's clock sounds its last seconds by that disc's own table, on the drops of its HUD's count, low and as it is by turns from the first, which is heard", () => {
+test("the PAL disc's clock sounds its last seconds by that disc's own table, on the drops of its HUD's count, each the tick that table gives the clock it crosses to, the first heard", () => {
   const { clock } = PAL.moments;
   const frames = countedDown(25, PAL);
   const calls = frames.flatMap((f) => f.calls);
   assert.deepEqual(calledOn(frames), drops(frames, releases[1].rules, clock.below));
   assert.notEqual(clock.below, CLOCK.below);
-  assert.deepEqual(
-    calls.map((v) => v.tag === clock.tag),
-    calls.map((_, k) => k % 2 === 0),
-  );
+  assert.deepEqual(calls.map(played), ticks(frames, PAL));
   assert.ok(calls[0].left > 0, "the first heard");
 });
 
-test("the clock's ticks grow louder by the table's step a tick as the clock runs down, and the first, at a volume of nothing or below, are silent yet take their voices", () => {
+test("the clock's ticks grow louder as the clock runs down, and the first, at a volume of nothing or below, are silent yet take their voices", () => {
   const calls = countedDown(25).flatMap((f) => f.calls);
-  const steps = calls.slice(1).map((v, k) => v.volume - calls[k].volume);
-  assert.deepEqual([...new Set(steps)], [CLOCK.louder.per * CLOCK.every]);
+  assert.ok(calls.slice(1).every((v, k) => v.volume > calls[k].volume));
   const silent = calls.filter((v) => v.left === 0 && v.right === 0);
   assert.ok(silent.length > 0, "some silent");
   assert.deepEqual(silent, calls.slice(0, silent.length), "the first ones");

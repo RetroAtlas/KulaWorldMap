@@ -5,6 +5,9 @@ import { fileURLToPath } from "node:url";
 import { mapData, objects, releases } from "./fixtures.js";
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
 import { DOWN, FULL, SAMPLE, responseOf } from "../../public/js/viewer/reverb.js";
+import { clockFilled } from "../../public/js/viewer/release.js";
+import { secondsOf } from "../../public/js/play/phrases.js";
+import { firstHumOf, tickOf } from "../../public/js/play/sounds.js";
 
 const sound = readFileSync(fileURLToPath(new URL("../../docs/sound.md", import.meta.url)), "utf8");
 const number = (s) => Number(s.replace(/,/g, "").replace("\u2212", "-"));
@@ -568,14 +571,16 @@ test("sound.md's platform hums on the last frame of its dwell under a tag a reco
     number,
   );
   assert.equal(palMotion.kinds[KIND.PLATFORM].dwell, palDwell);
-  const [laid] = line(/^The Japanese load lays every dwell at (\d+),/m, "the Japanese dwell").map(
-    number,
-  );
+  const [laid, count] = line(
+    /^The Japanese load lays every dwell at (\d+), .*?, so there the first frame takes the count to (\d+) and every platform hums from the level's first frame/m,
+    "the Japanese dwell",
+  ).map(number);
   assert.deepEqual(
     [platform.laid, pal.kinds[KIND.PLATFORM].hum.laid, japanese.kinds[KIND.PLATFORM].hum.laid],
     [0, 0, laid],
   );
-  assert.equal(laid - 1, platform.dwell);
+  assert.equal(count, platform.dwell);
+  assert.equal(firstHumOf(japanese.kinds[KIND.PLATFORM].hum), 0);
 });
 
 test("sound.md's levels hold no platform whose tag passes the one past which the call plays a semitone low", () => {
@@ -677,9 +682,18 @@ test("sound.md's corkscrew lands and wandering ball dashes on the wrap and the s
   );
 });
 
-const volumeAt = (clock, c) => c.volume + c.louder.per * (c.louder.under - clock);
-const crossings = (c) =>
-  Array.from({ length: c.below / c.every }, (_, i) => c.below - 1 - i * c.every);
+const { tick } = objects.motion.play.clock;
+
+/** The ticks `tickOf` calls under `sound` as the clock runs down from its bound a tick a pass, each
+    with the clock it crosses to. */
+function crossings(sound) {
+  const out = [];
+  for (let now = sound.moments.clock.below; now > 0; now -= tick) {
+    const call = tickOf(now, now + tick, sound);
+    if (call) out.push({ clock: now, ...call });
+  }
+  return out;
+}
 
 test("sound.md's clock sounds its last seconds as it crosses each count under the bound, tagged, louder and silent where the sound ships it so", () => {
   const { clock } = moments;
@@ -687,9 +701,11 @@ test("sound.md's clock sounds its last seconds as it crosses each count under th
     /^As the level's clock comes within (\d+) ticks of running out, the level's loop plays (\d+) each time the clock crosses a multiple of (\d+), on the pass the HUD's count drops, from (\d+) down to (\d+)/m,
     "the clock's calls",
   ).map(number);
+  assert.deepEqual([clock.number, clock.below, clock.every], [played, bound, every]);
+  const all = crossings(base);
   assert.deepEqual(
-    [clock.number, clock.below, clock.every, clock.below / clock.every, 1],
-    [played, bound, every, top, bottom],
+    all.map((t) => secondsOf(t.clock + tick, objects.motion.play, releases[0].rules)),
+    Array.from({ length: top - bottom + 1 }, (_, i) => top - i),
   );
   const [past, before] = line(
     /its remainder by \d+ at (\d+) or more where the clock the pass before had one under (\d+),/m,
@@ -706,24 +722,26 @@ test("sound.md's clock sounds its last seconds as it crosses each count under th
     /so the calls at ((?:\d+, )*\d+ and \d+) play ((?:[a-z ]+, )*[a-z ]+ and [a-z ]+), and every (\d+) ticks the same\.$/m,
     "the clock's tones",
   );
-  const all = crossings(clock);
-  const toneOf = (c) => (c % of >= from ? "low" : "as they are");
-  assert.deepEqual(list(calls).map(number), all.slice(0, list(calls).length));
-  assert.deepEqual(list(tones), all.slice(0, list(calls).length).map(toneOf));
-  const steps = number(period) / every;
-  assert.ok(all.every((c, i) => i < steps || toneOf(c) === toneOf(all[i - steps])));
+  const toneOf = (t) => (t.tag === clock.tag ? "low" : "as they are");
+  const said = list(calls).map(number);
+  assert.deepEqual(
+    all.slice(0, said.length).map((t) => [t.clock, toneOf(t)]),
+    said.map((c, i) => [c, list(tones)[i]]),
+  );
+  const back = (t) => all.find((u) => u.clock === t.clock + number(period));
+  assert.ok(all.every((t) => !back(t) || toneOf(back(t)) === toneOf(t)));
   const [volume, per, mark, loudest, last] = line(
     /^Its volume is (\d+) less (\d+) for each tick the clock stands over (\d+), so it grows louder as the clock runs down, to ([\d,]+) at (\d+)/m,
     "the clock's volume",
   ).map(number);
   assert.deepEqual([clock.volume, clock.louder], [volume, { under: mark, per }]);
-  assert.deepEqual([all.at(-1), volumeAt(last, clock)], [last, loudest]);
+  assert.deepEqual([all.at(-1).clock, all.at(-1).volume], [last, loudest]);
   const [first, second] = line(
     /^At (\d+) and (\d+) that volume is below nothing/m,
     "the silent calls",
   ).map(number);
   assert.deepEqual(
-    all.filter((c) => volumeAt(c, clock) < 0),
+    all.filter((t) => t.volume < 0).map((t) => t.clock),
     [first, second],
   );
   const [sampled, sample] = line(
@@ -744,9 +762,9 @@ test("sound.md's PAL clock retunes its last seconds to its own count, bound, tag
     [clock.below, clock.every, clock.tagged.from, clock.louder.under],
     [bound, every, from, mark],
   );
-  const all = crossings(clock);
-  assert.deepEqual([all[0], volumeAt(first, clock)], [first, heardAt]);
-  assert.ok(all.every((c, i) => c % clock.tagged.of >= from === (i % 2 === 0)));
+  const all = crossings(pal);
+  assert.deepEqual([all[0].clock, all[0].volume], [first, heardAt]);
+  assert.ok(all.every((t, i) => (t.tag === clock.tag) === (i % 2 === 0)));
   line(
     /^The Japanese disc's calls are the US's, at the US's bound, count, tag and mark/m,
     "the Japanese clock",
@@ -755,31 +773,27 @@ test("sound.md's PAL clock retunes its last seconds to its own count, bound, tag
 });
 
 test("sound.md's one level that starts under the clock's bound sounds on its first pass as each disc's sound gives it", () => {
-  const [index, seconds, ticked, heardAt, palAt, japaneseStart, japaneseFirst] = line(
-    /^So the one level whose clock starts under \d+ ticks, `\/ARCTIC\/ARCTIC\.PAK` at index (\d+), (\d+) seconds, sounds on its first pass, as its clock first ticks to (\d+), .*?, at (\d+) a semitone low; on the PAL disc its \d+ sounds the same way at (\d+), and on the Japanese disc, whose clock starts at (\d+), its (\d+) takes a voice silently\.$/m,
+  const [index, seconds, ticked, remainder, heardAt, palAt, japaneseStart, japaneseFirst] = line(
+    /^So the one level whose clock starts under \d+ ticks, `\/ARCTIC\/ARCTIC\.PAK` at index (\d+), (\d+) seconds, sounds on its first pass, as its clock first ticks to (\d+), where the clock kept from whatever was played last has a remainder under (\d+), at (\d+) a semitone low; on the PAL disc its \d+ sounds the same way at (\d+), and on the Japanese disc, whose clock starts at (\d+), its (\d+) takes a voice silently\.$/m,
     "the short level",
   ).map(number);
   const { clock } = moments;
-  const { tick, second } = objects.motion.play.clock;
-  const under = mapData.levels.filter((l) => l.time * second < clock.below);
+  const [us, , jp] = releases.map((r) => r.rules);
+  const under = (l) => clockFilled(l.time, us) < clock.below;
   assert.deepEqual(
-    under.map((l) => [l.pack, l.index, l.time]),
+    mapData.levels.filter(under).map((l) => [l.pack, l.index, l.time]),
     [["/ARCTIC/ARCTIC.PAK", index, seconds]],
   );
-  for (const r of releases)
-    assert.ok(!Object.values(r.levels ?? {}).some((l) => l.time * second < clock.below));
-  assert.equal(seconds * second - tick, ticked);
-  assert.deepEqual(
-    [volumeAt(ticked, clock), ticked % clock.tagged.of >= clock.tagged.from],
-    [heardAt, true],
-  );
-  assert.equal(volumeAt(ticked, pal.moments.clock), palAt);
-  const japaneseSecond = releases[2].objects.motion.play.clock.second;
-  assert.deepEqual(
-    [seconds * japaneseSecond, seconds * japaneseSecond - tick],
-    [japaneseStart, japaneseFirst],
-  );
-  assert.ok(volumeAt(japaneseFirst, japanese.moments.clock) < 0);
+  for (const r of releases) assert.ok(!Object.values(r.levels ?? {}).some(under));
+  assert.equal(clockFilled(seconds, us) - tick, ticked);
+  assert.equal(remainder, clock.before);
+  const kept = remainder - 1;
+  const first = tickOf(ticked, kept, base);
+  assert.deepEqual([first.volume, first.tag], [heardAt, clock.tag]);
+  assert.equal(tickOf(ticked, kept, pal).volume, palAt);
+  const filled = clockFilled(seconds, jp);
+  assert.deepEqual([filled, filled - tick], [japaneseStart, japaneseFirst]);
+  assert.ok(tickOf(japaneseFirst, kept, japanese).volume < 0);
 });
 
 test("sound.md's Japanese endings play the numbers at the volumes the Japanese table ships, with no tag, to the one-shots its bank alone holds, and the US and PAL tables ship them null", () => {

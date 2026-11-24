@@ -3,11 +3,19 @@ import assert from "node:assert/strict";
 import { KIND, TYPE, cellKey } from "../../public/js/format/lattice.js";
 import { releases } from "./fixtures.js";
 import { positionOf } from "../../public/js/play/ball.js";
-import { frame } from "../../public/js/play/rules.js";
+import { frame, stand } from "../../public/js/play/rules.js";
 import { pointOf } from "../../public/js/play/hazards.js";
 import { gameView } from "../../public/js/play/eye.js";
-import { sounded, soundsOf } from "../../public/js/play/sounds.js";
-import { lands } from "../../public/js/viewer/motion.js";
+import {
+  firstHumOf,
+  fromBall,
+  fromEye,
+  sounded,
+  soundsOf,
+  spikeMomentOf,
+  tagOf,
+} from "../../public/js/play/sounds.js";
+import { lands, phaseField } from "../../public/js/viewer/motion.js";
 import { followedOf, sidesOf } from "../../public/js/viewer/sounds.js";
 import {
   CORKSCREW,
@@ -37,8 +45,8 @@ function moved(live, s, n, tag, w) {
     out.push({
       frame: live.words.frame - 1,
       mover: { ...w },
-      at: w.pos.map((v, k) => v - centre[k]),
-      from: stood.map((v, k) => v - centre[k]),
+      at: fromBall(centre, w.pos),
+      from: fromBall(centre, stood),
       voice: tagged(s, tag) && { ...tagged(s, tag) },
       cut: cut && { ...cut },
       call: call && { ...call },
@@ -60,7 +68,8 @@ function railed(sound = SOUND) {
   const ran = standing(l, { cell: [17, 17, 17], face: TOP, h: UP });
   const live = { ...ran, tables: { ...ran.tables, motion: { ...motion, sound } } };
   const { hum } = sound.kinds[KIND.PLATFORM];
-  const tag = hum.tag + hum.per.record * l.records.findIndex((r) => r.kind === KIND.PLATFORM);
+  const record = l.records.findIndex((r) => r.kind === KIND.PLATFORM);
+  const tag = tagOf(hum, record);
   return { live, hum, tag, w: live.world.walkers.get(`${cellKey(17, 15, 17)}/null`) };
 }
 
@@ -98,7 +107,7 @@ test("where a disc's load lays a platform's dwell past its hum's count, as the J
   assert.ok(hum.laid > hum.dwell);
   const frames = moved(live, soundsOf(live), 60, tag, w);
   const humming = frames.findIndex((f) => f.voice);
-  assert.equal(humming, hum.laid - hum.dwell - 1);
+  assert.equal(humming, firstHumOf(hum));
   assert.deepEqual(sides(frames[humming].voice), sidesOf(hum, frames[humming].from));
   const arrives = frames.findIndex((f) => f.mover.dwell === motion.kinds[KIND.PLATFORM].dwell);
   for (const f of frames.slice(humming + 1, arrives))
@@ -123,7 +132,7 @@ test("the fast star sounds under its entry's tag on the frames its sway's angle 
   const live = beside(star);
   const { sway } = types[TYPE.CAPTIVATOR_QUICK];
   const entry = live.world.captivators.findIndex((c) => c.m.type === TYPE.CAPTIVATOR_QUICK);
-  const tag = sway.tag + sway.per.entry * entry;
+  const tag = tagOf(sway, entry);
   const w = live.world.walkers.get(live.world.captivators[entry].slot);
   const frames = moved(live, soundsOf(live), motion.turn + 64, tag, w);
   const calls = frames.filter((f) => f.call);
@@ -157,7 +166,7 @@ test("the corkscrew sounds its landing untagged on the frames it lands, at the s
     const centre = positionOf(live.ball);
     sounded(s, live, frame(live, 0), eyeOf(live));
     for (const v of s.voices.filter((v) => v?.start === s.time && v.number === bounce.number))
-      calls.push({ n, v, at: pointOf(live, c, n - 1).map((p, k) => Math.round(p - centre[k])) });
+      calls.push({ n, v, at: fromBall(centre, pointOf(live, c, n - 1)) });
   }
   const landings = [...Array(400).keys()].filter((n) => lands(c.entry, c.m, n));
   assert.deepEqual(
@@ -238,21 +247,16 @@ test("the moving spikes sound their rise and their retraction untagged on the fr
   const l = level([...row(17, 18), [16, 17, 17], [18, 17, 17]], [start(), ...spikes]);
   const live = standing(l, { cell: [17, 18, 17], face: TOP, h: UP });
   const s = soundsOf(live);
-  const own = types[TYPE.MOVING_SPIKES];
   const { cycle } = motion.types[TYPE.MOVING_SPIKES];
-  const { shift } = SOUND.from.eye;
   const heardOn = [];
   for (let n = 0; n < 2 * cycle[0].length; n++) {
     let view = null;
     sounded(s, live, frame(live, 0), () => (view = gameView(live)));
     const calls = s.voices.filter((v) => v?.start === s.time && v.tag === SOUND.tag.none);
     const due = spikes.flatMap((r) => {
-      const phase = r.on[0].f[1];
-      const moment = [own.rise, own.retract].find(
-        (m) => m.frames[phase] === n % cycle[phase].length,
-      );
+      const moment = spikeMomentOf(motion, phaseField(r.on[0]), n);
       if (!moment) return [];
-      const at = view([r.x, r.y, r.z].map((v) => v << shift)).map(Math.round);
+      const at = fromEye(view, [r.x, r.y, r.z], SOUND);
       return [{ call: { ...called(moment), at, sides: sidesOf(moment, at) }, left: r.x < 17 }];
     });
     assert.equal(view !== null, due.length > 0, `the view built on frame ${n}`);
@@ -265,6 +269,27 @@ test("the moving spikes sound their rise and their retraction untagged on the fr
     heardOn.push(...due.map(() => n));
   }
   assert.equal(heardOn.length, 2 * 2 * spikes.length, "each spike rose and retracted twice");
+});
+
+test("a moving spike's rise sounds on the frame its spikes turn deadly, so the ball stood on them the frame before is caught on the frame after, as the hazards read the frame before, in each of its phases", () => {
+  const { rise } = types[TYPE.MOVING_SPIKES];
+  const caught = (f) => f.events.some((e) => e.dying?.type === TYPE.MOVING_SPIKES);
+  const short = { cell: [17, 17, 17], face: TOP, h: UP };
+  for (const [phase, { length }] of motion.types[TYPE.MOVING_SPIKES].cycle.entries()) {
+    const l = level(row(10, 18), [start(), on(15, TYPE.MOVING_SPIKES, { colour: phase })]);
+    const twin = standing(l, short);
+    const rose = heard(twin, soundsOf(twin), length).findIndex((f) =>
+      f.calls.some((c) => c.number === rise.number),
+    );
+    assert.ok(rose >= 0, `phase ${phase}: risen within its cycle`);
+    const live = standing(l, short);
+    const s = soundsOf(live);
+    heard(live, s, rose);
+    stand(live, { cell: [17, 15, 17], face: TOP, h: UP });
+    const [rising, after] = heard(live, s, 2);
+    assert.deepEqual(rising.calls, [called(rise)], `phase ${phase}`);
+    assert.deepEqual([caught(rising), caught(after)], [false, true], `phase ${phase}`);
+  }
 });
 
 test("a silent call takes a voice as a heard one does, so a level with more moving spikes than voices fills every voice as they rise together and the rest find none", () => {
