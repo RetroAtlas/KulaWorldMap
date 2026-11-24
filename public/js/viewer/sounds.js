@@ -144,21 +144,21 @@ export function voiced(seen, table, { on, landed, running, held }, sound = sound
   return out;
 }
 
-const heard = (entry, sound) =>
+const audible = (entry, sound) =>
   Object.entries(entry ?? {})
     .map(([name, moment]) => ({ name, ...moment }))
     .filter((m) => sampleOf(m.number, sound) !== null && levelOf(m, sound) > 0);
 
 /** The moments a kind of block sounds, in the table's order, leaving out any it plays silent. */
 export const kindMoments = (kind, sound = soundTable()) =>
-  sound ? heard(sound.kinds[String(kind)], sound) : [];
+  sound ? audible(sound.kinds[String(kind)], sound) : [];
 
 /** The moments marker `m` sounds, in the table's order, the first the one its meeting with the ball
     plays. */
 export function momentsOf(m, sound = soundTable()) {
   if (!sound) return [];
   if (m.face === null) return kindMoments(m.kind, sound);
-  return heard(sound.types[String(m.type)], sound);
+  return audible(sound.types[String(m.type)], sound);
 }
 
 /** The moment a pick or a press of marker `m` plays: its first, a thing on or off now its next
@@ -191,5 +191,5 @@ export function pressedMoment(m, sound = soundTable()) {
   if (!sound || !m) return null;
   if (!isExit(m)) return meetingOf(m, sound);
   if (exitsOpen()) return null;
-  return heard(sound.types[String(TYPE.KEY)], sound).find((s) => s.name === "last") ?? null;
+  return audible(sound.types[String(TYPE.KEY)], sound).find((s) => s.name === "last") ?? null;
 }

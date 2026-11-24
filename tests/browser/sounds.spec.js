@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { drafted, settle, trackErrors } from "./helpers.js";
 import {
   banked,
-  heard,
+  firstSounds,
   listening,
   momentOf,
   panelOn,
@@ -40,7 +40,7 @@ test("a coin's Play sound plays the coin's take from the disc's bank, centred on
   await expect(press).toHaveText(["Play sound"]);
   await press.click();
   const { number, sample, gain } = await momentOf(page, TYPE.COIN, "take");
-  expect(await heard(page)).toEqual([
+  expect(await firstSounds(page)).toEqual([
     { bus: "previews", number, sample, loop: false, reverb: false, left: gain, right: gain },
   ]);
   expect(await started(page)).toBe(1);
@@ -64,7 +64,7 @@ test("a key's second button plays the sound of the last key", async ({ page }) =
   await expect(buttons).toHaveText(["Play sound: taking", "Play sound: last key"]);
   await buttons.nth(1).click();
   const { number, sample } = await momentOf(page, TYPE.KEY, "last");
-  expect(await heard(page)).toEqual([expect.objectContaining({ number, sample })]);
+  expect(await firstSounds(page)).toEqual([expect.objectContaining({ number, sample })]);
 });
 
 test("every button of a thing with more than one sound names the moment it plays", async ({
@@ -163,7 +163,7 @@ test("a bank that does not land is said once, and the next press fetches it agai
   await expect(press).not.toHaveAttribute("aria-busy");
   lost = false;
   await press.click();
-  expect(await heard(page)).toHaveLength(1);
+  expect(await firstSounds(page)).toHaveLength(1);
   expect(asked).toHaveLength(2);
   await expect(page.locator("#toastStack .toast")).toHaveCount(1);
 });
@@ -180,7 +180,7 @@ test("with Sound effects on, a pick of a thing plays the thing's sound once", as
   await page.mouse.click(at.x, at.y);
   await expect(page.locator("#detail")).toContainText(`cell ${at.cell.join(",")}`);
   const { number, sample, gain } = await momentOf(page, TYPE.COIN, "take");
-  expect(await heard(page)).toEqual([
+  expect(await firstSounds(page)).toEqual([
     { bus: "previews", number, sample, loop: false, reverb: false, left: gain, right: gain },
   ]);
   expect(await started(page)).toBe(1);
@@ -205,7 +205,7 @@ test("Play sound pressed while a pick's sound of the same thing waits on its ban
   await page.waitForTimeout(LATE + 100);
   land();
   const { number } = await momentOf(page, TYPE.COIN, "take");
-  expect(await heard(page)).toEqual([expect.objectContaining({ number })]);
+  expect(await firstSounds(page)).toEqual([expect.objectContaining({ number })]);
 });
 
 test("with Sound effects off, a pick of a thing plays nothing and fetches no bank", async ({
@@ -219,7 +219,7 @@ test("with Sound effects off, a pick of a thing plays nothing and fetches no ban
   const at = await pickable(page, TYPE.COIN);
   await page.mouse.click(at.x, at.y);
   await expect(page.locator("#detail")).toContainText(`cell ${at.cell.join(",")}`);
-  expect(await heard(page, 500)).toEqual([]);
+  expect(await firstSounds(page, 500)).toEqual([]);
   expect(await started(page)).toBe(0);
   expect(asked).toEqual([]);
 });
@@ -239,7 +239,7 @@ test("while a level is edited a pick plays nothing, though Sound effects is on",
   const at = await pickable(page, TYPE.COIN);
   await page.mouse.click(at.x, at.y, { button: "right" });
   await expect(page.locator("#detail")).toContainText(`cell ${cell.join(",")}`);
-  expect(await heard(page, 500)).toEqual([]);
+  expect(await firstSounds(page, 500)).toEqual([]);
   expect(await started(page)).toBe(0);
 });
 
@@ -249,10 +249,10 @@ test("turning Sound effects off hushes the sound that is playing", async ({ page
   await settle(page);
   await panelOn(page, TYPE.LETHARGY_PILL);
   await page.locator("#detail .sound button").click();
-  expect(await heard(page)).toHaveLength(1);
+  expect(await firstSounds(page)).toHaveLength(1);
   await turnSound(page);
   await expect(page.locator("#soundEffects")).not.toBeChecked();
-  expect(await heard(page, 0)).toEqual([]);
+  expect(await firstSounds(page, 0)).toEqual([]);
 });
 
 test("turning Sound effects off takes the playing mark off the button whose sound it cuts", async ({
@@ -284,11 +284,11 @@ test("with Sound effects on, a switch's press sounds the throw it makes from the
   const press = page.locator("#detail .press button");
   await press.click();
   const on = await momentOf(page, TYPE.SWITCH, "on");
-  expect(await heard(page)).toEqual([expect.objectContaining({ number: on.number })]);
+  expect(await firstSounds(page)).toEqual([expect.objectContaining({ number: on.number })]);
   await quiet(page);
   await press.click();
   const off = await momentOf(page, TYPE.SWITCH, "off");
-  expect(await heard(page)).toEqual([expect.objectContaining({ number: off.number })]);
+  expect(await firstSounds(page)).toEqual([expect.objectContaining({ number: off.number })]);
 });
 
 test("with Sound effects on, an exit's press sounds the last key as it opens the exits, and nothing as it shuts them", async ({
@@ -303,11 +303,11 @@ test("with Sound effects on, an exit's press sounds the last key as it opens the
   const press = page.locator("#detail .press button");
   await press.click();
   const last = await momentOf(page, TYPE.KEY, "last");
-  expect(await heard(page)).toEqual([expect.objectContaining({ number: last.number })]);
+  expect(await firstSounds(page)).toEqual([expect.objectContaining({ number: last.number })]);
   await quiet(page);
   await press.click();
   await expect(press).toHaveText(/Shut · press to open/);
-  expect(await heard(page, 500)).toEqual([]);
+  expect(await firstSounds(page, 500)).toEqual([]);
 });
 
 test("the focus stays on a sound button as the panel is built again", async ({ page }) => {

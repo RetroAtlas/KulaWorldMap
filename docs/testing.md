@@ -160,7 +160,7 @@ A game formula is never re-derived in a test; the test reads the table's word an
 
 A spec file is one subject, named for it: a new browser test goes in the spec of its subject, and a new spec is made only for a subject no spec holds. The helpers two specs need live in a helper module beside them, `tests/browser/helpers.js` for what the map's specs share and `playhelpers.js`, `drafthelpers.js`, `patchhelpers.js`, `communityhelpers.js` and `soundhelpers.js` for their areas; a helper one spec needs stays at that spec's head. Read a helper module's exports before writing a helper of your own.
 
-A browser test of the game's sounds, in `sounds.spec.js`, reads what sounds through `voices` in `js/viewer/chrome/sound.js`, frame by frame through `heard` in `soundhelpers.js`, since a short sound can start and end between two of Playwright's polls, and holds the audio graph reached by one spy on `AudioBufferSourceNode.prototype.start`, which `listening` installs before the page loads.
+A browser test of the game's sounds, in `sounds.spec.js`, reads what sounds through `voices` in `js/viewer/chrome/sound.js`, frame by frame through `firstSounds` in `soundhelpers.js`, since a short sound can start and end between two of Playwright's polls, and holds the audio graph reached by one spy on `AudioBufferSourceNode.prototype.start`, which `listening` installs before the page loads.
 
 `banked` in `soundhelpers.js` awaits the bank's response and then the page's own landing of it through `landing` in `js/viewer/chrome/sound.js`, since the response comes in before the page has read the bank, and a sound wanted in between finds no bank to play from.
 

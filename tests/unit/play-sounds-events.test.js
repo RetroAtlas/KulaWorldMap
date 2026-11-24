@@ -25,15 +25,15 @@ import {
   calls,
   crumbling,
   has,
-  heard,
   kinds,
   moments,
+  stepped,
   types,
 } from "./play-sounds-run.js";
 
 test("a coin's take calls the coin's take on the frame the ball takes it, and nothing before", () => {
   const live = begin(level(row(10, 18), [start(), on(16, TYPE.COIN)]));
-  const frames = heard(live, soundsOf(live), 200, PAD.up, has("took"));
+  const frames = stepped(live, soundsOf(live), 200, PAD.up, has("took"));
   assert.ok(frames.at(-1).events.some((e) => e.took?.type === TYPE.COIN));
   assert.deepEqual(frames.at(-1).calls, [called(types[TYPE.COIN].take)]);
   assert.deepEqual(calls(frames), [called(types[TYPE.COIN].take)]);
@@ -42,7 +42,7 @@ test("a coin's take calls the coin's take on the frame the ball takes it, and no
 test("a key's take calls the key's take while keys are left, and the last key's calls the last key in its place as it opens the exits", () => {
   const l = keyless(row(10, 18), [start(), on(16, TYPE.KEY), on(13, TYPE.KEY)], 99, false);
   const live = beginRun(l);
-  const frames = heard(live, soundsOf(live), 300, PAD.up, has("opened"));
+  const frames = stepped(live, soundsOf(live), 300, PAD.up, has("opened"));
   assert.deepEqual(
     frames.filter((f) => has("took")(f.events)).map((f) => f.calls),
     [[called(types[TYPE.KEY].take)], [called(types[TYPE.KEY].last)]],
@@ -52,7 +52,7 @@ test("a key's take calls the key's take while keys are left, and the last key's 
 
 test("a pill's take calls its type's take, the bouncy pill's a number other than its type", () => {
   const live = begin(level(row(10, 18), [start(), on(16, TYPE.BOUNCY_PILL)]));
-  const frames = heard(live, soundsOf(live), 200, PAD.up, has("took"));
+  const frames = stepped(live, soundsOf(live), 200, PAD.up, has("took"));
   assert.deepEqual(frames.at(-1).calls, [called(types[TYPE.BOUNCY_PILL].take)]);
   assert.notEqual(types[TYPE.BOUNCY_PILL].take.number, TYPE.BOUNCY_PILL);
 });
@@ -60,7 +60,7 @@ test("a pill's take calls its type's take, the bouncy pill's a number other than
 test("a switch's throw calls by the state it stood in, its throw off from on and its throw on from off", () => {
   const switches = [15, 13].map((y) => on(y, TYPE.SWITCH, { colour: 2 }));
   const live = begin(level(row(10, 18), [start(), ...switches]));
-  const frames = heard(live, soundsOf(live), 200, PAD.up, () => blockUnder(live.ball)[1] < 13);
+  const frames = stepped(live, soundsOf(live), 200, PAD.up, () => blockUnder(live.ball)[1] < 13);
   assert.deepEqual(
     frames.filter((f) => has("threw")(f.events)).map((f) => f.calls),
     [[called(types[TYPE.SWITCH].off)], [called(types[TYPE.SWITCH].on)]],
@@ -83,7 +83,7 @@ test("a teleporter's send calls the send on the frame it sends the ball, and its
     on: [object(TOP, TYPE.TELEPORTER, { link: link(1) })],
   };
   const live = begin(level([...row(10, 18), [20, 12, 17]], [start(), near, far]));
-  const frames = heard(live, soundsOf(live), 300, PAD.up, has("sent"));
+  const frames = stepped(live, soundsOf(live), 300, PAD.up, has("sent"));
   assert.ok(frames.some((f) => has("sending")(f.events)));
   assert.deepEqual(calls(frames), [called(types[TYPE.TELEPORTER].send)]);
   assert.deepEqual(frames.at(-1).calls, [called(types[TYPE.TELEPORTER].send)]);
@@ -92,7 +92,7 @@ test("a teleporter's send calls the send on the frame it sends the ball, and its
 test("a boost button's launch calls the launch on the frame it launches the ball", () => {
   const live = begin(level(row(5, 18), [start(), on(16, TYPE.BOOST_BUTTON)]));
   live.words.wait = 0;
-  const frames = heard(live, soundsOf(live), 200, PAD.up, has("boosted"));
+  const frames = stepped(live, soundsOf(live), 200, PAD.up, has("boosted"));
   assert.deepEqual(frames.at(-1).calls, [called(types[TYPE.BOOST_BUTTON].launch)]);
   assert.deepEqual(calls(frames), [called(types[TYPE.BOOST_BUTTON].launch)]);
 });
@@ -100,7 +100,7 @@ test("a boost button's launch calls the launch on the frame it launches the ball
 test("a crumbling block's break calls the break once, as the ball first stands on it whole, though the block breaks again on every frame the ball stands there", () => {
   const l = level([...row(15, 18), [17, 15, 19]], [start(), crumbling(15)]);
   const live = standing(l, { cell: [17, 15, 17], face: TOP, h: UP });
-  const frames = heard(live, soundsOf(live), 18);
+  const frames = stepped(live, soundsOf(live), 18);
   assert.ok(frames.every((f) => has("broke")(f.events)));
   assert.deepEqual(frames[0].calls, [called(kinds[KIND.CRUMBLING].break)]);
   assert.deepEqual(calls(frames), [called(kinds[KIND.CRUMBLING].break)]);
@@ -108,7 +108,7 @@ test("a crumbling block's break calls the break once, as the ball first stands o
 
 test("the spikes' catch calls their type's catch on the frame they kill the ball", () => {
   const live = begin(level(row(10, 18), [start(), on(15, TYPE.SPIKES)]));
-  const frames = heard(live, soundsOf(live), 200, PAD.up, has("dying"));
+  const frames = stepped(live, soundsOf(live), 200, PAD.up, has("dying"));
   assert.ok(frames.at(-1).events.some((e) => e.dying?.type === TYPE.SPIKES));
   assert.deepEqual(frames.at(-1).calls, [called(types[TYPE.SPIKES].catch)]);
 });
@@ -117,7 +117,7 @@ test("a captivator's catch calls its type's catch, where the hedgehog's catch in
   const landed = motion.types[String(CORKSCREW)].phases.indexOf(0);
   const l = level(row(10, 18), [start(), on(15, CORKSCREW, { colour: landed })]);
   const caught = standing(l, { cell: [17, 15, 17], face: TOP, h: UP });
-  const [first] = heard(caught, soundsOf(caught), 1);
+  const [first] = stepped(caught, soundsOf(caught), 1);
   assert.ok(first.events.some((e) => e.dying?.type === CORKSCREW));
   assert.deepEqual(first.calls, [called(types[CORKSCREW].catch)]);
 
@@ -126,12 +126,12 @@ test("a captivator's catch calls its type's catch, where the hedgehog's catch in
   const brown = begin(hedgehog, at);
   brown.world.pickups.get(slot([17, 16, 17])).phase = [0, 0, 0];
   brown.words.wait = 0;
-  const [touched] = heard(brown, soundsOf(brown), 1);
+  const [touched] = stepped(brown, soundsOf(brown), 1);
   assert.ok(touched.events.some((e) => e.dying?.type === TYPE.HEDGEHOG));
   assert.deepEqual(touched.calls, []);
   const green = begin(hedgehog, at);
   green.world.pickups.get(slot([17, 16, 17])).phase = [motion.types[TYPE.HEDGEHOG].form.past, 0, 0];
-  const taken = heard(green, soundsOf(green), 5, 0, has("took"));
+  const taken = stepped(green, soundsOf(green), 5, 0, has("took"));
   assert.ok(taken.at(-1).events.some((e) => e.took?.type === TYPE.HEDGEHOG));
   assert.deepEqual(calls(taken), []);
 });
@@ -139,12 +139,12 @@ test("a captivator's catch calls its type's catch, where the hedgehog's catch in
 test("a jump's landing on a block and a hop's end call the landing on the frame the ball comes down", () => {
   const live = standing(level(row(10, 18), [start()]), { cell: [17, 18, 17], face: TOP, h: UP });
   const s = soundsOf(live);
-  const jump = heard(live, s, 40, PAD.up | PAD.cross, (events) =>
+  const jump = stepped(live, s, 40, PAD.up | PAD.cross, (events) =>
     events.some((e) => e.at === "landed"),
   );
   assert.deepEqual(jump.at(-1).calls, [called(moments.land)]);
   assert.deepEqual(calls(jump), [called(moments.land)]);
-  const hop = heard(live, s, 40, PAD.cross, has("hopped"));
+  const hop = stepped(live, s, 40, PAD.cross, has("hopped"));
   assert.deepEqual(hop.at(-1).calls, [called(moments.land)]);
   assert.deepEqual(calls(hop), [called(moments.land)]);
 });
@@ -179,7 +179,7 @@ test("a landing on a block calls the landing once the view has marked the ball l
 
 test("a block marked on a level with no key calls the mark at its own volume as the ball first stands on the block", () => {
   const live = beginRun(keyless(row(10, 18), [start()], 99, false));
-  const [first] = heard(live, soundsOf(live), 1);
+  const [first] = stepped(live, soundsOf(live), 1);
   assert.ok(first.events.some((e) => e.marked));
   assert.deepEqual(first.calls, [called(moments.mark)]);
   assert.notEqual(moments.mark.volume, moments.land.volume);

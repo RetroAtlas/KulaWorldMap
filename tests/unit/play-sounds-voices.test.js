@@ -14,9 +14,9 @@ import {
   burn,
   called,
   crumbling,
-  heard,
   kinds,
   moments,
+  stepped,
   tagged,
 } from "./play-sounds-run.js";
 
@@ -159,12 +159,12 @@ test("a run started again starts its sound afresh, the voices the last left gone
   const l = level([...row(15, 18), [17, 15, 19]], [start(), crumbling(15)]);
   const live = standing(l, at);
   const s = soundsOf(live);
-  heard(live, s, 1);
+  stepped(live, s, 1);
   assert.equal(s.voices.filter(Boolean).length, 2);
   const next = restart(live, at);
   Object.assign(next.words, { wait: 0, guard: 0 });
   const fresh = soundsOf(next);
   assert.deepEqual(fresh.voices.filter(Boolean).map(called), [called(moments.start)]);
-  const [first] = heard(next, fresh, 1);
+  const [first] = stepped(next, fresh, 1);
   assert.deepEqual(first.calls, [called(kinds[KIND.CRUMBLING].break)]);
 });

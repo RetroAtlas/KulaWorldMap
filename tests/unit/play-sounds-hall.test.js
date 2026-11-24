@@ -5,7 +5,7 @@ import { SCREEN } from "../../public/js/play/passes.js";
 import { sounded, soundsOf } from "../../public/js/play/sounds.js";
 import { begin, level, on, row, start } from "./hazards-level.js";
 import { begin as beginRun, room } from "./rules-level.js";
-import { CLOCK, LETHARGY, has, heard, moments, types } from "./play-sounds-run.js";
+import { CLOCK, LETHARGY, has, moments, stepped, types } from "./play-sounds-run.js";
 
 /** The voices the frame just run began, by number, each with whether it is sent to the reverb. */
 const sent = (s) => s.voices.filter((v) => v?.start === s.time).map((v) => [v.number, v.reverb]);
@@ -29,7 +29,7 @@ test("a voice keyed on while the lethargy pill's mode word stands is sent to the
 test("the lethargy pill's own take is sent to the reverb, its case writing the mode word before its call, where a call the ball's routine makes before the take on that frame is not", () => {
   const live = begin(level(row(10, 18), [start(), on(16, LETHARGY)]));
   const s = soundsOf(live);
-  heard(live, s, 200, PAD.up, has("took"));
+  stepped(live, s, 200, PAD.up, has("took"));
   assert.deepEqual(sent(s), [[types[LETHARGY].take.number, true]]);
   const ran = beginRun(room());
   const t = soundsOf(ran);

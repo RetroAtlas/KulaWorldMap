@@ -30,7 +30,7 @@ import {
   standing,
   start,
 } from "./hazards-level.js";
-import { SOUND, called, eyeOf, heard, kinds, sides, tagged, types } from "./play-sounds-run.js";
+import { SOUND, called, eyeOf, kinds, sides, stepped, tagged, types } from "./play-sounds-run.js";
 
 /** `n` frames at rest: mover `w` after each, where it lay from the ball's centre as the frame began
     and where it stood then, and the voice, the cut voice and the call under `tag`. */
@@ -82,7 +82,7 @@ test("a platform hums under its record's tag on the last frame of its dwell, at 
   assert.ok(humming > first, "the first leg silent");
   assert.equal(frames[humming].mover.dwell, hum.dwell);
   const { voice, at, from } = frames[humming];
-  assert.deepEqual([called(voice), voice.tag, voice.at], [called(hum), tag, at]);
+  assert.deepEqual([called(voice), voice.tag], [called(hum), tag]);
   assert.deepEqual(from, at, "standing still as it hums");
   assert.deepEqual(sides(voice), sidesOf(hum, at));
   assert.ok(voice.right > voice.left, "louder on the right, where the platform stands");
@@ -145,7 +145,7 @@ test("the fast star sounds under its entry's tag on the frames its sway's angle 
     sway.angles,
   );
   for (const f of calls) {
-    assert.deepEqual([called(f.call), f.call.tag, f.call.at], [called(sway), tag, f.from]);
+    assert.deepEqual([called(f.call), f.call.tag], [called(sway), tag]);
     assert.deepEqual(sides(f.call), sidesOf(sway, f.from));
   }
   const [near, far] = calls.map((f) => f.call);
@@ -174,7 +174,7 @@ test("the corkscrew sounds its landing untagged on the frames it lands, at the s
     landings,
   );
   for (const { v, at } of calls) {
-    assert.deepEqual([called(v), v.tag, v.at], [called(bounce), SOUND.tag.none, at]);
+    assert.deepEqual([called(v), v.tag], [called(bounce), SOUND.tag.none]);
     assert.deepEqual(sides(v), sidesOf(bounce, at));
   }
 });
@@ -202,7 +202,7 @@ test("the wandering ball sounds its dash untagged on the frame its shake ends, a
     dashes.map((f) => f.frame),
   );
   for (const f of calls) {
-    assert.deepEqual([called(f.call), f.call.at], [called(dash), f.at]);
+    assert.deepEqual(called(f.call), called(dash));
     assert.deepEqual(sides(f.call), sidesOf(dash, f.at));
   }
 });
@@ -221,16 +221,16 @@ test("the captivators stand while a catch's ending stands, so a fast star caught
   const ahead = soundsOf(twin);
   let at = 0;
   while (!swaying(ahead) && twin.words.frame < motion.turn)
-    at = heard(twin, ahead, 1) && twin.words.frame - 1;
+    at = stepped(twin, ahead, 1) && twin.words.frame - 1;
   const live = beside(star);
   const s = soundsOf(live);
-  heard(live, s, at);
+  stepped(live, s, at);
   const events = frame(live, 0);
   live.words.ending = motion.play.ending.captivator;
   sounded(s, live, events, eyeOf(live));
   assert.equal(swaying(s), 1, "called on the frame the catch comes");
   const w = live.world.walkers.get(live.world.captivators[0].slot);
-  heard(live, s, 8);
+  stepped(live, s, 8);
   assert.ok(sway.angles.includes(w.theta), "the star standing at its sway's end");
   assert.equal(swaying(s), 1, "and not called again");
 });
@@ -257,11 +257,11 @@ test("the moving spikes sound their rise and their retraction untagged on the fr
       const moment = spikeMomentOf(motion, phaseField(r.on[0]), n);
       if (!moment) return [];
       const at = fromEye(view, [r.x, r.y, r.z], SOUND);
-      return [{ call: { ...called(moment), at, sides: sidesOf(moment, at) }, left: r.x < 17 }];
+      return [{ call: { ...called(moment), sides: sidesOf(moment, at) }, left: r.x < 17 }];
     });
     assert.equal(view !== null, due.length > 0, `the view built on frame ${n}`);
     assert.deepEqual(
-      calls.map((v) => ({ ...called(v), at: v.at, sides: sides(v) })),
+      calls.map((v) => ({ ...called(v), sides: sides(v) })),
       due.map((d) => d.call),
       `frame ${n}`,
     );
@@ -278,15 +278,15 @@ test("a moving spike's rise sounds on the frame its spikes turn deadly, so the b
   for (const [phase, { length }] of motion.types[TYPE.MOVING_SPIKES].cycle.entries()) {
     const l = level(row(10, 18), [start(), on(15, TYPE.MOVING_SPIKES, { colour: phase })]);
     const twin = standing(l, short);
-    const rose = heard(twin, soundsOf(twin), length).findIndex((f) =>
+    const rose = stepped(twin, soundsOf(twin), length).findIndex((f) =>
       f.calls.some((c) => c.number === rise.number),
     );
     assert.ok(rose >= 0, `phase ${phase}: risen within its cycle`);
     const live = standing(l, short);
     const s = soundsOf(live);
-    heard(live, s, rose);
+    stepped(live, s, rose);
     stand(live, { cell: [17, 15, 17], face: TOP, h: UP });
-    const [rising, after] = heard(live, s, 2);
+    const [rising, after] = stepped(live, s, 2);
     assert.deepEqual(rising.calls, [called(rise)], `phase ${phase}`);
     assert.deepEqual([caught(rising), caught(after)], [false, true], `phase ${phase}`);
   }
@@ -304,7 +304,7 @@ test("a silent call takes a voice as a heard one does, so a level with more movi
   const live = standing(l, { cell: [17, 18, 17], face: TOP, h: UP });
   const s = soundsOf(live);
   const { rise } = types[TYPE.MOVING_SPIKES];
-  heard(live, s, rise.frames[0] + 1);
+  stepped(live, s, rise.frames[0] + 1);
   const rising = s.voices.filter((v) => v?.number === rise.number);
   assert.ok(s.voices.every(Boolean), "every voice taken");
   assert.ok(rising.length < spikes.length, `${rising.length} of ${spikes.length} spikes heard`);

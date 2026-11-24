@@ -288,8 +288,8 @@ test("sound.md's hall in play gives the response's rate, its first sounds, its d
 
 const { types, kinds, moments } = base;
 const ENDINGS = ["done", "perfect", "time", "wrong"];
-const heard = (by) => Object.values(by).flatMap((m) => Object.values(m));
-const still = (by) => heard(by).filter((s) => s.from === undefined);
+const momentsIn = (by) => Object.values(by).flatMap((m) => Object.values(m));
+const still = (by) => momentsIn(by).filter((s) => s.from === undefined);
 const [, palMotion] = releases.map((r) => ({ ...objects.motion, ...r.objects.motion }));
 const palType = (t) => ({ ...objects.motion.types[t], ...palMotion.types?.[t] });
 
@@ -337,7 +337,7 @@ test("sound.md's pills play numbers that do not follow their types, and nothing 
     [slow, glowing, bounding],
   );
   assert.equal(slow, glowing);
-  assert.ok(!heard(types).some((s) => s.number === none));
+  assert.ok(!momentsIn(types).some((s) => s.number === none));
   assert.equal(base.table[none], base.table[slow]);
 });
 
@@ -453,7 +453,7 @@ test("sound.md's fire holds its loop by the count the table ships, and a tagged 
   assert.equal(kinds[KIND.FIRE].burn.hold, hold);
   line(/^A voice is untagged whose tag is nothing, .*?`sound\.tag\.none`/m, "the untagged voices");
   assert.equal(base.tag.none, 0);
-  const tagged = [...heard(types), ...heard(kinds)].filter((s) => "tag" in s);
+  const tagged = [...momentsIn(types), ...momentsIn(kinds)].filter((s) => "tag" in s);
   assert.deepEqual(
     tagged.map((s) => s.number),
     [
@@ -493,7 +493,7 @@ test("sound.md's two listeners are the ones the sound ships, the eye's shift tak
     /^That vector lies along the level's own axes, so its sides lean by the level's x/m,
     "the axes",
   );
-  const movers = [...heard(types), ...heard(kinds)].filter((s) => s.from !== undefined);
+  const movers = [...momentsIn(types), ...momentsIn(kinds)].filter((s) => s.from !== undefined);
   assert.deepEqual([...new Set(movers.map((s) => s.from))].sort(), Object.keys(base.from).sort());
 });
 
@@ -847,8 +847,8 @@ test("sound.md's Japanese endings play the numbers at the volumes the Japanese t
   }
   assert.equal(japanese.table[number(unplayed)], number(sample));
   const played = [
-    ...heard(japanese.types),
-    ...heard(japanese.kinds),
+    ...momentsIn(japanese.types),
+    ...momentsIn(japanese.kinds),
     ...Object.values(japanese.moments),
   ].map((s) => s.number);
   assert.ok(!played.includes(number(unplayed)));

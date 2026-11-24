@@ -140,7 +140,7 @@ const MOMENT = {
   catch: "catching",
 };
 let moments = new Map();
-let sounding = null;
+let previewing = null;
 
 const soundRow = (list, at, thing) => {
   if (!list.length || !canSound()) return "";
@@ -159,28 +159,28 @@ const same = (a, b) => a.key === b.key && a.at === b.at && a.sound === b.sound;
 /** Mark the panel's sound buttons as the moment pressed last stands, on its way or playing. */
 function markSounds(box) {
   for (const b of box.querySelectorAll("button[data-sound]")) {
-    const mine = sounding !== null && same(sounding, pressed(b));
-    b.classList.toggle("busy", mine && sounding.busy);
-    b.classList.toggle("playing", mine && !sounding.busy);
-    if (mine && sounding.busy) b.setAttribute("aria-busy", "true");
+    const mine = previewing !== null && same(previewing, pressed(b));
+    b.classList.toggle("busy", mine && previewing.busy);
+    b.classList.toggle("playing", mine && !previewing.busy);
+    if (mine && previewing.busy) b.setAttribute("aria-busy", "true");
     else b.removeAttribute("aria-busy");
   }
 }
 
 function playSound(b) {
   const asked = pressed(b);
-  if (sounding?.busy && same(sounding, asked)) return;
+  if (previewing?.busy && same(previewing, asked)) return;
   const mine = { ...asked, busy: true };
-  sounding = mine;
+  previewing = mine;
   markSounds($("detail"));
   preview(moments.get(`${asked.at} ${asked.sound}`)).then((sound) => {
-    if (sounding !== mine) return;
-    if (sound === null) sounding = null;
+    if (previewing !== mine) return;
+    if (sound === null) previewing = null;
     else {
       mine.busy = false;
       sound.ended.then(() => {
-        if (sounding !== mine) return;
-        sounding = null;
+        if (previewing !== mine) return;
+        previewing = null;
         markSounds($("detail"));
       });
     }

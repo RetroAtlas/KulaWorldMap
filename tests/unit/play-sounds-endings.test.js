@@ -15,7 +15,7 @@ import {
   level as keyless,
   room,
 } from "./rules-level.js";
-import { PAL, SOUND, begun, burn, called, calls, eyeOf, heard } from "./play-sounds-run.js";
+import { PAL, SOUND, begun, burn, called, calls, eyeOf, stepped } from "./play-sounds-run.js";
 
 const JAPANESE = releases[2];
 const ENDINGS = JAPANESE.objects.motion.sound.moments;
@@ -39,19 +39,19 @@ function endedWith(live, s, code) {
 function rounds(sound, rules) {
   const first = under(beginRun(room()), sound, rules);
   const s = soundsOf(first, COUNT);
-  heard(first, s, play.start.wait - 1);
+  stepped(first, s, play.start.wait - 1);
   for (let move = 0; move < 2; move++) {
-    heard(first, s, ASKS, PAD.up);
-    heard(first, s, 40, PAD.up, () => first.ball.state === REST);
+    stepped(first, s, ASKS, PAD.up);
+    stepped(first, s, 40, PAD.up, () => first.ball.state === REST);
   }
-  const done = heard(first, s, 60, 0, () => first.words.outcome !== 0);
+  const done = stepped(first, s, 60, 0, () => first.words.outcome !== 0);
   const second = restart(first);
   const t = soundsOf(second, COUNT);
-  heard(second, t, play.start.wait - 1);
-  heard(second, t, ROOMS.idle[1], PAD.left);
+  stepped(second, t, play.start.wait - 1);
+  stepped(second, t, ROOMS.idle[1], PAD.left);
   const lost = [];
   while (!second.words.outcome && lost.length < 80)
-    lost.push({ ...heard(second, t, 1)[0], ending: second.words.ending });
+    lost.push({ ...stepped(second, t, 1)[0], ending: second.words.ending });
   return { first, done, second, lost };
 }
 
@@ -78,7 +78,7 @@ test("on the Japanese disc the clock run out calls the table's time on its outco
   const l = level([...row(10, 18).filter(([, y]) => y !== 15), [17, 15, 17, KIND.FIRE]], [start()]);
   const live = under(standing({ ...l, time: 1 }, { cell: [17, 15, 17], face: TOP, h: UP }));
   const s = soundsOf(live, COUNT);
-  const frames = heard(live, s, 200, 0, () => live.words.outcome !== 0);
+  const frames = stepped(live, s, 200, 0, () => live.words.outcome !== 0);
   assert.equal(live.words.outcome, play.clock.out);
   assert.deepEqual(frames.at(-1).calls, [called(ENDINGS.time)]);
   assert.notEqual(

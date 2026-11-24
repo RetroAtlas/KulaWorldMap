@@ -39,7 +39,7 @@ export const started = (page) => page.evaluate(() => window.__started);
 
 /** What sounds on the first frame on which anything does, as the page's sound reads it, or
     nothing where nothing has sounded within `ms`. */
-export const heard = (page, ms = 3000) =>
+export const firstSounds = (page, ms = 3000) =>
   page.evaluate(async (ms) => {
     const { voices } = await import(new URL("js/viewer/chrome/sound.js", location.href).href);
     const deadline = Date.now() + ms;

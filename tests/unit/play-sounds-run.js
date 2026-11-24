@@ -16,8 +16,9 @@ export const eyeOf = (live) => () => gameView(live);
 /** The calls made on the frame just run: the voices begun at the table's time now. */
 export const begun = (s) => s.voices.filter((v) => v?.start === s.time).map(called);
 
-/** Up to `n` frames through the rules and then the sound, until `until`: events and calls a frame. */
-export function heard(live, s, n, pad = 0, until = () => false) {
+/** Up to `n` frames through the rules and then the sound, until `until`: events and calls a
+    frame. */
+export function stepped(live, s, n, pad = 0, until = () => false) {
   const out = [];
   for (let i = 0; i < n; i++) {
     const events = frame(live, pad);

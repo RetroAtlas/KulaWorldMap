@@ -5,7 +5,7 @@ import { end, frame } from "../../public/js/play/rules.js";
 import { secondsOf } from "../../public/js/play/phrases.js";
 import { sounded, soundsOf, tickOf } from "../../public/js/play/sounds.js";
 import { begin, level, motion, play, row, start } from "./hazards-level.js";
-import { CLOCK, LETHARGY, PAL, SOUND, eyeOf, heard, sides } from "./play-sounds-run.js";
+import { CLOCK, LETHARGY, PAL, SOUND, eyeOf, sides, stepped } from "./play-sounds-run.js";
 
 /** The row run down from `time` seconds over `sound`: its clock before and after each frame, with
     the clock's calls. */
@@ -91,13 +91,13 @@ test("the clock's last seconds call nothing on the frame an outcome comes, thoug
   const live = begin({ ...level(row(10, 18), [start()]), time: 25 });
   const s = soundsOf(live);
   const ticking = () => s.voices.some((v) => v?.number === CLOCK.number);
-  heard(live, s, untagged - 1);
+  stepped(live, s, untagged - 1);
   assert.equal(ticking(), false, "the ticks before it gone");
   const events = frame(live, 0);
   end(live, play.ending.exit, events);
   sounded(s, live, events, eyeOf(live));
   assert.equal(ticking(), false);
-  heard(live, s, CLOCK.below);
+  stepped(live, s, CLOCK.below);
   assert.equal(ticking(), false);
 });
 

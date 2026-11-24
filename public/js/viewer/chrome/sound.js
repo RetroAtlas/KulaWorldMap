@@ -235,18 +235,18 @@ function begun(bank, { v, at, rate, gains: [left, right] }, bus) {
 }
 
 function stopped(v, fade) {
-  const heard = games.get(v);
-  if (!heard) return;
-  heard.handle.stop(fade);
-  sounding.delete(heard.now);
+  const { handle, now } = games.get(v) ?? {};
+  if (!handle) return;
+  handle.stop(fade);
+  sounding.delete(now);
   games.delete(v);
 }
 
 function sided(v, [left, right]) {
-  const heard = games.get(v);
-  if (!heard) return;
-  heard.handle.level(left, right);
-  Object.assign(heard.now, { left, right });
+  const { handle, now } = games.get(v) ?? {};
+  if (!handle) return;
+  handle.level(left, right);
+  Object.assign(now, { left, right });
 }
 
 /** Sound a game's voice table on `bus` once a draw as `voiced` decides, its loops held with its

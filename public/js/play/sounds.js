@@ -63,7 +63,6 @@ function call(s, moment, tag = s.sound.tag.none, at = null) {
     number: moment.number,
     volume: moment.volume,
     tag,
-    at,
     left,
     right,
     sample,
@@ -80,7 +79,6 @@ function call(s, moment, tag = s.sound.tag.none, at = null) {
 function follow(s, tag, at) {
   const v = s.voices.find((v) => v?.tag === tag && v.cut === null);
   if (!v) return;
-  v.at = at;
   [v.left, v.right] = followedOf(v, at, s.sound);
 }
 
@@ -157,7 +155,7 @@ function broke(s, key) {
 }
 
 // The view marks the ball live on the run's first frame, after that frame's landings.
-const heard = (s, { words }) => s.frames > 1 && words.marker !== TYPE.TELEPORTER && !words.guard;
+const ballLive = (s, { words }) => s.frames > 1 && words.marker !== TYPE.TELEPORTER && !words.guard;
 
 /** The moment the game sounds for event `e` of the frame just run, or null. */
 function momentOf(s, live, e) {
@@ -170,7 +168,7 @@ function momentOf(s, live, e) {
   if (e.broke) return broke(s, e.broke.key);
   if (e.dying) return e.dying.type === undefined ? null : (of(s, e.dying.type)?.catch ?? null);
   if (e.marked) return moments.mark;
-  if (e.at === "landed") return e.down === undefined || heard(s, live) ? moments.land : null;
+  if (e.at === "landed") return e.down === undefined || ballLive(s, live) ? moments.land : null;
   if (e.hopped || e.met) return moments.land;
   return null;
 }
@@ -245,8 +243,9 @@ export function spikeMomentOf(motion, phase, n) {
   return [rise, retract].find((m) => m.frames[phase] === k) ?? null;
 }
 
-// The moving spikes sound as their cycle steps onto each moment's frame, heard from the game's eye, which `eye` builds only then.
-function spiked(s, live, eye, n) {
+// The moving spikes sound as their cycle steps onto each moment's frame, heard from the game's eye,
+// which `eye` builds only then.
+function spikesMoved(s, live, eye, n) {
   let view = null;
   for (const { cell, phase } of spikesOf(s, live)) {
     const moment = spikeMomentOf(live.tables.motion, phase, n);
@@ -324,7 +323,7 @@ export function sounded(s, live, out, eye = null) {
     if (moment) call(s, moment);
   }
   s.sending = found || taken;
-  if (!s.outcome && eye) spiked(s, live, eye, n);
+  if (!s.outcome && eye) spikesMoved(s, live, eye, n);
   s.sending = Boolean(w.screen);
   ticked(s, w);
   if (w.outcome && !s.outcome) {
