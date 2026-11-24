@@ -332,6 +332,48 @@ test("sound.md's landings, block marked and level's start are the ball's and the
   assert.equal(quieter, softer);
 });
 
+test("sound.md's fire and ice play loops under their tags at the moments' volume, the same on their kinds and their types", () => {
+  const [burn, burnTag, slide, slideTag, volume] = line(
+    /^Fire and ice each play a loop of their own .*?: fire plays (\d+) under tag (\d+) and ice (\d+) under tag (\d+), both at (\d+)/m,
+    "fire and ice",
+  ).map(number);
+  const fire = kinds[KIND.FIRE].burn;
+  const ice = kinds[KIND.ICE].slide;
+  assert.deepEqual(
+    [fire.number, fire.tag, ice.number, ice.tag, fire.volume, ice.volume],
+    [burn, burnTag, slide, slideTag, volume, volume],
+  );
+  assert.deepEqual([types[TYPE.FIRE], types[TYPE.ICE]], [kinds[KIND.FIRE], kinds[KIND.ICE]]);
+  const [first, second, firstSample, secondSample] = line(
+    /^The table takes (\d+) and (\d+) to samples (\d+) and (\d+), both loops/m,
+    "the loops' samples",
+  ).map(number);
+  assert.deepEqual([first, second], [burn, slide]);
+  assert.deepEqual([base.table[first], base.table[second]], [firstSample, secondSample]);
+  for (const s of [firstSample, secondSample]) assert.notEqual(base.samples[s].loop, null);
+});
+
+test("sound.md's fire holds its loop by the count the table ships, and a loop's tag is never the one an untagged call takes", () => {
+  const [hold] = line(
+    /the count is set to (\d+), the loop called first where it stood at nothing/m,
+    "the fire's count",
+  ).map(number);
+  assert.equal(kinds[KIND.FIRE].burn.hold, hold);
+  line(/^A voice is untagged whose tag is nothing, .*?`sound\.tag\.none`/m, "the untagged voices");
+  assert.equal(base.tag.none, 0);
+  const tagged = [...heard(types), ...heard(kinds)].filter((s) => "tag" in s);
+  assert.deepEqual(
+    tagged.map((s) => s.number),
+    [
+      kinds[KIND.FIRE].burn.number,
+      kinds[KIND.ICE].slide.number,
+      kinds[KIND.FIRE].burn.number,
+      kinds[KIND.ICE].slide.number,
+    ],
+  );
+  for (const s of tagged) assert.notEqual(s.tag, base.tag.none);
+});
+
 test("sound.md's PAL and Japanese discs ship the base's moments under the sound", () => {
   line(/^The PAL disc makes the same calls with the same numbers and volumes/m, "the PAL calls");
   line(/^The Japanese disc makes them too/m, "the Japanese calls");

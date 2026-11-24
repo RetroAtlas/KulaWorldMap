@@ -86,7 +86,7 @@ class Sound(unittest.TestCase):
         self.assertEqual(s["pitch"], {"sample": 9216, "switch": 32768, "notes": GAME["sound.notes"]})
         self.assertEqual({k: s[k] for k in ("voices", "full", "level", "falloff", "tag", "follow", "passes")},
                          {"voices": 24, "full": 16383, "level": {"options": 12, "over": 12}, "falloff": 3,
-                          "tag": {"over": 32768, "step": 256}, "follow": {"shift": 1},
+                          "tag": {"over": 32768, "step": 256, "none": 0}, "follow": {"shift": 1},
                           "passes": {"ended": 2, "silent": 1, "free": 0}})
         self.assertEqual({k: v for k, v in s["root"].items() if k != "table"}, {"bits": 8, "from": 64, "shift": 12})
         self.assertEqual((len(s["root"]["table"]), s["root"]["table"][0], s["root"]["table"][-1]), (192, 4096, 8175))
@@ -125,7 +125,7 @@ class Moments(unittest.TestCase):
     def test_a_thing_s_moments_stand_by_its_type_or_its_kind_the_one_its_meeting_plays_first(self):
         m = moments(GAME)
         self.assertEqual(list(m), ["types", "kinds", "moments"])
-        self.assertEqual(list(m["types"]), [str(t) for t in (5, 9, 10, 11, 12, 31, 32, 33, 34, 35, 36, 37, 38,
+        self.assertEqual(list(m["types"]), [str(t) for t in (1, 2, 5, 9, 10, 11, 12, 31, 32, 33, 34, 35, 36, 37, 38,
                                                              43, 44, 45, 46, 47, 50, 51, 52, 53, 56)])
         self.assertEqual(m["types"]["31"], {"take": {"number": 31, "volume": 7000}, "last": {"number": 114, "volume": 7000}})
         self.assertEqual(m["types"]["9"], {"off": {"number": 9, "volume": 7000}, "on": {"number": 100, "volume": 7000}})
@@ -135,7 +135,7 @@ class Moments(unittest.TestCase):
                          dict.fromkeys(("50", "51", "52", "53", "56"), {"catch": {"number": 113, "volume": 7000}}))
         self.assertEqual((m["types"]["5"], m["types"]["10"]), ({"send": {"number": 5, "volume": 7000}},
                                                                {"launch": {"number": 10, "volume": 7000}}))
-        self.assertEqual(m["kinds"], {"6": {"break": {"number": 101, "volume": 7000}}})
+        self.assertEqual(m["kinds"]["6"], {"break": {"number": 101, "volume": 7000}})
 
     def test_the_ball_s_and_the_level_s_own_moments_are_one_landing_on_every_path_the_start_and_a_block_marked(self):
         self.assertEqual(moments(GAME)["moments"], {"land": {"number": 102, "volume": 7000},
@@ -159,6 +159,25 @@ class Moments(unittest.TestCase):
         for change in ({"heard.hop": 101}, {"heard.drop.behind": 101}, {"heard.spikes11.standing.volume": 6000},
                        {"heard.key": 39}, {"heard.key": 130}, {"heard.switch.lit": 2},
                        {"heard.at": {**vectors, VECTOR: [0, 1, 0]}}, {"heard.writes": [0x80012345]}):
+            with self.subTest(change):
+                with self.assertRaises(SystemExit):
+                    moments(Readings({**GAME, **change}))
+
+
+class Loops(unittest.TestCase):
+    def test_fire_and_ice_play_a_loop_each_under_a_tag_as_a_kind_and_as_a_type_the_fire_s_with_its_hold(self):
+        m = moments(GAME)
+        burn = {"burn": {"number": 1, "volume": 7000, "tag": 1, "hold": 7}}
+        slide = {"slide": {"number": 2, "volume": 7000, "tag": 2}}
+        self.assertEqual((m["kinds"]["1"], m["kinds"]["2"], m["types"]["1"], m["types"]["2"]), (burn, slide, burn, slide))
+        self.assertEqual(list(m["kinds"]), ["1", "2", "6"])
+
+    def test_the_cuts_of_the_tagged_voices_pass_over_a_call_made_with_no_tag(self):
+        self.assertEqual(sound(GAME)["tag"]["none"], 0)
+
+    def test_a_loop_s_figures_otherwise_from_one_instruction_to_the_next_stop_the_moments(self):
+        for change in ({"heard.burn.cut": 2}, {"fire.hold.start": 6}, {"fire.fade": -2}, {"heard.slide": 3},
+                       {"heard.slide.tag": 0, "heard.slide.cut": 0}):
             with self.subTest(change):
                 with self.assertRaises(SystemExit):
                     moments(Readings({**GAME, **change}))

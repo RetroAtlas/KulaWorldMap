@@ -389,6 +389,9 @@ GAME = {
     "heard.at": {0x800a335c: [0, 0, 0], 0x800a3340: [0, 0, 0], 0x800a334c: [0, 0, 0], 0x800a3338: [0, 0, 0],
                  0x800a3460: [0, 0, 0]},
     "heard.writes": [],
+    "heard.burn": 1, "heard.burn.tag": 1, "heard.burn.volume": 7000, "heard.burn.cut": 1, "fire.hold": 7,
+    "fire.hold.start": 7, "fire.fade": -1, "heard.slide": 2, "heard.slide.tag": 2, "heard.slide.volume": 7000,
+    "heard.slide.cut": 2, "fire.count": 0x800a4ca8,
     "names": {name: value for name, (_, value) in registry().items()},
 }
 
@@ -451,6 +454,7 @@ EU = {
                     9178, 9716, 10282, 10886, 11522, 12196, 12910, 13666, 14466, 15314] + [16383] * 24 + [0] * 44,
     "heard.at": {0x800a2df4: [0, 0, 0], 0x800a2dd8: [0, 0, 0], 0x800a2de4: [0, 0, 0], 0x800a2dd0: [0, 0, 0],
                  0x800a2f04: [0, 0, 0]},
+    "fire.count": 0x800a47b4,
     "names": names_on("eu"),
 }
 GAME_EU = {**GAME, **EU}
@@ -485,6 +489,7 @@ JP = {
     "sound.bound": 130, "sound.table": GAME["sound.table"][:115] + [-1, 32, -1, 28, 33, 34, 35, 36] + [-1] * 7,
     "sound.reverb": 0x800a12e4, "cut.free": None, "cut.tagged.free": None, "cut.all.free": None,
     "heard.at": {0x8009f468: [0, 0, 0], 0x8009f450: [0, 0, 0], 0x8009f458: [0, 0, 0], 0x8009f568: [0, 0, 0]},
+    "fire.count": 0x800a1ce2,
     "names": names_on("jp"),
 }
 GAME_JP = {**GAME, **JP}

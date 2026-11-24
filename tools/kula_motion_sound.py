@@ -8,10 +8,12 @@ way the position lies, the root of the distance taken through the library's
 table, lowers its note a semitone by its tag, keys it on and sends it to the
 reverb under the lethargy pill, the helpers that follow a tagged voice,
 lower it, cut it, cut every tagged voice or every voice, and free each voice
-whose sound has ended, and the moments of a level heard at the ball, each a
+whose sound has ended, the moments of a level heard at the ball, each a
 call handed a vector of nothing, read at its site as a number and a volume
-by what plays it: "The voices", "The pitch", "The sound call", "The
-helpers" and "The moments heard at the ball" in docs/sound.md.
+by what plays it, and the loops fire and ice play under the ball, each
+under a tag of its own, fire's held on by a count and ice's by a flag:
+"The voices", "The pitch", "The sound call", "The helpers", "The moments
+heard at the ball" and "Fire and ice under the ball" in docs/sound.md.
 """
 import struct
 import sys
@@ -19,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kula_motion_blocks import CRUMBLING
+from kula_motion_code import FIRE, ICE
 
 CHECKS = [
     # The loader.
@@ -286,6 +289,36 @@ CHECKS = [
     (0x80040664, "lui $a2, 0x000a", "and a vector of nothing"),
     (0x80040668, "addiu $a2, $a2, 13408", ""),
     (0x8004066c, "jal 0x8004ddbc", ""),
+    # Fire and ice under the ball.
+    (0x80035d80, "sh $zero, 7536($gp)", "the level's load clears the fire's count"),
+    (0x8003ab84, "lh $v0, 7536($gp)", "which on fire on the ground is read"),
+    (0x8003ab8c, "bne $v0, $zero, 0x8003abb0", "and at nothing first calls the fire's loop"),
+    (0x8003ab9c, "lui $a2, 0x000a", "with a vector of nothing"),
+    (0x8003aba0, "addiu $a2, $a2, 13148", ""),
+    (0x8003aba4, "jal 0x8004ddbc", ""),
+    (0x8003abb0, "sh $v0, 7536($gp)", "and is kept at the hold"),
+    (0x8003ac2c, "lh $v0, 7536($gp)", "off fire the count"),
+    (0x8003ac34, "beq $v0, $zero, 0x8003ac58", "not at nothing already"),
+    (0x8003ac40, "sh $v0, 7536($gp)", "falls"),
+    (0x8003ac48, "bne $v0, $zero, 0x8003ac58", "and as it reaches nothing"),
+    (0x8003ac50, "jal 0x8004e690", "the loop is cut by its tag"),
+    (0x80035e48, "lui $at, 0x000c", "the level's load clears the ice's flag"),
+    (0x80035e4c, "sw $zero, -23740($at)", ""),
+    (0x8003aac4, "lui $v1, 0x000c", "which off ice"),
+    (0x8003aac8, "addiu $v1, $v1, -23740", ""),
+    (0x8003aacc, "lw $v0, 0($v1)", ""),
+    (0x8003aad4, "beq $v0, $zero, 0x8003aae8", "where it stands"),
+    (0x8003aadc, "sw $zero, 0($v1)", "is cleared"),
+    (0x8003aae0, "jal 0x8004e690", "and the ice's loop cut by its tag"),
+    (0x8003acf4, "lui $v1, 0x000c", "and on ice on the ground"),
+    (0x8003acf8, "addiu $v1, $v1, -23740", ""),
+    (0x8003acfc, "lw $v0, 0($v1)", ""),
+    (0x8003ad04, "bne $v0, $zero, 0x8003ad28", "where it is clear"),
+    (0x8003ad08, "addiu $v0, $zero, 1", ""),
+    (0x8003ad0c, "sw $v0, 0($v1)", "is set"),
+    (0x8003ad18, "lui $a2, 0x000a", "and the ice's loop called with the vector"),
+    (0x8003ad1c, "addiu $a2, $a2, 13148", ""),
+    (0x8003ad20, "jal 0x8004ddbc", ""),
 ]
 IMMEDIATES = [
     ("the voices", "sound.level", "the loader starts the options' level at this", 0x8004da7c, "addiu $v0, $zero, {}"),
@@ -413,6 +446,25 @@ IMMEDIATES = [
     ("the moments heard at the ball", "heard.mark.volume", "at this volume", 0x8002dd58, "addiu $a3, $zero, {}"),
     ("the moments heard at the ball", "heard.start", "and a level's start this", 0x8004065c, "addiu $a0, $zero, {}"),
     ("the moments heard at the ball", "heard.start.volume", "at this volume", 0x80040670, "addiu $a3, $zero, {}"),
+
+    ("fire and ice under the ball", "fire.hold", "on fire on the ground the count is set to this", 0x8003ab90,
+     "addiu $v0, $zero, {}"),
+    ("fire and ice under the ball", "heard.burn", "where it was nothing the fire's loop is this", 0x8003ab94,
+     "addiu $a0, $zero, {}"),
+    ("fire and ice under the ball", "heard.burn.tag", "under this tag", 0x8003ab98, "addiu $a1, $zero, {}"),
+    ("fire and ice under the ball", "heard.burn.volume", "at this volume", 0x8003aba8, "addiu $a3, $zero, {}"),
+    ("fire and ice under the ball", "fire.hold.start", "and the count set to this after the call", 0x8003abac,
+     "addiu $v0, $zero, {}"),
+    ("fire and ice under the ball", "fire.fade", "off fire the count steps by this a frame", 0x8003ac3c,
+     "addiu $v0, $v1, {}"),
+    ("fire and ice under the ball", "heard.burn.cut", "and at nothing cuts the voice under this tag", 0x8003ac54,
+     "addiu $a0, $zero, {}"),
+    ("fire and ice under the ball", "heard.slide.cut", "off ice the flag cleared cuts the voice under this tag", 0x8003aae4,
+     "addiu $a0, $zero, {}"),
+    ("fire and ice under the ball", "heard.slide", "and on ice on the ground the ice's loop is this", 0x8003ad10,
+     "addiu $a0, $zero, {}"),
+    ("fire and ice under the ball", "heard.slide.tag", "under this tag", 0x8003ad14, "addiu $a1, $zero, {}"),
+    ("fire and ice under the ball", "heard.slide.volume", "at this volume", 0x8003ad24, "addiu $a3, $zero, {}"),
 ]
 MULTIPLIERS = [
     ("the sound call", "sound.falloff", "the fall-off is the root of the squares' sum times this", 0x8004dee8, 2,
@@ -429,8 +481,10 @@ SCANS = []
 SOUND_TABLE = (0x8004ddec, 0x8004ddf4)      # the table of samples by number, a lui and the load after it
 SOUND_REVERB = (0x8004e104, 0x8004e108)     # the lethargy pill's mode word the reverb send reads
 SOUND_SWAP = (0x800a5f00, 12232)            # the swap word the sides read, and its offset from gp
+FIRE_COUNT = (0x800a4ca8, 7536)             # the fire's count, and its offset from gp
 NAMED = {"SOUND_TABLE": ("pair", SOUND_TABLE), "SOUND_REVERB": ("pair", SOUND_REVERB),
-         "SOUND_SWAP": ("offset", SOUND_SWAP)}
+         "SOUND_SWAP": ("offset", SOUND_SWAP), "FIRE_COUNT": ("offset", FIRE_COUNT)}
+FIRE_STORES = (0x80035d80, 0x8003abb0, 0x8003ac40)      # the load's clear of the fire's count, its hold and its fall
 
 # The calls whose routines are read at their own addresses, past the map.
 NOTE_CALL = 0x8006c28c
@@ -447,6 +501,7 @@ SILENCED = 1              # and the pass that silences a voice keyed off
 HIGH = 128                # a note word's high bytes under the switch's bit
 HALFWORD = 0xFFFF
 HALVES = 3                # the halfwords of a position the call reads
+UNTAGGED = 0              # the tag of a call made with none, which the cuts of the tagged voices pass over
 
 # A moment's call to the lui and the addiu building its vector, the marking's to those of the vector it copies.
 HEARD_AT = {
@@ -459,11 +514,17 @@ HEARD_AT = {
     0x8003b1b8: (0x8003b1b0, 0x8003b1b4), 0x8003b290: (0x8003b288, 0x8003b28c), 0x800367cc: (0x800367c4, 0x800367c8),
     0x80030c7c: (0x80030c74, 0x80030c78), 0x80030204: (0x800301fc, 0x80030200), 0x80030914: (0x8003090c, 0x80030910),
     0x80030a84: (0x80030a7c, 0x80030a80), 0x800330d0: (0x800330c8, 0x800330cc), 0x80033250: (0x80033248, 0x8003324c),
-    0x8002dd54: (0x8002dc5c, 0x8002dc60), 0x8004066c: (0x80040664, 0x80040668),
+    0x8002dd54: (0x8002dc5c, 0x8002dc60), 0x8004066c: (0x80040664, 0x80040668), 0x8003aba4: (0x8003ab9c, 0x8003aba0),
+    0x8003ad20: (0x8003ad18, 0x8003ad1c),
 }
 
-# A moment, the one a meeting plays first, to the keys of its number on every path and of its volume at every call.
+# A moment, the one a meeting plays first, to the keys of its number, of its volume and of any other figure it ships.
+BURN = {"burn": (("heard.burn",), ("heard.burn.volume",),
+                 {"tag": ("heard.burn.tag", "heard.burn.cut"), "hold": ("fire.hold", "fire.hold.start")})}
+SLIDE = {"slide": (("heard.slide",), ("heard.slide.volume",), {"tag": ("heard.slide.tag", "heard.slide.cut")})}
 TYPE_MOMENTS = {
+    FIRE: BURN,
+    ICE: SLIDE,
     5: {"send": (("heard.send",), ("heard.send.volume",))},
     9: {"off": (("heard.switch.off",), ("heard.switch.volume",)),
         "on": (("heard.switch.on",), ("heard.switch.volume",))},
@@ -482,7 +543,7 @@ TYPE_MOMENTS = {
     **{t: {"take": ((f"heard.fruit.{t}",), (f"heard.fruit.{t}.volume",))} for t in range(43, 48)},
     **dict.fromkeys((50, 51, 52, 53, 56), {"catch": (("heard.catch",), ("heard.catch.volume",))}),
 }
-KIND_MOMENTS = {CRUMBLING: {"break": (("heard.crumble",), ("heard.crumble.volume",))}}
+KIND_MOMENTS = {FIRE: BURN, ICE: SLIDE, CRUMBLING: {"break": (("heard.crumble",), ("heard.crumble.volume",))}}
 OWN_MOMENTS = {
     "land": (("heard.land", "heard.hop", "heard.wall", "heard.wall.above", "heard.wall.floor", "heard.wall.arrow",
               "heard.drop", "heard.drop.behind", "heard.ride", "heard.ride.end"),
@@ -722,7 +783,8 @@ def table_of(code, bound):
 def sound(r):
     """The sound call and its voices: the table, a sample a number, none where it is under nothing, the pitch every
     whole note word plays at against the sample note, the voices, the full level of a side, the options' level and its
-    divisor, the fall-off, the tag that lowers a note and by how much, the follow's shift down, the root, and the
+    divisor, the fall-off, the tag that lowers a note and by how much and the tag of a call made with none, which the
+    cuts of the tagged voices pass over, the follow's shift down, the root, and the
     reaper's passes from a one-shot's end until its voice is free, and from a cut until the voice is silent and until
     its entry is free, which is at once where the cut frees it and with the silence where it leaves that to the reaper;
     each held against the others: the table as long as the bound and every entry the free mark or a sample, the switch's
@@ -757,7 +819,8 @@ def sound(r):
             "pitch": {"sample": r["sound.sample"], "switch": r["sound.switch"], "notes": r["sound.notes"]},
             "voices": voices, "full": r["sound.full"], "level": {"options": r["sound.level"], "over": r["sound.over"]},
             "falloff": r["sound.falloff"], "root": root(r),
-            "tag": {"over": r["sound.tag"], "step": r["sound.tag.back"]}, "follow": {"shift": r["follow.right"]},
+            "tag": {"over": r["sound.tag"], "step": r["sound.tag.back"], "none": UNTAGGED},
+            "follow": {"shift": r["follow.right"]},
             "passes": {"ended": KEYED_OFF + 1, "silent": SILENCED,
                        "free": 0 if r.get("cut.free") is not None else SILENCED}}
 
@@ -784,26 +847,47 @@ def still(code):
     return out, stores
 
 
+def fire_count(code):
+    """The fire's count, which the level's load, the hold and the fall alone write through gp."""
+    count = code.named("FIRE_COUNT")[0]
+    stores = sorted(a for a, _ in code.stores_to(count))
+    if stores != sorted(code.at(a) for a in FIRE_STORES):
+        sys.exit(f"the fire's count at 0x{count:08x} is written at {', '.join(f'0x{a:08x}' for a in stores)}, not by "
+                 "the level's load, the hold and the fall alone")
+    return count
+
+
 def moments(r):
-    """The moments of a level heard at the ball, each a number and a volume: by type and by kind, each keyed by its
-    number as the table's own types and kinds are, the one the ball's meeting a thing plays first, and the ball's and
-    the level's own; each held against the others: every path's number and every call's volume one, the number one the
-    call's table takes to a sample, every vector a call is handed nothing in every halfword and written by no store,
-    and the switch thrown off where its own f4 is the one an exit opens with."""
+    """The moments of a level the game sounds, each a number and a volume and a loop's tag besides, and the fire's
+    hold: by type and by kind, each keyed by its number as the table's own types and kinds are, the one the ball's
+    meeting a thing plays first, and the ball's and the level's own; each held against the others: every path's number,
+    every call's volume and every figure's instructions one, the number one the call's table takes to a sample, every
+    vector a call is handed nothing in every halfword and written by no store, the switch thrown off where its own f4
+    is the one an exit opens with, a loop's tag one the cuts of the tagged voices take and the fire's count falling by
+    one a frame."""
     if any(any(v) for v in r["heard.at"].values()) or r["heard.writes"]:
         sys.exit("a moment's call is handed a vector that is not nothing, or that a store writes")
     if r["heard.switch.lit"] != r["take.open"]:
         sys.exit("a switch is thrown off from an f4 other than the one an exit opens with")
+    if r["fire.fade"] != -1:
+        sys.exit("the fire's count does not fall by one a frame off fire")
     table = r["sound.table"]
 
-    def heard(numbers, volumes):
-        number, volume = ({r[k] for k in keys} for keys in (numbers, volumes))
-        if len(number) != 1 or len(volume) != 1:
-            sys.exit(f"{', '.join(numbers)} play otherwise from one path or one call to the next")
-        n = next(iter(number))
+    def one(keys, what):
+        values = {r[k] for k in keys}
+        if len(values) != 1:
+            sys.exit(f"{', '.join(keys)} give otherwise {what}")
+        return next(iter(values))
+
+    def heard(numbers, volumes, figures=None):
+        n = one(numbers, "from one path to the next")
         if not 0 <= n < len(table) or table[n] < 0:
             sys.exit(f"{numbers[0]} plays {n}, which the call's table takes to no sample")
-        return {"number": n, "volume": next(iter(volume))}
+        moment = {"number": n, "volume": one(volumes, "from one call to the next")}
+        moment.update({name: one(keys, "from one instruction to the next") for name, keys in (figures or {}).items()})
+        if moment.get("tag", 1) == UNTAGGED:
+            sys.exit(f"{numbers[0]} is a loop called with no tag, which no cut of the tagged voices takes")
+        return moment
 
     return {"types": {str(t): {name: heard(*keys) for name, keys in TYPE_MOMENTS[t].items()} for t in sorted(TYPE_MOMENTS)},
             "kinds": {str(k): {name: heard(*keys) for name, keys in KIND_MOMENTS[k].items()} for k in sorted(KIND_MOMENTS)},

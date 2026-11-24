@@ -47,8 +47,9 @@ from kula_motion_light import (GLINT_RECORDS, GLINT_STATE, GLINT_TIMES, LIGHT_RO
 from kula_motion_roll import body, moves, roll
 from kula_motion_run import GAME_MODE_READ, LEVEL_MODE_READ, NEXT_ROUND, WORDS_TABLE, play, words
 from kula_motion_simon import SIMON_FILL, SIMON_STORE
-from kula_motion_sound import (ENVELOPE_AT, HEARD_AT, NOTE_CALL, SOUND_REVERB, SOUND_TABLE, SWAP_READ, envelope,
-                               handed, moments, note_routine, pitches, root_routine, sound, still, table_of)
+from kula_motion_sound import (ENVELOPE_AT, FIRE_STORES, HEARD_AT, NOTE_CALL, SOUND_REVERB, SOUND_TABLE, SWAP_READ,
+                               envelope, fire_count, handed, moments, note_routine, pitches, root_routine, sound, still,
+                               table_of)
 from kula_motion_take import devices, end_cases, exits, take
 from kula_motion_things import (BUTTON_REACH, DICE_TIMES, LASER_LEVELS, QUARTER, QUARTERED, WORLD_AXES, laser,
                                 spin_orders)
@@ -219,6 +220,7 @@ def readings(code):
     out["sound.notes"] = pitches(code, out["sound.sample"])
     out["sound.root"] = root_routine(code)[0]
     out["heard.at"], out["heard.writes"] = still(code)
+    out["fire.count"] = fire_count(code)
     moves(code, out)
     dispatch(code, code.named("TAKE_TYPES"), code.named("TAKE_CASES"), code.named("TAKE_TAIL"), "the contact walk")
     dispatch(code, code.named("LOADER_TYPES"), code.named("LOADER_CASES"), code.named("LOADER_PLAIN"), "the loader")
@@ -473,6 +475,8 @@ def show_readings(code, hz):
                      ",".join(map(str, run["heard.at"][at]))))
     rows.append(("the moments heard at the ball", "stores through gp or $at to the vectors' bytes",
                  code.at(min(HEARD_AT)), len(run["heard.writes"])))
+    rows.append(("fire and ice under the ball", f"stores through gp to the fire's count at 0x{run['fire.count']:08x}, "
+                 "the load's clear, the hold and the fall", code.at(FIRE_STORES[0]), len(FIRE_STORES)))
     order = {g: i for i, g in enumerate(dict.fromkeys(r[0] for r in rows))}
     rows.sort(key=lambda r: (order[r[0]], r[2]))
     last = None

@@ -120,6 +120,9 @@ ABSENT = {
     0x8002dc78: (0x8002ddf8, "jal 0x800705f8", ""),
     0x8002dc7c: (0x8002ddf8, "jal 0x800705f8", ""),
     0x8002dc80: (0x8002ddf8, "jal 0x800705f8", ""),
+    0x80035e48: (0x800361f4, "sh $zero, 704($s0)",
+                 "the level's load clears the ice's flag through the ball's record on this disc, among the record's words it "
+                 "clears from here, where the US builds the flag's high half"),
 }
 
 SHIFTS = {}
@@ -219,6 +222,10 @@ RESHAPED = {
     0x8002f958: (0x8002fab0, "slti $v0, $v1, 428", 327,
                  "and its end, the progress under 428 tested in the first test's delay slot, where the US tests the 327 units left "
                  "past the start; the window closes at 428 on both, 327 units on"),
+    0x8003ab98: (0x8003b0b8, "addu $a1, $a0, $zero", 1,
+                 "the fire's loop called under its own number as its tag, copied from a0, which holds 1, where the US sets 1 itself"),
+    0x8003ad14: (0x8003b228, "addu $a1, $a0, $zero", 2,
+                 "and the ice's loop under its number too, 2"),
 }
 
 MULTIPLIERS = {

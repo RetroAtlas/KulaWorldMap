@@ -132,7 +132,7 @@ test("a switch's first moment is the throw its next press makes, on while it is 
 test("a block's kind sounds its kind's moments, the crumbling block its break, as a kind's marker does, and a kind the game is silent for has none", () => {
   assert.deepEqual(kindMoments(KIND.CRUMBLING), named(base.kinds[KIND.CRUMBLING]));
   assert.deepEqual(momentsOf({ face: null, kind: KIND.CRUMBLING }), kindMoments(KIND.CRUMBLING));
-  for (const kind of [KIND.PLAIN, KIND.FIRE, KIND.SETTINGS])
+  for (const kind of [KIND.PLAIN, KIND.ACID, KIND.SETTINGS])
     assert.deepEqual(kindMoments(kind), [], `kind ${kind}`);
 });
 

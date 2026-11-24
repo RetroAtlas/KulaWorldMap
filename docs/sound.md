@@ -1,6 +1,6 @@
 # The sounds
 
-This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, the helpers that follow, lower, cut and free them, and the moments of a level heard at the ball, by what plays each; and last what the map plays of them.
+This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, the helpers that follow, lower, cut and free them, the moments of a level heard at the ball, by what plays each, and the loops fire and ice play under it; and last what the map plays of them.
 
 Every figure of the bank is measured on the discs with `tools/kula_sfx.py`, which reads the US disc's bank unless `--release` names another, and its `--check` holds that disc's bank to the readings below.
 
@@ -142,6 +142,10 @@ The Japanese call takes numbers under 130 through a table at `0x80075f48`, its r
 
 A press of Start, which asks the pause, and the outcome's first frame cut the tagged voices (`0x800371dc`, `0x80041ba0`), so every tagged voice stops as a level pauses or ends while an untagged one rings on, and every voice is cut once the level's loop returns (`0x8004069c`).
 
+The outcome's first frame is the ending's first pass, which the loop takes where the pass before kept no outcome ([motion.md](motion.md), `0x80041b08` to `0x80041b10`, `0x80041c30`).
+
+A voice is untagged whose tag is nothing, the tag every moment heard at the ball is called with, which the motion table ships as `sound.tag.none` (`0x8004e788`).
+
 The reaper at `0x8004e18c`, which the level's loop runs once a pass (`0x80040ca4`), reads every voice's key status: it frees a voice that is off, keys off one keyed on whose envelope has ended, status 3, and silences and frees one keyed off whose envelope is on, status 2, writing nothing into both its sides (`0x8004e1b4` to `0x8004e26c`).
 
 It reads that voice's sample word back after freeing it, so it writes the sides through the record before the first, its mask of the two sides keeping the write to the voice's volume and the right voice silenced all the same (`0x8004e228`, `0x8004e230`, `0x8004e268`).
@@ -208,11 +212,39 @@ A level's start plays 30 just before the level's loop is entered, where the game
 
 The sound call is reached by `jal` alone on all three discs, no data word holding its address and no code building it, so its calls are every sound the game makes.
 
-Of a level's other calls on the US disc, two are the fire's and the ice's loops (`0x8003aba4`, `0x8003ad20`), five are moving things heard from where they stand, the moving spikes as they rise and retract, a platform as it travels and the quick, the bouncing and the wandering captivators (`0x8002be1c`, `0x80032bc4`, `0x8003c218`, `0x8003c2f0`, `0x8003cbc8`), and one is the clock's last seconds (`0x80041494`), none of them read here.
+Of a level's other calls on the US disc, two are the fire's and the ice's loops (`0x8003aba4`, `0x8003ad20`, "Fire and ice under the ball" below), five are moving things heard from where they stand, the moving spikes as they rise and retract, a platform as it travels and the quick, the bouncing and the wandering captivators (`0x8002be1c`, `0x80032bc4`, `0x8003c218`, `0x8003c2f0`, `0x8003cbc8`), and one is the clock's last seconds (`0x80041494`), the last six not read here.
 
 So the game plays nothing for a jump, a turn or a roll, and on the US and PAL discs nothing as the laser, acid or fire kills the ball, as it falls out of the lattice or as the clock runs out, the fire's loop cut with the other tagged voices on the outcome's first frame.
 
 The PAL disc's calls are the US ones; the Japanese disc adds two calls as a level ends, by its outcome, and one as a Simon room is failed (`SCPS_100.64`, `0x80041b6c`, `0x80041b98`, `0x800366d8`), not read here, so on that disc an ending is heard.
+
+## Fire and ice under the ball
+
+Fire and ice each play a loop of their own while the ball stands on them, heard at the ball on a vector of nothing as the moments above are but each under a tag of its own: fire plays 1 under tag 1 and ice 2 under tag 2, both at 7000 (`0x8003ab94` to `0x8003aba8`, `0x8003ad10` to `0x8003ad24`).
+
+The table takes 1 and 2 to samples 23 and 11, both loops ("The bank" above), so each sounds on until it is cut.
+
+Each is the word for what the ball stands on, 1 for fire and 2 for ice, which a fire or an ice block gives and a plain block's face gives where its slot's type is 1 or 2, so a fire or an ice patch on a plain block plays its loop as a whole block does ([motion.md](motion.md)).
+
+Fire keeps a count at `0x800a4ca8`, 7536 past gp, which the level's load clears (`0x80035d80`): on every frame the ball stands on fire on the ground the count is set to 7, the loop called first where it stood at nothing (`0x8003ab84` to `0x8003abb0`), and in the air over fire it neither restarts nor falls (`0x8003ab50`, `0x8003ab58`).
+
+On every frame the ball stands on anything else, in the air or on the ground, the count falls by one, and as it reaches nothing the loop is cut by its tag (`0x8003ac2c` to `0x8003ac54`), so the loop is cut on the seventh frame after the ball leaves fire, and a return to fire within those frames carries it on unbroken.
+
+No store through gp but the load's clear, the hold and the fall writes the count, on any of the three discs.
+
+Ice keeps a flag 560 past the ball's record, at `0x800ba344`, which the level's load clears (`0x80035e48`, `0x80035e4c`): on the first frame the ball stands on ice on the ground the flag is set and the loop called (`0x8003ace4` to `0x8003ad24`), and on the first frame its word is anything else, in the air or on the ground, the flag is cleared and the loop cut by its tag (`0x8003aaa8` to `0x8003aae4`).
+
+So the ice's loop rings on in the air over ice, the flag standing, and a landing back on ice carries it on unbroken.
+
+The PAL and the Japanese discs play both loops with the same numbers, tags, volumes and hold (`SCES_010.00`, `SCPS_100.64`), the Japanese calling each under its own number as its tag, copied from the number's register (`0x8003b0b8`, `0x8003b228`).
+
+The Japanese disc reaches the ice's flag through the ball's record, 560 past the record's address, and its load clears the flag among the record's words (`SCPS_100.64`, `0x8003b044`, `0x800361f8`).
+
+A press of Start or the outcome's first frame cuts either loop with the other tagged voices, while the moments heard at the ball ring on ("The helpers" above).
+
+The motion table ships each as the one moment of its kind and of its type, the same on both, fire's `burn` with its tag and its hold and ice's `slide` with its tag, under `sound.kinds` and `sound.types`.
+
+Play sounds neither loop; a thing's panel and a pick play a loop's first pass ("What the map plays" below).
 
 ## What the map plays
 

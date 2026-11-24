@@ -98,4 +98,11 @@ PLACED = {
     0x8003b1b4: (0x8003b688, "the moving spikes' for a ball that stands, before their call"),
     0x8002dcc4: (0x8002dec8, "the marking hands the call the vector on its stack beside the call, where the US sets it "
                              "in a delay slot at the marking's first test"),
+    # Fire and ice under the ball.
+    0x80035e4c: (0x800361f8, "the load's clear of the ice's flag, 560 past the ball's record in s0, where the US stores "
+                             "at the flag's own address"),
+    0x8003aac4: (0x8003b030, "off ice the high half of the ball's record, in the delay slot of the branch on the ice's "
+                             "word, where the US builds the flag's own address"),
+    0x8003aac8: (0x8003b044, "and the record's address, the flag read 560 past it"),
+    0x8003acf4: (0x8003b208, "on ice the record's high half again, in the delay slot of the branch on the ice's word"),
 }
