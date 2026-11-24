@@ -448,6 +448,8 @@ With Sound effects on, a switch's button in the panel plays the throw from the s
 
 The sound of a pick, or of a switch's or an exit's button, that cannot start within half a second, its bank still on its way, is dropped rather than heard late, where Play sound waits for its bank.
 
+Play sound pressed while a pick's or a button's sound of the same moment waits on its bank takes that sound over, which then waits as long as Play sound's would.
+
 A press or a pick plays its moment's sample centred, both sides at the moment's level, its volume times the options' level over the divisor, as a gain of the full side, and at the pitch the table gives the sample's note over the pitch it gives the sample note, the PAL disc's pitches on that disc.
 
 One sound plays at a time, each cutting the one before it with a fade of 30 ms, and a loop plays its first pass alone, fading over its last 100 ms where the game would go back to its block 1.
@@ -524,6 +526,8 @@ The hall rings on as the SPU's does once the voices sent to it are cut, as a lev
 
 The sounds run through a master gain of a half, for headroom, into a limiter, so sounds that add up past full scale are held under it rather than clipped, as the SPU clamps its sum.
 
-A disc's bank is fetched the first time a press, a pick or play wants one of its sounds and never on a plain visit, the US and the PAL discs sharing theirs, and a sample is decoded the first time it plays; a bank that does not land is said once, and the next press fetches it again.
+A disc's bank is fetched the first time a press, a pick or play wants one of its sounds and never on a plain visit, the US and the PAL discs sharing theirs, held as it lands to its table's `sound.samples`, its count and each sample's note word and shape, and a sample is decoded the first time it plays.
+
+A bank that does not land, does not hold to its table or holds a sample that does not decode is said once and forgotten, and only Play sound or the switch turned on asks for it again, so neither play, a pick nor the fetch ahead asks for it meanwhile.
 
 Turning Sound effects on fetches the shown disc's bank, and with the switch kept on from an earlier visit the bank is fetched once the map has drawn the world's textures and the page is idle, at a low priority, never ahead where the browser is set to save data; while the switch is on, a press anywhere on the page wakes the sound, as a browser starts a page's sound only from a press.

@@ -4,9 +4,20 @@ import { on } from "../ui/dom.js";
 import { toast } from "../ui/toast.js";
 import { bufferOf, hushSends, unlock, voice, wantSound } from "../ui/audio.js";
 import { state } from "../state.js";
-import { decodeSample, parseBank } from "../adpcm.js";
+import { decodeSample } from "../adpcm.js";
 import { soundTable } from "../data.js";
-import { gainOf, gainsOf, heardAt, pickedMoment, rateOf, sampleOf } from "../sounds.js";
+import {
+  LATE,
+  bankOf,
+  deadlineOf,
+  gainOf,
+  gainsOf,
+  heardAt,
+  inTime,
+  pickedMoment,
+  rateOf,
+  sampleOf,
+} from "../sounds.js";
 import { depthOf, responseAt, responseOf } from "../reverb.js";
 
 const PREVIEWS = "previews";
@@ -16,12 +27,12 @@ const LOOP_FADE = 0.1;
 // seconds a game's voice ramps down over as it is keyed off, and a held loop fades over
 const KEY_OFF = 0.005;
 const HELD = 0.03;
-// milliseconds a pick's or a press's sound may wait on its bank before it is dropped
-const LATE = 500;
-const UNLOADED = "The game's sounds could not be loaded; press Play sound again to try once more.";
+const UNLOADED = "The game's sounds could not be loaded.";
 
 const banks = new Map();
 const landed = new Map();
+// the paths of the banks lost, asked for again only by Play sound or the switch turned on
+const failed = new Set();
 let pending = null;
 let playing = null;
 let turn = 0;
@@ -30,9 +41,18 @@ let editing = false;
 const games = new Map();
 const sounding = new Set();
 
-/** The bank at `path`, its bytes, samples and decoded buffers, fetched once at the priority given
-    and forgotten where it does not land or read, so the next sound wanted fetches it again. */
-function bankAt(path, priority = "auto") {
+/** Forget the bank at `path`, saying so once, until Play sound or the switch turned on asks
+    again. */
+function lost(path) {
+  banks.delete(path);
+  landed.delete(path);
+  failed.add(path);
+  toast(UNLOADED);
+}
+
+/** The bank `sound` names, fetched once, and lost where it does not land or hold to the table. */
+function bankAt(sound, priority = "auto") {
+  const path = sound.bank;
   if (!banks.has(path)) {
     const landing = fetch(path, { priority })
       .then((r) => {
@@ -41,35 +61,40 @@ function bankAt(path, priority = "auto") {
       })
       .then((b) => {
         const bytes = new Uint8Array(b);
-        const bank = { bytes, samples: parseBank(bytes), buffers: new Map() };
+        const bank = { path, bytes, samples: bankOf(bytes, sound), buffers: new Map() };
         landed.set(path, bank);
         return bank;
       });
     landing.catch(() => {
-      if (banks.get(path) === landing) banks.delete(path);
+      if (banks.get(path) === landing) lost(path);
     });
     banks.set(path, landing);
   }
   return banks.get(path);
 }
 
-/** Fetch the bank of the disc shown, at the priority given, saying nothing where it fails. */
+/** Fetch the bank of the disc shown at the priority given, unless it was lost. */
 function fetchBank(priority) {
   const sound = soundTable();
-  if (sound) bankAt(sound.bank, priority).catch(() => {});
+  if (sound && !failed.has(sound.bank)) bankAt(sound, priority).catch(() => {});
 }
 
 /** The landing of the shown disc's bank, read with its samples laid out, or null before it is asked
     for. */
 export const landing = () => banks.get(soundTable()?.bank) ?? null;
 
-/** The buffer of a bank's sample with where its repeat lies, decoded as it is first asked for. */
+/** A bank's sample decoded as first asked for, with where its repeat lies; one that fails loses the bank. */
 function decoded(bank, sample) {
   if (!bank.buffers.has(sample)) {
-    const at = bank.samples[sample];
-    if (!at) throw new Error(`the bank holds no sample ${sample}`);
-    const { pcm, loop } = decodeSample(bank.bytes.subarray(at.at, at.end));
-    bank.buffers.set(sample, { buffer: bufferOf(pcm), loop, note: at.note });
+    let pcm, loop;
+    try {
+      const at = bank.samples[sample];
+      ({ pcm, loop } = decodeSample(bank.bytes.subarray(at.at, at.end)));
+    } catch {
+      if (landed.get(bank.path) === bank) lost(bank.path);
+      return null;
+    }
+    bank.buffers.set(sample, { buffer: bufferOf(pcm), loop, note: bank.samples[sample].note });
   }
   return bank.buffers.get(sample);
 }
@@ -77,7 +102,9 @@ function decoded(bank, sample) {
 /** Start `moment` centred on the previews' bus, cutting the preview before it; its seconds. */
 function start(bank, moment, sound) {
   const sample = sampleOf(moment.number, sound);
-  const { buffer, loop, note } = decoded(bank, sample);
+  const made = decoded(bank, sample);
+  if (!made) return null;
+  const { buffer, loop, note } = made;
   const rate = rateOf(note, 0, sound);
   const gain = gainOf(moment, sound);
   const first = loop ? loop.start / buffer.sampleRate : buffer.duration;
@@ -109,33 +136,38 @@ function start(bank, moment, sound) {
 }
 
 /** Play `moment` of the disc shown centred, a loop its first pass alone, dropped where its bank
-    keeps it waiting past `within` milliseconds; a promise of its seconds, or of null where it plays
-    nothing, the same promise for the moment pressed again on its way. Run it within the press. */
+    keeps it waiting past `within` milliseconds; a promise of its seconds, or of null, the same one,
+    its deadline raised, for the moment asked again on its way. Run it within the press. */
 export function preview(moment, within = Infinity) {
   const ready = unlock();
   const sound = soundTable();
   const key = `${sound?.bank} ${moment.number} ${moment.volume}`;
-  if (pending?.key === key) return pending.promise;
+  const now = performance.now();
+  if (pending?.key === key) {
+    pending.by = deadlineOf(now, within, pending.by);
+    return pending.promise;
+  }
   if (!ready || !sound) return Promise.resolve(null);
+  failed.delete(sound.bank);
   const mine = ++turn;
-  const by = performance.now() + within;
-  const promise = bankAt(sound.bank)
-    .then((bank) => (mine === turn && performance.now() <= by ? start(bank, moment, sound) : null))
-    .catch(() => {
-      toast(UNLOADED);
-      return null;
-    })
+  const waiting = { key, by: deadlineOf(now, within) };
+  waiting.promise = bankAt(sound)
+    .then((bank) =>
+      mine === turn && inTime(waiting.by, performance.now()) ? start(bank, moment, sound) : null,
+    )
+    .catch(() => null)
     .finally(() => {
-      if (pending?.promise === promise) pending = null;
+      if (pending === waiting) pending = null;
     });
-  pending = { key, promise };
-  return promise;
+  pending = waiting;
+  return waiting.promise;
 }
 
 /** Play `moment` as a pick or a press sounds it while Sound effects is on, and nothing while it is
-    off. Run it within the press. */
+    off or its bank was lost. Run it within the press. */
 export function aloud(moment) {
-  if (state.show.sound && moment) preview(moment, LATE);
+  const sound = soundTable();
+  if (state.show.sound && moment && sound && !failed.has(sound.bank)) preview(moment, LATE);
 }
 
 // The hall of the disc shown at the context's rate and its depth, made the first time a voice rings in it.
@@ -146,20 +178,25 @@ function hall(rate) {
 
 /** Start voice `v` of a game's table at its sides, as far into its sample as its frames have taken. */
 function begun(bank, v, { time, hz }, sound, bus) {
-  const { buffer, loop, note } = decoded(bank, v.sample);
-  const at = heardAt(v.sample, (time - v.start) / hz, v.tag, sound);
-  if (!buffer || at === null) return null;
-  const rate = rateOf(note, v.tag, sound);
-  const [left, right] = gainsOf(v, sound);
-  const offset = at / buffer.sampleRate;
-  const send = v.reverb ? hall : undefined;
-  const handle = voice(buffer, { bus, rate, left, right, offset, loop, send });
-  if (!handle) return null;
-  const { number, sample, reverb } = v;
-  const now = { bus, number, sample, loop: !!loop, reverb, left, right };
-  sounding.add(now);
-  handle.ended.then(() => sounding.delete(now));
-  return { handle, now };
+  try {
+    const made = decoded(bank, v.sample);
+    const at = heardAt(v.sample, (time - v.start) / hz, v.tag, sound);
+    if (!made?.buffer || at === null) return null;
+    const { buffer, loop, note } = made;
+    const rate = rateOf(note, v.tag, sound);
+    const [left, right] = gainsOf(v, sound);
+    const offset = at / buffer.sampleRate;
+    const send = v.reverb ? hall : undefined;
+    const handle = voice(buffer, { bus, rate, left, right, offset, loop, send });
+    if (!handle) return null;
+    const { number, sample, reverb } = v;
+    const now = { bus, number, sample, loop: !!loop, reverb, left, right };
+    sounding.add(now);
+    handle.ended.then(() => sounding.delete(now));
+    return { handle, now };
+  } catch {
+    return null;
+  }
 }
 
 function stopped(heard, fade) {
@@ -224,6 +261,7 @@ export function wireSound() {
     wantSound(state.show.sound);
     if (!state.show.sound) return hush();
     unlock();
+    failed.delete(soundTable()?.bank);
     fetchBank();
   });
   on("editing-changed", (now) => (editing = now));

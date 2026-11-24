@@ -95,6 +95,14 @@ function shape(body) {
   return loops ? { heard: last, loop: 1 } : { heard: last - 1, loop: null };
 }
 
+/** A sample's samples through its last block heard and its loop's start, read off its blocks
+    undecoded. */
+export function shapeOf(body) {
+  if (!body.length || body.length % BLOCK) throw new Error("the sample is not whole blocks");
+  const { heard, loop } = shape(body);
+  return { heard: (heard + 1) * PER_BLOCK, loop: loop === null ? null : loop * PER_BLOCK };
+}
+
 /** A sample as a voice plays it, in samples of full scale: a one-shot through its last block
     heard, and a loop's first pass then one repeat decoded from the history the first leaves,
     with where the repeat begins and ends. */

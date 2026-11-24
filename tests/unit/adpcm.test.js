@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { objects, releases } from "./fixtures.js";
-import { decodeBlocks, decodeSample, parseBank } from "../../public/js/viewer/adpcm.js";
+import { decodeBlocks, decodeSample, parseBank, shapeOf } from "../../public/js/viewer/adpcm.js";
 
 // Blocks the Python decoder ran, every byte and sample an integer, so the port is held to it.
 const { runs, banks, samples } = JSON.parse(
@@ -100,7 +100,7 @@ test("a sample that is not whole blocks, or whose note word sets bit 15, is refu
   assert.equal(parseBank(laid([body], [0x7fff]))[0].note, 0x7fff);
 });
 
-test("a sample out of its shape is refused, naming the first block that does not hold", () => {
+test("a sample out of its shape is refused, decoded or read for its shape alone, naming the first block that does not hold", () => {
   const shot = sample("a one-shot");
   const loop = sample("a loop");
   const header = (body, k, byte) => {
@@ -121,7 +121,10 @@ test("a sample out of its shape is refused, naming the first block that does not
     [flagged(loop, 2, 6), /block 2 starts the loop past block 1/],
     [shot.subarray(0, 17), /not whole blocks/],
   ];
-  for (const [body, error] of cases) assert.throws(() => decodeSample(body), error);
+  for (const [body, error] of cases) {
+    assert.throws(() => decodeSample(body), error);
+    assert.throws(() => shapeOf(body), error);
+  }
 });
 
 test("a loop whose repeat would leave another history than its first pass is refused", () => {
@@ -147,6 +150,19 @@ test("a release's sound table ships each sample of the bank it names as a voice 
       assert.equal(s.loop === null, loop === null, where);
       if (loop) assert.equal(loop.end - loop.start, s.heard - s.loop, where);
     }
+  }
+});
+
+test("a sample's shape, read off its blocks undecoded, is the one its release's table ships for it", () => {
+  for (const r of releases) {
+    const sound = r.objects.motion.sound ?? objects.motion.sound;
+    const bytes = new Uint8Array(readFileSync(at(sound.bank)));
+    for (const [i, { at: from, end }] of parseBank(bytes).entries())
+      assert.deepEqual(
+        shapeOf(bytes.subarray(from, end)),
+        { heard: sound.samples[i].heard, loop: sound.samples[i].loop },
+        `${r.id} sample ${i}`,
+      );
   }
 });
 

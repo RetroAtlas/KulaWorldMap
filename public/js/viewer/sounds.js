@@ -1,12 +1,16 @@
 // What the game sounds and how, read off the sound table of the disc shown: the sample a number
-// names, the rate a note plays it at, how long a voice sounds it, the level of a moment and the
-// sides it plays at from where it is heard, and the moments a thing sounds.
+// names, the rate a note plays it at, how long a voice sounds it, a bank held to the table, the
+// level of a moment and its sides from where it is heard, and the moments a thing sounds.
 import { state } from "./state.js";
 import { OFF_LATTICE, exitsOpen, isExit, markerNow, soundTable } from "./data.js";
+import { parseBank, shapeOf } from "./adpcm.js";
 import { TYPE, cellKey } from "../format/lattice.js";
 
 // the SPU plays a sample on its sample note at this many of its samples a second
 const RATE = 44100;
+
+/** Milliseconds a pick's or a press's sound may wait on its bank before it is dropped. */
+export const LATE = 500;
 
 /** The sample the game plays for sound `number`, or null where it plays none. */
 export function sampleOf(number, sound = soundTable()) {
@@ -37,6 +41,30 @@ export function heardAt(sample, seconds, tag = 0, sound = soundTable()) {
   if (at < heard) return at;
   return loop === null ? null : heard + ((at - heard) % (heard - loop));
 }
+
+/** The samples of a bank's bytes, held as it lands to the count, notes and shapes the table
+    ships. */
+export function bankOf(bytes, sound = soundTable()) {
+  const samples = parseBank(bytes);
+  const ships = sound.samples;
+  if (samples.length !== ships.length)
+    throw new Error(
+      `the bank holds ${samples.length} samples where the table ships ${ships.length}`,
+    );
+  samples.forEach(({ at, end, note }, i) => {
+    const { heard, loop } = shapeOf(bytes.subarray(at, end));
+    if (note !== ships[i].note || heard !== ships[i].heard || loop !== ships[i].loop)
+      throw new Error(`sample ${i} is not the one the table ships`);
+  });
+  return samples;
+}
+
+/** The deadline of a preview asked at `now` that may wait `within`, or `by` where one waits to
+    later. */
+export const deadlineOf = (now, within, by = -Infinity) => Math.max(by, now + within);
+
+/** Whether a preview whose deadline is `by` starts at `now`, rather than be dropped as late. */
+export const inTime = (by, now) => now <= by;
 
 /** The level a moment plays at, its volume times the options' level over the divisor. */
 export const levelOf = (moment, sound = soundTable()) =>

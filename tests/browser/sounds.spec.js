@@ -12,6 +12,7 @@ import {
   started,
 } from "./soundhelpers.js";
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
+import { LATE } from "../../public/js/viewer/sounds.js";
 
 // LEVEL 1, whose coins and key each stand alone on a plain block, and LESSON, whose switch, exit
 // and lethargy pill do
@@ -137,6 +138,27 @@ test("with Sound effects on, a pick of a thing plays the thing's sound once", as
   ]);
   expect(await started(page)).toBe(1);
   expect(errors).toEqual([]);
+});
+
+test("Play sound pressed while a pick's sound of the same thing waits on its bank plays it as the bank lands, however late", async ({
+  page,
+}) => {
+  await soundOn(page);
+  let land;
+  const landing = new Promise((done) => (land = done));
+  await page.route(BANK, async (route) => {
+    await landing;
+    await route.continue();
+  });
+  await page.goto(LEVEL);
+  await settle(page);
+  const at = await pickable(page, TYPE.COIN);
+  await page.mouse.click(at.x, at.y);
+  await page.locator("#detail .sound button").click();
+  await page.waitForTimeout(LATE + 100);
+  land();
+  const { number } = await momentOf(page, TYPE.COIN, "take");
+  expect(await heard(page)).toEqual([expect.objectContaining({ number })]);
 });
 
 test("with Sound effects off, a pick of a thing plays nothing and fetches no bank", async ({

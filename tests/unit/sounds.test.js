@@ -16,10 +16,14 @@ import {
 } from "../../public/js/viewer/data.js";
 import { BASE, setCurrent, setReleases } from "../../public/js/viewer/release.js";
 import {
+  LATE,
+  bankOf,
+  deadlineOf,
   followedOf,
   gainOf,
   gainsOf,
   heardAt,
+  inTime,
   kindMoments,
   levelOf,
   momentsOf,
@@ -111,6 +115,43 @@ test("a voice plays its first pass and then its repeat again and again where its
     [100, 279, 280, 280, 285, 287],
   );
   assert.deepEqual([at(1, 279), at(1, 280)], [279, -1]);
+});
+
+/** The bytes of the bank under `public/` at `path`. */
+const bankAt = (path) =>
+  new Uint8Array(readFileSync(new URL(`../../public/${path}`, import.meta.url)));
+
+test("a bank is held as it lands to the table of its disc, and one of another count, or with a sample at another note word, in another shape or out of its shape, is refused", () => {
+  for (const sound of [base, eu.objects.motion.sound, jp.objects.motion.sound])
+    assert.equal(bankOf(bankAt(sound.bank), sound).length, sound.samples.length, sound.bank);
+  const bytes = bankAt(base.bank);
+  assert.throws(
+    () => bankOf(bankAt(jp.objects.motion.sound.bank), base),
+    /samples where the table/,
+  );
+  const otherwise = (i, change) => ({
+    ...base,
+    samples: base.samples.map((s, k) => (k === i ? { ...s, ...change } : s)),
+  });
+  const loop = base.samples.findIndex((s) => s.loop !== null);
+  for (const [i, change] of [
+    [3, { note: base.samples[3].note + 256 }],
+    [3, { heard: base.samples[3].heard - 1 }],
+    [loop, { loop: null }],
+  ])
+    assert.throws(() => bankOf(bytes, otherwise(i, change)), new RegExp(`sample ${i} is not`));
+  const broken = bytes.slice();
+  broken[parseBank(bytes)[5].at] = 1;
+  assert.throws(() => bankOf(broken, base), /block 0 is not nothing/);
+});
+
+test("a pick's or a press's sound waiting on its bank past its allowance is dropped, Play sound waits on as long as the bank takes, and Play sound asked while a pick's sound of the same moment waits keeps that sound waiting as long", () => {
+  const picked = deadlineOf(1000, LATE);
+  assert.equal(inTime(picked, 1000 + LATE), true);
+  assert.equal(inTime(picked, 1000 + LATE + 1), false, "the pick's dropped");
+  const pressed = deadlineOf(1200, Infinity, picked);
+  assert.equal(inTime(pressed, 1000 + 100 * LATE), true, "the press's waits on");
+  assert.equal(deadlineOf(1300, LATE, pressed), pressed, "and a pick after it shortens nothing");
 });
 
 test("a moment's level is its volume times the options' level over the divisor, toward nothing, and its gain that level over the full side, nothing below nothing", () => {

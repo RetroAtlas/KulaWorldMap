@@ -161,6 +161,19 @@ test("with Sound effects on, a fire block under the ball in play sounds the fire
   expect(errors).toEqual([]);
 });
 
+test("a bank that does not land is asked for once while play's fire loop stands, and not again as play draws", async ({
+  page,
+}) => {
+  const asked = [];
+  page.on("request", (r) => r.url().endsWith("/sfx/HIRO.sfx") && asked.push(r.url()));
+  await page.route("**/sfx/HIRO.sfx", (route) => route.abort());
+  await soundOn(page);
+  await restedOnFire(page);
+  await expect(page.locator("#toastStack .toast")).toHaveText(/sounds could not be loaded/);
+  for (let i = 0; i < 3; i++) await onward(page, 10);
+  expect(asked).toHaveLength(1);
+});
+
 test("while play's frames stand the fire's loop fades out, and it sounds again as they run", async ({
   page,
 }) => {
