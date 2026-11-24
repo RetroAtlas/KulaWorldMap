@@ -16,7 +16,8 @@ and, where the release has a map under maps/, what its executable's motion
 and skins tables change from the US tables, kept from its committed file
 while the map has rows pending, its sound naming the bank the release plays,
 the US one where its disc's is that one byte for byte and its own, laid
-under public/sfx/<id>/, where it is not.
+under public/sfx/<id>/, where it is not, and each sample of that bank as a
+voice plays it.
 
     export KULA_DISC="/path/to/Roll Away.bin"
     python3 tools/kula_build.py                 # the US data and public/releases/us.json
@@ -53,7 +54,7 @@ from kula_place import RECOMPRESS, ROOM
 from kula_release import rules as release_rules
 from kula_score import HOURGLASS
 from kula_sector import USER, sectors_of
-from kula_sfx import FILE as SFX, bank as sound_bank
+from kula_sfx import FILE as SFX, PER_BLOCK, bank as sound_bank
 from kula_skins import copycat_worlds, table as skins_table, tint
 from kula_tex import base_atlases, digest, sheet_at, sheets, write_sheets
 from png import write_png
@@ -300,10 +301,14 @@ def bank_of(release, blob, base):
     return bank_at(release).relative_to(PUBLIC).as_posix(), blob
 
 
-def with_bank(motion, path):
-    """The motion table with its sound naming first the bank its numbers take a sample of."""
-    sound = {k: v for k, v in motion["sound"].items() if k != "bank"}
-    return {**motion, "sound": {"bank": path, **sound}}
+def with_bank(motion, path, samples):
+    """The motion table with its sound naming first the bank its numbers take a sample of, and then each sample of
+    that bank as a voice plays it: its note word, the samples it plays through its last block heard and, for a loop,
+    the sample its repeat goes back to, None for a one-shot."""
+    sound = {k: v for k, v in motion["sound"].items() if k not in ("bank", "samples")}
+    voiced = [{"note": s.note, "heard": (s.heard + 1) * PER_BLOCK,
+               "loop": None if s.loop is None else s.loop * PER_BLOCK} for s in samples]
+    return {**motion, "sound": {"bank": path, "samples": voiced, **sound}}
 
 
 def write_bank(release, blob):
@@ -522,8 +527,9 @@ def other_release(disc, release):
         mesh = mesh_readings(r)
     else:
         mesh, theirs = held.readings, held.motion
-    path, own = bank_of(release, read_bank(disc), BANK.read_bytes())
-    theirs = with_bank(theirs, path)
+    blob = read_bank(disc)
+    path, own = bank_of(release, blob, BANK.read_bytes())
+    theirs = with_bank(theirs, path, sound_bank(blob))
     motion, faces = motion_overlay(theirs, shapes["motion"]), skins_overlay(skins, shapes["skins"], art["tint"])
     models = release_objects(Ggi(disc.read_file(GGI)), shapes, mesh, motion=motion, skins=faces)
     return release_json(release, rules, layout_of(disc), art, models, levels), read, pixels, own
@@ -609,7 +615,7 @@ def build_base(disc):
     motion = table(r, next(iter(read.speeds)), rules["hz"])
     hold_to_rules(motion, rules)
     sounds = read_bank(disc)
-    motion = with_bank(motion, BANK.relative_to(PUBLIC).as_posix())
+    motion = with_bank(motion, BANK.relative_to(PUBLIC).as_posix(), sound_bank(sounds))
     for path in sorted(MAPS.glob("*.json")):
         check_base(code, path)
     if skins["copycat"] not in {l["pack"] for l in levels}:

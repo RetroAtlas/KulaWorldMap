@@ -86,6 +86,8 @@ The worlds the Simon rooms are played in come off the executable too and are hel
 
 The same run reads the disc's `/HIRO/HIRO.SFX` through `kula_sfx.py`, holds it to its shapes and to the committed US bank, and names in the motion table's sound the US file where the two are one byte for byte, as the PAL disc's are, and otherwise a bank of its own it lays under `public/sfx/<id>/`, as the Japanese disc's is, any bank an earlier build left there removed.
 
+Beside the bank's name the motion table's sound carries each sample of that bank as a voice plays it, its note word, the samples it plays through its last block heard and, for a loop, where its repeat goes back to.
+
 A release with no map carries nothing under `motion` and `skins`, its tables being the US ones, and a room of its that differs from the US one is refused, since no executable read says the world it is played in.
 
 A map that still has pending rows is not read through, the run saying so, since the build never ships a table read through an unfinished map, which the readers' own runs refuse.

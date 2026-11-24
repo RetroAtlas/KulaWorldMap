@@ -72,7 +72,7 @@ from kula_motion_code import Readings  # noqa: E402
 from kula_pak import Pak  # noqa: E402
 from kula_place import RECOMPRESS, ROOM  # noqa: E402
 from kula_sector import USER, sectors_of  # noqa: E402
-from kula_sfx import FILE as SFX  # noqa: E402
+from kula_sfx import FILE as SFX, PER_BLOCK  # noqa: E402
 from kula_skins import tint  # noqa: E402
 from kula_tex import OUT as TEX, SHARED, digest, mean  # noqa: E402
 from png import read_png  # noqa: E402
@@ -398,12 +398,17 @@ class TheBanks(unittest.TestCase):
         self.assertEqual(bank_of("eu", b"bank", b"bank"), ("sfx/HIRO.sfx", None))
         self.assertEqual(bank_of("jp", b"other", b"bank"), ("sfx/jp/HIRO.sfx", b"other"))
 
-    def test_the_sound_names_its_bank_first_and_the_rest_of_the_table_stands(self):
-        motion = {"hz": 60, "sound": {"table": [1, -1], "bank": "sfx/old.sfx", "full": 16383}, "types": {}}
-        named = with_bank(motion, "sfx/jp/HIRO.sfx")
+    def test_the_sound_names_its_bank_first_then_each_sample_as_a_voice_plays_it_and_the_rest_of_the_table_stands(self):
+        motion = {"hz": 60, "sound": {"table": [1, -1], "bank": "sfx/old.sfx", "samples": [], "full": 16383},
+                  "types": {}}
+        samples = [SimpleNamespace(note=0x1900, heard=2, loop=None), SimpleNamespace(note=0x2400, heard=5, loop=1)]
+        named = with_bank(motion, "sfx/jp/HIRO.sfx", samples)
         self.assertEqual(list(named), ["hz", "sound", "types"])
-        self.assertEqual(named["sound"], {"bank": "sfx/jp/HIRO.sfx", "table": [1, -1], "full": 16383})
-        self.assertEqual(list(named["sound"]), ["bank", "table", "full"])
+        self.assertEqual(list(named["sound"]), ["bank", "samples", "table", "full"])
+        self.assertEqual(named["sound"]["bank"], "sfx/jp/HIRO.sfx")
+        self.assertEqual(named["sound"]["samples"], [{"note": 0x1900, "heard": 3 * PER_BLOCK, "loop": None},
+                                                     {"note": 0x2400, "heard": 6 * PER_BLOCK, "loop": PER_BLOCK}])
+        self.assertEqual((named["sound"]["table"], named["sound"]["full"]), ([1, -1], 16383))
         self.assertEqual(motion["sound"]["bank"], "sfx/old.sfx")
 
     def test_a_releases_own_bank_is_laid_under_its_id_and_taken_away_where_it_has_none(self):

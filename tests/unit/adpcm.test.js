@@ -132,6 +132,24 @@ test("a loop whose repeat would leave another history than its first pass is ref
   assert.throws(() => decodeSample(last), /repeat leaves another history/);
 });
 
+test("a release's sound table ships each sample of the bank it names as a voice plays it: its note word, the samples through its last block heard and, for a loop, where its repeat goes back to", () => {
+  for (const r of releases) {
+    const sound = r.objects.motion.sound ?? objects.motion.sound;
+    const bytes = new Uint8Array(readFileSync(at(sound.bank)));
+    const parsed = parseBank(bytes);
+    assert.equal(sound.samples.length, parsed.length, r.id);
+    for (const [i, { at: from, end, note }] of parsed.entries()) {
+      const { pcm, loop } = decodeSample(bytes.subarray(from, end));
+      const s = sound.samples[i];
+      const where = `${r.id} sample ${i}`;
+      assert.equal(s.note, note, where);
+      assert.equal(s.heard, loop ? loop.start : pcm.length, where);
+      assert.equal(s.loop === null, loop === null, where);
+      if (loop) assert.equal(loop.end - loop.start, s.heard - s.loop, where);
+    }
+  }
+});
+
 test("every bank a release plays reads whole, every sample of it decoding as its shape has it", () => {
   assert.deepEqual(shipped.sort(), ["sfx/HIRO.sfx", "sfx/jp/HIRO.sfx"]);
   for (const path of shipped) {
