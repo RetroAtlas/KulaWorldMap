@@ -52,7 +52,7 @@ test("a voice is keyed off on the first frame whose time reaches its sound's end
     const [v] = s.voices;
     let reached = null;
     let frames = 1;
-    while (s.voices[0] === v) {
+    while (s.voices[0] === v && frames < 400) {
       sounded(s, live, []);
       frames += 1;
       if (reached === null && s.time >= v.end) reached = frames;

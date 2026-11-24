@@ -16,11 +16,12 @@ function countedDown(time, sound = SOUND, ready = () => {}) {
   const s = soundsOf(live);
   const { number } = sound.moments.clock;
   const frames = [{ clock: live.words.clock, calls: [] }];
-  while (!live.words.outcome) {
+  while (!live.words.outcome && live.words.frame < 2 * time * motion.hz) {
     sounded(s, live, frame(live, 0), eyeOf(live));
     const calls = s.voices.filter((v) => v?.start === s.time && v.number === number);
     frames.push({ clock: live.words.clock, calls: calls.map((v) => ({ ...v })) });
   }
+  assert.ok(live.words.outcome, "run down to its outcome");
   return frames;
 }
 

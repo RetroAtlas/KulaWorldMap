@@ -211,7 +211,8 @@ test("the captivators stand while a catch's ending stands, so a fast star caught
   const twin = beside(star);
   const ahead = soundsOf(twin);
   let at = 0;
-  while (!swaying(ahead)) at = heard(twin, ahead, 1) && twin.words.frame - 1;
+  while (!swaying(ahead) && twin.words.frame < motion.turn)
+    at = heard(twin, ahead, 1) && twin.words.frame - 1;
   const live = beside(star);
   const s = soundsOf(live);
   heard(live, s, at);
