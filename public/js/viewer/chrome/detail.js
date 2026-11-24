@@ -34,6 +34,7 @@ import {
 import { kindMoments, momentsOf, pressedMoment } from "../sounds.js";
 import { blockIcon, markerIcon } from "../draw/icons.js";
 import { draw, clock } from "../draw/render.js";
+import { canSound } from "../ui/audio.js";
 import { aloud, preview } from "./sound.js";
 
 const stats = new Map();
@@ -139,7 +140,7 @@ let moments = new Map();
 let sounding = null;
 
 const soundRow = (list, at) => {
-  if (!list.length) return "";
+  if (!list.length || !canSound()) return "";
   const buttons = list.map((s, i) => {
     moments.set(`${at} ${s.name}`, s);
     const said = i ? `Play sound: ${MOMENT[s.name] ?? s.name}` : "Play sound";

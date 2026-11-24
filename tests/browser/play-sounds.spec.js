@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { frozen, onward, stepUntil, trackErrors } from "./helpers.js";
 import { arcadeDraft, flatView, opened, startPlay, table } from "./playhelpers.js";
-import { banked, listening, momentOf, soundOn, started } from "./soundhelpers.js";
+import { banked, listening, momentOf, soundOn, started, unheard } from "./soundhelpers.js";
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
 
 const FIRE = [17, 16, 17];
@@ -22,7 +22,18 @@ const convolving = (page) =>
     };
   });
 
-/** Each convolver the page has made: whether it normalises, its response's channels and whether that is at the context's rate. */
+/** Keep the page's audio context as it is made, from before the page loads. */
+const keepingContext = (page) =>
+  page.addInitScript(() => {
+    const make = BaseAudioContext.prototype.createGain;
+    BaseAudioContext.prototype.createGain = function () {
+      window.__context ??= this;
+      return make.call(this);
+    };
+  });
+
+/** Each convolver the page has made: whether it normalises, its response's channels and whether
+    that is at the context's rate. */
 const convolvers = (page) =>
   page.evaluate(() =>
     window.__convolvers.map((c) => ({
@@ -125,6 +136,31 @@ test("with Sound effects on, the coin the ball takes in play sounds its take on 
   });
   expect(await started(page)).toBeGreaterThan(before);
   expect(errors).toEqual([]);
+});
+
+test("the coin the ball takes while the page's sound is suspended starts nothing as the sound runs again", async ({
+  page,
+}) => {
+  await keepingContext(page);
+  await listening(page);
+  await soundOn(page);
+  const bank = banked(page);
+  await opened(page, { motion: false });
+  await bank;
+  const { hz } = await table(page);
+  await flatView(page);
+  await startPlay(page);
+  await frozen(page);
+  await page.keyboard.press("ArrowUp");
+  await stepUntil(page, { block: [17, 17, 17], moving: false }, hz);
+  await page.keyboard.press("ArrowUp");
+  await page.evaluate(() => window.__context.suspend());
+  const before = await started(page);
+  await stepUntil(page, { block: [17, 16, 17], moving: false }, hz);
+  await expect(page.locator("#playPoints")).toHaveText("250 points");
+  await page.evaluate(() => window.__context.resume());
+  await onward(page, 2);
+  expect(await started(page)).toBe(before);
 });
 
 test("leaving play hushes play's bus", async ({ page }) => {
@@ -251,6 +287,16 @@ test("with Sound effects on, the lethargy pill the ball takes in play sounds its
   expect(take).toMatchObject({ bus: "play", number, reverb: true });
   expect(await convolvers(page)).toEqual([{ normalize: false, channels: 4, atRate: true }]);
   expect(errors).toEqual([]);
+});
+
+test("with no Web Audio and Sound effects on, play fetches no bank", async ({ page }) => {
+  await unheard(page);
+  await soundOn(page);
+  const asked = [];
+  page.on("request", (r) => r.url().includes("/sfx/") && asked.push(r.url()));
+  await restedOnFire(page);
+  await onward(page, 10);
+  expect(asked).toEqual([]);
 });
 
 test("with Sound effects off, play sounds nothing and fetches no bank", async ({ page }) => {

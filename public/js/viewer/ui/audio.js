@@ -12,6 +12,7 @@ const FADE = 0.03;
 const PRESSES = ["pointerup", "touchend", "click", "keydown"];
 
 let context = null;
+let refused = false;
 let master = null;
 const buses = new Map();
 const sends = new Map();
@@ -19,10 +20,16 @@ let woken = false;
 let wanted = false;
 let armed = false;
 
+const Context = () => globalThis.AudioContext ?? globalThis.webkitAudioContext;
+
+/** Whether the page can sound at all: it has Web Audio, and its context was not refused. */
+export const canSound = () => !refused && Boolean(Context());
+
+/** Whether the context runs, so that a voice started now sounds now. */
+export const running = () => context?.state === "running";
+
 function made() {
-  if (context) return context;
-  const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
-  if (!Context) return null;
+  if (context || !canSound()) return context;
   // set before the context is made, so its sound mixes with what else plays
   try {
     if (navigator.audioSession) navigator.audioSession.type = "ambient";
@@ -30,8 +37,9 @@ function made() {
     /* an audio session that refuses the type keeps its own */
   }
   try {
-    context = new Context();
+    context = new (Context())();
   } catch {
+    refused = true;
     return null;
   }
   master = context.createGain();

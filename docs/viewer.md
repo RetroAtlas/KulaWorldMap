@@ -52,6 +52,8 @@ Each button past a thing's first names the moment it plays, as Play sound: last 
 
 A sound plays centred at the game's volume and pitch for it, one at a time, a press cutting the sound before it, and a loop plays once round with a short fade.
 
+Where the browser cannot play sound the panel has no Play sound.
+
 A pressed button waits, dimmed, until its sound starts, as the first press of a disc's sounds fetches them, a second press meanwhile doing nothing more, and is marked while its sound plays; where the sounds do not arrive the map says so once, and the next press tries again, as turning Sound effects on does.
 
 With Sound effects on in Settings, a pick that opens the panel, a click no tool takes, a right click or a long press, plays the first sound of the thing on the face picked, or, where no thing there sounds, the block's own where its kind sounds, in play as well, and nothing while a level is edited.
@@ -729,11 +731,11 @@ What the game leaves silent stays silent: a jump, a turn and a roll, the hedgeho
 
 The game plays its sounds on 24 voices, each free again soon after its sound ends, and play counts them as the game does, so a sound the game would find no voice for is not heard.
 
-Turning the switch off, leaving play or starting the level again cuts what play sounds, and a sound play makes while the game's sounds are still on their way is not heard late.
+Turning the switch off, leaving play or starting the level again cuts what play sounds, and a sound play makes while the game's sounds are still on their way, or while the browser holds the page's sound back, as a phone does through a call, is not heard late.
 
 What rings in the hall runs out by itself once the sounds sent to it are cut, as in the game, and turning the switch off fades it out with them.
 
-A loop still playing as the switch is turned on, or as the game's sounds arrive, is heard from then, and while play's frames stand, as with Motion off once the ball rests or while an ending waits for a key, its loops fade out and come back as the frames run again.
+A loop still playing as the switch is turned on, as the game's sounds arrive or as the page's sound runs again, is heard from then, and while play's frames stand, as with Motion off once the ball rests or while an ending waits for a key, its loops fade out and come back as the frames run again.
 
 ## Permalinks
 
@@ -830,7 +832,7 @@ A module may ask `js/viewer/draw/atlas.js` whether a world's textures have lande
 
 Beside the worlds' atlases under `tex/` the build lays the sheet of the seven sprites the game's effects draw, for play alone, which the page does not preload.
 
-A disc's sound bank under `sfx/`, the game's own as the disc stores it and named by the disc's sound table, is fetched the first time a sound of that disc is pressed, picked or played in play and never on a plain visit, the US and PAL discs sharing one.
+A disc's sound bank under `sfx/`, the game's own as the disc stores it and named by the disc's sound table, is fetched the first time a sound of that disc is pressed, picked or played in play and never on a plain visit or where the browser cannot play sound, the US and PAL discs sharing one.
 
 A bank that does not arrive, or does not hold to its disc's sound table as it lands, is said once in a toast and fetched again only by Play sound or by turning Sound effects on, never by play, a pick, the fetch ahead or a change of disc meanwhile.
 
@@ -906,11 +908,11 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/ui/audio.js` lays a send as a voice is first sent to it, a bus into a convolver of the true-stereo response its caller gives at the context's rate, normalisation off, joined to the master at the gain it gives, and `hushSends` fades every send out until a voice is next sent to it.
 
-`js/viewer/ui/audio.js` suspends the context while the page is hidden and wakes it as the page shows where it was running, and with no Web Audio it makes no context and every call does nothing.
+`js/viewer/ui/audio.js` suspends the context while the page is hidden and wakes it as the page shows where it was running, and with no Web Audio, or a context the browser refuses, it makes none and every call does nothing, which `canSound` says; `running` says whether the context runs, so that a voice started now sounds now.
 
 `js/viewer/ui/audio.js` keeps the context awake while a module wants sound through `wantSound`: a press anywhere on the page, heard on the window ahead of every other listener, makes or wakes the context until it runs, and again whenever it stops running, as a phone leaves one interrupted after a call.
 
-`js/viewer/chrome/sound.js` fetches a disc's bank as a press first wants one of its sounds, keeping the promise by the bank's path, decodes a sample as it first plays and keeps its buffer, and plays a preview through `preview`, which hands the press a promise of the seconds its sound plays, the same promise, its deadline raised, for a press of the moment on its way.
+`js/viewer/chrome/sound.js` fetches a disc's bank as a press first wants one of its sounds, never where `canSound` says the browser cannot sound, keeping the promise by the bank's path, decodes a sample as it first plays and keeps its buffer, and plays a preview through `preview`, which hands the press a promise of the seconds its sound plays, the same promise, its deadline raised, for a press of the moment on its way.
 
 `js/viewer/chrome/sound.js` holds a bank to its disc's table through `bankOf` as it lands, and forgets one that does not land, does not hold or holds a sample that does not decode, saying so once in a toast and asking for it again only as Play sound is pressed or the switch turned on; a game's voice that throws as it starts is dropped alone.
 
@@ -920,7 +922,7 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/chrome/sound.js` plays a pick's sound as it hears `picked` and a press's through `aloud`, each only while Sound effects is on and its bank was not lost, and dropped where the bank keeps it waiting past `LATE`, the pick's never while editing, which it hears from the editor's `editing-changed`; turning the switch off cuts what the previews' bus plays.
 
-`js/viewer/chrome/sound.js` sounds a game's voice table through `voicing`, once a draw, on the bus its caller names: a voice new since the last call starts at its two sides' gains and its sample's rate, as far into its sample as the table's frames since its call have taken, through `heardAt` in `js/viewer/sounds.js`, a loop playing its first pass and then its repeat over and over, a voice gone from the table or cut ramps down over 5 ms, and a one-shot new while Sound effects is off or its bank is on its way is dropped and never heard late, where a loop standing in the table starts once both allow; turning the switch off cuts them too, and `voices` says them with the preview's.
+`js/viewer/chrome/sound.js` sounds a game's voice table through `voicing`, once a draw, on the bus its caller names: a voice new since the last call starts at its two sides' gains and its sample's rate, as far into its sample as the table's frames since its call have taken, through `heardAt` in `js/viewer/sounds.js`, a loop playing its first pass and then its repeat over and over, a voice gone from the table or cut ramps down over 5 ms, and a one-shot new while Sound effects is off, its bank is on its way or the context does not run is dropped and never heard late, where a loop standing in the table starts once all three allow; turning the switch off cuts them too, and `voices` says them with the preview's.
 
 `js/viewer/chrome/sound.js` starts a voice the table marks as sent to the reverb into the hall as well, a send of `js/viewer/ui/audio.js` whose response it makes through `js/viewer/reverb.js` from the shown disc's table the first time one is, and turning the switch off fades the hall out with the voices.
 
@@ -928,7 +930,7 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/chrome/sound.js` never suspends the context for a caller's frames, so a voice started rings on while the frames that called it stand, but while its caller says those frames are held it fades the caller's loops over 30 ms, and starts them again as far into their repeat as the table's time takes them once the frames run.
 
-`js/viewer/chrome/detail.js` lays a thing's row of sounds and keeps the moment pressed last, on its way and then playing, so a panel built again marks its button and keeps the focus on a sound button it held.
+`js/viewer/chrome/detail.js` lays a thing's row of sounds, none where `canSound` says the browser cannot sound, and keeps the moment pressed last, on its way and then playing, so a panel built again marks its button and keeps the focus on a sound button it held.
 
 ### The seams
 

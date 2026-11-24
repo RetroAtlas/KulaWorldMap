@@ -10,6 +10,7 @@ import {
   quiet,
   soundOn,
   started,
+  unheard,
 } from "./soundhelpers.js";
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
 import { LATE } from "../../public/js/viewer/sounds.js";
@@ -44,6 +45,15 @@ test("a coin's Play sound plays the coin's take from the disc's bank, centred on
   ]);
   expect(await started(page)).toBe(1);
   expect(errors).toEqual([]);
+});
+
+test("with no Web Audio a thing's panel has no Play sound", async ({ page }) => {
+  await unheard(page);
+  await page.goto(LEVEL);
+  await settle(page);
+  await panelOn(page, TYPE.COIN);
+  await expect(page.locator("#detail")).toContainText("Coin");
+  await expect(page.locator("#detail .sound button")).toHaveCount(0);
 });
 
 test("a key's second button plays the sound of the last key", async ({ page }) => {

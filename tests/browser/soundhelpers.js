@@ -1,12 +1,20 @@
 // What the specs of the game's sounds share: a spy on the sources the page starts, Sound effects
-// kept on, the bank's landing, what the page's sound says is sounding, a moment as the page's model
-// reads it, and the panel opened or a pick made on a thing.
+// kept on, a page with no Web Audio, the bank's landing, what the page's sound says is sounding, a
+// moment as the page's model reads it, and the panel opened or a pick made on a thing.
 
 /** Keep Sound effects on, as a visit before left it, from before the page loads. */
 export const soundOn = (page) =>
   page.addInitScript(() => localStorage.setItem("kula.display", JSON.stringify({ sound: true })));
 
-/** The landing of the US disc's bank, awaited from now: its response, and then the page's reading. */
+/** Take Web Audio from the page before it loads, as a browser without it has none. */
+export const unheard = (page) =>
+  page.addInitScript(() => {
+    delete window.AudioContext;
+    delete window.webkitAudioContext;
+  });
+
+/** The landing of the US disc's bank, awaited from now: its response, and then the page's
+    reading. */
 export async function banked(page) {
   await page.waitForResponse((r) => r.url().endsWith("/sfx/HIRO.sfx") && r.ok());
   await page.evaluate(async () => {

@@ -500,7 +500,7 @@ Each draw, a voice new to the table starts on play's own bus at its two sides, e
 
 Each draw, a voice the table has followed since it started moves its sides to the follow's, eased with a time constant of 10 ms.
 
-A one-shot called while the switch is off or the bank is on its way is never heard, where a loop standing in the table starts once the switch is on and the bank has landed, as far into its repeat as the frames since its call take it.
+A one-shot called while the switch is off, the bank is on its way or the page's audio context does not run, as a phone leaves it through a call, is never heard, where a loop standing in the table starts once the switch is on, the bank has landed and the context runs, as far into its repeat as the frames since its call take it.
 
 While play's frames stand, as with Motion off and the ball at rest or while an ending waits for a key, play's loops fade out over 30 ms and its one-shots ring on, and the loops sound again as the frames run.
 
@@ -529,5 +529,7 @@ The sounds run through a master gain of a half, for headroom, into a limiter, so
 A disc's bank is fetched the first time a press, a pick or play wants one of its sounds and never on a plain visit, the US and the PAL discs sharing theirs, held as it lands to its table's `sound.samples`, its count and each sample's note word and shape, and a sample is decoded the first time it plays.
 
 A bank that does not land, does not hold to its table or holds a sample that does not decode is said once and forgotten, and only Play sound or the switch turned on asks for it again, so neither play, a pick nor the fetch ahead asks for it meanwhile.
+
+Where the browser has no Web Audio, or refuses the page a context, the panel has no Play sound and no bank is fetched.
 
 Turning Sound effects on fetches the shown disc's bank, and with the switch kept on from an earlier visit the bank is fetched once the map has drawn the world's textures and the page is idle, at a low priority, never ahead where the browser is set to save data; while the switch is on, a press anywhere on the page wakes the sound, as a browser starts a page's sound only from a press.

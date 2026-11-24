@@ -150,6 +150,8 @@ A browser test of the game's sounds, in `sounds.spec.js`, reads what sounds thro
 
 `banked` in `soundhelpers.js` awaits the bank's response and then the page's own landing of it through `landing` in `js/viewer/chrome/sound.js`, since the response comes in before the page has read the bank, and a sound wanted in between finds no bank to play from.
 
+A test of a browser with no Web Audio takes it from the page through `unheard` in `soundhelpers.js` before the page loads.
+
 A test that wants Sound effects on keeps it on through `soundOn` before the page loads, awaits the bank through `banked` where a pick or a press must not wait on it, since such a sound is dropped past half a second, and picks a thing at the point `pickable` finds, where the pick reads the thing's own face.
 
 A browser test of play's sounds, in `play-sounds.spec.js`, reads play's bus through `voices` and the audio graph through the same spy, awaits the bank through `banked` before the ball is stood on the level, since a sound play makes while the bank is on its way is dropped, and steps the game through the shared helpers with the page's clock held.

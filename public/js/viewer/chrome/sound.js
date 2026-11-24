@@ -2,7 +2,7 @@
 // played, the previews of the panel, a pick and a press, one at a time, and a game's voices.
 import { on } from "../ui/dom.js";
 import { toast } from "../ui/toast.js";
-import { bufferOf, hushSends, unlock, voice, wantSound } from "../ui/audio.js";
+import { bufferOf, canSound, hushSends, running, unlock, voice, wantSound } from "../ui/audio.js";
 import { state } from "../state.js";
 import { decodeSample } from "../adpcm.js";
 import { soundTable } from "../data.js";
@@ -73,17 +73,19 @@ function bankAt(sound, priority = "auto") {
   return banks.get(path);
 }
 
-/** Fetch the bank of the disc shown at the priority given, unless it was lost. */
+/** Fetch the bank of the disc shown at the priority given, unless it was lost or nothing can sound
+    it. */
 function fetchBank(priority) {
   const sound = soundTable();
-  if (sound && !failed.has(sound.bank)) bankAt(sound, priority).catch(() => {});
+  if (sound && canSound() && !failed.has(sound.bank)) bankAt(sound, priority).catch(() => {});
 }
 
 /** The landing of the shown disc's bank, read with its samples laid out, or null before it is asked
     for. */
 export const landing = () => banks.get(soundTable()?.bank) ?? null;
 
-/** A bank's sample decoded as first asked for, with where its repeat lies; one that fails loses the bank. */
+/** A bank's sample decoded as first asked for, null with no context; one that fails loses the
+    bank. */
 function decoded(bank, sample) {
   if (!bank.buffers.has(sample)) {
     let pcm, loop;
@@ -94,7 +96,9 @@ function decoded(bank, sample) {
       if (landed.get(bank.path) === bank) lost(bank.path);
       return null;
     }
-    bank.buffers.set(sample, { buffer: bufferOf(pcm), loop, note: bank.samples[sample].note });
+    const buffer = bufferOf(pcm);
+    if (!buffer) return null;
+    bank.buffers.set(sample, { buffer, loop, note: bank.samples[sample].note });
   }
   return bank.buffers.get(sample);
 }
@@ -224,6 +228,7 @@ export function voicing(table, bus, held = false) {
   const sound = soundTable();
   const on = state.show.sound && sound;
   const bank = on && landed.get(sound.bank);
+  const runs = running();
   for (const v of table.voices) {
     if (!v || v.cut !== null) continue;
     const loops = sound.samples[v.sample].loop !== null;
@@ -234,7 +239,7 @@ export function voicing(table, bus, held = false) {
     } else if (heard) sided(heard, v, sound);
     if (heard || (games.has(v) && !loops)) continue;
     if (on && !bank) fetchBank();
-    games.set(v, bank && !(loops && held) ? begun(bank, v, table, sound, bus) : null);
+    games.set(v, bank && runs && !(loops && held) ? begun(bank, v, table, sound, bus) : null);
   }
 }
 
