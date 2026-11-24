@@ -1158,6 +1158,10 @@ The routine at `0x80032af4` takes one off the dwell where it is not nothing, pla
 
 The PAL loader zeroes the dwell and writes the speed back as the disc holds it (`SCES_010.00`, `0x800332e4` to `0x800332ec`), 30 a frame at fifty frames a second, the same 1500 units a second, and its routine sets the dwell to 40 at each end (`0x800336d8`), so the platform stands for the 39 frames after the one it arrives on, the same 0.78 s, and moves on the 40th; the Japanese loader scales the speed by 50/60 as this disc's does (`SCPS_100.64`, `0x80032f10` to `0x80032f54`).
 
+The Japanese loader lays every dwell at 2 rather than nothing, a 2 kept in a register from before its loop over the records (`SCPS_100.64`, `0x80032cf8`, `0x80032f3c`), so on that disc the routine's first frame takes the dwell to 1, plays sound 107 and moves nothing, and every platform moves from the frame after, a frame behind this disc's.
+
+The table ships the count each disc's load lays as kind 5's hum's `laid` under `sound` ([sound.md](sound.md)); the viewer starts every platform's dwell at nothing, so its Japanese platforms move a frame ahead of the game's.
+
 The record's faces are drawn at that position, one block after another the positive way along `f2`'s axis, by `0x8002b26c`, and the map lays the blocks so with the Motion switch on or off.
 
 The viewer runs the platform under the ball by the walker the map draws it by: the ball rides it from a landing on its body or against its end ("The blocks under the ball" above), is carried as the position words move, reverses with it at the run's ends and rides on through the dwell, and leaves it by a jump or a hop alone.

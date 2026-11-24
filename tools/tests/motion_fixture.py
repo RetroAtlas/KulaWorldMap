@@ -392,6 +392,13 @@ GAME = {
     "heard.burn": 1, "heard.burn.tag": 1, "heard.burn.volume": 7000, "heard.burn.cut": 1, "fire.hold": 7,
     "fire.hold.start": 7, "fire.fade": -1, "heard.slide": 2, "heard.slide.tag": 2, "heard.slide.volume": 7000,
     "heard.slide.cut": 2, "fire.count": 0x800a4ca8,
+    "heard.rise": 105, "heard.retract": 106, "heard.spikes.volume": 7000, "eye.shift": 9, "eye.shift.retract": 9,
+    "hum.at": 1, "heard.hum": 107, "hum.tag": 1, "heard.hum.volume": 8000, "hum.follow.tag": 1, "hum.cut.tag": 1,
+    "hum.per": 128, "sway.at": 1024, "sway.at.back": 3072, "heard.sway": 22, "sway.tag": 666, "heard.sway.volume": 2000,
+    "sway.follow.tag": 666, "sway.per": 1, "heard.bounce": 24, "heard.bounce.volume": 7000, "heard.dash": 23,
+    "heard.dash.volume": 7000, "hum.laid": 0,
+    "eye.index": 0x800a33d0, "eye.view": 0x800a5964, "eye.turn": 0x4a486012,
+    "heard.laid": {0x800a489c: ["hum"], 0x800a4cdc: ["sway", "bounce", "dash"]},
     "names": {name: value for name, (_, value) in registry().items()},
 }
 
@@ -455,6 +462,8 @@ EU = {
     "heard.at": {0x800a2df4: [0, 0, 0], 0x800a2dd8: [0, 0, 0], 0x800a2de4: [0, 0, 0], 0x800a2dd0: [0, 0, 0],
                  0x800a2f04: [0, 0, 0]},
     "fire.count": 0x800a47b4,
+    "eye.index": 0x800a2e68, "eye.view": 0x800a547c,
+    "heard.laid": {0x800a43a0: ["hum"], 0x800a47e8: ["sway", "bounce", "dash"]},
     "names": names_on("eu"),
 }
 GAME_EU = {**GAME, **EU}
@@ -490,6 +499,8 @@ JP = {
     "sound.reverb": 0x800a12e4, "cut.free": None, "cut.tagged.free": None, "cut.all.free": None,
     "heard.at": {0x8009f468: [0, 0, 0], 0x8009f450: [0, 0, 0], 0x8009f458: [0, 0, 0], 0x8009f568: [0, 0, 0]},
     "fire.count": 0x800a1ce2,
+    "eye.index": 0x8009f4d0, "eye.view": 0x800a1ae8, "hum.laid": 2,
+    "heard.laid": {0x800a18e8: ["hum"], 0x800a1d38: ["sway", "bounce", "dash"]},
     "names": names_on("jp"),
 }
 GAME_JP = {**GAME, **JP}

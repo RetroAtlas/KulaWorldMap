@@ -1,4 +1,4 @@
-"""The hand's placed rows of the sound call, its voices, its helpers and the moments heard at the ball for the Japanese
+"""The hand's placed rows of the sound call, its voices, its helpers and the moments of a level for the Japanese
 release's map, in the shape `kula_map_hand.py` gives the table, gathered by `kula_map_hand_jp.py` with the table's other
 rows. This disc's sound routines reach a record or a voice's entry through a pointer and an offset where the US adds the
 index to at and loads at the absolute address, so most of their instructions stand here with other registers and other
@@ -105,4 +105,25 @@ PLACED = {
                              "word, where the US builds the flag's own address"),
     0x8003aac8: (0x8003b044, "and the record's address, the flag read 560 past it"),
     0x8003acf4: (0x8003b208, "on ice the record's high half again, in the delay slot of the branch on the ice's word"),
+    # What moves, heard from where it stands.
+    0x8002bc7c: (0x8002c150, "the view the spikes' cell is turned by, its address built into s5 once at the routine's "
+                             "head where the US builds it on each path to the call"),
+    0x8002bc80: (0x8002c154, "and its low half"),
+    0x8002bc94: (0x8002c1d0, "the rise's shift of the cell's x up to its block's centre"),
+    0x8002bcc4: (0x8002c1fc, "the rise's sound, 105, after the turn's call, before the jump to the translation's adds"),
+    0x8002bd90: (0x8002c2d4, "the retraction's shift of the cell's x"),
+    0x80034e58: (0x800353a4, "the view in play's address built into a0 before the index is added to it, where the US adds "
+                             "the index to the high half in at"),
+    0x80036660: (0x80036960, "the ball's position read off its record in s0, where the US reads it at its own address"),
+    0x80036668: (0x80036964, "its travel"),
+    0x80036680: (0x80036970, "and the two added"),
+    0x80036694: (0x80036974, "the sum kept through gp"),
+    0x800366d8: (0x800369d0, "and read back for the captivators' call"),
+    0x8003c190: (0x8003c658, "the fast star's angle stored at 174 off its entry in a3, where the US stores it at its own "
+                             "address off at"),
+    0x8003c19c: (0x8003c65c, "its position read at 24 off the entry"),
+    0x8003c1f4: (0x8003c69c, "and its angle read back"),
+    0x8003cb18: (0x8003ce4c, "the wandering ball's branch past the call while it shakes, after the count's test and the "
+                             "position's multiply on this disc"),
+    0x8003cb54: (0x8003ce58, "its sound, 23, after the entry's index is loaded"),
 }

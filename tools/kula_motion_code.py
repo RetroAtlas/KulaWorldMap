@@ -532,10 +532,10 @@ class Code:
             sys.exit(f"0x{addr:08x}: {dst} is not a multiple of {src} after {count} instructions")
         return coef[dst]
 
-    def setter(self, before, reg):
-        """Where `reg` was last written within the WALK instructions before `before`, or the tool's exit where none of
-        them writes it."""
-        for pc in (before - 4 * i for i in range(1, WALK + 1)):
+    def setter(self, before, reg, walk=WALK):
+        """Where `reg` was last written within the `walk` instructions before `before`, or the tool's exit where none
+        of them writes it."""
+        for pc in (before - 4 * i for i in range(1, walk + 1)):
             if not self.holds(pc):
                 break
             m = re.match(r"(\w+) \$(\w+)", self.text(pc))
@@ -543,25 +543,26 @@ class Code:
                 return pc
         sys.exit(f"0x{before:08x}: nothing before it sets {reg}")
 
-    def constant(self, before, reg):
+    def constant(self, before, reg, walk=WALK):
         """The constant `reg` holds at `before`: the immediate of the addiu or ori from zero that last wrote it, or
         the tool's exit where another instruction wrote it last."""
-        pc = self.setter(before, reg)
+        pc = self.setter(before, reg, walk)
         text = self.text(pc)
         m = re.match(r"(?:addiu|ori) \$\w+, \$zero, (\d+)$", text)
         if not m:
             sys.exit(f"0x{before:08x}: {reg} holds what `{text}` at 0x{pc:08x} leaves in it, not a constant")
         return int(m.group(1))
 
-    def stored(self, addr):
+    def stored(self, addr, walk=WALK):
         """The constant the store the readers match at the base's `addr` writes: nothing where it stores $zero, else
-        the constant its register was last set to, or the tool's exit where another instruction stands there."""
+        the constant its register was last set to within `walk` instructions, or the tool's exit where another
+        instruction stands there."""
         at = self.at(addr)
         text = self.text(at)
         m = re.match(r"s[bhw] \$(\w+), -?\d+\(\$\w+\)$", text)
         if not m:
             sys.exit(f"0x{at:08x} reads `{text}`, not a store")
-        return 0 if m.group(1) == "zero" else self.constant(at, m.group(1))
+        return 0 if m.group(1) == "zero" else self.constant(at, m.group(1), walk)
 
     def stores_to(self, addr):
         """Every store to `addr` through gp, or through $at after a lui, as (address, register stored)."""

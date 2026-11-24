@@ -74,6 +74,11 @@ PLACED = {
                              "the first of the routine's two such loads, 12 on this disc for the US 14"),
     0x8002bd58: (0x8002c5b0, "the hold's count loaded into s0 before the jump out whose delay slot sets the state to 3, "
                              "the second of the two, the retract's countdown after it"),
+    0x8002bcc4: (0x8002c53c, "the rise's sound, 105, in the delay slot of the jump on to the call as on the US, the rising "
+                             "state after it stepping its frame by a shift on this disc where the US divides by five"),
+    # The platforms' load.
+    0x80032a78: (0x800332e8, "the dwell laid at nothing through v0, the record's address, with no scaling of the speed "
+                             "on this disc to stand around it"),
     # The level loop and the draw.
     0x80041c34: (0x80042328, "the level loop's branch back to its frame loop while the word it tests is nothing, kept in s7 "
                              "on this disc where the US reloads it into t2 off the stack, between a word copied across gp "

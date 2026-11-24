@@ -554,9 +554,11 @@ def glint(r):
             "dice": {"seed": r["glint.seed"], "times": r["glint.times"], "plus": r["glint.plus"]}}
 
 
-def spike_cycle(r, phase, frames=SPIKE_FRAMES, at=None):
+def spike_cycle(r, phase, frames=SPIKE_FRAMES, at=None, calls=False):
     """The frame the moving spikes show on each frame of one cycle, for a
-    phase, with whether their f4 holds the value the hazards kill on.
+    phase, with whether their f4 holds the value the hazards kill on, and
+    with `calls` the sound the frame's step calls besides: "rise" as the
+    rising starts, "retract" as the retraction does, else None.
 
     The game's routine is run from the state its loader gives that phase,
     past the first cycle, which the loader cuts short or stretches, and one
@@ -582,9 +584,10 @@ def spike_cycle(r, phase, frames=SPIKE_FRAMES, at=None):
     seq = []
     for _ in range(at + cycle * 2):
         count -= 1
+        called = None
         if state == 0:
             if count <= 0:
-                state, count, flag = 1, rise, deadly
+                state, count, flag, called = 1, rise, deadly, "rise"
         elif state == 1:
             if count >= 0:
                 frame = (rise - 1 - count) * frames // rise
@@ -597,7 +600,7 @@ def spike_cycle(r, phase, frames=SPIKE_FRAMES, at=None):
                 frame = top if count % 2 == 0 else top - count * frames // rattle
         elif state == 3:
             if count <= 0:
-                state, count = 4, retract
+                state, count, called = 4, retract, "retract"
         else:
             if count < 0:
                 state, count, frame = 0, r["spikes.down"], 0
@@ -605,7 +608,7 @@ def spike_cycle(r, phase, frames=SPIKE_FRAMES, at=None):
                 frame = count * frames // retract
                 if count == r["spikes.harmless"]:
                     flag = harmless
-        seq.append((frame, flag == deadly))
+        seq.append((frame, flag == deadly, called) if calls else (frame, flag == deadly))
     return period(seq, at, cycle, "the moving spikes")
 
 

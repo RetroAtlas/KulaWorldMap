@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { objects, releases } from "./fixtures.js";
+import { mapData, objects, releases } from "./fixtures.js";
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
 
 const sound = readFileSync(fileURLToPath(new URL("../../docs/sound.md", import.meta.url)), "utf8");
@@ -202,6 +202,9 @@ test("sound.md's helpers give the follow's shift and the reaper's passes on the 
 
 const { types, kinds, moments } = base;
 const heard = (by) => Object.values(by).flatMap((m) => Object.values(m));
+const still = (by) => heard(by).filter((s) => s.from === undefined);
+const [, palMotion] = releases.map((r) => ({ ...objects.motion, ...r.objects.motion }));
+const palType = (t) => ({ ...objects.motion.types[t], ...palMotion.types?.[t] });
 
 test("sound.md's takes give each pickup its own type for its number and the fruit's one sample, as the table ships them", () => {
   const [key, glass, gem, coin, glasses, first, last] = line(
@@ -327,7 +330,7 @@ test("sound.md's landings, block marked and level's start are the ball's and the
     "the volumes",
   ).map(number);
   const own = Object.entries(moments).filter(([name]) => name !== "mark");
-  for (const s of [...heard(types), ...heard(kinds), ...own.map(([, s]) => s)])
+  for (const s of [...still(types), ...still(kinds), ...own.map(([, s]) => s)])
     assert.equal(s.volume, volume);
   assert.equal(quieter, softer);
 });
@@ -353,7 +356,7 @@ test("sound.md's fire and ice play loops under their tags at the moments' volume
   for (const s of [firstSample, secondSample]) assert.notEqual(base.samples[s].loop, null);
 });
 
-test("sound.md's fire holds its loop by the count the table ships, and a loop's tag is never the one an untagged call takes", () => {
+test("sound.md's fire holds its loop by the count the table ships, and a tagged moment's tag is never the one an untagged call takes", () => {
   const [hold] = line(
     /the count is set to (\d+), the loop called first where it stood at nothing/m,
     "the fire's count",
@@ -367,16 +370,221 @@ test("sound.md's fire holds its loop by the count the table ships, and a loop's 
     [
       kinds[KIND.FIRE].burn.number,
       kinds[KIND.ICE].slide.number,
+      types[TYPE.CAPTIVATOR_QUICK].sway.number,
       kinds[KIND.FIRE].burn.number,
       kinds[KIND.ICE].slide.number,
+      kinds[KIND.PLATFORM].hum.number,
     ],
   );
   for (const s of tagged) assert.notEqual(s.tag, base.tag.none);
 });
 
-test("sound.md's PAL and Japanese discs ship the base's moments under the sound", () => {
+test("sound.md's PAL and Japanese discs ship the base's moments under the sound, the PAL spikes on its own cycle and the Japanese platforms from its own dwell", () => {
   line(/^The PAL disc makes the same calls with the same numbers and volumes/m, "the PAL calls");
   line(/^The Japanese disc makes them too/m, "the Japanese calls");
-  for (const table of [pal, japanese])
-    assert.deepEqual([table.types, table.kinds, table.moments], [types, kinds, moments]);
+  for (const table of [pal, japanese]) {
+    const [t, k, m] = structuredClone([table.types, table.kinds, table.moments]);
+    for (const name of ["rise", "retract"])
+      t[TYPE.MOVING_SPIKES][name].frames = types[TYPE.MOVING_SPIKES][name].frames;
+    k[KIND.PLATFORM].hum.laid = kinds[KIND.PLATFORM].hum.laid;
+    assert.deepEqual([t, k, m], [types, kinds, moments]);
+  }
+});
+
+test("sound.md's two listeners are the ones the sound ships, the eye's shift taking a cell to its block's centre", () => {
+  const [shift, units] = line(
+    /each shifted up by (\d+), a block's (\d+) units, to the block's centre/m,
+    "the eye's shift",
+  ).map(number);
+  assert.deepEqual(base.from, { ball: { axes: "world" }, eye: { axes: "view", shift } });
+  assert.deepEqual([2 ** shift, objects.block], [units, units]);
+  line(
+    /^That vector lies along the level's own axes, so its sides lean by the level's x/m,
+    "the axes",
+  );
+  const movers = [...heard(types), ...heard(kinds)].filter((s) => s.from !== undefined);
+  assert.deepEqual([...new Set(movers.map((s) => s.from))].sort(), Object.keys(base.from).sort());
+});
+
+test("sound.md's moving spikes rise and retract with the numbers and on the frames the sound ships, heard through the view", () => {
+  const [rise, retract, volume] = line(
+    /^The moving spikes play (\d+) as they start to rise and (\d+) as they start to retract, both at (\d+) with no tag/m,
+    "the spikes' calls",
+  ).map(number);
+  const spikes = types[TYPE.MOVING_SPIKES];
+  assert.deepEqual(Object.keys(spikes), ["catch", "rise", "retract"]);
+  assert.deepEqual(
+    [spikes.rise, spikes.retract].map((s) => [s.number, s.volume, s.from, s.tag]),
+    [
+      [rise, volume, "eye", undefined],
+      [retract, volume, "eye", undefined],
+    ],
+  );
+  const [first, second, firstSample, secondSample] = line(
+    /^The table takes (\d+) and (\d+) to samples (\d+) and (\d+), one-shots\.$/m,
+    "the spikes' samples",
+  ).map(number);
+  assert.deepEqual([first, second], [rise, retract]);
+  assert.deepEqual([base.table[rise], base.table[retract]], [firstSample, secondSample]);
+  for (const s of [firstSample, secondSample]) assert.equal(base.samples[s].loop, null);
+  const [rising, retracting] = line(
+    /by phase as the cycle's own lists are: ((?:\d+, )*\d+ and \d+) for the rise and ((?:\d+, )*\d+ and \d+) for the retraction\.$/m,
+    "the spikes' frames",
+  ).map((s) => list(s).map(number));
+  assert.deepEqual([spikes.rise.frames, spikes.retract.frames], [rising, retracting]);
+  const [on] = line(/the held count runs out, (\d+) frames on/m, "the retraction's lag").map(
+    number,
+  );
+  const cycle = objects.motion.types[TYPE.MOVING_SPIKES].cycle[0].length;
+  for (const [i, f] of rising.entries()) assert.equal((retracting[i] - f + cycle) % cycle, on);
+  const [palCycle, palRising, palOn, palRetracting] = line(
+    /^On the PAL disc they call on the frames of its (\d+)-frame cycle, the rise on ((?:\d+, )*\d+ and \d+) and the retraction (\d+) frames on, on ((?:\d+, )*\d+ and \d+) /m,
+    "the PAL spikes",
+  ).map((s) => (s.includes(" ") ? list(s).map(number) : number(s)));
+  const palSpikes = pal.types[TYPE.MOVING_SPIKES];
+  assert.deepEqual([palSpikes.rise.frames, palSpikes.retract.frames], [palRising, palRetracting]);
+  assert.equal(palType(TYPE.MOVING_SPIKES).cycle[0].length, palCycle);
+  for (const [i, f] of palRising.entries())
+    assert.equal((palRetracting[i] - f + palCycle) % palCycle, palOn);
+});
+
+test("sound.md's platform hums on the last frame of its dwell under a tag a record apart, its load laying the dwell each disc's sound ships", () => {
+  const [hum, volume, at] = line(
+    /^A platform hums (\d+) at (\d+) on the last frame of its dwell, as the count the routine takes down each frame stands at (\d+)/m,
+    "the hum",
+  ).map(number);
+  const platform = kinds[KIND.PLATFORM].hum;
+  assert.deepEqual(Object.keys(kinds[KIND.PLATFORM]), ["hum"]);
+  assert.deepEqual(
+    [platform.number, platform.volume, platform.dwell, platform.from, platform.follows],
+    [hum, volume, at, "ball", true],
+  );
+  const [per, plus] = line(
+    /(\d+) times the level's records before it plus (\d+), so each platform's voice is its own/m,
+    "the hum's tag",
+  ).map(number);
+  assert.deepEqual([platform.per, platform.tag], [{ record: per }, plus]);
+  const [dwell] = line(
+    /the voice is cut by its tag and the dwell laid again, (\d+) frames/m,
+    "the dwell",
+  ).map(number);
+  assert.equal(objects.motion.kinds[KIND.PLATFORM].dwell, dwell);
+  const [loop, sample] = line(
+    /^The table takes (\d+) to sample (\d+), a loop\.$/m,
+    "the hum's sample",
+  ).map(number);
+  assert.deepEqual([loop, base.table[loop]], [hum, sample]);
+  assert.notEqual(base.samples[sample].loop, null);
+  line(/^The level's load lays every dwell at nothing \(/m, "the load's dwell");
+  const [palDwell] = line(/^On the PAL disc the dwell is (\d+) frames/m, "the PAL dwell").map(
+    number,
+  );
+  assert.equal(palMotion.kinds[KIND.PLATFORM].dwell, palDwell);
+  const [laid] = line(/^The Japanese load lays every dwell at (\d+),/m, "the Japanese dwell").map(
+    number,
+  );
+  assert.deepEqual(
+    [platform.laid, pal.kinds[KIND.PLATFORM].hum.laid, japanese.kinds[KIND.PLATFORM].hum.laid],
+    [0, 0, laid],
+  );
+  assert.equal(laid - 1, platform.dwell);
+});
+
+test("sound.md's levels hold no platform whose tag passes the one past which the call plays a semitone low", () => {
+  const [most, furthest, over] = line(
+    /^The most records a level of the three discs holds is (\d+) and no platform stands past the (\d+)st, so no tag passes the (\d+) past which/m,
+    "the records",
+  ).map(number);
+  const levels = [...mapData.levels, ...releases.flatMap((r) => Object.values(r.levels ?? {}))];
+  assert.equal(Math.max(...levels.map((l) => l.records.length)), most);
+  const places = levels.flatMap((l) =>
+    l.records.flatMap((r, i) => (r.kind === KIND.PLATFORM ? [i + 1] : [])),
+  );
+  assert.equal(Math.max(...places), furthest);
+  assert.equal(base.tag.over, over);
+  const { tag, per } = kinds[KIND.PLATFORM].hum;
+  assert.ok(tag + per.record * (furthest - 1) <= over);
+});
+
+test("sound.md's fast star whirrs at the ends of its sway under a tag of its entry, twice in a turn of steps here and at every end on the PAL disc", () => {
+  const [whirr, volume, plus, step, first, second] = line(
+    /^The fast star, type 52, plays (\d+) at (\d+) under (\d+) plus the captivators laid before it, on a frame its sway's angle, stepped by (\d+) modulo a turn, stands at (\d+) or (\d+), the two ends of its swing/m,
+    "the fast star",
+  ).map(number);
+  const { sway } = types[TYPE.CAPTIVATOR_QUICK];
+  assert.deepEqual(sway, {
+    number: whirr,
+    volume,
+    from: "ball",
+    tag: plus,
+    per: { entry: 1 },
+    follows: true,
+    angles: [first, second],
+  });
+  const { turn, hz } = objects.motion;
+  assert.equal(objects.motion.types[TYPE.CAPTIVATOR_QUICK].sway.rate, step);
+  assert.deepEqual([first, second], [turn / 4, (3 * turn) / 4]);
+  const [atFirst, onFirst, atSecond, onSecond, again, seconds] = line(
+    /so the angle stands at (\d+) only on the (\d+)th step and at (\d+) only on the (\d+)nd, and again (\d+) steps on, (\d+) s,/m,
+    "the fast star's rare whirr",
+  ).map(number);
+  const steps = (angle) =>
+    Array.from({ length: turn }, (_, k) => k + 1).filter((k) => (step * k) % turn === angle);
+  assert.deepEqual(
+    [atFirst, steps(first), atSecond, steps(second)],
+    [first, [onFirst], second, [onSecond]],
+  );
+  assert.deepEqual([again, seconds], [turn, Math.round(turn / hz)]);
+  const [palStep, part, every, palSeconds] = line(
+    /^On the PAL disc the angle steps (\d+), a sixty-(\w+) of a turn, so it stands at both ends of every swing and the fast star whirrs every (\d+) frames, ([\d.]+) s/m,
+    "the PAL fast star",
+  ).map((s) => (/^\d/.test(s) ? number(s) : s));
+  assert.deepEqual(
+    [palType(TYPE.CAPTIVATOR_QUICK).sway.rate, part, (second - first) / palStep],
+    [palStep, "fourth", every],
+  );
+  assert.deepEqual([turn / palStep, every / palMotion.hz], [64, palSeconds]);
+});
+
+test("sound.md's corkscrew lands and wandering ball dashes on the wrap and the shake the motion table ships, and the slow star and the wheel are silent", () => {
+  const [bounce, bounceVolume, wrap, dash, dashVolume, shake] = line(
+    /^The corkscrew, type 56, plays (\d+) at (\d+) with no tag on each frame its bounce's angle reaches (\d+), as it lands, and the wandering ball, type 53, plays (\d+) at (\d+) with no tag on the frame its shake's count reaches (\d+),/m,
+    "the corkscrew and the wandering ball",
+  ).map(number);
+  assert.deepEqual(
+    [types[TYPE.CAPTIVATOR_BOUNCING].bounce, types[TYPE.CAPTIVATOR_WANDERING].dash],
+    [
+      { number: bounce, volume: bounceVolume, from: "ball" },
+      { number: dash, volume: dashVolume, from: "ball" },
+    ],
+  );
+  assert.equal(objects.motion.types[TYPE.CAPTIVATOR_BOUNCING].bounce.wrap, wrap);
+  assert.equal(objects.motion.types[TYPE.CAPTIVATOR_WANDERING].shake.frames, shake);
+  const [numbers, samples] = line(
+    /^The table takes (\d+, \d+ and \d+) to samples (\d+, \d+ and \d+), one-shots\.$/m,
+    "the captivators' samples",
+  ).map((s) => list(s).map(number));
+  assert.deepEqual(numbers, [types[TYPE.CAPTIVATOR_QUICK].sway.number, bounce, dash]);
+  assert.deepEqual(
+    numbers.map((n) => base.table[n]),
+    samples,
+  );
+  for (const s of samples) assert.equal(base.samples[s].loop, null);
+  const [slow, wheel] = line(
+    /^The slow star, type (\d+), and the wheel, type (\d+), are silent as they move/m,
+    "the silent captivators",
+  ).map(number);
+  assert.deepEqual([slow, wheel], [TYPE.CAPTIVATOR_SLOW, TYPE.ROLLING_STONE]);
+  for (const t of [slow, wheel]) assert.deepEqual(Object.keys(types[t]), ["catch"]);
+  const [palBounce, palShake] = line(
+    /^On the PAL disc the corkscrew's angle steps (\d+) and the wandering ball shakes to (\d+)/m,
+    "the PAL captivators",
+  ).map(number);
+  assert.deepEqual(
+    [
+      palType(TYPE.CAPTIVATOR_BOUNCING).bounce.rate,
+      palType(TYPE.CAPTIVATOR_WANDERING).shake.frames,
+    ],
+    [palBounce, palShake],
+  );
 });

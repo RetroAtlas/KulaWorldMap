@@ -1,6 +1,6 @@
 # The sounds
 
-This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, the helpers that follow, lower, cut and free them, the moments of a level heard at the ball, by what plays each, and the loops fire and ice play under it; and last what the map plays of them.
+This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, the helpers that follow, lower, cut and free them, the moments of a level heard at the ball, by what plays each, the loops fire and ice play under it, and what moves, heard from where it stands; and last what the map plays of them.
 
 Every figure of the bank is measured on the discs with `tools/kula_sfx.py`, which reads the US disc's bank unless `--release` names another, and its `--check` holds that disc's bank to the readings below.
 
@@ -212,7 +212,7 @@ A level's start plays 30 just before the level's loop is entered, where the game
 
 The sound call is reached by `jal` alone on all three discs, no data word holding its address and no code building it, so its calls are every sound the game makes.
 
-Of a level's other calls on the US disc, two are the fire's and the ice's loops (`0x8003aba4`, `0x8003ad20`, "Fire and ice under the ball" below), five are moving things heard from where they stand, the moving spikes as they rise and retract, a platform as it travels and the quick, the bouncing and the wandering captivators (`0x8002be1c`, `0x80032bc4`, `0x8003c218`, `0x8003c2f0`, `0x8003cbc8`), and one is the clock's last seconds (`0x80041494`), the last six not read here.
+Of a level's other calls on the US disc, two are the fire's and the ice's loops (`0x8003aba4`, `0x8003ad20`, "Fire and ice under the ball" below), five are moving things heard from where they stand, the moving spikes as they rise and retract, a platform as it sets off and the fast star, the corkscrew and the wandering ball (`0x8002be1c`, `0x80032bc4`, `0x8003c218`, `0x8003c2f0`, `0x8003cbc8`, "What moves, heard from where it stands" below), and one is the clock's last seconds (`0x80041494`), not read here.
 
 So the game plays nothing for a jump, a turn or a roll, and on the US and PAL discs nothing as the laser, acid or fire kills the ball, as it falls out of the lattice or as the clock runs out, the fire's loop cut with the other tagged voices on the outcome's first frame.
 
@@ -246,6 +246,76 @@ The motion table ships each as the one moment of its kind and of its type, the s
 
 Play sounds neither loop; a thing's panel and a pick play a loop's first pass ("What the map plays" below).
 
+## What moves, heard from where it stands
+
+Five calls of a level are handed where what sounds stands rather than a vector of nothing, so each falls off with its distance and leans to the side its x lies ("The sound call" above): the moving spikes' two, heard through the view, and a platform's, the fast star's, the corkscrew's and the wandering ball's, heard from the ball.
+
+### The two listeners
+
+The moving spikes hand the call their block's cell, the three halfwords that close its record ([level-format.md](level-format.md)), each shifted up by 9, a block's 512 units, to the block's centre, turned by the view's rotation through the library's ApplyMatrixSV (`0x800606b8`), whose one command multiplies the vector by the rotation and adds nothing (`0x800606ec`), and then moved by the view's translation, added word by word (`0x8002bc88` to `0x8002bcbc`, `0x8002bdc0` to `0x8002be18`).
+
+The view is the one at `0x800a5964`, picked by a word at `0x800a33d0` that the executable loads as nothing and no instruction writes, so the first, which the view in play builds from the ball's frame and the table's `look` in the frame's ball routine, before the moving blocks step and before the screen's scales are taken into the coprocessor's copy ([camera.md](camera.md), `0x80034e58`, `0x80034e60`).
+
+So the vector is the block's centre as the eye sees it, its x to the right of the screen and its length its distance from the eye, the fly-in's eye on the frames it flies.
+
+The other four hand the call the position of what sounds less the ball's, the position the ball's routine hands the platforms and the captivators, its words at 60 with its platform's travel at 84 added, the ball's centre in the level (`0x80036660` to `0x80036694`, `0x800366d8`), laid by three stores through gp just before each call.
+
+That vector lies along the level's own axes, so its sides lean by the level's x, whichever way the view faces.
+
+The motion table ships the two as `sound.from`, the eye's with the view's axes and the shift that takes a cell to its block's centre, the ball's with the level's axes, and each moment of what moves names the one it is heard from as its `from`.
+
+### The moving spikes
+
+The moving spikes play 105 as they start to rise and 106 as they start to retract, both at 7000 with no tag (`0x8002bcc4`, `0x8002bdbc`, `0x8002be14`, `0x8002bddc`): the rise on the frame the down count runs out, which turns them deadly two frames before they leave the ground, and the retraction on the frame the held count runs out, 35 frames on ([motion.md](motion.md)).
+
+The table takes 105 and 106 to samples 16 and 17, one-shots.
+
+The table ships the two as type 11's `rise` and `retract`, after its catch, each with the frame of the cycle on whose step it calls, by phase as the cycle's own lists are: 62, 27, 133 and 98 for the rise and 97, 62, 25 and 133 for the retraction.
+
+On the PAL disc they call on the frames of its 119-frame cycle, the rise on 51, 22, 110 and 81 and the retraction 30 frames on, on 81, 52, 21 and 111 (`SCES_010.00`, `0x8002c53c`, `0x8002c614`).
+
+The Japanese disc's spikes call as the US's, building the view's address once at the routine's head and adding the low halves of its translation's words, all the halfwords handed keep (`SCPS_100.64`, `0x8002c150`, `0x8002c318`).
+
+### The platforms
+
+A platform hums 107 at 8000 on the last frame of its dwell, as the count the routine takes down each frame stands at 1, and moves from the frame after (`0x80032b14`, `0x80032b5c` to `0x80032bc8`).
+
+Its tag is its record's offset in the routine's halfwords plus 1, 128 times the level's records before it plus 1, so each platform's voice is its own (`0x80032b6c`, `0x80032b8c`, `0x80032e98`).
+
+On each frame it moves its voice is followed from where it stands less the ball's centre, and as it arrives the voice is cut by its tag and the dwell laid again, 48 frames (`0x80032be8` to `0x80032c34`, `0x80032e50` to `0x80032e80`), so a platform hums from the frame before it leaves an end to the frame it reaches the other, at its full level on the first and at half from the first follow on ("The helpers" above).
+
+The table takes 107 to sample 12, a loop.
+
+The level's load lays every dwell at nothing (`0x80032a78`), so a platform's first leg is silent: it moves from the first frame with no call made, the follows finding no voice under its tag, and first hums as it leaves the end it first reaches.
+
+The most records a level of the three discs holds is 76 and no platform stands past the 41st, so no tag passes the 32768 past which the call would play a platform's hum a semitone low ("The sound call" above).
+
+The table ships the hum as kind 5's `hum`, with its tag, its step of 128 a record as its `per`, that its voice is followed, the dwell's count it hums at as its `dwell` and the count the load lays as its `laid`.
+
+On the PAL disc the dwell is 40 frames (`SCES_010.00`, `0x800336d8`), which kind 5's own `dwell` ships, and the hum is the US one.
+
+The Japanese load lays every dwell at 2, kept in a register from before its loop over the records where the other two discs lay nothing (`SCPS_100.64`, `0x80032cf8`, `0x80032f3c`), so there the first frame takes the count to 1 and every platform hums from the level's first frame and moves a frame later than on the other two ([motion.md](motion.md)).
+
+### The captivators
+
+The fast star, type 52, plays 22 at 2000 under 666 plus the captivators laid before it, on a frame its sway's angle, stepped by 53 modulo a turn, stands at 1024 or 3072, the two ends of its swing, and on every other frame follows its voice from where it stands less the ball's centre (`0x8003c1f4` to `0x8003c21c`, `0x8003c228`).
+
+Its angle starts at nothing ([motion.md](motion.md)) and 53 shares no factor with a turn of 4096, so the angle stands at 1024 only on the 1024th step and at 3072 only on the 3072nd, and again 4096 steps on, 68 s, and the fast star is heard twice in that time rather than at each end of each swing.
+
+On the PAL disc the angle steps 64, a sixty-fourth of a turn, so it stands at both ends of every swing and the fast star whirrs every 32 frames, 0.64 s (`SCES_010.00`, `0x8003c988`); the Japanese disc keeps the US's 53 (`SCPS_100.64`, `0x8003c634`).
+
+The corkscrew, type 56, plays 24 at 7000 with no tag on each frame its bounce's angle reaches 2048, as it lands, and the wandering ball, type 53, plays 23 at 7000 with no tag on the frame its shake's count reaches 77, as it stops shaking and dashes off, each from where it stands less the ball's centre (`0x8003c28c` to `0x8003c2f4`, `0x8003cb14` to `0x8003cbcc`).
+
+The table takes 22, 24 and 23 to samples 31, 30 and 24, one-shots.
+
+The slow star, type 50, and the wheel, type 51, are silent as they move: the captivators' routine calls the sound routine three times, for the fast star, the corkscrew and the wandering ball, and follows the fast star's voice alone (`0x8003ba88` to `0x8003cf48`).
+
+The table ships the three after each type's catch, the fast star's `sway` with its tag, its step of 1 an entry as its `per`, that its voice is followed and the two angles it sounds at as its `angles`, the corkscrew's `bounce` and the wandering ball's `dash`; the angle's step, the bounce's wrap and the shake's count are those type 52's `sway`, type 56's `bounce` and type 53's `shake` ship ([motion.md](motion.md)).
+
+On the PAL disc the corkscrew's angle steps 28 and the wandering ball shakes to 65 (`SCES_010.00`, `0x8003caa0`, `0x8003d340`), which their types ship, and the calls are the US ones; the Japanese disc's are the US ones too (`SCPS_100.64`).
+
+Play sounds none of what moves; a thing's panel has a button for each of these moments and a platform's for its hum, and a pick of a platform plays the hum's first pass ("What the map plays" below).
+
 ## What the map plays
 
 The build ships each disc's bank whole, header and all, as the disc stores it, once the bank holds to the shapes `--check` holds: the US disc's at `public/sfx/HIRO.sfx`, and for a disc whose bank is not the US one byte for byte a bank of its own under `public/sfx/<id>/`, the Japanese disc's at `public/sfx/jp/HIRO.sfx`, any bank an earlier build left there removed.
@@ -256,11 +326,11 @@ It ships each sample of that bank as a voice plays it as `sound.samples`, by its
 
 `public/js/viewer/adpcm.js` reads a bank's header and decodes a sample as `kula_sfx.py` does, a one-shot through its last block heard and a loop's first pass followed by one repeat, with where the repeat begins and ends, holding the header and every block to the same shapes; `tests/unit/adpcm.test.js` holds it to the vectors `--vectors` writes and to every sample of the banks the build ships.
 
-A thing's panel, and a block's where its kind sounds, has a button for each moment the motion table ships under its type or its kind, the one the ball's meeting plays first, and none for a moment whose number takes no sample or whose level is nothing, which the game plays silent ([viewer.md](viewer.md)).
+A thing's panel, and a block's where its kind sounds, has a button for each moment the motion table ships under its type or its kind, the one the ball's meeting plays first where there is one, and none for a moment whose number takes no sample or whose level is nothing, which the game plays silent ([viewer.md](viewer.md)).
 
 A switch's first moment is the throw its next press would make, the throw off while the switch is on and the throw on while it is off, as the game plays a switch's throw by its own `f4`.
 
-With Sound effects on in Settings, off by default, a pick that opens the panel on a face plays the first moment of the thing on that face, or, where no thing there sounds, the first of the block's kind, which the ball sounds as it stands on the block, and never one of the ball's or the level's own moments, and a pick plays nothing while a level is edited.
+With Sound effects on in Settings, off by default, a pick that opens the panel on a face plays the first moment of the thing on that face, or, where no thing there sounds, the first of the block's kind, the one the ball sounds as it stands on the block or a platform's hum, and never one of the ball's or the level's own moments, and a pick plays nothing while a level is edited.
 
 A travelling thing is picked as the cell it started from and the face it stands on, which holds its record, so a pick of it plays its own thing's first moment.
 

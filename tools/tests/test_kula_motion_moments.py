@@ -9,42 +9,74 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kula_disc import EXE_BASE  # noqa: E402
 from kula_motion_code import Code, Readings  # noqa: E402
-from kula_motion_moments import HEARD_AT, handed, moments, still  # noqa: E402
-from motion_fixture import AT, GAME, GAME_EU, GAME_JP, SIZE, addiu, lui, sb  # noqa: E402
+from kula_motion_light import spike_cycle  # noqa: E402
+from kula_motion_moments import (HEARD_AT, LAID, TURN_AT, VIEW_BUILT, VIEW_INDEX, VIEW_TURNED, handed, laid,  # noqa: E402
+                                 moments, still, turn, view, view_index)
+from motion_fixture import AT, GAME, GAME_EU, GAME_JP, SIZE, addiu, lui, lw, sb, sh  # noqa: E402
 
 VECTOR = 0x800a335c       # the vector the takes' calls are handed on the US
+INDEX, VIEW = 0x800a33d0, 0x800a5964        # the word that picks the spikes' view on the US, and that view
+TURN = 0x4a486012         # the library's command that turns their cell
+HUM, CAUGHT = 0x800a489c, 0x800a4cdc        # the vectors the hum's and the captivators' calls are handed on the US
 
 
-def laid(halves=(0, 0, 0), store=None):
-    """An executable of the US's size whose every moment's call is handed the takes' vector, holding `halves`, with a
-    byte stored through $at at `store` where it is given."""
+def executable(words, store=None):
+    """An executable of the US's size holding `words` by address, with a byte stored through $at at `store` where it
+    is given."""
     blob = bytearray(SIZE["us"])
-
-    def put(at, word):
-        struct.pack_into("<I", blob, at - EXE_BASE, word)
-
-    for hi, lo in HEARD_AT.values():
-        put(hi, lui("a2", VECTOR >> 16 & 0x7FFF))
-        put(lo, addiu("a2", "a2", VECTOR & 0xFFFF))
-    struct.pack_into("<3h", blob, VECTOR - EXE_BASE, *halves)
     if store is not None:
-        put(AT, lui("at", store >> 16 & 0x7FFF))
-        put(AT + 4, sb("v0", "at", store & 0xFFFF))
+        words = {**words, AT: lui("at", store >> 16 & 0x7FFF), AT + 4: sb("v0", "at", store & 0xFFFF)}
+    for at, word in words.items():
+        struct.pack_into("<I", blob, at - EXE_BASE, word)
     return Code(bytes(blob))
+
+
+def handing(halves=(0, 0, 0), store=None):
+    """An executable whose every moment's call is handed the takes' vector, holding `halves`."""
+    words = {}
+    for hi, lo in HEARD_AT.values():
+        words.update({hi: lui("a2", VECTOR >> 16 & 0x7FFF), lo: addiu("a2", "a2", VECTOR & 0xFFFF)})
+    code = executable(words, store)
+    blob = bytearray(code.blob)
+    struct.pack_into("<3h", blob, VECTOR - EXE_BASE, *halves)
+    return Code(bytes(blob))
+
+
+def viewing(word=0, store=None, built=VIEW, command=TURN):
+    """An executable that turns the spikes' cell by the view the word at INDEX picks, the view in play building its
+    view at `built`, the word loading as `word` and the library's turn the command given."""
+    return executable({VIEW_INDEX[0]: lui("a0", INDEX >> 16 & 0x7FFF), VIEW_INDEX[1]: lw("a0", "a0", INDEX & 0xFFFF),
+                       VIEW_TURNED[0]: lui("v1", VIEW >> 16 & 0x7FFF), VIEW_TURNED[1]: addiu("v1", "v1", VIEW & 0xFFFF),
+                       VIEW_BUILT[0]: lui("at", built >> 16 & 0x7FFF), VIEW_BUILT[1]: sh("v0", "at", built & 0xFFFF),
+                       TURN_AT: command, INDEX: word}, store)
+
+
+def laying(off=None):
+    """An executable whose moving moments build the US's vectors and lay them through gp, the store at `off` laying
+    the halfword after its own where it is given."""
+    gp = Code(b"").gp
+    vectors = {"hum": HUM, "sway": CAUGHT, "bounce": CAUGHT, "dash": CAUGHT}
+    words = {}
+    for name, calls in LAID.items():
+        at = vectors[name]
+        for (hi, lo), stores in calls:
+            words.update({hi: lui("a2", at >> 16 & 0x7FFF), lo: addiu("a2", "a2", at & 0xFFFF)})
+            words.update({store: sh("v0", "gp", at + 2 * (axis + (store == off)) - gp) for axis, store in enumerate(stores)})
+    return executable(words)
 
 
 class Moments(unittest.TestCase):
     def test_a_thing_s_moments_stand_by_its_type_or_its_kind_the_one_its_meeting_plays_first(self):
         m = moments(GAME)
-        self.assertEqual(list(m), ["types", "kinds", "moments"])
+        self.assertEqual(list(m), ["types", "kinds", "moments", "from"])
         self.assertEqual(list(m["types"]), [str(t) for t in (1, 2, 5, 9, 10, 11, 12, 31, 32, 33, 34, 35, 36, 37, 38,
                                                              43, 44, 45, 46, 47, 50, 51, 52, 53, 56)])
         self.assertEqual(m["types"]["31"], {"take": {"number": 31, "volume": 7000}, "last": {"number": 114, "volume": 7000}})
         self.assertEqual(m["types"]["9"], {"off": {"number": 9, "volume": 7000}, "on": {"number": 100, "volume": 7000}})
-        self.assertEqual({t: m["types"][t] for t in ("11", "12")},
-                         dict.fromkeys(("11", "12"), {"catch": {"number": 11, "volume": 7000}}))
-        self.assertEqual({t: m["types"][t] for t in ("50", "51", "52", "53", "56")},
-                         dict.fromkeys(("50", "51", "52", "53", "56"), {"catch": {"number": 113, "volume": 7000}}))
+        self.assertEqual([(next(iter(m["types"][t])), m["types"][t]["catch"]) for t in ("11", "12")],
+                         [("catch", {"number": 11, "volume": 7000})] * 2)
+        self.assertEqual([(next(iter(m["types"][t])), m["types"][t]["catch"]) for t in ("50", "51", "52", "53", "56")],
+                         [("catch", {"number": 113, "volume": 7000})] * 5)
         self.assertEqual((m["types"]["5"], m["types"]["10"]), ({"send": {"number": 5, "volume": 7000}},
                                                                {"launch": {"number": 10, "volume": 7000}}))
         self.assertEqual(m["kinds"]["6"], {"break": {"number": 101, "volume": 7000}})
@@ -60,11 +92,15 @@ class Moments(unittest.TestCase):
         self.assertEqual(takes, {t: t for t in takes})
         self.assertEqual([types[t]["take"]["number"] for t in ("32", "33", "34")], [32, 34, 32])
 
-    def test_every_executable_plays_the_base_s_moments(self):
+    def test_every_executable_plays_the_base_s_moments_its_spikes_on_its_own_cycle_and_its_platforms_from_its_own_dwell(self):
         base = moments(GAME)
         for game in (GAME_EU, GAME_JP):
             with self.subTest(vectors=len(game["heard.at"])):
-                self.assertEqual(moments(Readings(game)), base)
+                theirs = moments(Readings(game))
+                for name in ("rise", "retract"):
+                    theirs["types"]["11"][name]["frames"] = base["types"]["11"][name]["frames"]
+                theirs["kinds"]["5"]["hum"]["laid"] = base["kinds"]["5"]["hum"]["laid"]
+                self.assertEqual(theirs, base)
 
     def test_a_reading_otherwise_stops_the_moments(self):
         vectors = GAME["heard.at"]
@@ -82,7 +118,7 @@ class Loops(unittest.TestCase):
         burn = {"burn": {"number": 1, "volume": 7000, "tag": 1, "hold": 7}}
         slide = {"slide": {"number": 2, "volume": 7000, "tag": 2}}
         self.assertEqual((m["kinds"]["1"], m["kinds"]["2"], m["types"]["1"], m["types"]["2"]), (burn, slide, burn, slide))
-        self.assertEqual(list(m["kinds"]), ["1", "2", "6"])
+        self.assertEqual(list(m["kinds"]), ["1", "2", "5", "6"])
 
     def test_a_loop_s_figures_otherwise_from_one_instruction_to_the_next_stop_the_moments(self):
         for change in ({"heard.burn.cut": 2}, {"fire.hold.start": 6}, {"fire.fade": -2}, {"heard.slide": 3},
@@ -92,15 +128,86 @@ class Loops(unittest.TestCase):
                     moments(Readings({**GAME, **change}))
 
 
+class Movers(unittest.TestCase):
+    def test_the_moving_spikes_call_once_a_cycle_as_they_rise_and_as_they_retract_heard_through_the_view(self):
+        m = moments(GAME)["types"]["11"]
+        self.assertEqual(list(m), ["catch", "rise", "retract"])
+        self.assertEqual(m["rise"], {"number": 105, "volume": 7000, "from": "eye", "frames": [62, 27, 133, 98]})
+        self.assertEqual(m["retract"], {"number": 106, "volume": 7000, "from": "eye", "frames": [97, 62, 25, 133]})
+
+    def test_the_pal_spikes_call_on_the_frames_of_their_own_shorter_cycle(self):
+        m = moments(Readings(GAME_EU))["types"]["11"]
+        self.assertEqual((m["rise"]["frames"], m["retract"]["frames"]), ([51, 22, 110, 81], [81, 52, 21, 111]))
+
+    def test_the_rise_is_called_on_the_step_that_turns_the_spikes_deadly(self):
+        for release, game in (("us", GAME), ("eu", GAME_EU)):
+            for phase, frame in enumerate(moments(Readings(game))["types"]["11"]["rise"]["frames"]):
+                with self.subTest(release=release, phase=phase):
+                    deadly = [d for _, d in spike_cycle(game, phase)]
+                    self.assertEqual((deadly[frame - 1], deadly[frame]), (False, True))
+
+    def test_a_platform_hums_followed_from_the_last_frame_of_its_dwell_under_a_tag_a_record_apart(self):
+        self.assertEqual(moments(GAME)["kinds"]["5"], {"hum": {"number": 107, "volume": 8000, "from": "ball", "tag": 1,
+                                                               "per": {"record": 128}, "follows": True, "dwell": 1,
+                                                               "laid": 0}})
+
+    def test_the_japanese_load_lays_a_dwell_the_first_frame_steps_to_the_hum_s_count(self):
+        hum = moments(Readings(GAME_JP))["kinds"]["5"]["hum"]
+        self.assertEqual((hum["laid"], hum["laid"] - 1), (2, hum["dwell"]))
+
+    def test_the_fast_star_sounds_at_either_end_of_its_sway_under_a_tag_of_its_entry_and_follows_its_voice(self):
+        self.assertEqual(moments(GAME)["types"]["52"]["sway"],
+                         {"number": 22, "volume": 2000, "from": "ball", "tag": 666, "per": {"entry": 1}, "follows": True,
+                          "angles": [1024, 3072]})
+
+    def test_the_corkscrew_s_landing_and_the_wandering_ball_s_dash_are_heard_from_where_each_stands_and_the_rest_not(self):
+        types = moments(GAME)["types"]
+        self.assertEqual((types["56"]["bounce"], types["53"]["dash"]),
+                         ({"number": 24, "volume": 7000, "from": "ball"}, {"number": 23, "volume": 7000, "from": "ball"}))
+        self.assertEqual([list(types[t]) for t in ("50", "51")], [["catch"], ["catch"]])
+
+    def test_a_moving_moment_is_heard_through_the_view_or_less_the_ball_s_centre_along_the_level_s_axes(self):
+        self.assertEqual(moments(GAME)["from"], {"ball": {"axes": "world"}, "eye": {"axes": "view", "shift": 9}})
+
+    def test_a_mover_s_figures_otherwise_stop_the_moments(self):
+        for change in ({"eye.shift": 8}, {"eye.shift.retract": 10}, {"hum.at": 0}, {"hum.at": 48}, {"hum.laid": 48},
+                       {"hum.laid": -1}, {"hum.per": 64},
+                       {"hum.cut.tag": 2}, {"sway.at": 1000}, {"sway.at.back": 2048}, {"sway.per": 2},
+                       {"sway.follow.tag": 667}, {"heard.dash": 120}):
+            with self.subTest(change):
+                with self.assertRaises(SystemExit):
+                    moments(Readings({**GAME, **change}))
+
+
+class Listeners(unittest.TestCase):
+    def test_the_spikes_cell_is_turned_by_the_view_in_play_s_view_which_a_word_nothing_writes_picks(self):
+        code = viewing()
+        self.assertEqual((view_index(code), view(code), turn(code)), (INDEX, VIEW, TURN))
+
+    def test_a_word_loaded_or_written_otherwise_another_view_or_a_turn_that_adds_a_vector_stops_the_reading(self):
+        for given, read in (({"word": 1}, view_index), ({"store": INDEX + 2}, view_index), ({"built": VIEW + 32}, view),
+                            ({"command": TURN & ~(3 << 13)}, turn)):
+            with self.subTest(given):
+                with self.assertRaises(SystemExit):
+                    read(viewing(**given))
+
+    def test_every_moving_moment_is_handed_the_vector_its_own_stores_lay(self):
+        self.assertEqual(laid(laying()), {HUM: ["hum"], CAUGHT: ["sway", "bounce", "dash"]})
+
+    def test_a_store_that_lays_another_halfword_stops_the_reading(self):
+        with self.assertRaises(SystemExit):
+            laid(laying(off=LAID["dash"][0][1][1]))
+
+
 class Still(unittest.TestCase):
     def test_every_call_s_vector_is_read_as_the_halfwords_the_call_reads(self):
-        self.assertEqual(handed(laid()), {VECTOR: list(HEARD_AT)})
-        self.assertEqual(still(laid()), ({VECTOR: [0, 0, 0]}, []))
-        self.assertEqual(still(laid((0, -3, 7)))[0], {VECTOR: [0, -3, 7]})
+        self.assertEqual(handed(handing()), {VECTOR: list(HEARD_AT)})
+        self.assertEqual(still(handing()), ({VECTOR: [0, 0, 0]}, []))
+        self.assertEqual(still(handing((0, -3, 7)))[0], {VECTOR: [0, -3, 7]})
 
     def test_a_store_through_at_to_any_byte_of_a_vector_is_found(self):
-        self.assertEqual(still(laid(store=VECTOR + 5))[1], [AT + 4])
-        self.assertEqual(still(laid(store=VECTOR + 6))[1], [])
+        self.assertEqual(still(handing(store=VECTOR + 5))[1], [AT + 4])
+        self.assertEqual(still(handing(store=VECTOR + 6))[1], [])
 
 
 if __name__ == "__main__":

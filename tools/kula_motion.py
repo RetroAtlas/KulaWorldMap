@@ -48,7 +48,8 @@ from kula_motion_light import (GLINT_RECORDS, GLINT_STATE, GLINT_TIMES, LIGHT_RO
 from kula_motion_roll import body, moves, roll
 from kula_motion_run import GAME_MODE_READ, LEVEL_MODE_READ, NEXT_ROUND, WORDS_TABLE, play, words
 from kula_motion_simon import SIMON_FILL, SIMON_STORE
-from kula_motion_moments import FIRE_STORES, HEARD_AT, fire_count, handed, moments, still
+from kula_motion_moments import (DWELL_LAID, FIRE_STORES, HEARD_AT, LAID, LOAD_WALK, TURN_AT, VIEW_INDEX, VIEW_TURNED,
+                                 fire_count, handed, laid, moments, still, turn, view, view_index)
 from kula_motion_sound import (ENVELOPE_AT, NOTE_CALL, SOUND_REVERB, SOUND_TABLE, SWAP_READ, envelope, note_routine,
                                pitches, root_routine, sound, table_of)
 from kula_motion_take import devices, end_cases, exits, take
@@ -228,6 +229,8 @@ def readings(code):
     out["sound.root"] = root_routine(code)[0]
     out["heard.at"], out["heard.writes"] = still(code)
     out["fire.count"] = fire_count(code)
+    out["eye.index"], out["eye.view"], out["eye.turn"] = view_index(code), view(code), turn(code)
+    out["heard.laid"], out["hum.laid"] = laid(code), code.stored(DWELL_LAID, LOAD_WALK)
     moves(code, out)
     dispatch(code, code.named("TAKE_TYPES"), code.named("TAKE_CASES"), code.named("TAKE_TAIL"), "the contact walk")
     dispatch(code, code.named("LOADER_TYPES"), code.named("LOADER_CASES"), code.named("LOADER_PLAIN"), "the loader")
@@ -261,8 +264,9 @@ def table(r, platform_speed, hz):
     entries are what moves, as do the effects a pickup or a teleport starts,
     their tables, their sprites' colours and the flash, under `effects`, and
     the sound call, its table, the pitch of a note and its voices, under
-    `sound`, with the moments heard at the ball by type, by kind and the
-    ball's and the level's own; the frames of a second ship as given.
+    `sound`, with the moments of a level by type, by kind and the ball's
+    and the level's own, and the two places a moving one is heard from; the
+    frames of a second ship as given.
     """
     bob = {"rate": r["coin.bob"], "reach": r["coin.bob.reach"]}
     fruit = {"turn": r["fruit.turn"],
@@ -484,6 +488,16 @@ def show_readings(code, hz):
                  code.at(min(HEARD_AT)), len(run["heard.writes"])))
     rows.append(("fire and ice under the ball", f"stores through gp to the fire's count at 0x{run['fire.count']:08x}, "
                  "the load's clear, the hold and the fall", code.at(FIRE_STORES[0]), len(FIRE_STORES)))
+    rows.append(("what moves", f"the word at 0x{run['eye.index']:08x} that picks the spikes' view, as the executable "
+                 "loads it, which no store writes", code.at(VIEW_INDEX[0]), code.word(run["eye.index"])))
+    rows.append(("what moves", "the view the spikes' cell is turned by, the view in play's", code.at(VIEW_TURNED[0]),
+                 f"0x{run['eye.view']:08x}"))
+    rows.append(("what moves", "the library turns the cell by this command, the rotation alone", code.at(TURN_AT),
+                 f"0x{run['eye.turn']:08x}"))
+    rows.append(("what moves", "the platforms' load lays every dwell at this count", code.at(DWELL_LAID), run["hum.laid"]))
+    for at, names in run["heard.laid"].items():
+        rows.append(("what moves", f"the vector laid before each call of {', '.join(names)}, less the ball's position",
+                     code.at(LAID[names[0]][0][0][0]), f"0x{at:08x}"))
     order = {g: i for i, g in enumerate(dict.fromkeys(r[0] for r in rows))}
     rows.sort(key=lambda r: (order[r[0]], r[2]))
     last = None

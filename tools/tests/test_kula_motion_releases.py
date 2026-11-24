@@ -98,7 +98,7 @@ class Release:
 
 EU, JP = Release("eu", GAME_EU), Release("jp", GAME_JP)
 REACHED = {"eu": {"rate", "count", "tuned", "absent", "address", "names", "words", "data"},
-           "jp": {"tuned", "absent", "address", "names", "words", "counted"}}
+           "jp": {"tuned", "absent", "address", "names", "words", "counted", "data"}}
 
 
 class Overrides(unittest.TestCase):

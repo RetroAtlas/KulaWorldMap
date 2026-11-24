@@ -144,6 +144,11 @@ RESHAPED = {
                  "shifts by the immediate 1"),
     0x8002702c: (0x800272f8, "sllv $v1, $v1, $s1", "twice the parity, by the same register"),
     0x80027030: (0x800272fc, "addu $v1, $v1, $s1", "and one, the register added where the US adds the immediate"),
+    0x8002bdd8: (0x8002c318, "lhu $a2, 20($v1)",
+                 "the view's translation added to the spikes' turned cell, its first word's low half read off the "
+                 "view's address in v1, where the US reads the word at its own address off at"),
+    0x8002bdf0: (0x8002c32c, "lhu $a3, 24($v1)", "its second"),
+    0x8002be0c: (0x8002c340, "lhu $v1, 28($v1)", "and its third"),
     0x800277ec: (0x80027a40, "or $s0, $s0, $v1",
                  "the hidden level's flag ored in from v1, which holds the 2 the mode word was tested against, where the "
                  "US ors the immediate 2"),
@@ -332,6 +337,10 @@ EXTRA = [
      "the reaper passes over the silence of a voice keyed off whose entry names no sample, the free mark kept in s3"),
     # The marking's vector.
     (0x8002dde8, "addiu $a0, $sp, 24", "the memset's destination, the vector on the marking's stack the call is handed"),
+    # The platforms' load.
+    (0x80032cf8, "addiu $t4, $zero, 2",
+     "the 2 the load lays every platform's dwell at, kept in t4 from before its loop over the records, where the US "
+     "lays nothing"),
 ]
 
 WORDS = {

@@ -211,6 +211,16 @@ class Cycles(unittest.TestCase):
             self.assertEqual((frames * 3)[rise + 65:rise + 67], [8, 8])
         self.assertEqual([spike_cycle(GAME, p)[0][1] for p in range(PHASES)], [False, False, True, True])
 
+    def test_the_spikes_call_once_a_cycle_two_frames_before_they_leave_the_ground_and_35_frames_on_as_they_retract(self):
+        for p in range(PHASES):
+            seq = spike_cycle(GAME, p, calls=True)
+            self.assertEqual([(f, d) for f, d, _ in seq], spike_cycle(GAME, p))
+            (rise,), (retract,) = ([i for i, (*_, called) in enumerate(seq) if called == name] for name in ("rise", "retract"))
+            self.assertEqual(sum(called is not None for *_, called in seq), 2)
+            twice = [f for f, _, _ in seq] * 2
+            self.assertEqual((twice[rise:rise + 3], (retract - rise) % 143, twice[retract:retract + 3]),
+                             ([0, 0, 6], 35, [31, 31, 30]))
+
     def test_on_the_pal_executable_the_spikes_run_119_frames_with_their_phases_29_apart(self):
         seq = [f for f, _ in spike_cycle(GAME_EU, 0)]
         self.assertEqual(len(seq), 119)

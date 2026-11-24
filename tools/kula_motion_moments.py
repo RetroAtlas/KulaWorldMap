@@ -1,17 +1,21 @@
 """The moments of a level the game sounds, each a call of the sound routine
 read at its site as a number and a volume, by what plays it: those heard at
-the ball, each handed a vector of nothing, and the loops fire and ice play
-under it, each under a tag of its own, fire's held on by a count and ice's
-by a flag: "The moments heard at the ball" and "Fire and ice under the
-ball" in docs/sound.md.
+the ball, each handed a vector of nothing, the loops fire and ice play under
+it, each under a tag of its own, fire's held on by a count and ice's by a
+flag, and what moves, each handed where it stands, through the view to the
+eye or less the ball's centre, on the frames its own motion gives: "The
+moments heard at the ball", "Fire and ice under the ball" and "What moves,
+heard from where it stands" in docs/sound.md.
 """
 import struct
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kula_motion_blocks import CRUMBLING
-from kula_motion_code import FIRE, ICE
+from kula_level import RECORD
+from kula_motion_blocks import CRUMBLING, PLATFORM
+from kula_motion_code import BLOCK, FIRE, ICE, PHASES, TURN
+from kula_motion_light import MVMVA_SF, spike_cycle
 from kula_motion_sound import UNTAGGED
 
 CHECKS = [
@@ -187,6 +191,78 @@ CHECKS = [
     (0x8003ad18, "lui $a2, 0x000a", "and the ice's loop called with the vector"),
     (0x8003ad1c, "addiu $a2, $a2, 13148", ""),
     (0x8003ad20, "jal 0x8004ddbc", ""),
+    # What moves, heard from where it stands.
+    (0x8002bc88, "lh $v0, 0($a3)", "the moving spikes' rise takes their block's cell"),
+    (0x8002bc7c, "lui $v1, 0x000a", "and turns it by the view"),
+    (0x8002bc80, "addiu $v1, $v1, 22884", ""),
+    (0x8002bc8c, "lui $a0, 0x000a", "a word picks"),
+    (0x8002bc90, "lw $a0, 13264($a0)", ""),
+    (0x8002bcb8, "jal 0x800606b8", "through the library's turn"),
+    (0x800606ec, "mvmva", "which multiplies the vector by the rotation"),
+    (0x8002bd84, "lh $v0, 0($a3)", "as the retraction's start does"),
+    (0x8002bdb4, "jal 0x800606b8", ""),
+    (0x8002bdd8, "lw $a2, 22904($at)", "then adds the view's translation"),
+    (0x8002bdf0, "lw $a3, 22908($at)", ""),
+    (0x8002be0c, "lw $v1, 22912($at)", ""),
+    (0x8002bddc, "addu $a1, $zero, $zero", "and calls with no tag"),
+    (0x8002bdf8, "addiu $a2, $sp, 16", "and the turned cell"),
+    (0x8002be1c, "jal 0x8004ddbc", ""),
+    (0x80034e58, "lui $at, 0x000a", "the view in play builds the view the spikes are turned by"),
+    (0x80036660, "lhu $a3, -24240($a3)", "the ball's routine hands the platforms the ball's position"),
+    (0x80036668, "lhu $v0, -24216($v0)", "with its travel"),
+    (0x80036680, "addu $a3, $a3, $v0", "added"),
+    (0x80036694, "sh $a3, 7060($gp)", "keeping the sum"),
+    (0x800366d8, "lhu $v0, 7060($gp)", "which the captivators are handed"),
+    (0x80032a78, "sh $zero, 38($a0)", "the platforms' load lays every dwell"),
+    (0x80032b5c, "sh $v0, 38($a0)", "a platform counts its dwell down"),
+    (0x80032b74, "lh $v0, 38($a2)", "and where the count"),
+    (0x80032b7c, "bne $v0, $s0, 0x80032bcc", "stands at the 1 kept"),
+    (0x80032b6c, "sll $v1, $a1, 1", "takes the routine's halfwords to the record"),
+    (0x80032b84, "lhu $v0, 238($a2)", "and hums from its position"),
+    (0x80032b88, "lhu $v1, 32($sp)", "less the ball's"),
+    (0x80032b94, "sh $v0, 6500($gp)", ""),
+    (0x80032ba8, "sh $v0, 6502($gp)", ""),
+    (0x80032bc0, "sh $v0, 6504($gp)", ""),
+    (0x80032bb4, "lui $a2, 0x000a", "handing the call that vector"),
+    (0x80032bb8, "addiu $a2, $a2, 18588", ""),
+    (0x80032bc4, "jal 0x8004ddbc", ""),
+    (0x80032be8, "bne $v0, $zero, 0x80032e48", "while the count is nothing"),
+    (0x80032c00, "sh $v0, 6500($gp)", "the vector is laid again"),
+    (0x80032c14, "sh $v0, 6502($gp)", ""),
+    (0x80032c2c, "sh $v0, 6504($gp)", ""),
+    (0x80032c20, "lui $a1, 0x000a", "and handed the follow"),
+    (0x80032c24, "addiu $a1, $a1, 18588", ""),
+    (0x80032c30, "jal 0x8004e2b8", ""),
+    (0x80032e50, "beq $v0, $zero, 0x80032e8c", "and as the platform arrives"),
+    (0x80032e5c, "jal 0x8004e690", "its voice is cut"),
+    (0x8003c0ec, "lw $a1, 7552($gp)", "the fast star keeps its entry's index"),
+    (0x8003c190, "sh $v0, -23414($at)", "steps its angle"),
+    (0x8003c19c, "lhu $v0, -23564($at)", "and lays its position"),
+    (0x8003c1a0, "lhu $v1, 40($sp)", "less the ball's"),
+    (0x8003c1ac, "sh $v0, 7588($gp)", ""),
+    (0x8003c1c8, "sh $v0, 7590($gp)", ""),
+    (0x8003c1e8, "sh $v0, 7592($gp)", ""),
+    (0x8003c1dc, "lui $a3, 0x000a", "into a vector"),
+    (0x8003c1e0, "addiu $a3, $a3, 19676", ""),
+    (0x8003c1f4, "lh $v1, -23414($at)", "where its angle"),
+    (0x8003c1fc, "beq $v1, $v0, 0x8003c20c", "is the one"),
+    (0x8003c204, "bne $v1, $v0, 0x8003c228", "or the other"),
+    (0x8003c218, "jal 0x8004ddbc", "it calls"),
+    (0x8003c228, "jal 0x8004e2b8", "and on any other frame follows its voice"),
+    (0x8003c2a8, "addu $a1, $zero, $zero", "the corkscrew's landing calls with no tag"),
+    (0x8003c2b0, "sh $v0, 7588($gp)", "from its position less the ball's"),
+    (0x8003c2d0, "sh $v0, 7590($gp)", ""),
+    (0x8003c2ec, "sh $v0, 7592($gp)", ""),
+    (0x8003c2c4, "lui $a2, 0x000a", ""),
+    (0x8003c2c8, "addiu $a2, $a2, 19676", ""),
+    (0x8003cb18, "bne $v0, $zero, 0x8003cbd0", "the wandering ball's shake run out"),
+    (0x8003cb80, "addu $a1, $zero, $zero", "it calls with no tag"),
+    (0x8003cb88, "sh $v0, 7588($gp)", "from its position less the ball's"),
+    (0x8003cba8, "sh $v0, 7590($gp)", ""),
+    (0x8003cbc4, "sh $v0, 7592($gp)", ""),
+    (0x8003cb9c, "lui $a2, 0x000a", ""),
+    (0x8003cba0, "addiu $a2, $a2, 19676", ""),
+    (0x8003cbc8, "jal 0x8004ddbc", ""),
 ]
 IMMEDIATES = [
     ("the moments heard at the ball", "heard.lethargy", "the lethargy pill's take plays this", 0x80038800,
@@ -287,6 +363,31 @@ IMMEDIATES = [
      "addiu $a0, $zero, {}"),
     ("fire and ice under the ball", "heard.slide.tag", "under this tag", 0x8003ad14, "addiu $a1, $zero, {}"),
     ("fire and ice under the ball", "heard.slide.volume", "at this volume", 0x8003ad24, "addiu $a3, $zero, {}"),
+
+    ("what moves", "heard.rise", "the moving spikes play this as they start to rise", 0x8002bcc4, "addiu $a0, $zero, {}"),
+    ("what moves", "heard.retract", "and this as they start to retract", 0x8002bdbc, "addiu $a0, $zero, {}"),
+    ("what moves", "heard.spikes.volume", "both at this volume", 0x8002be14, "addiu $a3, $zero, {}"),
+    ("what moves", "eye.shift", "each from their block's cell shifted up by this", 0x8002bc94, "sll $v0, $v0, {}"),
+    ("what moves", "eye.shift.retract", "the retraction's by this", 0x8002bd90, "sll $v0, $v0, {}"),
+    ("what moves", "hum.at", "a platform hums as its dwell's count stands at this", 0x80032b14, "addiu $s0, $zero, {}"),
+    ("what moves", "heard.hum", "playing this", 0x80032b80, "addiu $a0, $zero, {}"),
+    ("what moves", "hum.tag", "under the routine's halfwords to its record plus this", 0x80032b8c,
+     "addiu $a1, $a1, {}"),
+    ("what moves", "heard.hum.volume", "at this volume", 0x80032bc8, "addiu $a3, $zero, {}"),
+    ("what moves", "hum.follow.tag", "following it under the same", 0x80032c34, "addiu $a0, $a0, {}"),
+    ("what moves", "hum.cut.tag", "and cutting it under the same", 0x80032e60, "addiu $a0, $a0, {}"),
+    ("what moves", "hum.per", "the halfwords stepping this a record", 0x80032e98, "addiu $v0, $v0, {}"),
+    ("what moves", "sway.at", "the fast star sounds where its angle is this", 0x8003c1f8, "addiu $v0, $zero, {}"),
+    ("what moves", "sway.at.back", "or this", 0x8003c200, "addiu $v0, $zero, {}"),
+    ("what moves", "heard.sway", "playing this", 0x8003c20c, "addiu $a0, $zero, {}"),
+    ("what moves", "sway.tag", "under its entry's index plus this", 0x8003c210, "addiu $a1, $a1, {}"),
+    ("what moves", "heard.sway.volume", "at this volume", 0x8003c21c, "addiu $a3, $zero, {}"),
+    ("what moves", "sway.follow.tag", "following it under the same", 0x8003c208, "addiu $a0, $a1, {}"),
+    ("what moves", "sway.per", "the index stepping this an entry", 0x8003cf34, "addiu $v0, $v0, {}"),
+    ("what moves", "heard.bounce", "the corkscrew plays this as it lands", 0x8003c294, "addiu $a0, $zero, {}"),
+    ("what moves", "heard.bounce.volume", "at this volume", 0x8003c2f4, "addiu $a3, $zero, {}"),
+    ("what moves", "heard.dash", "the wandering ball this as its shake runs out", 0x8003cb54, "addiu $a0, $zero, {}"),
+    ("what moves", "heard.dash.volume", "at this volume", 0x8003cbcc, "addiu $a3, $zero, {}"),
 ]
 MULTIPLIERS = []
 DIVISORS = []
@@ -313,10 +414,28 @@ HEARD_AT = {
     0x8003ad20: (0x8003ad18, 0x8003ad1c),
 }
 
-# A moment, the one a meeting plays first, to the keys of its number, of its volume and of any other figure it ships.
+EYE, BALL = "eye", "ball"     # where a moving moment is heard from: through the view, or less the ball's centre
+VIEW_INDEX = (0x8002bc8c, 0x8002bc90)       # the word that picks the view the spikes' cell is turned by
+VIEW_TURNED = (0x8002bc7c, 0x8002bc80)      # that view
+VIEW_BUILT = (0x80034e58, 0x80034e60)       # and the view the view in play builds
+TURN_AT = 0x800606ec      # the library's command that turns the cell
+TURN_ONLY = {"sf": 1, "mx": 0, "v": 0, "cv": 3}     # products down by 12, the rotation, the first vector, nothing added
+DWELL_LAID = 0x80032a78   # the platforms' load's store of every dwell
+LOAD_WALK = 160           # instructions back from that store past the load's loop, where a register it stores is set
+# A moving moment's calls, each to the lui and the addiu building the vector it is handed and the stores laying it.
+LAID = {
+    "hum": (((0x80032bb4, 0x80032bb8), (0x80032b94, 0x80032ba8, 0x80032bc0)),
+            ((0x80032c20, 0x80032c24), (0x80032c00, 0x80032c14, 0x80032c2c))),
+    "sway": (((0x8003c1dc, 0x8003c1e0), (0x8003c1ac, 0x8003c1c8, 0x8003c1e8)),),
+    "bounce": (((0x8003c2c4, 0x8003c2c8), (0x8003c2b0, 0x8003c2d0, 0x8003c2ec)),),
+    "dash": (((0x8003cb9c, 0x8003cba0), (0x8003cb88, 0x8003cba8, 0x8003cbc4)),),
+}
+
+# A moment, the one a meeting plays first, to its number's keys, its volume's and each figure's, keys, a function or a word.
 BURN = {"burn": (("heard.burn",), ("heard.burn.volume",),
                  {"tag": ("heard.burn.tag", "heard.burn.cut"), "hold": ("fire.hold", "fire.hold.start")})}
 SLIDE = {"slide": (("heard.slide",), ("heard.slide.volume",), {"tag": ("heard.slide.tag", "heard.slide.cut")})}
+CATCH = {"catch": (("heard.catch",), ("heard.catch.volume",))}
 TYPE_MOMENTS = {
     FIRE: BURN,
     ICE: SLIDE,
@@ -325,7 +444,10 @@ TYPE_MOMENTS = {
         "on": (("heard.switch.on",), ("heard.switch.volume",))},
     10: {"launch": (("heard.boost",), ("heard.boost.volume",))},
     11: {"catch": (("heard.spikes11.landing", "heard.spikes11.standing"),
-                   ("heard.spikes11.landing.volume", "heard.spikes11.standing.volume"))},
+                   ("heard.spikes11.landing.volume", "heard.spikes11.standing.volume")),
+         "rise": (("heard.rise",), ("heard.spikes.volume",), {"from": EYE, "frames": lambda r: spike_calls(r, "rise")}),
+         "retract": (("heard.retract",), ("heard.spikes.volume",),
+                     {"from": EYE, "frames": lambda r: spike_calls(r, "retract")})},
     12: {"catch": (("heard.spikes12",), ("heard.spikes12.volume",))},
     31: {"take": (("heard.key",), ("heard.key.volume",)), "last": (("heard.key.last",), ("heard.key.last.volume",))},
     32: {"take": (("heard.lethargy",), ("heard.key.volume",))},
@@ -336,9 +458,21 @@ TYPE_MOMENTS = {
     37: {"take": (("heard.coin",), ("heard.coin.volume",))},
     38: {"take": (("heard.sunglasses",), ("heard.sunglasses.volume",))},
     **{t: {"take": ((f"heard.fruit.{t}",), (f"heard.fruit.{t}.volume",))} for t in range(43, 48)},
-    **dict.fromkeys((50, 51, 52, 53, 56), {"catch": (("heard.catch",), ("heard.catch.volume",))}),
+    50: CATCH,
+    51: CATCH,
+    52: {**CATCH, "sway": (("heard.sway",), ("heard.sway.volume",),
+                           {"from": BALL, "tag": ("sway.tag", "sway.follow.tag"),
+                            "per": lambda r: {"entry": r["sway.per"]}, "follows": True,
+                            "angles": lambda r: [r["sway.at"], r["sway.at.back"]]})},
+    53: {**CATCH, "dash": (("heard.dash",), ("heard.dash.volume",), {"from": BALL})},
+    56: {**CATCH, "bounce": (("heard.bounce",), ("heard.bounce.volume",), {"from": BALL})},
 }
-KIND_MOMENTS = {FIRE: BURN, ICE: SLIDE, CRUMBLING: {"break": (("heard.crumble",), ("heard.crumble.volume",))}}
+KIND_MOMENTS = {FIRE: BURN, ICE: SLIDE,
+                PLATFORM: {"hum": (("heard.hum",), ("heard.hum.volume",),
+                                   {"from": BALL, "tag": ("hum.tag", "hum.follow.tag", "hum.cut.tag"),
+                                    "per": lambda r: {"record": r["hum.per"]}, "follows": True, "dwell": ("hum.at",),
+                                    "laid": ("hum.laid",)})},
+                CRUMBLING: {"break": (("heard.crumble",), ("heard.crumble.volume",))}}
 OWN_MOMENTS = {
     "land": (("heard.land", "heard.hop", "heard.wall", "heard.wall.above", "heard.wall.floor", "heard.wall.arrow",
               "heard.drop", "heard.drop.behind", "heard.ride", "heard.ride.end"),
@@ -381,20 +515,87 @@ def fire_count(code):
     return count
 
 
+def view_index(code):
+    """The word that picks the view the spikes' cell is turned by, which the executable loads as nothing and no store
+    through gp or $at writes."""
+    at = code.address(*VIEW_INDEX)
+    stores = [a for byte in range(at, at + 4) for a, _ in code.stores_to(byte)]
+    if code.word(at) != 0 or stores:
+        sys.exit(f"the word at 0x{at:08x} that picks the spikes' view loads as {code.word(at)} or is written")
+    return at
+
+
+def view(code):
+    """The view the spikes' cell is turned by, the one the view in play builds."""
+    turned, built = code.address(*VIEW_TURNED), code.address(*VIEW_BUILT)
+    if turned != built:
+        sys.exit(f"the spikes' cell is turned by the view at 0x{turned:08x}, not the view in play's at 0x{built:08x}")
+    return turned
+
+
+def turn(code):
+    """The library's command that turns the spikes' cell, the rotation times the vector with nothing added."""
+    word = code.word(code.at(TURN_AT))
+    fields = {"sf": int(bool(word & MVMVA_SF)), "mx": word >> 17 & 3, "v": word >> 15 & 3, "cv": word >> 13 & 3}
+    if fields != TURN_ONLY:
+        sys.exit(f"the library turns the spikes' cell by the command 0x{word:08x}, not the rotation alone")
+    return word
+
+
+def laid(code):
+    """The vectors the moving moments' calls are handed, by address, each to the moments handed it, every one laid
+    by its moment's three stores through gp just before the call."""
+    out = {}
+    for name, calls in LAID.items():
+        built = {code.address(*pair) for pair, _ in calls}
+        if len(built) != 1:
+            sys.exit(f"{name}'s calls are handed the vectors at {', '.join(f'0x{a:08x}' for a in sorted(built))}")
+        at = built.pop()
+        for _, stores in calls:
+            for axis, store in enumerate(stores):
+                if code.at(store) not in [a for a, _ in code.stores_to(at + 2 * axis)]:
+                    sys.exit(f"0x{code.at(store):08x} does not lay halfword {axis} of the vector at 0x{at:08x} {name} is handed")
+        out.setdefault(at, []).append(name)
+    return out
+
+
+def spike_calls(r, name):
+    """The frame of the moving spikes' cycle, by phase, on whose step they call `name`, once a cycle."""
+    out = []
+    for phase in range(PHASES):
+        frames = [i for i, (_, _, called) in enumerate(spike_cycle(r, phase, calls=True)) if called == name]
+        if len(frames) != 1:
+            sys.exit(f"the moving spikes call {name} on {len(frames)} frames of a cycle from phase {phase}")
+        out.append(frames[0])
+    return out
+
+
 def moments(r):
-    """The moments of a level the game sounds, each a number and a volume and a loop's tag besides, and the fire's
-    hold: by type and by kind, each keyed by its number as the table's own types and kinds are, the one the ball's
-    meeting a thing plays first, and the ball's and the level's own; each held against the others: every path's number,
-    every call's volume and every figure's instructions one, the number one the call's table takes to a sample, every
-    vector a call is handed nothing in every halfword and written by no store, the switch thrown off where its own f4
-    is the one an exit opens with, a loop's tag one the cuts of the tagged voices take and the fire's count falling by
-    one a frame."""
+    """The moments of a level the game sounds, each a number and a volume, a tagged voice's tag, the fire's hold, and
+    for what moves where it is heard from, how its tag runs on from one to the next, whether its voice is followed
+    and on what frames it calls: by type and by kind, each keyed by its number as the table's own types and kinds are,
+    the one the ball's meeting a thing plays first, the ball's and the level's own, and the two places a moving moment
+    is heard from; each held against the others: every path's number, every call's volume and every figure's
+    instructions one, the number one the call's table takes to a sample, every vector a still call is handed nothing
+    in every halfword and written by no store, the switch thrown off where its own f4 is the one an exit opens with,
+    a tag one the cuts of the tagged voices take, the fire's count falling by one a frame, the spikes' cell shifted
+    to its block's centre, a platform humming within its dwell under a tag that steps a record at a time, and the
+    fast star sounding at its sway's two ends under one that steps an entry at a time."""
     if any(any(v) for v in r["heard.at"].values()) or r["heard.writes"]:
         sys.exit("a moment's call is handed a vector that is not nothing, or that a store writes")
     if r["heard.switch.lit"] != r["take.open"]:
         sys.exit("a switch is thrown off from an f4 other than the one an exit opens with")
     if r["fire.fade"] != -1:
         sys.exit("the fire's count does not fall by one a frame off fire")
+    if 1 << r["eye.shift"] != BLOCK or r["eye.shift.retract"] != r["eye.shift"]:
+        sys.exit("the moving spikes' cell is not shifted to its block's centre in units as they rise and retract")
+    if not 0 < r["hum.at"] < r["platform.dwell"] or not 0 <= r["hum.laid"] < r["platform.dwell"]:
+        sys.exit(f"a platform hums as its dwell's count stands at {r['hum.at']}, or the load lays it at "
+                 f"{r['hum.laid']}, outside its dwell")
+    if 2 * r["hum.per"] != RECORD:
+        sys.exit(f"the platforms' routine steps {r['hum.per']} halfwords a record, not a record's {RECORD // 2}")
+    if (r["sway.at"], r["sway.at.back"]) != (TURN // 4, 3 * TURN // 4) or r["sway.per"] != 1:
+        sys.exit("the fast star sounds at angles other than its sway's two ends, or under a tag not its own")
     table = r["sound.table"]
 
     def one(keys, what):
@@ -403,16 +604,22 @@ def moments(r):
             sys.exit(f"{', '.join(keys)} give otherwise {what}")
         return next(iter(values))
 
+    def figure(keys):
+        if isinstance(keys, tuple):
+            return one(keys, "from one instruction to the next")
+        return keys(r) if callable(keys) else keys
+
     def heard(numbers, volumes, figures=None):
         n = one(numbers, "from one path to the next")
         if not 0 <= n < len(table) or table[n] < 0:
             sys.exit(f"{numbers[0]} plays {n}, which the call's table takes to no sample")
         moment = {"number": n, "volume": one(volumes, "from one call to the next")}
-        moment.update({name: one(keys, "from one instruction to the next") for name, keys in (figures or {}).items()})
+        moment.update({name: figure(keys) for name, keys in (figures or {}).items()})
         if moment.get("tag", 1) == UNTAGGED:
-            sys.exit(f"{numbers[0]} is a loop called with no tag, which no cut of the tagged voices takes")
+            sys.exit(f"{numbers[0]} is called under a tag of nothing, which no cut of the tagged voices takes")
         return moment
 
     return {"types": {str(t): {name: heard(*keys) for name, keys in TYPE_MOMENTS[t].items()} for t in sorted(TYPE_MOMENTS)},
             "kinds": {str(k): {name: heard(*keys) for name, keys in KIND_MOMENTS[k].items()} for k in sorted(KIND_MOMENTS)},
-            "moments": {name: heard(*keys) for name, keys in OWN_MOMENTS.items()}}
+            "moments": {name: heard(*keys) for name, keys in OWN_MOMENTS.items()},
+            "from": {BALL: {"axes": "world"}, EYE: {"axes": "view", "shift": r["eye.shift"]}}}

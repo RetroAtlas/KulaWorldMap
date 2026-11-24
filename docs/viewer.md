@@ -44,9 +44,9 @@ Where a level has more than one exit, or more than one hidden exit, the button o
 
 A teleporter's panel names the teleporter it sends the ball to, which the map draws an arrow to while it is selected, and a click on the name goes there as a find does; a teleporter's facing is the way the ball faces as it comes out of it.
 
-Under a thing the game makes a sound for, and under the block's name where its kind makes one, Play sound plays the game's own sound for it, the one the ball's meeting with it makes, from the disc shown ([sound.md](sound.md)).
+Under a thing the game makes a sound for, and under the block's name where its kind makes one, Play sound plays the game's own sound for it, the one the ball's meeting with it makes or a platform's hum as it sets off, from the disc shown ([sound.md](sound.md)).
 
-A thing with more than one sound has a button for each, a key's last key as it opens the exits and a switch's throw as it turns its colour on and off, the switch's first the throw its next press would make; a thing the game is silent for has none.
+A thing with more than one sound has a button for each, a key's last key as it opens the exits, a switch's throw as it turns its colour on and off, the moving spikes' rise and retraction, the fast star's whirr at the ends of its swing, the corkscrew's landing and the wandering ball's dash, the switch's first the throw its next press would make; a thing the game is silent for has none.
 
 A sound plays centred at the game's volume and pitch for it, one at a time, a press cutting the sound before it, and a loop plays once round with a short fade.
 
