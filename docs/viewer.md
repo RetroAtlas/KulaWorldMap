@@ -103,7 +103,7 @@ Among them, `c` draws where the game's camera comes to rest at the level's start
 
 Invisible blocks, on by default so that the map shows the whole level, draws every invisible block in the look it has beside the ball; off, one is drawn only where the game would show it, beside the ball or beside the selected block or the pointer, which stand in for the ball on the map, while the sunglasses in play still show them all.
 
-Under Audio, Sound effects, off by default so that the map is silent until asked, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above), and in play the game's sounds of what the ball takes and meets, of what moves about it, of the clock's last seconds and of the Japanese disc's endings ("Rolling the ball" below).
+Under Audio, Sound effects, off by default so that the map is silent until asked, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above), and in play the game's sounds of what the ball takes and meets, of what moves about it, of the clock's last seconds and of the Japanese disc's endings, ringing in the game's hall while a lethargy pill lasts ("Rolling the ball" below).
 
 Under Play, Perspective, on by default, shows play through the game's own camera, in perspective from where the game stands its eye behind the ball; off, play keeps the map's flat view, turned to stand behind the ball ("Rolling the ball" below).
 
@@ -723,11 +723,15 @@ Play sounds the clock's last seconds too, a tick each time the HUD's count drops
 
 On the Japanese disc play sounds the level's ending as the game does, the moment the level ends: a way out a sound of its own, another where the end screen calls the way out Perfect!, the clock running out a third, and a Simon room the wrong move's as its round is lost; the US and PAL discs play nothing at an ending, and neither does play on them.
 
+While a lethargy pill lasts every sound play starts rings in the game's hall as well, the pill's own take among them, as the game's reverb takes it, and rings in it for as long as it sounds, while a sound started once the pill's screen has faded rings without it.
+
 What the game leaves silent stays silent: a jump, a turn and a roll, the hedgehog in both its forms, the slow star and the wheel as they move, and the laser, acid and fire as they kill the ball.
 
 The game plays its sounds on 24 voices, each free again soon after its sound ends, and play counts them as the game does, so a sound the game would find no voice for is not heard.
 
 Turning the switch off, leaving play or starting the level again cuts what play sounds, and a sound play makes while the game's sounds are still on their way is not heard late.
+
+What rings in the hall runs out by itself once the sounds sent to it are cut, as in the game, and turning the switch off fades it out with them.
 
 A loop still playing as the switch is turned on, or as the game's sounds arrive, is heard from then, and while play's frames stand, as with Motion off once the ball rests or while an ending waits for a key, its loops fade out and come back as the frames run again.
 
@@ -892,7 +896,11 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/sounds.js` also says what a pick plays, read off the index the panel reads, the first moment of the thing on the face picked, else the first of the block's kind, and what a press of the panel's button plays, a switch's throw from its state and the last key's as the exits open.
 
+`js/viewer/reverb.js`, at the model's root too, runs the SPU's reverb by psx-spx's formula over the hall the motion table ships as `sound.reverb`: `responseOf` gives its true-stereo response at the reverb's 22,050 Hz to the floor of a 16-bit step, `responseAt` that response at another rate, by the SPU's interpolation and then linearly, `depthOf` its depth as a gain, and `ring` what the formula gives out over any number of passes ([sound.md](sound.md)).
+
 `js/viewer/ui/audio.js`, a primitive that knows nothing of the map, holds the one audio context, made or woken by `unlock` within a press, a master with headroom into a limiter, the named buses into the master, buffers at the SPU's 44,100 Hz and the voices, each a source at its pitch's playback rate into two gains, its left and its right, merged into its bus, its gains eased with `setTargetAtTime` and stopped with a short fade.
+
+`js/viewer/ui/audio.js` lays a send as a voice is first sent to it, a bus into a convolver of the true-stereo response its caller gives at the context's rate, normalisation off, joined to the master at the gain it gives, and `hushSends` fades every send out until a voice is next sent to it.
 
 `js/viewer/ui/audio.js` suspends the context while the page is hidden and wakes it as the page shows where it was running, and with no Web Audio it makes no context and every call does nothing.
 
@@ -900,13 +908,15 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/chrome/sound.js` fetches a disc's bank as a press first wants one of its sounds, keeping the promise by the bank's path, decodes a sample as it first plays and keeps its buffer, and plays a preview through `preview`, which hands the press a promise of the seconds its sound plays, the same promise for a press of the moment on its way.
 
-`js/viewer/chrome/sound.js` says what sounds now through `voices`, each voice by its bus, the number it plays, its sample, whether that loops and its two gains, which the browser tests read.
+`js/viewer/chrome/sound.js` says what sounds now through `voices`, each voice by its bus, the number it plays, its sample, whether that loops, whether it rings in the hall and its two gains, which the browser tests read.
 
 `js/viewer/chrome/sound.js` hands the landing of the shown disc's bank through `landing`, settled once the page has read the bank's bytes and laid its samples out, which the browser tests await rather than the bank's response, which comes in first.
 
 `js/viewer/chrome/sound.js` plays a pick's sound as it hears `picked` and a press's through `aloud`, each only while Sound effects is on and dropped where its bank keeps it waiting past half a second, the pick's never while editing, which it hears from the editor's `editing-changed`; turning the switch off cuts what the previews' bus plays.
 
 `js/viewer/chrome/sound.js` sounds a game's voice table through `voicing`, once a draw, on the bus its caller names: a voice new since the last call starts at its two sides' gains and its sample's rate, as far into its sample as the table's frames since its call have taken, through `heardAt` in `js/viewer/sounds.js`, a loop playing its first pass and then its repeat over and over, a voice gone from the table or cut ramps down over 5 ms, and a one-shot new while Sound effects is off or its bank is on its way is dropped and never heard late, where a loop standing in the table starts once both allow; turning the switch off cuts them too, and `voices` says them with the preview's.
+
+`js/viewer/chrome/sound.js` starts a voice the table marks as sent to the reverb into the hall as well, a send of `js/viewer/ui/audio.js` whose response it makes through `js/viewer/reverb.js` from the shown disc's table the first time one is, and turning the switch off fades the hall out with the voices.
 
 `js/viewer/chrome/sound.js` moves a sounding voice's gains with `setTargetAtTime` on a draw that finds the table has set its sides again since, as a follow does.
 
@@ -954,7 +964,7 @@ A module may reinstall the slot shown in place through `reshow` in `js/viewer/ch
 
 A module may answer a link's slot with a level of its own through `provideLevels` in `js/viewer/chrome/navigate.js`, each source asked with the slot the link names, in upper case, and answering with a level or nothing; a link to a slot a source answers installs the level where that slot is not the one shown, whatever level is on screen, which is a change of level, or an update where the level's own slot is the one shown, while a link to the slot shown installs nothing and lays its view on the level there.
 
-A module that keeps the game's voices may hand them to `js/viewer/chrome/sound.js` through `voicing`, once a draw, a table of its voices in the game's frames with the time it stands at and its frames a second, on a bus of its own naming, saying whether its frames are held, and with no table stops every voice it handed, which is how play's sounds reach the page with nothing of the sound asking whether play is on.
+A module that keeps the game's voices may hand them to `js/viewer/chrome/sound.js` through `voicing`, once a draw, a table of its voices in the game's frames, each marked where it rings in the hall, with the time it stands at and its frames a second, on a bus of its own naming, saying whether its frames are held, and with no table stops every voice it handed, which is how play's sounds reach the page with nothing of the sound asking whether play is on.
 
 A module may answer `[` and `]` on a level that is not among the disc's levels through `stepWith` in `js/viewer/chrome/navigate.js`, each one registered asked with the step until one says the level on screen is its own, which is how the editor steps through your levels in its list's order; a level no module answers for stays where it is.
 
@@ -1115,6 +1125,8 @@ The screen's shake is among its words too, which a break and the thud landing st
 `js/play/sounds.js` sounds what moves from what travels as the rules step it, ahead of the hazards' calls: a platform's hum by its dwell, the fast star's whirr by its sway's angle, the corkscrew's landing by `lands` in `js/viewer/motion.js` and the wandering ball's dash by the frame its walker keeps for its shake's end, the captivators standing while a catch's ending stands and nothing of it once the outcome stands, each heard from the ball's centre as the frame began.
 
 `js/play/sounds.js` sounds the moving spikes after the frame's other calls, on the frames of their cycle the table gives their phase, heard from the game's view the caller hands it with the frame, and none while an ending's view turns.
+
+`js/play/sounds.js` marks each voice it calls as sent to the reverb where the lethargy pill's mode word stands as the game's call reads it: as the frame found it for the ball's routine's calls, standing from the pill's take on in the contact walk and for the moving spikes, and as the frame leaves it for the clock's last seconds and the endings, the voice keeping the mark for its life.
 
 `js/play/sounds.js` gives every call the sides the sound call gives it from where it is heard, the zero vector for what is heard at the ball, and a follow sets a voice's sides again, halved, a call that comes out silent taking its voice all the same.
 

@@ -126,7 +126,7 @@ It sets every attribute of the sample's record on the voice it found, its mask n
 
 A tag over 32768 lowers the record's note by 256, a semitone, for the key-on and puts it back after, so its voice plays a semitone low (`0x8004e078` to `0x8004e0f0`).
 
-Once the voice is keyed on, the call turns its reverb on where the lethargy pill's mode word at `0x800a572c` stands and off where it does not, through SpuSetReverbVoice at `0x8006b510` (`0x8004e104` to `0x8004e12c`), so a voice keyed on while the pill lasts is sent to the reverb for as long as it sounds ("The hall under the lethargy pill" below); the map plays no reverb.
+Once the voice is keyed on, the call turns its reverb on where the lethargy pill's mode word at `0x800a572c` stands and off where it does not, through SpuSetReverbVoice at `0x8006b510` (`0x8004e104` to `0x8004e12c`), so a voice keyed on while the pill lasts is sent to the reverb for as long as it sounds ("The hall under the lethargy pill" below).
 
 The PAL disc's call and table are the US ones at addresses of their own (`SCES_010.00`, `0x8004eb6c`).
 
@@ -205,6 +205,8 @@ Each side's output is its four comb taps, read at mLCOMB1 to mLCOMB4 or mRCOMB1 
 The formula's notes find that a vIIR of −0x8000 negates what it writes and leave open whether other volumes of −0x8000 do too, as vLIN and vRIN are, which would turn the whole hall's sign over and change nothing of its delays or its decay.
 
 The motion table ships the hall as `sound.reverb`: the mode, the depth the loader lays on both sides, the work area's bytes, a unit's bytes and the preset's registers by psx-spx's names, each volume signed and each offset in units.
+
+Play rings in the hall what the game's call sends to it, and a thing's panel and a pick never do ("What the map plays" below).
 
 ## The moments heard at the ball
 
@@ -499,6 +501,26 @@ Each draw, a voice the table has followed since it started moves its sides to th
 A one-shot called while the switch is off or the bank is on its way is never heard, where a loop standing in the table starts once the switch is on and the bank has landed, as far into its repeat as the frames since its call take it.
 
 While play's frames stand, as with Motion off and the ball at rest or while an ending waits for a key, play's loops fade out over 30 ms and its one-shots ring on, and the loops sound again as the frames run.
+
+Play marks a voice as sent to the hall as it calls it where the lethargy pill's mode word stands as the game's call reads it, and the voice keeps the mark for its life: the word as the frame found it for the calls of the ball's routine, standing from the pill's own take on in its contact walk and for the moving spikes in the draw, and as the screen's step leaves it for the clock's last seconds and the Japanese disc's endings ("The hall under the lethargy pill" above).
+
+Each draw, a voice so marked starts on play's bus and into the hall as well, its two sides into a convolver of the hall's response, and a preview never does.
+
+`public/js/viewer/reverb.js` runs the SPU's formula over the registers the table ships in floating point, each product divided by 0x8000 and each value written held to 16 bits, leaving out the SPU's rounding of each to a whole step, which lies under the floor below, and the half of a 44,100 Hz sample by which the SPU works the right side after the left.
+
+The hall's response is the formula's output to an impulse on each side, true stereo, left to left, left to right, right to left and right to right, at 22,050 Hz and before the depth: the left's first sound 992 samples after its input, 45 ms, the right's 1,016, and each other side's at 6,136 and 6,128, by the reflection across.
+
+A round of the same-side reflection on, 4,072 samples, the first sound comes back at three eighths of itself turned over, vWALL's share of what vIIR lets through.
+
+It ends after its last sample at the least step of a 16-bit sample, 1/0x8000 of full scale, under which the SPU's output holds nothing of it, every sample under that taken as nothing: 56,565 samples, 2.565 s, the formula run a turn of its ring at a time, 22,256 samples, until a turn gives nothing at the floor.
+
+A convolver takes its response at the context's own rate, so the map interpolates the response to the SPU's 44,100 Hz by the 39 taps psx-spx gives for the SPU's interpolation of its reverb, every other sample its own, and from there linearly to the context's rate, each sample taken by the reverb's rate over the context's, so that a convolution at that rate keeps the hall's level.
+
+The SPU takes the reverb's input down to 22,050 Hz through the same taps, which the map leaves to the response, since it holds nothing above half the reverb's rate for an input to reach.
+
+The convolver, its normalisation off, is laid the first time a voice rings in the hall and kept, from the table of the disc shown, every disc laying the same hall, and joins the master at the depth as a gain of full scale, 0x7fff of 0x8000.
+
+The hall rings on as the SPU's does once the voices sent to it are cut, as a level ends or starts again or play is left, its tail running out by itself, and turning Sound effects off fades it out with them.
 
 The sounds run through a master gain of a half, for headroom, into a limiter, so sounds that add up past full scale are held under it rather than clipped, as the SPU clamps its sum.
 

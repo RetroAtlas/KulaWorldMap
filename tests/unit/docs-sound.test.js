@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { mapData, objects, releases } from "./fixtures.js";
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
+import { FULL, RATE, SAMPLE, responseOf } from "../../public/js/viewer/reverb.js";
 
 const sound = readFileSync(fileURLToPath(new URL("../../docs/sound.md", import.meta.url)), "utf8");
 const number = (s) => Number(s.replace(/,/g, "").replace("\u2212", "-"));
@@ -237,6 +238,39 @@ test("sound.md's hall gives the mode, the depth, the preset's registers, its sta
     "the other discs' hall",
   );
   for (const table of [pal, japanese]) assert.deepEqual(table.reverb, reverb);
+});
+
+test("sound.md's hall in play gives the response's rate, its first sounds, its decay, its end and the depth as the module gives them from the shipped hall", () => {
+  const { reverb } = base;
+  const response = responseOf(reverb);
+  const [ll, lr, rl, rr] = response.channels;
+  const first = (c) => c.findIndex((v) => v !== 0);
+  const [rate, left, ms, right, across, back] = line(
+    /^The hall's response is the formula's output to an impulse on each side, .*?, at ([\d,]+) Hz and before the depth: the left's first sound ([\d,]+) samples after its input, (\d+) ms, the right's ([\d,]+), and each other side's at ([\d,]+) and ([\d,]+), by the reflection across\.$/m,
+    "the response's first sounds",
+  ).map(number);
+  assert.deepEqual([response.rate, RATE], [rate, rate]);
+  assert.deepEqual([first(ll), first(rr), first(lr), first(rl)], [left, right, across, back]);
+  assert.equal(Math.round((1000 * left) / rate), ms);
+  const [round, share] = line(
+    /^A round of the same-side reflection on, ([\d,]+) samples, the first sound comes back at (\w+) eighths of itself turned over/m,
+    "the decay",
+  );
+  const { mLSAME, dLSAME } = reverb.registers;
+  assert.equal(number(round), ((mLSAME - dLSAME) * reverb.unit) / SAMPLE);
+  assert.ok(Math.abs(ll[left + number(round)] / ll[left] + WORDS[share] / 8) < 1e-6);
+  const [step, samples, seconds, turn] = line(
+    /^It ends after its last sample at the least step of a 16-bit sample, 1\/(0x[0-9a-f]+) of full scale, .*?: ([\d,]+) samples, ([\d.]+) s, the formula run a turn of its ring at a time, ([\d,]+) samples, until a turn gives nothing at the floor\.$/m,
+    "the response's end",
+  );
+  assert.equal(Number.parseInt(step, 16), FULL);
+  assert.deepEqual([ll.length, (ll.length / RATE).toFixed(3)], [number(samples), seconds]);
+  assert.equal(reverb.area / SAMPLE, number(turn));
+  const [depth, full] = line(
+    /joins the master at the depth as a gain of full scale, (0x[0-9a-f]+) of (0x[0-9a-f]+)\.$/m,
+    "the depth",
+  ).map((s) => Number.parseInt(s, 16));
+  assert.deepEqual([reverb.depth, FULL], [depth, full]);
 });
 
 const { types, kinds, moments } = base;

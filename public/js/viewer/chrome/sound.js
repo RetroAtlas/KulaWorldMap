@@ -2,11 +2,12 @@
 // played, the previews of the panel, a pick and a press, one at a time, and a game's voices.
 import { on } from "../ui/dom.js";
 import { toast } from "../ui/toast.js";
-import { bufferOf, unlock, voice, wantSound } from "../ui/audio.js";
+import { bufferOf, hushSends, unlock, voice, wantSound } from "../ui/audio.js";
 import { state } from "../state.js";
 import { decodeSample, parseBank } from "../adpcm.js";
 import { soundTable } from "../data.js";
 import { gainOf, gainsOf, heardAt, pickedMoment, rateOf, sampleOf } from "../sounds.js";
+import { depthOf, responseAt, responseOf } from "../reverb.js";
 
 const PREVIEWS = "previews";
 // seconds a preview fades over as the next cuts it, and a loop's one pass fades out over
@@ -96,6 +97,7 @@ function start(bank, moment, sound) {
     number: moment.number,
     sample,
     loop: !!loop,
+    reverb: false,
     left: gain,
     right: gain,
   };
@@ -136,6 +138,12 @@ export function aloud(moment) {
   if (state.show.sound && moment) preview(moment, LATE);
 }
 
+// The hall of the disc shown at the context's rate and its depth, made the first time a voice rings in it.
+function hall(rate) {
+  const { reverb } = soundTable();
+  return { channels: responseAt(responseOf(reverb), rate), gain: depthOf(reverb) };
+}
+
 /** Start voice `v` of a game's table at its sides, as far into its sample as its frames have taken. */
 function begun(bank, v, { time, hz }, sound, bus) {
   const { buffer, loop, note } = decoded(bank, v.sample);
@@ -144,9 +152,11 @@ function begun(bank, v, { time, hz }, sound, bus) {
   const rate = rateOf(note, v.tag, sound);
   const [left, right] = gainsOf(v, sound);
   const offset = at / buffer.sampleRate;
-  const handle = voice(buffer, { bus, rate, left, right, offset, loop });
+  const send = v.reverb ? hall : undefined;
+  const handle = voice(buffer, { bus, rate, left, right, offset, loop, send });
   if (!handle) return null;
-  const now = { bus, number: v.number, sample: v.sample, loop: !!loop, left, right };
+  const { number, sample, reverb } = v;
+  const now = { bus, number, sample, loop: !!loop, reverb, left, right };
   sounding.add(now);
   handle.ended.then(() => sounding.delete(now));
   return { handle, now };
@@ -191,7 +201,7 @@ export function voicing(table, bus, held = false) {
   }
 }
 
-/** Cut the previews' bus and every voice of a game's table, and drop a preview on its way. */
+/** Cut the previews' bus, a game's every voice and the hall, and drop a preview on its way. */
 function hush() {
   turn++;
   pending = null;
@@ -201,10 +211,11 @@ function hush() {
     stopped(heard, KEY_OFF);
     games.set(v, null);
   }
+  hushSends();
 }
 
-/** What sounds now, each voice by its bus, the number it plays, its sample, whether that loops,
-    and its left and right gains. */
+/** What sounds now, each voice by its bus, the number it plays, its sample, whether that loops and
+    whether it rings in the hall, and its left and right gains. */
 export const voices = () => [...(playing ? [playing.now] : []), ...sounding].map((v) => ({ ...v }));
 
 export function wireSound() {

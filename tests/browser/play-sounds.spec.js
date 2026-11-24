@@ -5,9 +5,32 @@ import { banked, listening, momentOf, soundOn, started } from "./soundhelpers.js
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
 
 const FIRE = [17, 16, 17];
+const PILL = FIRE;
 // the block ahead of the start's and to its right, and one a block further right, a platform's
 const SPIKES = [18, 16, 17];
 const RAIL = [19, 16, 17];
+
+/** Keep every convolver the page makes, from before it loads. */
+const convolving = (page) =>
+  page.addInitScript(() => {
+    window.__convolvers = [];
+    const make = BaseAudioContext.prototype.createConvolver;
+    BaseAudioContext.prototype.createConvolver = function () {
+      const node = make.call(this);
+      window.__convolvers.push(node);
+      return node;
+    };
+  });
+
+/** Each convolver the page has made: whether it normalises, its response's channels and whether that is at the context's rate. */
+const convolvers = (page) =>
+  page.evaluate(() =>
+    window.__convolvers.map((c) => ({
+      normalize: c.normalize,
+      channels: c.buffer?.numberOfChannels ?? 0,
+      atRate: c.buffer?.sampleRate === c.context.sampleRate,
+    })),
+  );
 
 /** The fire's loop as the page's model reads it: its number, its sample and its gain. */
 const burnOf = (page) =>
@@ -96,6 +119,7 @@ test("with Sound effects on, the coin the ball takes in play sounds its take on 
     number,
     sample,
     loop: false,
+    reverb: false,
     left: gain,
     right: gain,
   });
@@ -130,6 +154,7 @@ test("with Sound effects on, a fire block under the ball in play sounds the fire
     number,
     sample,
     loop: true,
+    reverb: false,
     left: gain,
     right: gain,
   });
@@ -191,6 +216,28 @@ test("with Sound effects on, a platform's hum in play moves its sides on play's 
   const [hum, next] = await firstTwo(page, sound.kinds[KIND.PLATFORM].hum.number, 300);
   expect(hum.loop).toBe(true);
   expect([next.left, next.right]).not.toEqual([hum.left, hum.right]);
+});
+
+test("with Sound effects on, the lethargy pill the ball takes in play sounds its take on play's bus and into the hall, a convolver of its true-stereo response", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await convolving(page);
+  await soundOn(page);
+  const bank = banked(page);
+  await playBeside(page, {
+    blocks: [[PILL, { kind: KIND.PLAIN }]],
+    faces: [[PILL, 0, { type: TYPE.LETHARGY_PILL }]],
+  });
+  await bank;
+  const { hz } = await table(page);
+  await stepUntil(page, { eased: true }, hz);
+  await page.keyboard.press("ArrowUp");
+  const { number } = await momentOf(page, TYPE.LETHARGY_PILL, "take");
+  const [take] = await firstTwo(page, number, 2 * hz);
+  expect(take).toMatchObject({ bus: "play", number, reverb: true });
+  expect(await convolvers(page)).toEqual([{ normalize: false, channels: 4, atRate: true }]);
+  expect(errors).toEqual([]);
 });
 
 test("with Sound effects off, play sounds nothing and fetches no bank", async ({ page }) => {

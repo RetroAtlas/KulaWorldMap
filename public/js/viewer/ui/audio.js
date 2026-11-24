@@ -1,5 +1,5 @@
-// The page's sound: one context, its named buses through a master with headroom and a limiter, and
-// voices each a source panned by two gains; with no Web Audio every call does nothing.
+// The page's sound: one context, its named buses through a master with headroom and a limiter, its
+// sends, and voices each a source panned by two gains; with no Web Audio every call does nothing.
 
 // buffers keep the SPU's rate, a voice's pitch being its playback rate against it
 const RATE = 44100;
@@ -14,6 +14,7 @@ const PRESSES = ["pointerup", "touchend", "click", "keydown"];
 let context = null;
 let master = null;
 const buses = new Map();
+const sends = new Map();
 let woken = false;
 let wanted = false;
 let armed = false;
@@ -108,6 +109,41 @@ function bus(name) {
   return buses.get(name);
 }
 
+// The send `respond` lays as a voice first needs it: a bus into a convolver of its response, unnormalised.
+function sendOf(respond) {
+  if (!sends.has(respond)) {
+    const { channels, gain } = respond(context.sampleRate);
+    const response = context.createBuffer(channels.length, channels[0].length, context.sampleRate);
+    channels.forEach((c, i) => response.copyToChannel(c, i));
+    const input = context.createGain();
+    const convolver = context.createConvolver();
+    convolver.normalize = false;
+    convolver.buffer = response;
+    const output = context.createGain();
+    output.gain.value = gain;
+    input.connect(convolver);
+    convolver.connect(output);
+    output.connect(master);
+    sends.set(respond, { input, output, gain, hushed: false });
+  }
+  const send = sends.get(respond);
+  if (send.hushed) {
+    send.hushed = false;
+    send.output.gain.cancelScheduledValues(context.currentTime);
+    send.output.gain.setTargetAtTime(send.gain, context.currentTime, EASE);
+  }
+  return send.input;
+}
+
+/** Fade every send out, what rings in it with it, until a voice is next sent to it. */
+export function hushSends() {
+  for (const send of sends.values()) {
+    send.hushed = true;
+    send.output.gain.cancelScheduledValues(context.currentTime);
+    send.output.gain.setTargetAtTime(0, context.currentTime, FADE / 5);
+  }
+}
+
 /** A buffer of `pcm`, mono samples of full scale at the SPU's rate, or null with no context. */
 export function bufferOf(pcm) {
   if (!context) return null;
@@ -117,11 +153,12 @@ export function bufferOf(pcm) {
 }
 
 /** A voice of `buffer` on the bus named at a playback rate and two gains, looping over `loop`'s
-    samples, from `offset` and for `length` seconds of the buffer where given; null with no context.
-    Its `level` eases the gains, its `stop` fades them over `fade` seconds from `from` and ends it. */
+    samples, from `offset` and for `length` seconds of the buffer where given, and through the send
+    `send` makes as well where given; null with no context. Its `level` eases the gains, its `stop`
+    fades them over `fade` seconds from `from` and ends it. */
 export function voice(
   buffer,
-  { bus: name, rate = 1, left = 1, right = 1, loop, offset = 0, length },
+  { bus: name, rate = 1, left = 1, right = 1, loop, offset = 0, length, send },
 ) {
   if (!context || !buffer) return null;
   const source = context.createBufferSource();
@@ -143,6 +180,7 @@ export function voice(
     gain.connect(merger, 0, i);
   });
   merger.connect(bus(name));
+  if (send) merger.connect(sendOf(send));
   const at = context.currentTime;
   if (length === undefined) source.start(at, offset);
   else source.start(at, offset, length);

@@ -39,7 +39,7 @@ test("a coin's Play sound plays the coin's take from the disc's bank, centred on
   await press.click();
   const { number, sample, gain } = await momentOf(page, TYPE.COIN, "take");
   expect(await heard(page)).toEqual([
-    { bus: "previews", number, sample, loop: false, left: gain, right: gain },
+    { bus: "previews", number, sample, loop: false, reverb: false, left: gain, right: gain },
   ]);
   expect(await started(page)).toBe(1);
   expect(errors).toEqual([]);
@@ -133,7 +133,7 @@ test("with Sound effects on, a pick of a thing plays the thing's sound once", as
   await expect(page.locator("#detail")).toContainText(`cell ${at.cell.join(",")}`);
   const { number, sample, gain } = await momentOf(page, TYPE.COIN, "take");
   expect(await heard(page)).toEqual([
-    { bus: "previews", number, sample, loop: false, left: gain, right: gain },
+    { bus: "previews", number, sample, loop: false, reverb: false, left: gain, right: gain },
   ]);
   expect(await started(page)).toBe(1);
   expect(errors).toEqual([]);

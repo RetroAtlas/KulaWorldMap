@@ -37,12 +37,14 @@ export function soundsOf(live, count) {
     world: null,
     spikes: [],
     clock: live.words.clock,
+    screen: live.words.screen,
+    sending: Boolean(live.words.screen),
   };
   if (live.words.mode === MODE.arcade) call(s, sound.moments.start);
   return s;
 }
 
-// The game's sound call: the number's sample on the first free voice, at its sides from `at`.
+// The game's sound call: the number's sample on the first free voice, at its sides from `at`, sent to the reverb by `sending`.
 function call(s, moment, tag = s.sound.tag.none, at = null) {
   const sample = sampleOf(moment.number, s.sound);
   const free = s.voices.indexOf(null);
@@ -61,6 +63,7 @@ function call(s, moment, tag = s.sound.tag.none, at = null) {
     end,
     passes: 0,
     cut: null,
+    reverb: s.sending,
   };
 }
 
@@ -251,13 +254,18 @@ function ending(s, live) {
   if (moment) call(s, moment);
 }
 
+// A take's call, made in the contact walk after the ball's routine's others, the lethargy pill's once its case has written the mode word.
+const walked = (e) => e.took !== undefined || e.keys !== undefined;
+
 /** One game frame of the run's sound after the rules ran it, the spikes heard from `view`, the game's. */
 export function sounded(s, live, out, view = null) {
   const w = live.words;
   const n = w.frame - 1;
+  const found = Boolean(s.screen);
   s.frames += 1;
   s.time += s.next;
   reap(s);
+  s.sending = found;
   failed(s, live);
   if (!s.outcome) {
     for (const mover of live.world.walkers.values())
@@ -265,16 +273,22 @@ export function sounded(s, live, out, view = null) {
     if (!s.caught) captivated(s, live, n);
   }
   if (!s.outcome && !w.guard) underfoot(s);
+  let taken = false;
   for (const e of out) {
+    taken ||= e.took?.type === TYPE.LETHARGY_PILL;
+    s.sending = found || (taken && walked(e));
     const moment = momentOf(s, live, e);
     if (moment) call(s, moment);
   }
+  s.sending = found || taken;
   if (!s.outcome && view) spiked(s, live, view, n);
+  s.sending = Boolean(w.screen);
   ticked(s, w);
   if (w.outcome && !s.outcome) {
     cutTagged(s);
     ending(s, live);
   }
+  s.screen = w.screen;
   s.next = blanksOf(live);
   s.under = w.standing;
   s.aloft = aloft(live.ball);
