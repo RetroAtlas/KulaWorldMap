@@ -1,5 +1,19 @@
-// What the specs of the game's sounds share: a spy on the sources the page starts, what the page's
-// sound says is sounding, a moment as the page's model reads it, and the panel opened on a thing.
+// What the specs of the game's sounds share: a spy on the sources the page starts, Sound effects
+// kept on, the bank's landing, what the page's sound says is sounding, a moment as the page's model
+// reads it, and the panel opened or a pick made on a thing.
+
+/** Keep Sound effects on, as a visit before left it, from before the page loads. */
+export const soundOn = (page) =>
+  page.addInitScript(() => localStorage.setItem("kula.display", JSON.stringify({ sound: true })));
+
+/** The landing of the US disc's bank, awaited from now: its response, and then the page's reading. */
+export async function banked(page) {
+  await page.waitForResponse((r) => r.url().endsWith("/sfx/HIRO.sfx") && r.ok());
+  await page.evaluate(async () => {
+    const { landing } = await import(new URL("js/viewer/chrome/sound.js", location.href).href);
+    await landing();
+  });
+}
 
 /** Count every source the page starts, from before it loads. */
 export const listening = (page) =>
@@ -25,6 +39,13 @@ export const heard = (page, ms = 3000) =>
     return voices();
   }, ms);
 
+/** Wait until nothing sounds. */
+export const quiet = (page) =>
+  page.evaluate(async () => {
+    const { voices } = await import(new URL("js/viewer/chrome/sound.js", location.href).href);
+    while (voices().length) await new Promise(requestAnimationFrame);
+  });
+
 /** The moment `name` of a thing of `type` on the disc shown, by its number, the sample the table
     takes it to and the gain it plays at, as the page's model reads them. */
 export const momentOf = (page, type, name) =>
@@ -39,6 +60,26 @@ export const momentOf = (page, type, name) =>
     },
     [type, name],
   );
+
+/** The page's point over the middle of the face of the first thing of `type` the pick reads there,
+    with its cell, or null where the pick reads no such face. */
+export const pickable = (page, type) =>
+  page.evaluate(async (type) => {
+    const at = (p) => import(new URL(`js/${p}`, location.href).href);
+    const [{ state, screen }, { cellAt }, { FACE_NORMAL }] = await Promise.all(
+      ["viewer/state.js", "viewer/draw/render.js", "format/lattice.js"].map(at),
+    );
+    const box = document.getElementById("cv").getBoundingClientRect();
+    for (const r of state.lvl.records)
+      for (const o of r.on.filter((o) => o.type === type)) {
+        const n = FACE_NORMAL[o.face];
+        const [x, y] = screen(...[r.x, r.y, r.z].map((v, i) => v + 0.5 + n[i] / 2));
+        const c = cellAt(x, y);
+        if (c?.x === r.x && c.y === r.y && c.z === r.z && c.face === o.face)
+          return { x: box.left + x, y: box.top + y, cell: [r.x, r.y, r.z] };
+      }
+    return null;
+  }, type);
 
 /** Open the panel on the first block of the level shown that holds a thing of `type` alone. */
 export const panelOn = (page, type) =>

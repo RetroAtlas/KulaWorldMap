@@ -1,11 +1,30 @@
 import { test, expect } from "@playwright/test";
-import { settle, trackErrors } from "./helpers.js";
-import { heard, listening, momentOf, panelOn, started } from "./soundhelpers.js";
-import { TYPE } from "../../public/js/format/lattice.js";
+import { drafted, settle, trackErrors } from "./helpers.js";
+import {
+  banked,
+  heard,
+  listening,
+  momentOf,
+  panelOn,
+  pickable,
+  quiet,
+  soundOn,
+  started,
+} from "./soundhelpers.js";
+import { KIND, TYPE } from "../../public/js/format/lattice.js";
 
-// LEVEL 1, whose coins and key each stand alone on a plain block
+// LEVEL 1, whose coins and key each stand alone on a plain block, and LESSON, whose switch, exit
+// and lethargy pill do
 const LEVEL = "/#HIRO/0/45,35/fit/33";
+const LESSON = "/#HIRO/19/45,35/fit/33";
 const BANK = "**/sfx/HIRO.sfx";
+
+/** Turn Sound effects over in Settings, as a click on its row does. */
+async function turnSound(page) {
+  await page.keyboard.press("Shift+s");
+  await page.locator("#settings").getByText("Sound effects").click();
+  await page.keyboard.press("Escape");
+}
 
 test("a coin's Play sound plays the coin's take from the disc's bank, centred on the previews' bus", async ({
   page,
@@ -81,6 +100,110 @@ test("a bank that does not land is said once, and the next press fetches it agai
   expect(await heard(page)).toHaveLength(1);
   expect(asked).toHaveLength(2);
   await expect(page.locator("#toastStack .toast")).toHaveCount(1);
+});
+
+test("with Sound effects on, a pick of a thing plays the thing's sound once", async ({ page }) => {
+  const errors = trackErrors(page);
+  await listening(page);
+  await soundOn(page);
+  const bank = banked(page);
+  await page.goto(LEVEL);
+  await settle(page);
+  await bank;
+  const at = await pickable(page, TYPE.COIN);
+  await page.mouse.click(at.x, at.y);
+  await expect(page.locator("#detail")).toContainText(`cell ${at.cell.join(",")}`);
+  const { number, sample, gain } = await momentOf(page, TYPE.COIN, "take");
+  expect(await heard(page)).toEqual([
+    { bus: "previews", number, sample, loop: false, left: gain, right: gain },
+  ]);
+  expect(await started(page)).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test("with Sound effects off, a pick of a thing plays nothing and fetches no bank", async ({
+  page,
+}) => {
+  await listening(page);
+  const asked = [];
+  page.on("request", (r) => r.url().includes("/sfx/") && asked.push(r.url()));
+  await page.goto(LEVEL);
+  await settle(page);
+  const at = await pickable(page, TYPE.COIN);
+  await page.mouse.click(at.x, at.y);
+  await expect(page.locator("#detail")).toContainText(`cell ${at.cell.join(",")}`);
+  expect(await heard(page, 500)).toEqual([]);
+  expect(await started(page)).toBe(0);
+  expect(asked).toEqual([]);
+});
+
+test("while a level is edited a pick plays nothing, though Sound effects is on", async ({
+  page,
+}) => {
+  await listening(page);
+  await soundOn(page);
+  const bank = banked(page);
+  const cell = [18, 17, 17];
+  await drafted(page, {
+    blocks: [[cell, { kind: KIND.PLAIN }]],
+    faces: [[cell, 0, { type: TYPE.COIN }]],
+  });
+  await bank;
+  const at = await pickable(page, TYPE.COIN);
+  await page.mouse.click(at.x, at.y, { button: "right" });
+  await expect(page.locator("#detail")).toContainText(`cell ${cell.join(",")}`);
+  expect(await heard(page, 500)).toEqual([]);
+  expect(await started(page)).toBe(0);
+});
+
+test("turning Sound effects off hushes the sound that is playing", async ({ page }) => {
+  await soundOn(page);
+  await page.goto(LESSON);
+  await settle(page);
+  await panelOn(page, TYPE.LETHARGY_PILL);
+  await page.locator("#detail .sound button").click();
+  expect(await heard(page)).toHaveLength(1);
+  await turnSound(page);
+  await expect(page.locator("#soundEffects")).not.toBeChecked();
+  expect(await heard(page, 0)).toEqual([]);
+});
+
+test("with Sound effects on, a switch's press sounds the throw it makes from the state it stands in", async ({
+  page,
+}) => {
+  await soundOn(page);
+  const bank = banked(page);
+  await page.goto(LESSON);
+  await settle(page);
+  await bank;
+  await panelOn(page, TYPE.SWITCH);
+  const press = page.locator("#detail .press button");
+  await press.click();
+  const on = await momentOf(page, TYPE.SWITCH, "on");
+  expect(await heard(page)).toEqual([expect.objectContaining({ number: on.number })]);
+  await quiet(page);
+  await press.click();
+  const off = await momentOf(page, TYPE.SWITCH, "off");
+  expect(await heard(page)).toEqual([expect.objectContaining({ number: off.number })]);
+});
+
+test("with Sound effects on, an exit's press sounds the last key as it opens the exits, and nothing as it shuts them", async ({
+  page,
+}) => {
+  await soundOn(page);
+  const bank = banked(page);
+  await page.goto(LESSON);
+  await settle(page);
+  await bank;
+  await panelOn(page, TYPE.EXIT);
+  const press = page.locator("#detail .press button");
+  await press.click();
+  const last = await momentOf(page, TYPE.KEY, "last");
+  expect(await heard(page)).toEqual([expect.objectContaining({ number: last.number })]);
+  await quiet(page);
+  await press.click();
+  await expect(press).toHaveText(/Shut · press to open/);
+  expect(await heard(page, 500)).toEqual([]);
 });
 
 test("the focus stays on a sound button as the panel is built again", async ({ page }) => {

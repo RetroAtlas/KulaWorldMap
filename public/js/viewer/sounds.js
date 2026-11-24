@@ -1,6 +1,8 @@
 // What the game sounds and how, read off the sound table of the disc shown: the sample a number
 // names, the rate a note plays it at, the level of a moment and the moments a thing sounds.
-import { markerNow, soundTable } from "./data.js";
+import { state } from "./state.js";
+import { OFF_LATTICE, exitsOpen, isExit, markerNow, soundTable } from "./data.js";
+import { TYPE, cellKey } from "../format/lattice.js";
 
 /** The sample the game plays for sound `number`, or null where it plays none. */
 export function sampleOf(number, sound = soundTable()) {
@@ -44,4 +46,28 @@ export function momentsOf(m, sound = soundTable()) {
   const next = moments.findIndex((s) => s.name === (now === "on" ? "off" : "on"));
   if (now === null || next <= 0) return moments;
   return [moments[next], ...moments.filter((_, i) => i !== next)];
+}
+
+/** The moment a pick of cell `c` on its face plays, read off the index the panel reads: the first
+    of the thing standing on that face, else the first of the block's kind, else null. */
+export function pickedMoment(c, sound = soundTable()) {
+  const key = cellKey(c.x, c.y, c.z);
+  const marks = state.idx.markers.get(key) ?? [];
+  const thing = c.face == null ? null : marks.find((m) => m.face === c.face);
+  const kind =
+    c.v === OFF_LATTICE
+      ? null
+      : c.v < state.data.firstRecord
+        ? c.v
+        : state.idx.records.get(key)?.[0]?.kind;
+  return (thing && momentsOf(thing, sound)[0]) ?? kindMoments(kind, sound)[0] ?? null;
+}
+
+/** The moment a press of the panel's button for marker `m` plays: a switch's throw from the state
+    it stands in, and the exits' opening as the last key opens them, their shutting none. */
+export function pressedMoment(m, sound = soundTable()) {
+  if (!sound || !m) return null;
+  if (!isExit(m)) return momentsOf(m, sound)[0] ?? null;
+  if (exitsOpen()) return null;
+  return heard(sound.types[String(TYPE.KEY)], sound).find((s) => s.name === "last") ?? null;
 }

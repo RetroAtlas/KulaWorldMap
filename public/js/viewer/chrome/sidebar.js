@@ -33,6 +33,7 @@ const SHOWN = [
   ["showCompass", "compass"],
   ["showInvisible", "invisible"],
   ["showCourse", "course"],
+  ["soundEffects", "sound"],
   ["showDust", "dust"],
   ["playPerspective", "perspective"],
   ["playFrom", "playfrom"],

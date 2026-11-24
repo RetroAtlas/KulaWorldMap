@@ -226,10 +226,20 @@ A thing's panel, and a block's where its kind sounds, has a button for each mome
 
 A switch's first moment is the throw its next press would make, the throw off while the switch is on and the throw on while it is off, as the game plays a switch's throw by its own `f4`.
 
-A press plays its moment's sample centred, both sides at the moment's level, its volume times the options' level over the divisor, as a gain of the full side, and at the pitch the table gives the sample's note over the pitch it gives the sample note, the PAL disc's pitches on that disc.
+With Sound effects on in Settings, off by default, a pick that opens the panel on a face plays the first moment of the thing on that face, or, where no thing there sounds, the first of the block's kind, which the ball sounds as it stands on the block, and never one of the ball's or the level's own moments, and a pick plays nothing while a level is edited.
+
+A travelling thing is picked as the cell it started from and the face it stands on, which holds its record, so a pick of it plays its own thing's first moment.
+
+With Sound effects on, a switch's button in the panel plays the throw from the state the switch stands in before the press turns it, as the game plays a switch's throw by its own `f4`, and the exits' button plays the last key's moment as it opens them, as taking the last key does, and nothing as it shuts them.
+
+The sound of a pick, or of a switch's or an exit's button, that cannot start within half a second, its bank still on its way, is dropped rather than heard late, where Play sound waits for its bank.
+
+A press or a pick plays its moment's sample centred, both sides at the moment's level, its volume times the options' level over the divisor, as a gain of the full side, and at the pitch the table gives the sample's note over the pitch it gives the sample note, the PAL disc's pitches on that disc.
 
 One sound plays at a time, each cutting the one before it with a fade of 30 ms, and a loop plays its first pass alone, fading over its last 100 ms where the game would go back to its block 1.
 
 The sounds run through a master gain of a half, for headroom, into a limiter, so sounds that add up past full scale are held under it rather than clipped, as the SPU clamps its sum.
 
-A disc's bank is fetched the first time a press wants one of its sounds and never on a plain visit, the US and the PAL discs sharing theirs, and a sample is decoded the first time it plays; a bank that does not land is said once, and the next press fetches it again.
+A disc's bank is fetched the first time a press or a pick wants one of its sounds and never on a plain visit, the US and the PAL discs sharing theirs, and a sample is decoded the first time it plays; a bank that does not land is said once, and the next press fetches it again.
+
+Turning Sound effects on fetches the shown disc's bank, and with the switch kept on from an earlier visit the bank is fetched once the map has drawn the world's textures and the page is idle, at a low priority, never ahead where the browser is set to save data; while the switch is on, a press anywhere on the page wakes the sound, as a browser starts a page's sound only from a press.

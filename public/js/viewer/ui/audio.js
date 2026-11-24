@@ -9,10 +9,14 @@ const LIMITER = { threshold: -3, knee: 0, ratio: 20, attack: 0.001, release: 0.1
 const EASE = 0.01;
 const FADE = 0.03;
 
+const PRESSES = ["pointerup", "touchend", "click", "keydown"];
+
 let context = null;
 let master = null;
 const buses = new Map();
 let woken = false;
+let wanted = false;
+let armed = false;
 
 function made() {
   if (context) return context;
@@ -35,25 +39,31 @@ function made() {
   for (const [name, value] of Object.entries(LIMITER)) limiter[name].value = value;
   master.connect(limiter);
   limiter.connect(context.destination);
-  hush();
+  watch();
   return context;
 }
 
-// A hidden page is suspended, and woken as it shows again where it was running.
-function hush() {
+// A hidden page is suspended, and woken as it shows again where it was running; a context that
+// stops running while sound is wanted, as one a phone's call leaves interrupted, waits on a press.
+function watch() {
   const hide = () => {
     if (context.state !== "running") return;
     woken = true;
     context.suspend().catch(() => {});
   };
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) hide();
-    else if (woken) {
+    if (document.hidden) return hide();
+    if (woken) {
       woken = false;
       context.resume().catch(() => {});
     }
+    if (wanted && context.state !== "running") arm();
   });
   addEventListener("pagehide", hide);
+  context.addEventListener("statechange", () => {
+    if (context.state === "running") disarm();
+    else if (wanted && !document.hidden) arm();
+  });
 }
 
 /** Make the context or wake it, run within a press before anything is awaited, since a browser
@@ -62,6 +72,31 @@ export function unlock() {
   const c = made();
   if (c && c.state !== "running" && !document.hidden) c.resume().catch(() => {});
   return c !== null;
+}
+
+function wake() {
+  if (document.hidden) return;
+  if (!unlock() || context.state === "running") disarm();
+}
+
+function arm() {
+  if (armed) return;
+  armed = true;
+  for (const type of PRESSES) addEventListener(type, wake, true);
+}
+
+function disarm() {
+  if (!armed) return;
+  armed = false;
+  for (const type of PRESSES) removeEventListener(type, wake, true);
+}
+
+/** Keep the context awake while `on`: any press on the page makes or wakes it until it runs, and
+    again whenever it stops running. */
+export function wantSound(on) {
+  wanted = on;
+  if (on && context?.state !== "running") arm();
+  else disarm();
 }
 
 function bus(name) {

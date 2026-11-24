@@ -52,6 +52,10 @@ A sound plays centred at the game's volume and pitch for it, one at a time, a pr
 
 A pressed button waits, dimmed, until its sound starts, as the first press of a disc's sounds fetches them, a second press meanwhile doing nothing more, and is marked while its sound plays; where the sounds do not arrive the map says so once, and the next press tries again.
 
+With Sound effects on in Settings, a pick that opens the panel, a click no tool takes, a right click or a long press, plays the first sound of the thing on the face picked, or, where no thing there sounds, the block's own where its kind sounds, in play as well, and nothing while a level is edited.
+
+With Sound effects on, a switch's button sounds the throw it makes, from the state the switch stands in, and the exits' button sounds the last key as it opens them and nothing as it shuts them; Play sound plays whatever the switch says.
+
 The panel folds to its title line, and stays folded from block to block until it is opened again.
 
 ## The legend
@@ -96,6 +100,8 @@ The gear at the top of the sidebar, or `Shift-s`, opens Settings, for the switch
 Among them, `c` draws where the game's camera comes to rest at the level's start, behind the ball and above it, and the wedge it sees ([camera.md](camera.md)), and the compass at the map's bottom right can be put away.
 
 Invisible blocks, on by default so that the map shows the whole level, draws every invisible block in the look it has beside the ball; off, one is drawn only where the game would show it, beside the ball or beside the selected block or the pointer, which stand in for the ball on the map, while the sunglasses in play still show them all.
+
+Under Audio, Sound effects, off by default so that the map is silent until asked, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above).
 
 Under Play, Perspective, on by default, shows play through the game's own camera, in perspective from where the game stands its eye behind the ball; off, play keeps the map's flat view, turned to stand behind the ball ("Rolling the ball" below).
 
@@ -796,7 +802,11 @@ A module may ask `js/viewer/draw/atlas.js` whether a world's textures have lande
 
 Beside the worlds' atlases under `tex/` the build lays the sheet of the seven sprites the game's effects draw, for play alone, which the page does not preload.
 
-A disc's sound bank under `sfx/`, the game's own as the disc stores it and named by the disc's sound table, is fetched the first time a sound of that disc is pressed and never on a plain visit, the US and PAL discs sharing one; a bank that does not arrive is said once in a toast and fetched again by the next press.
+A disc's sound bank under `sfx/`, the game's own as the disc stores it and named by the disc's sound table, is fetched the first time a sound of that disc is pressed or picked and never on a plain visit, the US and PAL discs sharing one; a bank that does not arrive is said once in a toast and fetched again by the next press.
+
+With Sound effects kept on from an earlier visit, the shown disc's bank is fetched ahead once that world's textures have landed and the page is idle, at a low priority, behind whatever the page asks for itself, unless the browser is set to save data.
+
+Turning Sound effects on fetches the shown disc's bank at once, as does choosing another disc while it is on.
 
 A link that carries a level fetches the community module and what it imports beside the data, since the level comes whole in the link; the page cannot read the world off the segment before the decode, so that world's textures are fetched once the level is decoded, as a draft's textures are.
 
@@ -854,13 +864,21 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/sounds.js`, at the model's root too, reads the sound table of the disc shown through `soundTable` in `js/viewer/data.js`, which lays a release's table over the base's as the rest of the motion table is laid: the sample a number names, the rate a note plays at, a moment's level and its gain, and the moments a thing or a block's kind sounds, a switch's next throw first.
 
+`js/viewer/sounds.js` also says what a pick plays, read off the index the panel reads, the first moment of the thing on the face picked, else the first of the block's kind, and what a press of the panel's button plays, a switch's throw from its state and the last key's as the exits open.
+
 `js/viewer/ui/audio.js`, a primitive that knows nothing of the map, holds the one audio context, made or woken by `unlock` within a press, a master with headroom into a limiter, the named buses into the master, buffers at the SPU's 44,100 Hz and the voices, each a source at its pitch's playback rate into two gains, its left and its right, merged into its bus, its gains eased with `setTargetAtTime` and stopped with a short fade.
 
 `js/viewer/ui/audio.js` suspends the context while the page is hidden and wakes it as the page shows where it was running, and with no Web Audio it makes no context and every call does nothing.
 
+`js/viewer/ui/audio.js` keeps the context awake while a module wants sound through `wantSound`: a press anywhere on the page, heard on the window ahead of every other listener, makes or wakes the context until it runs, and again whenever it stops running, as a phone leaves one interrupted after a call.
+
 `js/viewer/chrome/sound.js` fetches a disc's bank as a press first wants one of its sounds, keeping the promise by the bank's path, decodes a sample as it first plays and keeps its buffer, and plays a preview through `preview`, which hands the press a promise of the seconds its sound plays, the same promise for a press of the moment on its way.
 
 `js/viewer/chrome/sound.js` says what sounds now through `voices`, each voice by its bus, the number it plays, its sample, whether that loops and its two gains, which the browser tests read.
+
+`js/viewer/chrome/sound.js` hands the landing of the shown disc's bank through `landing`, settled once the page has read the bank's bytes and laid its samples out, which the browser tests await rather than the bank's response, which comes in first.
+
+`js/viewer/chrome/sound.js` plays a pick's sound as it hears `picked` and a press's through `aloud`, each only while Sound effects is on and dropped where its bank keeps it waiting past half a second, the pick's never while editing, which it hears from the editor's `editing-changed`; turning the switch off cuts what the previews' bus plays.
 
 `js/viewer/chrome/detail.js` lays a thing's row of sounds and keeps the moment pressed last, on its way and then playing, so a panel built again marks its button and keeps the focus on a sound button it held.
 
@@ -923,6 +941,7 @@ The viewer tells the editor, the planner and play what has changed through the `
 - `level-changed` and `level-updated`, which the funnel says with the level's place as it installs a level, the second where the install is an update, and which the editor, the planner and play follow as the chrome beside the map does, the search building a list narrowed to the level anew on either.
 - `link-opening`, which the funnel says as a link opens, once the link's level is installed and before its view is laid, on which play lets the ball go and the Level card gives the level's time in the fold's line as the link's disc counts it.
 - `selection-changed`, which the panel says as the cell it shows changes or it closes, and which the editor follows.
+- `picked`, which the pointer says with the cell and the face picked as a pick opens the panel on it, a click no tool takes, a right click or a long press, and never for a click a tool takes, a find, a go-to or the panel built again, on which the sound plays what the pick plays while Sound effects is on.
 - `go-to`, which the panel says with the cell a click on a name in it leads to, on which the search finds that cell and play centres the view there and lets the ball go.
 - `show-changed`, which the sidebar says with a switch's key as it is turned and the level line as its note folds, on which play puts the dust away as its switch goes off and takes the game's eye or the flat view as Perspective turns.
 - `density-changed`, which the frame says once the canvas is sized again for a change in the screen's pixel density, on which whatever paints an icon or a tile paints it again.
@@ -938,7 +957,7 @@ The viewer tells the editor, the planner and play what has changed through the `
 
 A module of the page declares as it is imported, and whatever it has to register, subscribe or set as the page boots it does in a function it exports, named `wire…`, so that the order the page is wired in is a list in `js/main.js` and never the order the import graph happens to be evaluated in.
 
-`js/main.js` wires the page in two parts: before anything is awaited it calls the wiring function of each module of the plain viewer, stands the sidebar, restores the switches and wires Settings, and once the data is in it wires what reads the data, the release buttons, the switches and the planner, then the entries that load the editor and play, and last the community levels' fold.
+`js/main.js` wires the page in two parts: before anything is awaited it calls the wiring function of each module of the plain viewer, stands the sidebar, restores the switches and wires Settings, and once the data is in it wires what reads the data, the release buttons, the switches, the planner and the sound, then the entries that load the editor and play, and last the community levels' fold.
 
 A layer that loads later is wired by its boot, which `js/main.js` calls on the layer once it is in and which calls the wiring functions of the layer's own modules: `bootEditor` behind the planner where the boot waits for the editor and as the editor arrives otherwise, `bootPlay` as play arrives, and `bootCommunity` as the community layer arrives, which on a link to one of its levels is with the data, ahead of the second part.
 
@@ -956,9 +975,9 @@ What a module does as it is imported is declare and look things up, none of whic
 
 `js/format/sectors.js` fills its three tables in loops as it is imported, as a reader or writer may, reaching no page.
 
-A primitive with nothing to hear until it is first used wires itself on that use and has no function for the boot to call: `js/viewer/ui/dialog.js` its key trap and its popstate listener as the first dialog opens, `js/viewer/ui/keycap.js` its keyup and blur as the first cap is lit, and `js/viewer/ui/audio.js` its visibilitychange and pagehide listeners as a press first makes its context.
+A primitive with nothing to hear until it is first used wires itself on that use and has no function for the boot to call: `js/viewer/ui/dialog.js` its key trap and its popstate listener as the first dialog opens, `js/viewer/ui/keycap.js` its keyup and blur as the first cap is lit, and `js/viewer/ui/audio.js` its visibilitychange, pagehide and statechange listeners as its context is first made, and its listeners for a press on the window whenever sound is wanted of a context that is not running.
 
-`js/viewer/chrome/sound.js` hears nothing of its own either, a press of the panel calling it, so it has no function for the boot to call.
+`wireSound` stands in the second part, after `wireDisplay` and `wireCourse`: it reads Sound effects as the restore left it and the sound table of the disc `wireRelease` chose, to keep the context awake and fetch that disc's bank ahead where the switch was kept on, and it hears the switch's `show-changed`, which the switch's own listener says once it has set the switch.
 
 ### Loading the editor and play mode
 

@@ -30,6 +30,7 @@ import { wireSearch } from "./viewer/chrome/search.js";
 import { wireSettings } from "./viewer/ui/settings.js";
 import { wireRelease } from "./viewer/chrome/release.js";
 import { wireCourse } from "./viewer/chrome/course.js";
+import { wireSound } from "./viewer/chrome/sound.js";
 
 // The page is wired here, a module at a time: listeners on one target hear an event in the
 // order they were registered, which is the order of these calls.
@@ -468,6 +469,7 @@ Promise.all([
   buildWorlds();
   wireDisplay();
   wireCourse();
+  wireSound();
   const up = module && ready(module);
   if (up) loading = Promise.resolve(up);
   else if (awaited && !module) toast(UNLOADED);

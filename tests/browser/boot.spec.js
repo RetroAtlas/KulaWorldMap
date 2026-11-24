@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { trackErrors, settle, landed, textured, drawn, frame } from "./helpers.js";
-import { panelOn } from "./soundhelpers.js";
+import { panelOn, soundOn } from "./soundhelpers.js";
 import { TYPE } from "../../public/js/format/lattice.js";
 
 const WORLDS = 10;
@@ -86,6 +86,55 @@ test("a plain visit asks for no sound bank, a panel with a thing's Play sound in
   // the other worlds' textures come once the page is idle, after all it asks for of itself
   await expect.poll(() => textures(asked).length).toBeGreaterThan(1);
   expect(asked.filter((p) => p.startsWith("/sfx/"))).toEqual([]);
+});
+
+/** Wait out the idle time the page's own work leaves, in which a fetch ahead would be asked for. */
+const idled = (page) =>
+  page.evaluate(() => new Promise((done) => requestIdleCallback(() => requestIdleCallback(done))));
+
+test("with Sound effects kept on, the disc's bank is fetched once the map has drawn its world's textures", async ({
+  page,
+}) => {
+  const asked = record(page);
+  const log = [];
+  page.on("request", (r) => log.push(`asked ${new URL(r.url()).pathname}`));
+  page.on("requestfinished", (r) => log.push(`landed ${new URL(r.url()).pathname}`));
+  // the world's textures held back, so that a bank fetched ahead of them would be caught
+  await page.route("**/tex/HIRO.png", async (route) => {
+    await new Promise((r) => setTimeout(r, 300));
+    await route.continue();
+  });
+  await soundOn(page);
+  await page.goto("/#HIRO/0/45,35/fit/33");
+  await settle(page);
+  await landed(page);
+  await expect.poll(() => log.indexOf("asked /sfx/HIRO.sfx")).toBeGreaterThan(-1);
+  expect(log.indexOf("asked /sfx/HIRO.sfx")).toBeGreaterThan(log.indexOf("landed /tex/HIRO.png"));
+  expect(asked.filter((p) => p.startsWith("/sfx/"))).toEqual(["/sfx/HIRO.sfx"]);
+});
+
+test("a browser set to save data fetches no bank ahead, though Sound effects is kept on", async ({
+  page,
+}) => {
+  const asked = record(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", { value: { saveData: true } });
+  });
+  await soundOn(page);
+  await page.goto("/#HIRO/0/45,35/fit/33");
+  await settle(page);
+  await landed(page);
+  await idled(page);
+  expect(asked.filter((p) => p.startsWith("/sfx/"))).toEqual([]);
+});
+
+test("with Sound effects on, choosing another disc fetches that disc's bank", async ({ page }) => {
+  const asked = record(page);
+  await soundOn(page);
+  await page.goto("/#HIRO/0/45,35/fit/33");
+  await settle(page);
+  await page.locator('#release button[data-release="jp"]').click();
+  await expect.poll(() => asked).toContain("/sfx/jp/HIRO.sfx");
 });
 
 test("a link to a draft preloads no texture, and the level shown asks for its own texture once", async ({

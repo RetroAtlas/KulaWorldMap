@@ -130,8 +130,10 @@ function onPointerUp(e) {
     const c = cellAt(e.clientX - r.left, e.clientY - r.top);
     // a right click, or a finger held still, selects whatever the tool
     const taken = e.button !== 2 && !pressed && offer(clicks, c, e);
-    if (!taken && c) showCell(c);
-    else if (!taken) clearDetail();
+    if (!taken && c) {
+      showCell(c);
+      emit("picked", c);
+    } else if (!taken) clearDetail();
     drawSoon();
   }
   drag = null;

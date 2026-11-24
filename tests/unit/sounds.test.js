@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { annotations, mapData, objects, releases } from "./fixtures.js";
 import { state } from "../../public/js/viewer/state.js";
 import {
+  LAST_KEY,
   flip,
+  index,
   levelMarkers,
   markerCircuit,
   setAnnotations,
@@ -16,17 +18,20 @@ import {
   kindMoments,
   levelOf,
   momentsOf,
+  pickedMoment,
+  pressedMoment,
   rateOf,
   sampleOf,
 } from "../../public/js/viewer/sounds.js";
-import { KIND, TYPE } from "../../public/js/format/lattice.js";
+import { KIND, TYPE, cellKey } from "../../public/js/format/lattice.js";
 
 setObjects(objects);
 setReleases(releases);
 setAnnotations(annotations);
 const [, eu, jp] = releases;
 const base = objects.motion.sound;
-const LESSON = mapData.levels.find((l) => l.pack === "/HIRO/HIRO.PAK" && l.index === 19);
+const levelAt = (pack, i) => mapData.levels.find((l) => l.pack === pack && l.index === i);
+const LESSON = levelAt("/HIRO/HIRO.PAK", 19);
 const thing = (type) => ({ face: 0, type, f: [], variant: null });
 const named = (entry) => Object.entries(entry).map(([name, moment]) => ({ name, ...moment }));
 
@@ -121,6 +126,90 @@ test("a moment that takes no sample or plays at no level is left out, as the gam
     types: { [TYPE.COIN]: { take: { ...take, number: none }, last: { ...take, volume: 0 } } },
   };
   assert.deepEqual(momentsOf(thing(TYPE.COIN), silent), []);
+});
+
+/** Stand level `l` in the index the panel reads, and the cell holding a record where `holds` says,
+    picked on `face`. */
+function picking(l, holds, face) {
+  state.data = mapData;
+  state.idx = index(l);
+  const i = l.records.findIndex(holds);
+  const r = l.records[i];
+  return { ...state.idx.cells.get(cellKey(r.x, r.y, r.z)), face: face ?? r.on[0]?.face ?? 0 };
+}
+const alone = (type) => (r) => r.on.length === 1 && r.on[0].type === type;
+
+test("a pick plays the first moment of the thing on the face picked, a key's take and not its last", () => {
+  const coin = picking(mapData.levels[0], alone(TYPE.COIN));
+  assert.deepEqual(pickedMoment(coin), { name: "take", ...base.types[TYPE.COIN].take });
+  const key = picking(mapData.levels[0], alone(TYPE.KEY));
+  assert.deepEqual(pickedMoment(key), { name: "take", ...base.types[TYPE.KEY].take });
+});
+
+test("a pick of a switch plays the throw its next press makes", (t) => {
+  t.after(() => state.presses.clear());
+  const c = picking(LESSON, alone(TYPE.SWITCH));
+  assert.equal(pickedMoment(c).name, "on");
+  const marker = levelMarkers(LESSON).find((m) => m.face !== null && m.type === TYPE.SWITCH);
+  flip(markerCircuit(marker), 0);
+  assert.equal(pickedMoment(c).name, "off");
+});
+
+test("a pick of a face with nothing on it, or a thing the game is silent for, plays the first moment of the block's kind where the ball sounds on it, and nothing on a block the game is silent for", () => {
+  const level94 = levelAt("/ATLANT/ATLANT.PAK", 3);
+  const crumbling = (r) => r.kind === KIND.CRUMBLING && r.on.length === 0;
+  assert.deepEqual(pickedMoment(picking(level94, crumbling, 0)), {
+    name: "break",
+    ...base.kinds[KIND.CRUMBLING].break,
+  });
+  const arrow = LESSON.records.flatMap((r) => r.on).find((o) => o.type === TYPE.ARROW);
+  const under = level94.records.find(crumbling);
+  const arrowed = {
+    ...level94,
+    records: level94.records.map((r) => (r === under ? { ...r, on: [arrow] } : r)),
+  };
+  assert.deepEqual(pickedMoment(picking(arrowed, (r) => r.on[0] === arrow)), {
+    name: "break",
+    ...base.kinds[KIND.CRUMBLING].break,
+  });
+  const coin = picking(mapData.levels[0], alone(TYPE.COIN));
+  assert.equal(pickedMoment({ ...coin, face: (coin.face + 1) % 6 }), null);
+  assert.equal(pickedMoment({ ...coin, face: null }), null);
+  const exit = picking(mapData.levels[0], (r) => r.kind === KIND.PLAIN && alone(TYPE.EXIT)(r));
+  assert.equal(pickedMoment(exit), null);
+});
+
+test("a pick of the ball's start plays none of the ball's or the level's own moments", () => {
+  const start = picking(mapData.levels[0], (r) => r.on.some((o) => o.type === TYPE.START));
+  const face = mapData.levels[0].records
+    .find((r) => r.on.some((o) => o.type === TYPE.START))
+    .on.find((o) => o.type === TYPE.START).face;
+  assert.equal(pickedMoment({ ...start, face }), null);
+  assert.ok(Object.keys(base.moments).length > 0);
+});
+
+test("a travelling thing, which a pick finds as the cell it started from and the face it stands on, plays its own thing's first moment", () => {
+  for (const type of [TYPE.ROLLING_STONE, TYPE.CAPTIVATOR_WANDERING]) {
+    const c = picking(LESSON, (r) => r.on.some((o) => o.type === type));
+    const face = LESSON.records
+      .find((r) => r.on.some((o) => o.type === type))
+      .on.find((o) => o.type === type).face;
+    assert.deepEqual(pickedMoment({ ...c, face }), { name: "catch", ...base.types[type].catch });
+  }
+});
+
+test("a switch's press plays its throw from the state it stands in, and the exits' press the last key's opening as it opens them and nothing as it shuts them", (t) => {
+  t.after(() => state.presses.clear());
+  const marks = levelMarkers(LESSON);
+  const marker = marks.find((m) => m.face !== null && m.type === TYPE.SWITCH);
+  assert.deepEqual(pressedMoment(marker), { name: "on", ...base.types[TYPE.SWITCH].on });
+  flip(markerCircuit(marker), 0);
+  assert.deepEqual(pressedMoment(marker), { name: "off", ...base.types[TYPE.SWITCH].off });
+  const exit = marks.find((m) => m.face !== null && m.type === TYPE.EXIT);
+  assert.deepEqual(pressedMoment(exit), { name: "last", ...base.types[TYPE.KEY].last });
+  flip(LAST_KEY, 0);
+  assert.equal(pressedMoment(exit), null);
+  assert.equal(pressedMoment(null), null);
 });
 
 test("the sound table is the disc shown's, the Japanese with its own table and the bank it plays, the PAL with the base's bank", (t) => {

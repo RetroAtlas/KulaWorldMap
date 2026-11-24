@@ -31,10 +31,10 @@ import {
   VALUE_KEY,
   markerStats,
 } from "../data.js";
-import { kindMoments, momentsOf } from "../sounds.js";
+import { kindMoments, momentsOf, pressedMoment } from "../sounds.js";
 import { blockIcon, markerIcon } from "../draw/icons.js";
 import { draw, clock } from "../draw/render.js";
-import { preview } from "./sound.js";
+import { aloud, preview } from "./sound.js";
 
 const stats = new Map();
 let folded = false;
@@ -104,16 +104,21 @@ const fields = (m) => {
   return html;
 };
 
+// The thing each press button turns, by its circuit and its face, which a press sounds as it turns.
+let pressing = new Map();
+
 const press = (m) => {
   const on = markerNow(m) === "on";
-  return `<p class="press"><button type="button" data-circuit="${markerCircuit(m)}">
+  pressing.set(`${markerCircuit(m)} ${m.face}`, m);
+  return `<p class="press"><button type="button" data-circuit="${markerCircuit(m)}" data-at="${m.face}">
     <span class="lamp${on ? "" : " off"}" style="--lamp:${markerColour(m)}"></span>
     ${on ? "On" : "Off"} · press to turn ${on ? "off" : "on"}</button></p>`;
 };
 
 const exitPress = (m) => {
   const open = exitsOpen();
-  return `<p class="press"><button type="button" data-circuit="${LAST_KEY}">
+  pressing.set(`${LAST_KEY} ${m.face}`, m);
+  return `<p class="press"><button type="button" data-circuit="${LAST_KEY}" data-at="${m.face}">
     <span class="lamp${open ? "" : " off"}" style="--lamp:${markerColour(m)}"></span>
     ${open ? "Open" : "Shut"} · press to ${open ? "shut" : "open"}</button></p>`;
 };
@@ -188,6 +193,7 @@ export function showCell(c, { raise = true } = {}) {
       : null;
   state.selected = { ...c, key };
   moments = new Map();
+  pressing = new Map();
   const records = state.idx.records.get(key) || [];
   const marks = state.idx.markers.get(key) || [];
   const release = current();
@@ -249,6 +255,7 @@ export function showCell(c, { raise = true } = {}) {
   if (folding) box.querySelector(".fold").focus();
   for (const b of box.querySelectorAll(".press button[data-circuit]")) {
     b.onclick = () => {
+      aloud(pressedMoment(pressing.get(`${b.dataset.circuit} ${b.dataset.at}`)));
       flip(Number(b.dataset.circuit), clock());
       showCell(state.selected);
       box.querySelector(`.press button[data-circuit="${b.dataset.circuit}"]`)?.focus();
