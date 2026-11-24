@@ -306,6 +306,8 @@ On the PAL disc the angle steps 64, a sixty-fourth of a turn, so it stands at bo
 
 The corkscrew, type 56, plays 24 at 7000 with no tag on each frame its bounce's angle reaches 2048, as it lands, and the wandering ball, type 53, plays 23 at 7000 with no tag on the frame its shake's count reaches 77, as it stops shaking and dashes off, each from where it stands less the ball's centre (`0x8003c28c` to `0x8003c2f4`, `0x8003cb14` to `0x8003cbcc`).
 
+Where each stands is the position its entry holds as the call is made: the corkscrew's from the frame before, since its bounce writes the new rise into its position after the call (`0x8003c2a0` to `0x8003c2ec`, `0x8003c3f4`), and the wandering ball's its home, which the shake's end copies into its position just before the call (`0x8003cb34` to `0x8003cb50`, `0x8003cb7c`).
+
 The table takes 22, 24 and 23 to samples 31, 30 and 24, one-shots.
 
 The slow star, type 50, and the wheel, type 51, are silent as they move: the captivators' routine calls the sound routine three times, for the fast star, the corkscrew and the wandering ball, and follows the fast star's voice alone (`0x8003ba88` to `0x8003cf48`).
@@ -314,7 +316,7 @@ The table ships the three after each type's catch, the fast star's `sway` with i
 
 On the PAL disc the corkscrew's angle steps 28 and the wandering ball shakes to 65 (`SCES_010.00`, `0x8003caa0`, `0x8003d340`), which their types ship, and the calls are the US ones; the Japanese disc's are the US ones too (`SCPS_100.64`).
 
-Play sounds none of what moves; a thing's panel has a button for each of these moments and a platform's for its hum, and a pick of a platform plays the hum's first pass ("What the map plays" below).
+Play sounds what moves as the game does; a thing's panel has a button for each of these moments and a platform's for its hum, and a pick of a platform plays the hum's first pass ("What the map plays" below).
 
 ## The clock's last seconds
 
@@ -374,6 +376,22 @@ With Sound effects on, play sounds every moment heard at the ball but the clock'
 
 Play sounds fire's and ice's loops as the game does, each under its tag, by the word for what the ball stood on as the frame before left it, on the frames whose hazards run: fire's called where its count stands at nothing on a frame on fire on the ground, the count set to its hold there, neither restarting nor falling in the air over fire and falling a frame on anything else, the loop cut as the count reaches nothing; ice's called on the first frame on ice on the ground and cut on the first frame the word is anything else.
 
+Play sounds what moves as the game does, read off what travels as the rules step it and called before the hazards' calls, where the ball's routine moves it: a platform's hum under its record's tag on the last frame of its dwell, followed on each frame it moves and cut as it arrives, the fast star's whirr under its entry's tag on the frames its sway's angle stands at either end of its swing, followed on every other frame, the corkscrew's landing on the frame its bounce's angle wraps, and the wandering ball's dash on the frame its shake ends.
+
+The captivators stand while a catch's ending stands, and nothing of what moves sounds once the outcome stands, as the game's ball routine moves none of it then.
+
+Play hears a platform and a captivator from the ball, at its position less the ball's centre as the frame began, along the level's axes, the corkscrew from where the frame before left it.
+
+Play hears the moving spikes' rise and retraction from the game's eye, on the frames of their cycle the table gives their phase and after the frame's other calls, as the game's draw steps them: their block's centre turned and moved by the game's view in play as the frame left it, which play builds from the run alone, the ball's frame with the look's pitch and depths, the fall's word and the pill's roll, whatever the page draws and however a drag has turned its view.
+
+While an ending's view turns play makes no call for the moving spikes, since the game hears them then through the ending's view, which is unread ([backlog item 34](../backlog/item-034-what-play-leaves-to-read.md)).
+
+Each call's two sides are the sound call's, from its position in whole units: its level less three times the distance by libgte's root as `sound.root` ships it, the right side leaning by the position's x and the left the other way, a divide toward nothing; a follow sets a voice's sides again from the level it kept, each shifted down by the follow's shift.
+
+A call whose sides come out at nothing takes its voice all the same, so a level of many moving spikes runs out of voices as the game's does.
+
+On the Japanese disc the map's platforms move a frame ahead of the game's, the walkers laying every dwell at nothing as on the other two discs, so a platform's first hum is called on the level's first frame as the game calls it, while the map's platform already moves, and each hum after it is called, followed and cut a frame early.
+
 The outcome's first frame cuts every voice whose tag is not nothing, the loops among them, and the others ring on; a cut voice falls silent at once, and its entry is free at once on the US and PAL discs and on the reaper's next pass on the Japanese disc, as `sound.passes.free` ships.
 
 A landing on a block sounds only once the view has marked the ball live, which play's view, having no fly-in, does on the run's first frame after that frame's landings, with no teleporter's mark and the start's guard down, while a landing on a platform, a hop's end and a block met in the air sound whatever those hold.
@@ -382,7 +400,9 @@ Play keeps the game's 24 voices in the game's frames whether the switch is on or
 
 The voices start afresh with each run, as the game cuts every voice once the level's loop returns.
 
-Each draw, a voice new to the table starts on play's own bus, centred at its level and at its sample's rate, as far into its sample as the frames since its call have taken, a loop's voice playing its first pass and then its repeat over and over, decoded as `public/js/viewer/adpcm.js` gives it, and a voice gone from the table or cut stops, ramping down over 5 ms as the SPU keys a voice off; leaving play or starting the level again cuts what play's bus plays.
+Each draw, a voice new to the table starts on play's own bus at its two sides, each a gain of the full side, and at its sample's rate, as far into its sample as the frames since its call have taken, a loop's voice playing its first pass and then its repeat over and over, decoded as `public/js/viewer/adpcm.js` gives it, and a voice gone from the table or cut stops, ramping down over 5 ms as the SPU keys a voice off; leaving play or starting the level again cuts what play's bus plays.
+
+Each draw, a voice the table has followed since it started moves its sides to the follow's, eased with a time constant of 10 ms.
 
 A one-shot called while the switch is off or the bank is on its way is never heard, where a loop standing in the table starts once the switch is on and the bank has landed, as far into its repeat as the frames since its call take it.
 

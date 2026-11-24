@@ -187,7 +187,8 @@ export function walker(m, c, l, table, frame = 0) {
   w.pos = [...w.origin];
   w.first = w.d;
   w.turn = { from: w.d, way: null, part: 0 };
-  if (m.type === TYPE.CAPTIVATOR_WANDERING) Object.assign(w, { mode: 0, fresh: true });
+  if (m.type === TYPE.CAPTIVATOR_WANDERING)
+    Object.assign(w, { mode: 0, fresh: true, dashed: null });
   return w;
 }
 
@@ -314,6 +315,7 @@ function stepWanderer(w, p, frame, roll) {
   if (w.mode >= e.shake.frames) {
     w.mode = -1;
     w.pos = [...w.home];
+    w.dashed = frame;
   }
 }
 

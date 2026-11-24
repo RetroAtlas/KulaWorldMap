@@ -48,6 +48,8 @@ Under a thing the game makes a sound for, and under the block's name where its k
 
 A thing with more than one sound has a button for each, a key's last key as it opens the exits, a switch's throw as it turns its colour on and off, the moving spikes' rise and retraction, the fast star's whirr at the ends of its swing, the corkscrew's landing and the wandering ball's dash, the switch's first the throw its next press would make; a thing the game is silent for has none.
 
+Each button past a thing's first names the moment it plays, as Play sound: last key, Play sound: rising or Play sound: dashing off.
+
 A sound plays centred at the game's volume and pitch for it, one at a time, a press cutting the sound before it, and a loop plays once round with a short fade.
 
 A pressed button waits, dimmed, until its sound starts, as the first press of a disc's sounds fetches them, a second press meanwhile doing nothing more, and is marked while its sound plays; where the sounds do not arrive the map says so once, and the next press tries again.
@@ -101,7 +103,7 @@ Among them, `c` draws where the game's camera comes to rest at the level's start
 
 Invisible blocks, on by default so that the map shows the whole level, draws every invisible block in the look it has beside the ball; off, one is drawn only where the game would show it, beside the ball or beside the selected block or the pointer, which stand in for the ball on the map, while the sunglasses in play still show them all.
 
-Under Audio, Sound effects, off by default so that the map is silent until asked, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above), and in play the game's sounds of what the ball takes and meets ("Rolling the ball" below).
+Under Audio, Sound effects, off by default so that the map is silent until asked, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above), and in play the game's sounds of what the ball takes and meets and of what moves about it ("Rolling the ball" below).
 
 Under Play, Perspective, on by default, shows play through the game's own camera, in perspective from where the game stands its eye behind the ball; off, play keeps the map's flat view, turned to stand behind the ball ("Rolling the ball" below).
 
@@ -711,7 +713,13 @@ Through the game's eye the ease brings the eye in from afar as play starts, the 
 
 With Sound effects on in Settings, play sounds what the ball takes and meets as the game does, with the game's own samples at its pitch and volume: a thing's take, the last key as it opens the exits, a switch's throw, a teleporter's send, a boost button's launch, a crumbling block's break, the spikes' and a captivator's catch, every landing, a block marked on a level with no key, the level's start, and the loops fire and ice play while the ball is on them, which an ending cuts as the game's does while the rest ring on.
 
-What the game leaves silent stays silent: a jump, a turn and a roll, the hedgehog in both its forms, and the laser, acid and fire as they kill the ball.
+Play sounds what moves about the ball as the game does too: a platform's hum from the moment it sets off until it arrives, the fast star's whirr at the ends of its swing, the corkscrew's landing, the wandering ball's dash and the moving spikes as they rise and retract.
+
+Each of those falls off with its distance from where the game hears it and leans to the side it stands on, a platform's hum and the fast star's whirr moving as the thing moves: the platforms and the captivators heard from the ball, along the level's own axes, and the moving spikes from the game's eye behind the ball, by the screen's right, whatever the map shows and however the view has been turned.
+
+The captivators fall silent while one of them holds the ball, as they stand still in the game, and while an ending's view turns the moving spikes are not heard, since the game hears them through that view, which is not read ([sound.md](sound.md)).
+
+What the game leaves silent stays silent: a jump, a turn and a roll, the hedgehog in both its forms, the slow star and the wheel as they move, and the laser, acid and fire as they kill the ball.
 
 The game plays its sounds on 24 voices, each free again soon after its sound ends, and play counts them as the game does, so a sound the game would find no voice for is not heard.
 
@@ -876,6 +884,8 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/sounds.js`, at the model's root too, reads the sound table of the disc shown through `soundTable` in `js/viewer/data.js`, which lays a release's table over the base's as the rest of the motion table is laid: the sample a number names, the rate a note plays at, a moment's level and its gain, and the moments a thing or a block's kind sounds, a switch's next throw first.
 
+`js/viewer/sounds.js` also gives the two sides the sound call plays a moment at from where it is heard, by libgte's root as the table ships it, `sidesOf`, the sides a follow sets, `followedOf`, and a voice's sides as gains, `gainsOf`.
+
 `js/viewer/sounds.js` also says what a pick plays, read off the index the panel reads, the first moment of the thing on the face picked, else the first of the block's kind, and what a press of the panel's button plays, a switch's throw from its state and the last key's as the exits open.
 
 `js/viewer/ui/audio.js`, a primitive that knows nothing of the map, holds the one audio context, made or woken by `unlock` within a press, a master with headroom into a limiter, the named buses into the master, buffers at the SPU's 44,100 Hz and the voices, each a source at its pitch's playback rate into two gains, its left and its right, merged into its bus, its gains eased with `setTargetAtTime` and stopped with a short fade.
@@ -892,7 +902,9 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/chrome/sound.js` plays a pick's sound as it hears `picked` and a press's through `aloud`, each only while Sound effects is on and dropped where its bank keeps it waiting past half a second, the pick's never while editing, which it hears from the editor's `editing-changed`; turning the switch off cuts what the previews' bus plays.
 
-`js/viewer/chrome/sound.js` sounds a game's voice table through `voicing`, once a draw, on the bus its caller names: a voice new since the last call starts centred at its level's gain and its sample's rate, as far into its sample as the table's frames since its call have taken, through `heardAt` in `js/viewer/sounds.js`, a loop playing its first pass and then its repeat over and over, a voice gone from the table or cut ramps down over 5 ms, and a one-shot new while Sound effects is off or its bank is on its way is dropped and never heard late, where a loop standing in the table starts once both allow; turning the switch off cuts them too, and `voices` says them with the preview's.
+`js/viewer/chrome/sound.js` sounds a game's voice table through `voicing`, once a draw, on the bus its caller names: a voice new since the last call starts at its two sides' gains and its sample's rate, as far into its sample as the table's frames since its call have taken, through `heardAt` in `js/viewer/sounds.js`, a loop playing its first pass and then its repeat over and over, a voice gone from the table or cut ramps down over 5 ms, and a one-shot new while Sound effects is off or its bank is on its way is dropped and never heard late, where a loop standing in the table starts once both allow; turning the switch off cuts them too, and `voices` says them with the preview's.
+
+`js/viewer/chrome/sound.js` moves a sounding voice's gains with `setTargetAtTime` on a draw that finds the table has set its sides again since, as a follow does.
 
 `js/viewer/chrome/sound.js` never suspends the context for a caller's frames, so a voice started rings on while the frames that called it stand, but while its caller says those frames are held it fades the caller's loops over 30 ms, and starts them again as far into their repeat as the table's time takes them once the frames run.
 
@@ -1092,6 +1104,12 @@ The screen's shake is among its words too, which a break and the thud landing st
 
 `js/play/sounds.js` keeps fire's count and ice's flag as the game keeps them, from the word for what the ball stood on as the frame before left it, on the frames whose hazards run, calling and cutting each loop under its tag, and cuts every tagged voice on the outcome's first frame, a cut voice marked silent at once and freed after the passes the table gives a cut.
 
+`js/play/sounds.js` sounds what moves from what travels as the rules step it, ahead of the hazards' calls: a platform's hum by its dwell, the fast star's whirr by its sway's angle, the corkscrew's landing by `lands` in `js/viewer/motion.js` and the wandering ball's dash by the frame its walker keeps for its shake's end, the captivators standing while a catch's ending stands and nothing of it once the outcome stands, each heard from the ball's centre as the frame began.
+
+`js/play/sounds.js` sounds the moving spikes after the frame's other calls, on the frames of their cycle the table gives their phase, heard from the game's view the caller hands it with the frame, and none while an ending's view turns.
+
+`js/play/sounds.js` gives every call the sides the sound call gives it from where it is heard, the zero vector for what is heard at the ball, and a follow sets a voice's sides again, halved, a call that comes out silent taking its voice all the same.
+
 ### Pad words
 
 `js/play/drive.js` gives pad words per frame, pure too:
@@ -1111,7 +1129,7 @@ The screen's shake is among its words too, which a break and the thud landing st
 - It draws the ball, its dust and the view's target where a platform has carried it.
 - It jolts the picture by the game's shake, through the shift it hands the frame, as a crumbling block breaks under the ball and as the ball lands from the fall's top speed, the hit test following the picture.
 - It shows the cause of a death in red on the strip while its countdown runs.
-- It runs the run's sound of `js/play/sounds.js` on every game frame it steps, the ending's view's among them, made afresh as each run starts, and hands its voices to `js/viewer/chrome/sound.js` through `voicing` on each draw, on play's own bus, saying that its frames are held while the level stands, which leaving play hushes.
+- It runs the run's sound of `js/play/sounds.js` on every game frame it steps, the ending's view's among them, made afresh as each run starts, handing it the game's view of `js/play/eye.js` on each frame the rules run, and hands its voices to `js/viewer/chrome/sound.js` through `voicing` on each draw, on play's own bus, saying that its frames are held while the level stands, which leaving play hushes.
 - It asks for the next frame through the frame hook while the level runs, the ending's view turns or something moves.
 - It fills the panel through `onShow`.
 - It ends editing through an event the editor listens to.
@@ -1135,6 +1153,8 @@ The screen's shake is among its words too, which a break and the thud landing st
 ### The camera behind the ball
 
 `js/play/eye.js` is the camera behind the ball and the ending's eye, pure too: the view framed behind the ball as drawn in the height the strip leaves free and drawn after it as it moves, the ball's frame pitched down while it falls and rolled about the line of sight while the lethargy pill works, the ending's eye swinging about the level's middle by the game's own angles, and the ease that brings the view round behind the ball as play opens or a level starts again and back to where it stood as play leaves, each written into the camera's frame, orbit and target, with the level, the ball as drawn, the free height and the clock handed in by `js/play/play.js`, which registers the framing in the fit's place.
+
+`js/play/eye.js` also builds the game's own view in play from the run alone through `gameView`, the view the camera takes through the game's eye before any drag, with the ball's centre where the look's depths put it rather than where the target's follow has brought the camera, which play's sounds hear the moving spikes from whatever the page draws.
 
 The ease lands exactly on the view it went to, and `js/play/play.js` runs the fit again as it lands, since the view it went to was framed at the size the canvas had as it started.
 

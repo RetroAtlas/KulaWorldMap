@@ -23,6 +23,8 @@ Two of motion.md's sentences rest on less than a listing: that a snapped centre 
 
 The ending's view: how long the game holds it before the next level loads, and the sense of each of its three angles against the viewer's axes, are unread (`0x800347b8`, [docs/camera.md](../docs/camera.md)); the map runs it for the length of one swing of an arcade level's eye, whichever level it is, or until a key, turns its yaw and pitch by the game's third and first angles as they stand, and stands the level's radius in for the free camera's distance, whose margin past the furthest cell the table does not ship.
 
+The moving spikes rise and retract on through an ending, each call turned by the view at `0x800a5964`; whether the ending's view routine writes that view, with the sense of its angles and the free camera's margin the table does not ship, is what play would need to hear them from the ending's eye, and until it is read play makes no call for them while an ending's view turns ([docs/sound.md](../docs/sound.md)).
+
 The view's other word: a second yaw at 506, which decays by 33 a frame toward nothing while the word at 498 is clear and is added to the turn's yaw (`0x800351c0` to `0x8003521c`, `0x80035238`); what sets it is unread.
 
 The two boost buttons on LEVEL 119 and SIMON 8 that sink by the game's measure and stand on the map (motion.md's Not settled): to look at in DuckStation as each level opens.

@@ -212,7 +212,7 @@ function wordsOf(live) {
 
 /** Where the captivator's point is at `frame`: a walker's position where one stands in its slot,
     else its home lifted along its face's normal as the frame draws it. */
-function pointOf(live, c, frame) {
+export function pointOf(live, c, frame) {
   const w = live.world.walkers.get(c.slot);
   if (w) return w.pos;
   const { lift } = pose(live.tables.motion, c.entry, c.m, frame, c.phase);

@@ -336,17 +336,20 @@ test("the game's dice give the same draws every time they are seeded", () => {
   assert.deepEqual(draws(dice(table.dice)), draws(dice(table.dice)));
 });
 
-test("the wandering ball shakes toward its way for 76 frames, then dashes a block onto the grid", () => {
+test("the wandering ball shakes toward its way for 76 frames, then dashes a block onto the grid, keeping the frame its shake ended on", () => {
   const l = level(row(10, 14, 10, 17), [{ x: 12, y: 10, z: 17, kind: 0, on: [object(0, 53, 4)] }]);
   const w = [...walkers(l, index(l), table).values()][0];
   const p = probe(l);
   const roll = dice(table.dice);
   const xs = [];
+  const dashes = [];
   for (let f = 1; f <= 86 * 3 + 1; f++) {
     advance([w], p, f, roll);
     xs.push(w.pos[0]);
+    if (w.dashed === f - 1) dashes.push(w.dashed);
     assert.equal(w.pos[1], 10 * UNIT, "it keeps to its row");
   }
+  assert.deepEqual(dashes, [75, 75 + 86, 75 + 86 * 2], "the frame each shake ends on is kept");
   const home = 12 * UNIT;
   for (let f = 0; f < 76; f++)
     assert.ok(xs[f] >= home && xs[f] <= home + 130, `frame ${f} at ${xs[f]}`);

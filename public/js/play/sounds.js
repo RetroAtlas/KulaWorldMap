@@ -1,16 +1,20 @@
-// The game's sound calls in play, from each frame's events and the run's words, on its voices.
+// The game's sound calls in play, from each frame's events, its words and what moves, on its
+// voices.
 import { KIND, TYPE } from "../format/lattice.js";
-import { sampleOf, secondsOf } from "../viewer/sounds.js";
-import { aloft } from "./ball.js";
+import { followedOf, sampleOf, secondsOf, sidesOf } from "../viewer/sounds.js";
+import { lands, phaseField } from "../viewer/motion.js";
+import { aloft, positionOf } from "./ball.js";
+import { pointOf } from "./hazards.js";
 import { blanksOf } from "./passes.js";
 import { MODE } from "./game.js";
 
 const of = (s, type) => s.sound.types[String(type)];
 const kindOf = (s, kind) => s.sound.kinds[String(kind)];
+const AT_BALL = [0, 0, 0];
 
 /** A run's sound as its level starts, every voice free and the start called in the arcade's mode. */
 export function soundsOf(live) {
-  const { sound, hz, kinds } = live.tables.motion;
+  const { sound, hz, kinds, play } = live.tables.motion;
   const s = {
     sound,
     hz,
@@ -26,28 +30,43 @@ export function soundsOf(live) {
     under: live.words.standing,
     aloft: aloft(live.ball),
     outcome: live.words.outcome,
+    centre: positionOf(live.ball),
+    caught: live.words.ending === play.ending.captivator,
+    world: null,
+    spikes: [],
   };
   if (live.words.mode === MODE.arcade) call(s, sound.moments.start);
   return s;
 }
 
-// The game's sound call: the number's sample on the first free voice, for as long as it sounds.
-function call(s, { number, volume }, tag = s.sound.tag.none) {
-  const sample = sampleOf(number, s.sound);
+// The game's sound call: the number's sample on the first free voice, at its sides from `at`.
+function call(s, moment, tag = s.sound.tag.none, at = null) {
+  const sample = sampleOf(moment.number, s.sound);
   const free = s.voices.indexOf(null);
   if (sample === null || free < 0) return;
   const end = s.time + secondsOf(sample, tag, s.sound) * s.hz;
+  const [left, right] = sidesOf(moment, at ?? AT_BALL, s.sound);
   s.voices[free] = {
-    number,
-    volume,
+    number: moment.number,
+    volume: moment.volume,
     tag,
-    at: null,
+    at,
+    left,
+    right,
     sample,
     start: s.time,
     end,
     passes: 0,
     cut: null,
   };
+}
+
+// The follow sets the first voice under `tag` to the sides it is heard at from `at`, halved.
+function follow(s, tag, at) {
+  const v = s.voices.find((v) => v?.tag === tag && v.cut === null);
+  if (!v) return;
+  v.at = at;
+  [v.left, v.right] = followedOf(v, at, s.sound);
 }
 
 // A cut keys a voice off, silent from then on, and frees its entry the table's passes after.
@@ -138,20 +157,87 @@ function momentOf(s, live, e) {
   return null;
 }
 
-/** One game frame of the run's sound after the rules ran it, from the pace to the outcome's cut. */
-export function sounded(s, live, out) {
+/** Where `p` lies from the ball's centre as the frame began, in whole units along the level's axes. */
+const fromBall = (s, p) => p.map((v, i) => Math.round(v - s.centre[i]));
+
+// The walkers lay every dwell at nothing, so a load that lays more hums the first leg by its count.
+function hummed(s, live, w, n) {
+  const { hum } = kindOf(s, KIND.PLATFORM);
+  const tag = hum.tag + hum.per.record * (w.c.v - live.world.first);
+  const at = fromBall(s, w.pos);
+  if (w.dwell === hum.dwell || n === hum.laid - hum.dwell - 1) call(s, hum, tag, at);
+  else if (w.dwell === w.wait) cutTag(s, tag);
+  else if (w.dwell === 0) follow(s, tag, at);
+}
+
+// The captivators in the order the loader laid them, the corkscrew heard where the frame before left it.
+function captivated(s, live, n) {
+  const { walkers, captivators } = live.world;
+  const { none } = s.sound.tag;
+  captivators.forEach((c, entry) => {
+    const w = walkers.get(c.slot);
+    if (c.m.type === TYPE.CAPTIVATOR_QUICK) {
+      const { sway } = of(s, c.m.type);
+      const tag = sway.tag + sway.per.entry * entry;
+      if (sway.angles.includes(w.theta)) call(s, sway, tag, fromBall(s, w.pos));
+      else follow(s, tag, fromBall(s, w.pos));
+    } else if (c.m.type === TYPE.CAPTIVATOR_BOUNCING && lands(c.entry, c.m, n))
+      call(s, of(s, c.m.type).bounce, none, fromBall(s, pointOf(live, c, n - 1)));
+    else if (c.m.type === TYPE.CAPTIVATOR_WANDERING && w.dashed === n)
+      call(s, of(s, c.m.type).dash, none, fromBall(s, w.pos));
+  });
+}
+
+/** The moving spikes of the run's level, each its block's centre and its phase, laid per world. */
+function spikesOf(s, live) {
+  if (s.world === live.world) return s.spikes;
+  const { idx } = live.world;
+  const { shift } = s.sound.from.eye;
+  s.world = live.world;
+  s.spikes = [];
+  for (const [key, marks] of idx.markers) {
+    const c = idx.cells.get(key);
+    for (const m of marks)
+      if (m.face !== null && m.type === TYPE.MOVING_SPIKES)
+        s.spikes.push({ at: [c.x, c.y, c.z].map((v) => v << shift), phase: phaseField(m) });
+  }
+  return s.spikes;
+}
+
+// The moving spikes sound as their cycle steps onto each moment's frame, heard from the game's eye.
+function spiked(s, live, view, n) {
+  const { rise, retract } = of(s, TYPE.MOVING_SPIKES);
+  const { cycle } = live.tables.motion.types[String(TYPE.MOVING_SPIKES)];
+  for (const { at, phase } of spikesOf(s, live)) {
+    const k = n % cycle[phase].length;
+    const moment = [rise, retract].find((m) => m.frames[phase] === k);
+    if (moment) call(s, moment, s.sound.tag.none, view(at).map(Math.round));
+  }
+}
+
+/** One game frame of the run's sound after the rules ran it, the spikes heard from `view`, the game's. */
+export function sounded(s, live, out, view = null) {
   const w = live.words;
+  const n = w.frame - 1;
   s.frames += 1;
   s.time += s.next;
   reap(s);
+  if (!s.outcome) {
+    for (const mover of live.world.walkers.values())
+      if (mover.kind === KIND.PLATFORM) hummed(s, live, mover, n);
+    if (!s.caught) captivated(s, live, n);
+  }
   if (!s.outcome && !w.guard) underfoot(s);
   for (const e of out) {
     const moment = momentOf(s, live, e);
     if (moment) call(s, moment);
   }
+  if (!s.outcome && view) spiked(s, live, view, n);
   if (w.outcome && !s.outcome) cutTagged(s);
   s.next = blanksOf(live);
   s.under = w.standing;
   s.aloft = aloft(live.ball);
   s.outcome = w.outcome;
+  s.centre = positionOf(live.ball);
+  s.caught = w.ending === live.tables.motion.play.ending.captivator;
 }

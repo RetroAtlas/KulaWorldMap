@@ -22,6 +22,8 @@ The viewer's view in play, with Perspective on, is this view: no yaw and this pi
 
 With Perspective off the viewer's view in play is its own orbit, turned a little to one side behind the ball so that the blocks keep their depth.
 
+Play builds this view from the run alone as well, through Perspective on or off and whatever a drag has done to the view on screen, the ball's centre where the translation puts it rather than where the viewer's target has eased to, since the moving spikes' sounds are heard through it ([sound.md](sound.md)).
+
 The rows the view is built from are the ball's side, normal and heading as the view last took them, with a yaw and a pitch of the record's own added, which a turn and a face change ramp from the old frame to the new over 19, 13 or 16 frames ([motion.md](motion.md)), and at rest both are zero.
 
 While the ball falls, or in a jump while its count at 404 is under 10, its last seven rows, over no block, a word at 504 of the record pitches the view further down: it grows each frame by a rate that rises by one a frame from 3, so by 4, 5 and on to 32, until the word passes 550, then by a rate that falls by one a frame to no less than 10 until the word reaches 650 (`0x80035050` to `0x80035128`), 57 degrees in all; once the ball is neither falling nor in those rows the rate is 3 again (`0x8003512c`), and on a frame the word has not grown, over a block or at rest, it comes back by 18 (`0x80035180`, `0x800351a8`).

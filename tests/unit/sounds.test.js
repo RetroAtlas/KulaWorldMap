@@ -16,7 +16,9 @@ import {
 } from "../../public/js/viewer/data.js";
 import { BASE, setCurrent, setReleases } from "../../public/js/viewer/release.js";
 import {
+  followedOf,
   gainOf,
+  gainsOf,
   heardAt,
   kindMoments,
   levelOf,
@@ -24,8 +26,10 @@ import {
   pickedMoment,
   pressedMoment,
   rateOf,
+  rootOf,
   sampleOf,
   secondsOf,
+  sidesOf,
 } from "../../public/js/viewer/sounds.js";
 import { KIND, TYPE, cellKey } from "../../public/js/format/lattice.js";
 
@@ -119,6 +123,51 @@ test("a moment's level is its volume times the options' level over the divisor, 
   assert.equal(levelOf({ volume: -7001 }, quieter), -2917);
   assert.equal(gainOf({ volume: -7001 }, quieter), 0);
   assert.ok(gainOf(moment) > 0 && gainOf(moment) < 1);
+});
+
+test("the call takes its distance by libgte's root, exact on a power of four and never past the true root, which it falls short of more often than not", () => {
+  for (const sum of [0, 1, 4, 16, 2 ** 24, 2 ** 30]) assert.equal(rootOf(sum), Math.sqrt(sum));
+  assert.equal(rootOf(300 * 300), 298);
+  let sums = 0;
+  let short = 0;
+  for (let sum = 1; sum < 2 ** 31; sum = Math.floor(sum * 1.001) + 1, sums++) {
+    const root = rootOf(sum);
+    assert.ok(root <= Math.sqrt(sum), `${root} past the root of ${sum}`);
+    if (root < Math.floor(Math.sqrt(sum))) short++;
+  }
+  assert.ok(short > sums / 2, `${short} of ${sums}`);
+});
+
+test("a voice's sides fall off linearly with its distance, silent from three times it at the level on, and lean toward the position's x, the right side taking +x", () => {
+  const moment = base.types[TYPE.COIN].take;
+  const level = levelOf(moment);
+  assert.deepEqual(sidesOf(moment, [0, 0, 0]), [level, level], "at the listener");
+  assert.deepEqual(sidesOf(moment, [0, 300, 0]), [6106, 6106], "300 off, the root 298");
+  assert.deepEqual(sidesOf(moment, [0, 0, -300]), [6106, 6106]);
+  assert.deepEqual(sidesOf(moment, [300, 0, 0]), [4058, 8154], "to the right");
+  assert.deepEqual(sidesOf(moment, [-300, 0, 0]), [8154, 4058], "to the left");
+  assert.deepEqual(sidesOf(moment, [1000, 0, 0]), [2668, 5338]);
+  const [near] = sidesOf(moment, [0, 1024, 0]);
+  const [far] = sidesOf(moment, [0, 2048, 0]);
+  assert.equal(level - far, 2 * (level - near), "twice as far, twice the fall-off");
+  assert.deepEqual(sidesOf(moment, [0, 2400, 0]), [0, 0], "silent past a third of the level");
+  assert.deepEqual(sidesOf({ volume: -10 }, [0, 0, 0]), [0, 0], "and at a level below nothing");
+});
+
+test("a followed voice's sides are the call's from the level it kept, each shifted down by the follow's shift, and a side is a gain of the full side, nothing below nothing", () => {
+  const moment = base.types[TYPE.COIN].take;
+  const { shift } = base.follow;
+  for (const at of [
+    [0, 0, 0],
+    [300, 0, 0],
+    [-1000, 300, 50],
+  ])
+    assert.deepEqual(
+      followedOf(moment, at),
+      sidesOf(moment, at).map((side) => side >> shift),
+    );
+  assert.deepEqual(followedOf(moment, [300, 0, 0]), [2029, 4077]);
+  assert.deepEqual(gainsOf({ left: 8154, right: -3 }), [8154 / base.full, 0]);
 });
 
 test("a thing's moments are its type's in the table's order, a key's take before its last, and a thing the game is silent for has none", () => {

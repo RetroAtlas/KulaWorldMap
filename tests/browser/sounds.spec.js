@@ -56,6 +56,24 @@ test("a key's second button plays the sound of the last key", async ({ page }) =
   expect(await heard(page)).toEqual([expect.objectContaining({ number, sample })]);
 });
 
+test("the extra buttons of what moves name the moment each plays", async ({ page }) => {
+  const said = {
+    [TYPE.MOVING_SPIKES]: ["Play sound", "Play sound: rising", "Play sound: retracting"],
+    [TYPE.CAPTIVATOR_QUICK]: ["Play sound", "Play sound: swinging"],
+    [TYPE.CAPTIVATOR_BOUNCING]: ["Play sound", "Play sound: landing"],
+    [TYPE.CAPTIVATOR_WANDERING]: ["Play sound", "Play sound: dashing off"],
+  };
+  const types = Object.keys(said).map(Number);
+  await drafted(page, {
+    blocks: types.map((_, i) => [[18 + i, 17, 17], { kind: KIND.PLAIN }]),
+    faces: types.map((type, i) => [[18 + i, 17, 17], 0, { type }]),
+  });
+  for (const type of types) {
+    await panelOn(page, type);
+    await expect(page.locator("#detail .sound button")).toHaveText(said[type]);
+  }
+});
+
 test("a press holds its button busy until its sound starts, a press meanwhile starting nothing more, and then marks it playing for the sound's length", async ({
   page,
 }) => {

@@ -112,6 +112,14 @@ export function pose(table, entry, m, frame, phase, time = 0, open = 0) {
   return p;
 }
 
+/** Whether the bounce lands on `frame`, its angle crossing a multiple of its wrap since the frame
+    before. */
+export function lands(entry, m, frame) {
+  const { rate, wrap } = entry.bounce;
+  const wraps = (f) => Math.floor((entry.phases[phaseField(m)] + rate * f) / wrap);
+  return frame > 0 && wraps(frame) > wraps(frame - 1);
+}
+
 // An orbit's rate changes with the thing's form, which runs on a clock of its
 // own, so the orbit's angle is the sum of every frame's step, kept between
 // draws.

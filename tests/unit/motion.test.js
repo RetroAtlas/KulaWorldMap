@@ -11,6 +11,7 @@ import {
   phasesOf,
   phaseField,
   pose,
+  lands,
   orbit,
   blockPhase,
   press,
@@ -195,6 +196,19 @@ test("the corkscrew rises a half sine from its phase and spins nearly three turn
     pose(table, c, marker(3), 2048 / 23 + 1, still).lift,
     pose(table, c, marker(3), 1, still).lift,
   );
+});
+
+test("the corkscrew lands once a bounce, as it stands lowest or on the frame after, and not as the level opens", () => {
+  const c = table.types[56];
+  const landings = (f3) => [...Array(400).keys()].filter((f) => lands(c, marker(f3), f));
+  for (const f3 of [0, 1, 2, 3]) {
+    const lift = (f) => pose(table, c, marker(f3), f, still).lift;
+    assert.equal(landings(f3).length, 4);
+    for (const f of landings(f3))
+      assert.ok(Math.min(lift(f - 1), lift(f)) < Math.min(lift(f - 2), lift(f + 1)), `${f3} ${f}`);
+    assert.equal(lands(c, marker(f3), 0), false);
+  }
+  assert.deepEqual(landings(3), [90, 179, 268, 357]);
 });
 
 test("the moving spikes show the frame their phase's program gives", () => {

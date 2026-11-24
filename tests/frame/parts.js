@@ -23,6 +23,7 @@ export const PARTS = {
   drawJumps: "course",
   drawRings: "course",
   drawDust: "play",
+  gameView: "sound",
   sounded: "sound",
   voicing: "sound",
 };

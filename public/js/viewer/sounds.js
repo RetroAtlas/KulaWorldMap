@@ -1,6 +1,6 @@
 // What the game sounds and how, read off the sound table of the disc shown: the sample a number
 // names, the rate a note plays it at, how long a voice sounds it, the level of a moment and the
-// moments a thing sounds.
+// sides it plays at from where it is heard, and the moments a thing sounds.
 import { state } from "./state.js";
 import { OFF_LATTICE, exitsOpen, isExit, markerNow, soundTable } from "./data.js";
 import { TYPE, cellKey } from "../format/lattice.js";
@@ -45,6 +45,35 @@ export const levelOf = (moment, sound = soundTable()) =>
 /** A moment's level as a gain of the voice's full side, nothing for a level under nothing. */
 export const gainOf = (moment, sound = soundTable()) =>
   Math.max(0, levelOf(moment, sound)) / sound.full;
+
+/** The root the sound call takes of `sum`, libgte's, by the figures and the table it ships. */
+export function rootOf(sum, sound = soundTable()) {
+  if (sum === 0) return 0;
+  const { bits, from, shift, table } = sound.root;
+  const zeros = Math.clz32(sum) & ~1;
+  const lay = zeros + bits - 32;
+  const top = lay < 0 ? sum >> -lay : sum << lay;
+  return (table[top - from] << ((31 - zeros) >> 1)) >>> shift;
+}
+
+/** The left and the right side the sound call plays `moment` at, heard from `at`, whose x lies
+    right. */
+export function sidesOf(moment, [x, y, z], sound = soundTable()) {
+  const level = levelOf(moment, sound);
+  const off = Math.min(sound.falloff * rootOf(x * x + y * y + z * z, sound), level);
+  if (off === 0) return [level, level];
+  const left = level - off;
+  const lean = Math.trunc((x * left) / off);
+  return [left - lean, left + lean];
+}
+
+/** The sides a follow sets a voice of `moment` to, heard from `at`: the call's, shifted down. */
+export const followedOf = (moment, at, sound = soundTable()) =>
+  sidesOf(moment, at, sound).map((side) => side >> sound.follow.shift);
+
+/** A voice's sides as gains of the full side, left then right, nothing for a side under nothing. */
+export const gainsOf = ({ left, right }, sound = soundTable()) =>
+  [left, right].map((side) => Math.max(0, side) / sound.full);
 
 const heard = (entry, sound) =>
   Object.entries(entry ?? {})

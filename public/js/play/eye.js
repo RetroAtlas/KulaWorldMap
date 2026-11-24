@@ -1,6 +1,6 @@
 // The camera behind the ball and the ending's eye: the view framed behind the ball and drawn
-// after it, rolled by the pill's angle, the ending's eye swinging about the level's middle, and
-// the ease that brings the view round.
+// after it, rolled by the pill's angle, the game's own view in play, the ending's eye swinging
+// about the level's middle, and the ease that brings the view round.
 import {
   state,
   BLOCK,
@@ -13,7 +13,7 @@ import {
   levelCentre,
 } from "../viewer/state.js";
 import { blockUnits, motionTable, viewInPlay } from "../viewer/data.js";
-import { offsetFrame, turned } from "./ball.js";
+import { offsetFrame, positionOf, turned } from "./ball.js";
 import { crumble } from "./hazards.js";
 import { drawn, rockOf, shaken } from "./passes.js";
 import { FORM } from "./game.js";
@@ -133,6 +133,13 @@ export const viewOf = (frame, yaw, pitch) =>
 /** The ball's frame pitched further down by the view's word while it falls. */
 const looked = (b) => (b.look.word ? offsetFrame(b.frame, 0, b.look.word, b.rules.turn) : b.frame);
 
+/** The frame rolled by `angle` of a `turn` about the line of sight the orbit's yaw and pitch give
+    it. */
+function rollOf(frame, angle, turn, yaw, pitch) {
+  const b = basisOf(yaw, pitch);
+  return mul(turned(mul(frame, b), 2, angle / turn), transpose(b));
+}
+
 /** The frame rolled about the view's line of sight by the pill's angle, the orbit's yaw and pitch
     composed first, or the frame itself while the pill's word is not positive; the array stands
     while the frame, the angle and the orbit do, since the frame is compared by identity. */
@@ -144,10 +151,27 @@ export function rocked(live, frame) {
   const r = rolled;
   if (r && r.frame === frame && r.angle === angle && r.yaw === yaw && r.pitch === pitch)
     return r.out;
-  const b = basisOf(yaw, pitch);
-  const out = mul(turned(mul(frame, b), 2, angle / turn), transpose(b));
+  const out = rollOf(frame, angle, turn, yaw, pitch);
   rolled = { frame, angle, yaw, pitch, out };
   return out;
+}
+
+/** The game's view in play from `run` alone: a level's point, in game units, across, down and ahead
+    of its eye. */
+export function gameView(run) {
+  const { turn, types } = run.tables.motion;
+  const { pitch, below, ahead } = types[String(TYPE.START)].look;
+  const b = run.ball;
+  const tilt = (pitch / turn) * 360;
+  const { rock } = types[String(TYPE.LETHARGY_PILL)].lasts;
+  const angle = rockOf(run.words.pills[TYPE.LETHARGY_PILL], rock, turn);
+  const v = viewOf(angle ? rollOf(looked(b), angle, turn, 0, tilt) : looked(b), 0, tilt);
+  const centre = positionOf(b);
+  return (p) => {
+    const d = p.map((c, i) => c - centre[i]);
+    const along = (k) => v[k] * d[0] + v[k + 1] * d[1] + v[k + 2] * d[2];
+    return [along(0), below - along(3), ahead - along(6)];
+  };
 }
 
 /** Frame the view on the ball as drawn, `s`, in the height the strip leaves `free`: behind it and

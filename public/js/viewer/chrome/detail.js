@@ -125,7 +125,16 @@ const exitPress = (m) => {
 
 // A thing's sounds, each moment its button, the first the one its meeting with the ball plays, and
 // the moment pressed last by its cell, its thing and its name, on its way and then playing.
-const MOMENT = { last: "last key", off: "turning off", on: "turning on" };
+const MOMENT = {
+  last: "last key",
+  off: "turning off",
+  on: "turning on",
+  rise: "rising",
+  retract: "retracting",
+  sway: "swinging",
+  bounce: "landing",
+  dash: "dashing off",
+};
 let moments = new Map();
 let sounding = null;
 

@@ -5,6 +5,9 @@ import { banked, listening, momentOf, soundOn, started } from "./soundhelpers.js
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
 
 const FIRE = [17, 16, 17];
+// the block ahead of the start's and to its right, and one a block further right, a platform's
+const SPIKES = [18, 16, 17];
+const RAIL = [19, 16, 17];
 
 /** The fire's loop as the page's model reads it: its number, its sample and its gain. */
 const burnOf = (page) =>
@@ -34,6 +37,34 @@ const onPlay = (page) =>
     const { voices } = await import(new URL("js/viewer/chrome/sound.js", location.href).href);
     return voices().filter((v) => v.bus === "play");
   });
+
+/** A voice of sound `number` on play's bus as it first sounds within `most` held frames, and a frame on. */
+const firstTwo = (page, number, most) =>
+  page.evaluate(
+    async ([number, most]) => {
+      const at = (p) => import(new URL(`js/${p}`, location.href).href);
+      const [{ voices }, { draw }, { motionTable }] = await Promise.all(
+        ["viewer/chrome/sound.js", "viewer/draw/render.js", "viewer/data.js"].map(at),
+      );
+      const mine = () => voices().find((v) => v.bus === "play" && v.number === number) ?? null;
+      const step = () => {
+        window.__step(1000 / motionTable().hz);
+        draw();
+      };
+      for (let i = 0; i < most && !mine(); i++) step();
+      const first = mine();
+      step();
+      return [first, mine()];
+    },
+    [number, most],
+  );
+
+/** Play a level of your own laid with `blocks` and `faces` beside the start, the clock held. */
+async function playBeside(page, more) {
+  await arcadeDraft(page, more);
+  await startPlay(page);
+  await frozen(page);
+}
 
 /** Play LEVEL 1, the clock held, rolling the ball onto its coin's block two blocks on: a take. */
 async function rolledToCoin(page) {
@@ -128,6 +159,38 @@ test("a loop standing in play's table as Sound effects is turned on starts", asy
   await bank;
   await onward(page, 1);
   expect((await onPlay(page)).map((v) => v.number)).toContain(number);
+});
+
+test("with Sound effects on, moving spikes beside the ball in play sound on play's bus louder on the side of the screen they stand on", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await soundOn(page);
+  const bank = banked(page);
+  await playBeside(page, {
+    blocks: [[SPIKES, { kind: KIND.PLAIN }]],
+    faces: [[SPIKES, 0, { type: TYPE.MOVING_SPIKES }]],
+  });
+  await bank;
+  const { number } = await momentOf(page, TYPE.MOVING_SPIKES, "rise");
+  const [rise] = await firstTwo(page, number, 300);
+  expect(rise.right).toBeGreaterThan(rise.left);
+  expect(errors).toEqual([]);
+});
+
+test("with Sound effects on, a platform's hum in play moves its sides on play's bus as the platform sets off", async ({
+  page,
+}) => {
+  await soundOn(page);
+  const bank = banked(page);
+  await playBeside(page, {
+    blocks: [[RAIL, { kind: KIND.PLATFORM, far: [20, 16, 17], length: 1, speed: 30 }]],
+  });
+  await bank;
+  const { sound } = await table(page);
+  const [hum, next] = await firstTwo(page, sound.kinds[KIND.PLATFORM].hum.number, 300);
+  expect(hum.loop).toBe(true);
+  expect([next.left, next.right]).not.toEqual([hum.left, hum.right]);
 });
 
 test("with Sound effects off, play sounds nothing and fetches no bank", async ({ page }) => {

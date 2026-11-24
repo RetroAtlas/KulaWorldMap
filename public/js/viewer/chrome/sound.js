@@ -6,7 +6,7 @@ import { bufferOf, unlock, voice, wantSound } from "../ui/audio.js";
 import { state } from "../state.js";
 import { decodeSample, parseBank } from "../adpcm.js";
 import { soundTable } from "../data.js";
-import { gainOf, heardAt, pickedMoment, rateOf, sampleOf } from "../sounds.js";
+import { gainOf, gainsOf, heardAt, pickedMoment, rateOf, sampleOf } from "../sounds.js";
 
 const PREVIEWS = "previews";
 // seconds a preview fades over as the next cuts it, and a loop's one pass fades out over
@@ -136,17 +136,17 @@ export function aloud(moment) {
   if (state.show.sound && moment) preview(moment, LATE);
 }
 
-/** Start voice `v` of a game's table as far into its sample as the frames since its call took. */
+/** Start voice `v` of a game's table at its sides, as far into its sample as its frames have taken. */
 function begun(bank, v, { time, hz }, sound, bus) {
   const { buffer, loop, note } = decoded(bank, v.sample);
   const at = heardAt(v.sample, (time - v.start) / hz, v.tag, sound);
   if (!buffer || at === null) return null;
   const rate = rateOf(note, v.tag, sound);
-  const gain = gainOf(v, sound);
+  const [left, right] = gainsOf(v, sound);
   const offset = at / buffer.sampleRate;
-  const handle = voice(buffer, { bus, rate, left: gain, right: gain, offset, loop });
+  const handle = voice(buffer, { bus, rate, left, right, offset, loop });
   if (!handle) return null;
-  const now = { bus, number: v.number, sample: v.sample, loop: !!loop, left: gain, right: gain };
+  const now = { bus, number: v.number, sample: v.sample, loop: !!loop, left, right };
   sounding.add(now);
   handle.ended.then(() => sounding.delete(now));
   return { handle, now };
@@ -156,6 +156,14 @@ function stopped(heard, fade) {
   if (!heard) return;
   heard.handle.stop(fade);
   sounding.delete(heard.now);
+}
+
+/** Move a sounding voice's sides to where the table has set voice `v`'s since it started. */
+function sided(heard, v, sound) {
+  const [left, right] = gainsOf(v, sound);
+  if (left === heard.now.left && right === heard.now.right) return;
+  heard.handle.level(left, right);
+  Object.assign(heard.now, { left, right });
 }
 
 /** Sound a game's voice table on `bus` once a draw, a loop faded while its frames are `held`. */
@@ -176,7 +184,7 @@ export function voicing(table, bus, held = false) {
     if (heard && loops && held) {
       stopped(heard, HELD);
       games.set(v, null);
-    }
+    } else if (heard) sided(heard, v, sound);
     if (heard || (games.has(v) && !loops)) continue;
     if (on && !bank) fetchBank();
     games.set(v, bank && !(loops && held) ? begun(bank, v, table, sound, bus) : null);

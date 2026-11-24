@@ -18,6 +18,7 @@ import {
   frameBall,
   frameEnding,
   gameScreen,
+  gameView,
   matOf,
   quatOf,
   radiusOf,
@@ -30,6 +31,7 @@ import {
 } from "../../public/js/play/eye.js";
 import { rockOf, startShake } from "../../public/js/play/passes.js";
 import { end, frame } from "../../public/js/play/rules.js";
+import { positionOf } from "../../public/js/play/ball.js";
 import { cellKey } from "../../public/js/format/lattice.js";
 import { LETHARGY, SIMON, TOP, UP, begin, level, motion, play, row, start } from "./rules-level.js";
 
@@ -477,6 +479,53 @@ test("with Perspective on the view behind the ball is the game's the first time 
   frameBall(live.level, live, s, 600);
   assert.equal(state.cam.yaw, 30);
   assert.equal(state.lens.dy, 0);
+});
+
+/** Where point `p`, in game units, stands across, down and ahead of the eye the page draws
+    through. */
+function seenByPage(p) {
+  const unit = blockUnits();
+  const { right, up, toward } = camera();
+  const e = eye();
+  const d = p.map((v, i) => v / unit + 0.5 - e[i]);
+  return [dot(right, d), -dot(up, d), -dot(toward, d)].map((v) => v * unit);
+}
+
+const POINTS = [
+  [17, 17, 17],
+  [18, 16, 17],
+  [12, 20, 15],
+].map((c) => c.map((v) => v * blockUnits()));
+
+test("the game's view places a point of the level across, down and ahead of the game's eye as the eye play draws through with Perspective on, the ball's centre the look's depths below its middle and ahead of it, whichever way the page's view is turned", () => {
+  fresh(true, true);
+  const live = playOn();
+  const s = drawnBall(live);
+  frameBall(live.level, live, s, 600);
+  follow(live, s, 16);
+  const view = gameView(live.run);
+  for (const p of POINTS) near(view(p), seenByPage(p), `${p}: `);
+  const { below, ahead } = motion.types["30"].look;
+  near(view(positionOf(live.run.ball)), [0, below, ahead], "the ball's centre: ");
+  state.cam.yaw += 30;
+  state.cam.pitch -= 10;
+  for (const p of POINTS) near(gameView(live.run)(p), view(p), `turned, ${p}: `);
+});
+
+test("the game's view rolls by the pill's angle and pitches further by the fall's word as the eye play draws through does", () => {
+  fresh(true, true);
+  const live = playOn();
+  live.run.words.pills[LETHARGY] = motion.types[LETHARGY].lasts.word;
+  live.run.ball.look.word = motion.types["30"].look.near;
+  const s = drawnBall(live);
+  frameBall(live.level, live, s, 600);
+  follow(live, s, 16);
+  const still = gameView(playOn().run);
+  const view = gameView(live.run);
+  for (const p of POINTS) {
+    near(view(p), seenByPage(p), `${p}: `);
+    assert.notDeepEqual(view(p), still(p));
+  }
 });
 
 test("with Perspective on the eye behind the ball at the start stands where the start camera says the game's camera rests, and the ball's centre lands below the middle of the game's screen by the look's depths", () => {
