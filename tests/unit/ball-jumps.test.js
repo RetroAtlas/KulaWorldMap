@@ -65,7 +65,7 @@ test("Space at rest hops the ball in place over the table's rows, back at rest w
   assert.deepEqual(blockUnder(b), [17, 18, 17]);
 });
 
-test("a held Cross starts the next hop on the frame after the end, each hop ending 14 lower, and over a lone block the eighth ends in a fall the landing takes on the next frame, the ninth from the radius", () => {
+test("a held Cross starts the next hop on the frame after the end, each hop ending 14 lower and said as it ends on the block, and over a lone block the eighth ends in a fall the landing takes on the next frame, the ninth from the radius", () => {
   const probe = lattice([17, 18, 17]);
   const b = ballAt(RULES, [17, 18, 17], TOP, UP);
   const rest = 17 * UNIT - 356;
@@ -73,7 +73,8 @@ test("a held Cross starts the next hop on the frame after the end, each hop endi
   const rests = [];
   let was = b.state;
   for (let f = 1; f <= 31 * 8; f++) {
-    assert.deepEqual(run(b, probe, 1, PAD.cross), [], `frame ${f}`);
+    const events = run(b, probe, 1, PAD.cross);
+    assert.deepEqual(events, b.state === REST ? [{ hopped: true }] : [], `frame ${f}`);
     if (was === HOP && b.state !== HOP) ends.push([f, b.state, b.pos[2] - rest]);
     if (b.state === REST) rests.push(f);
     was = b.state;
@@ -425,13 +426,13 @@ test("outside the jump's state the frame clears a long word that has counted pas
   assert.deepEqual([c.state, c.long], [JUMP, j.arm + 1], "and counted from the jump's first row");
 });
 
-test("a hop's end over a block sets the landing flag as a landing does, seen between read and run on the frame after, and a hop's end over nothing does not", () => {
+test("a hop's end over a block is said and sets the landing flag as a landing does, seen between read and run on the frame after, and a hop's end over nothing does neither", () => {
   const probe = row(10, 18);
   const b = ballAt(RULES, [17, 18, 17], TOP, UP);
   run(b, probe, 1, PAD.cross);
   run(b, probe, 29, 0);
   assert.deepEqual([b.state, b.landed], [HOP, false]);
-  assert.deepEqual(run(b, probe, 1, 0), []);
+  assert.deepEqual(run(b, probe, 1, 0), [{ hopped: true }]);
   assert.deepEqual([b.state, b.landed], [REST, true]);
   b.pad = 0;
   const out = [];
@@ -442,7 +443,8 @@ test("a hop's end over a block sets the landing flag as a landing does, seen bet
 
   const lone = lattice([17, 18, 17]);
   const c = ballAt(RULES, [17, 18, 17], TOP, UP);
-  run(c, lone, 31 * 8, PAD.cross);
+  run(c, lone, 31 * 8 - 1, PAD.cross);
+  assert.deepEqual(run(c, lone, 1, PAD.cross), []);
   assert.deepEqual([c.state, c.landed], [FALL, false], "the eighth hop ends over nothing");
 });
 
@@ -576,15 +578,17 @@ test("a falling ball's spin grows by the fall's own gain while Up is held, to th
   assert.deepEqual(spins({ gain: 2, wane: 3 }, 0, 7, 4), [4, 1, 0, 0]);
 });
 
-test("a block met above sets the ball back by twice its rise and drops it with no speed forward and no spin, straight down onto the floor beneath, from a jump and from a hop", () => {
+test("a block met above is said on the frame it sets the ball back by twice its rise and drops it with no speed forward and no spin, straight down onto the floor beneath, from a jump and from a hop", () => {
   const probe = row(15, 18, [[17, 15, 15]]);
   const b = ballAt(RULES, [17, 16, 17], TOP, UP);
   let hit = null;
+  const said = [];
   for (let f = 1; f <= 31 && hit === null; f++) {
-    run(b, probe, 1, PAD.up | PAD.cross);
+    said.push(...run(b, probe, 1, PAD.up | PAD.cross).map((e) => [f, e]));
     if (b.state === FALL) hit = f;
   }
   assert.equal(hit, 7);
+  assert.deepEqual(said, [[hit, { met: "ceiling" }]]);
   assert.equal(b.speed, 0);
   assert.equal(b.spinSpeed, 0);
   assert.equal(b.v, -39);
@@ -602,11 +606,13 @@ test("a block met above sets the ball back by twice its rise and drops it with n
   const over = row(15, 18, [[17, 16, 15]]);
   const c = ballAt(RULES, [17, 16, 17], TOP, UP);
   let hop = null;
+  const told = [];
   for (let f = 1; f <= 31 && hop === null; f++) {
-    run(c, over, 1, PAD.cross);
+    told.push(...run(c, over, 1, PAD.cross).map((e) => [f, e]));
     if (c.state === FALL) hop = f;
   }
   assert.equal(hop, 6);
+  assert.deepEqual(told, [[hop, { met: "ceiling" }]]);
   assert.equal(c.v, -39);
   assert.deepEqual(c.pos, [17 * UNIT, 16 * UNIT, 17 * UNIT - 356 - 317 + 78]);
   rest(c, over);
@@ -614,7 +620,7 @@ test("a block met above sets the ball back by twice its rise and drops it with n
   assert.equal(heightOf(c), 100);
 });
 
-test("a wall met in the air throws the ball back and drops it with the spin's speed at nothing, and it lands on the floor behind", () => {
+test("a wall met in the air is said on the frame it throws the ball back and drops it with the spin's speed at nothing, and it lands on the floor behind", () => {
   const probe = row(15, 18, [
     [17, 14, 17],
     [17, 14, 16],
@@ -622,12 +628,14 @@ test("a wall met in the air throws the ball back and drops it with the spin's sp
   ]);
   const b = ballAt(RULES, [17, 16, 17], TOP, UP);
   let bounced = null;
+  const said = [];
   for (let f = 1; f <= 31 && bounced === null; f++) {
     b.pad = PAD.up | PAD.cross;
-    step(b, probe);
+    said.push(...step(b, probe).map((e) => [f, e]));
     if (b.state === FALL) bounced = f;
   }
   assert.ok(bounced !== null && bounced < 31, String(bounced));
+  assert.deepEqual(said, [[bounced, { met: "wall" }]]);
   assert.ok(b.speed < 0);
   // the jump's spin speed goes with the bounce, so the body stands from that frame on
   assert.equal(b.spinSpeed, 0);

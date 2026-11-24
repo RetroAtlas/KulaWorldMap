@@ -471,7 +471,7 @@ function land(b, probe, out) {
 
 // Rising into a block over the ball, or ahead and above from the wall's progress, or behind and
 // above short of the ball's radius, drops it at its rise reversed.
-function ceiling(b, probe, rise) {
+function ceiling(b, probe, rise, out) {
   const j = b.table.jump;
   if (rise <= 0 || upOf(b) < j.wall) return false;
   const cell = cellOf(b, b.pos);
@@ -488,6 +488,7 @@ function ceiling(b, probe, rise) {
   b.spinSpeed = 0;
   b.long = 0;
   b.v = -rise;
+  out.push({ met: "ceiling" });
   return true;
 }
 
@@ -535,19 +536,21 @@ function jumping(b, probe, out) {
       b.state = FALL;
       b.long = 0;
       b.v = rise > 0 ? j.bounce : rise;
+      out.push({ met: "wall" });
       return;
     }
     b.way = null;
   }
-  ceiling(b, probe, rise);
+  ceiling(b, probe, rise, out);
 }
 
-function hopping(b, probe) {
+function hopping(b, probe, out) {
   countDown(b);
   if (b.count <= 0) {
     if (probe.solid(add(cellOf(b, b.pos), b.n, -1))) {
       b.state = REST;
       b.landed = true;
+      out.push({ hopped: true });
       return;
     }
     b.state = FALL;
@@ -560,7 +563,7 @@ function hopping(b, probe) {
   b.row += 1;
   const height = b.jump.rows[b.row][0];
   b.pos = add(b.saved, b.n, height);
-  ceiling(b, probe, height - was);
+  ceiling(b, probe, height - was, out);
 }
 
 function falling(b, probe, out) {
@@ -675,7 +678,7 @@ function acting(b, probe, out) {
   if (b.state === ROLLING) roll(b);
   else if (b.state === WRAPPING) wrap(b);
   else if (b.state === JUMP) jumping(b, probe, out);
-  else if (b.state === HOP) hopping(b, probe);
+  else if (b.state === HOP) hopping(b, probe, out);
   else if (b.state === FALL) falling(b, probe, out);
   else if (b.state === REST) resting(b);
 }
@@ -704,7 +707,9 @@ function spinning(b) {
     which is where the game reads the cells about it. A landing on a block says the speed the
     ball came down at along the normal as `down`; a landing on a platform, on its body or
     against its end, rides it, said as `rode`, and the jump and the hop leave it, said as `alit`,
-    while a ball that rides never drops. A lost ball says so and stays where it is. */
+    while a ball that rides never drops. A hop's end on a block is said as `hopped`, and the
+    jump's throw back off a wall or the way, and the drop under a block above, as what the ball
+    `met`, a `wall` or the `ceiling`. A lost ball says so and stays where it is. */
 export function run(b, probe, out) {
   b.landed = false;
   intents(b, probe, out);

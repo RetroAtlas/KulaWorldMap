@@ -128,7 +128,7 @@ test("where the probe says the block under is slick the roll goes on over an edg
   assert.ok(!events.some((e) => e.face), "nothing takes it round");
 });
 
-test("a way the caller sets throws the jump back as off a wall from the wall's progress where the heading differs from it, and is cleared where it lies along", () => {
+test("a way the caller sets throws the jump back as off a wall from the wall's progress where the heading differs from it, said as a wall met, and is cleared where it lies along", () => {
   const probe = row(10, 18);
   const rows = JUMPS.rows;
   // the first row that brings the centre past the wall's progress in its own cell
@@ -136,14 +136,15 @@ test("a way the caller sets throws the jump back as off a wall from the wall's p
   const jump = (way) => {
     const b = ballAt(RULES, [17, 18, 17], TOP, UP);
     const ways = [];
+    const said = [];
     for (let f = 0; f <= first; f++) {
       b.pad = PAD.up | PAD.cross;
       b.way = way;
-      step(b, probe);
+      said.push(...step(b, probe).map((e) => [f, e]));
       ways.push(b.way);
       if (b.state !== JUMP) break;
     }
-    return { b, ways };
+    return { b, ways, said };
   };
   const against = jump([0, 1, 0]);
   assert.equal(against.b.state, FALL);
@@ -152,6 +153,7 @@ test("a way the caller sets throws the jump back as off a wall from the wall's p
     first + 1,
     "thrown back on the first row past the wall's progress",
   );
+  assert.deepEqual(against.said, [[first, { met: "wall" }]], "and said on that row's frame");
   assert.equal(against.b.speed, rows[first][2] - rows[first - 1][2], "back at the row's advance");
   assert.equal(against.b.v, table.jump.bounce, "dropped at the bounce's start while rising");
   assert.deepEqual(against.b.way, [0, 1, 0], "the way stands through a bounce");
@@ -430,7 +432,7 @@ test("a hop while riding leaves the platform and comes down on its body as on st
   );
   const events = [];
   for (let f = 0; f < 30 && b.state === HOP; f++) events.push(...run(b, probe, 1, 0));
-  assert.deepEqual(events, [], "no landing is said");
+  assert.deepEqual(events, [{ hopped: true }], "the hop's end said, as on stone, and no landing");
   assert.equal(b.state, REST);
   assert.equal(b.riding, null, "down on the body as on stone");
   assert.equal(b.travel, null);

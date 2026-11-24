@@ -997,6 +997,8 @@ The frame run clears the last frame's landing as it begins.
 
 The frame run says, on a landing on a block, the speed the ball came down at along the normal, which a landing on a platform leaves unsaid.
 
+The frame run says a hop's end on a block, and what the ball met where it throws a jump back off a wall, or off a way that differs, and where a block above drops it.
+
 The frame run holds the ball's state, its move and its landings still while the ball is frozen, a ramp, the look and the spin going on.
 
 The frame run drops a ball at rest, or one rolling between the roll's bounds, where its last read of the cells found no block under it, which is the frame after the block has gone.
