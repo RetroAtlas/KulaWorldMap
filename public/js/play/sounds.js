@@ -44,10 +44,14 @@ export function soundsOf(live, count) {
   return s;
 }
 
-// The game's sound call: the number's sample on the first free voice, at its sides from `at`, sent to the reverb by `sending`.
+// A voice's entry is free where it holds none, or a voice whose cut has freed its entry.
+const open = (v) => v === null || (v.cut !== null && v.free <= 0);
+
+// The game's sound call: the number's sample on the first free voice, at its sides from `at`, sent
+// to the reverb by `sending`.
 function call(s, moment, tag = s.sound.tag.none, at = null) {
   const sample = sampleOf(moment.number, s.sound);
-  const free = s.voices.indexOf(null);
+  const free = s.voices.findIndex(open);
   if (sample === null || free < 0) return;
   const end = s.time + secondsOf(sample, tag, s.sound) * s.hz;
   const [left, right] = sidesOf(moment, at ?? AT_BALL, s.sound);
@@ -63,6 +67,7 @@ function call(s, moment, tag = s.sound.tag.none, at = null) {
     end,
     passes: 0,
     cut: null,
+    free: null,
     reverb: s.sending,
   };
 }
@@ -75,11 +80,11 @@ function follow(s, tag, at) {
   [v.left, v.right] = followedOf(v, at, s.sound);
 }
 
-// A cut keys a voice off, silent from then on, and frees its entry the table's passes after.
+// A cut keys a voice off, which sounds on until the table's passes silence it, its entry free after
+// its own.
 function cut(s, i) {
-  const { free } = s.sound.passes;
-  if (free === 0) s.voices[i] = null;
-  else s.voices[i].cut = free;
+  const { silent, free } = s.sound.passes;
+  Object.assign(s.voices[i], { cut: silent, free });
 }
 
 const cutTag = (s, tag) => {
@@ -95,14 +100,17 @@ function cutTagged(s) {
   }
 }
 
-// A voice ended is keyed off on the reaper's first pass after, and freed the table's passes on.
+// A voice ended is keyed off on the reaper's first pass after and freed the table's passes on, and
+// a cut one gone once silent and free.
 function reap(s) {
   const { ended } = s.sound.passes;
   for (let i = 0; i < s.voices.length; i++) {
     const v = s.voices[i];
     if (!v) continue;
     if (v.cut !== null) {
-      if (--v.cut <= 0) s.voices[i] = null;
+      v.cut -= 1;
+      v.free -= 1;
+      if (v.cut <= 0 && v.free <= 0) s.voices[i] = null;
       continue;
     }
     if (v.passes === 0 && s.time < v.end) continue;

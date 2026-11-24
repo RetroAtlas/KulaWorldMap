@@ -1,6 +1,7 @@
 // What the game sounds and how, read off the sound table of the disc shown: the sample a number
-// names, the rate a note plays it at, how long a voice sounds it, a bank held to the table, the
-// level of a moment and its sides from where it is heard, and the moments a thing sounds.
+// names, its rate, how long a voice sounds it and what a draw does with a voice, a bank held to the
+// table, the level of a moment and its sides from where it is heard, and the moments a thing
+// sounds.
 import { state } from "./state.js";
 import { OFF_LATTICE, exitsOpen, isExit, markerNow, soundTable } from "./data.js";
 import { parseBank, shapeOf } from "./adpcm.js";
@@ -102,6 +103,49 @@ export const followedOf = (moment, at, sound = soundTable()) =>
 /** A voice's sides as gains of the full side, left then right, nothing for a side under nothing. */
 export const gainsOf = ({ left, right }, sound = soundTable()) =>
   [left, right].map((side) => Math.max(0, side) / sound.full);
+
+// A cut voice the reaper's passes have silenced, though its entry may stand in the table on.
+const silenced = (v) => v.cut !== null && v.cut <= 0;
+
+/** What a draw does with a game's voice table, `seen` keeping the gains each voice sounds at, or
+    null. */
+export function voiced(seen, table, { on, landed, running, held }, sound = soundTable()) {
+  const out = { starts: [], stops: [], fades: [], moves: [] };
+  for (const [v, gains] of seen) {
+    if (table?.voices.includes(v) && !silenced(v)) continue;
+    if (gains) out.stops.push(v);
+    seen.delete(v);
+  }
+  if (!table || !sound) return out;
+  const can = on && landed && running;
+  for (const v of table.voices) {
+    if (!v || silenced(v)) continue;
+    const loops = sound.samples[v.sample].loop !== null;
+    const quiet = loops && held;
+    const gains = seen.get(v);
+    if (gains && (!on || quiet)) {
+      (on ? out.fades : out.stops).push(v);
+      seen.set(v, null);
+    } else if (gains) {
+      const now = gainsOf(v, sound);
+      if (now[0] !== gains[0] || now[1] !== gains[1]) out.moves.push({ v, gains: now });
+      seen.set(v, now);
+    } else {
+      const due = can && !quiet && v.cut === null && (loops || !seen.has(v));
+      const at = due ? heardAt(v.sample, (table.time - v.start) / table.hz, v.tag, sound) : null;
+      const now = at === null ? null : gainsOf(v, sound);
+      if (now)
+        out.starts.push({
+          v,
+          at,
+          rate: rateOf(sound.samples[v.sample].note, v.tag, sound),
+          gains: now,
+        });
+      seen.set(v, now);
+    }
+  }
+  return out;
+}
 
 const heard = (entry, sound) =>
   Object.entries(entry ?? {})

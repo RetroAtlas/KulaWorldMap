@@ -11,12 +11,11 @@ import {
   bankOf,
   deadlineOf,
   gainOf,
-  gainsOf,
-  heardAt,
   inTime,
   pickedMoment,
   rateOf,
   sampleOf,
+  voiced,
 } from "../sounds.js";
 import { depthOf, responseAt, responseOf } from "../reverb.js";
 
@@ -24,7 +23,8 @@ const PREVIEWS = "previews";
 // seconds a preview fades over as the next cuts it, and a loop's one pass fades out over
 const CUT = 0.03;
 const LOOP_FADE = 0.1;
-// seconds a game's voice ramps down over as it is keyed off, and a held loop fades over
+// seconds a game's voice ramps down over as it stops, against the click of a step to nothing, and
+// a held loop fades over
 const KEY_OFF = 0.005;
 const HELD = 0.03;
 const UNLOADED = "The game's sounds could not be loaded.";
@@ -37,9 +37,13 @@ let pending = null;
 let playing = null;
 let turn = 0;
 let editing = false;
-// each voice of a game's table seen, by what sounds of it, null where it was dropped
+// each voice of a game's table a draw has seen, by the gains it sounds at, null where it is silent
+const seen = new Map();
+// each voice of a game's table that sounds, by its handle and what voices says of it
 const games = new Map();
 const sounding = new Set();
+// the game's voice table, its bus and whether its frames are held, as the last draw handed them
+let game = null;
 
 /** Forget the bank at `path`, saying so once, until Play sound or the switch turned on asks
     again. */
@@ -180,67 +184,56 @@ function hall(rate) {
   return { channels: responseAt(responseOf(reverb), rate), gain: depthOf(reverb) };
 }
 
-/** Start voice `v` of a game's table at its sides, as far into its sample as its frames have taken. */
-function begun(bank, v, { time, hz }, sound, bus) {
+/** Start a game's voice as the draw decided, on `bus` and into the hall where it rings there; whether it sounds. */
+function begun(bank, { v, at, rate, gains: [left, right] }, bus) {
   try {
     const made = decoded(bank, v.sample);
-    const at = heardAt(v.sample, (time - v.start) / hz, v.tag, sound);
-    if (!made?.buffer || at === null) return null;
-    const { buffer, loop, note } = made;
-    const rate = rateOf(note, v.tag, sound);
-    const [left, right] = gainsOf(v, sound);
+    if (!made) return false;
+    const { buffer, loop } = made;
     const offset = at / buffer.sampleRate;
     const send = v.reverb ? hall : undefined;
     const handle = voice(buffer, { bus, rate, left, right, offset, loop, send });
-    if (!handle) return null;
+    if (!handle) return false;
     const { number, sample, reverb } = v;
     const now = { bus, number, sample, loop: !!loop, reverb, left, right };
+    games.set(v, { handle, now });
     sounding.add(now);
     handle.ended.then(() => sounding.delete(now));
-    return { handle, now };
+    return true;
   } catch {
-    return null;
+    return false;
   }
 }
 
-function stopped(heard, fade) {
+function stopped(v, fade) {
+  const heard = games.get(v);
   if (!heard) return;
   heard.handle.stop(fade);
   sounding.delete(heard.now);
+  games.delete(v);
 }
 
-/** Move a sounding voice's sides to where the table has set voice `v`'s since it started. */
-function sided(heard, v, sound) {
-  const [left, right] = gainsOf(v, sound);
-  if (left === heard.now.left && right === heard.now.right) return;
+function sided(v, [left, right]) {
+  const heard = games.get(v);
+  if (!heard) return;
   heard.handle.level(left, right);
   Object.assign(heard.now, { left, right });
 }
 
-/** Sound a game's voice table on `bus` once a draw, a loop faded while its frames are `held`. */
+/** Sound a game's voice table on `bus` once a draw as `voiced` decides, its loops held with its
+    `held` frames. */
 export function voicing(table, bus, held = false) {
-  for (const [v, heard] of games) {
-    if (v.cut === null && table?.voices.includes(v)) continue;
-    stopped(heard, KEY_OFF);
-    games.delete(v);
-  }
-  if (!table) return;
   const sound = soundTable();
-  const on = state.show.sound && sound;
-  const bank = on && landed.get(sound.bank);
-  const runs = running();
-  for (const v of table.voices) {
-    if (!v || v.cut !== null) continue;
-    const loops = sound.samples[v.sample].loop !== null;
-    const heard = games.get(v);
-    if (heard && loops && held) {
-      stopped(heard, HELD);
-      games.set(v, null);
-    } else if (heard) sided(heard, v, sound);
-    if (heard || (games.has(v) && !loops)) continue;
-    if (on && !bank) fetchBank();
-    games.set(v, bank && runs && !(loops && held) ? begun(bank, v, table, sound, bus) : null);
-  }
+  const on = Boolean(state.show.sound);
+  const bank = sound && landed.get(sound.bank);
+  if (table && on && !bank) fetchBank();
+  game = table && { table, bus, held };
+  const now = { on, landed: Boolean(bank), running: running(), held };
+  const { starts, stops, fades, moves } = voiced(seen, table, now, sound);
+  for (const v of stops) stopped(v, KEY_OFF);
+  for (const v of fades) stopped(v, HELD);
+  for (const { v, gains } of moves) sided(v, gains);
+  for (const start of starts) if (!begun(bank, start, bus)) seen.set(start.v, null);
 }
 
 /** Cut the previews' bus, a game's every voice and the hall, and drop a preview on its way. */
@@ -249,10 +242,7 @@ function hush() {
   pending = null;
   playing?.handle.stop(CUT);
   playing = null;
-  for (const [v, heard] of games) {
-    stopped(heard, KEY_OFF);
-    games.set(v, null);
-  }
+  if (game) voicing(game.table, game.bus, game.held);
   hushSends();
 }
 

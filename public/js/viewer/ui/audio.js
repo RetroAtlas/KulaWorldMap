@@ -5,8 +5,10 @@
 const RATE = 44100;
 const HEADROOM = 0.5;
 const LIMITER = { threshold: -3, knee: 0, ratio: 20, attack: 0.001, release: 0.1 };
-// seconds a level change is eased over, and a stop faded over unless it says otherwise
+// seconds a level change is eased over, a voice begun past its buffer's start rises from nothing
+// over, and a stop faded over unless it says otherwise
 const EASE = 0.01;
+const RISE = 0.002;
 const FADE = 0.03;
 
 const PRESSES = ["pointerup", "touchend", "click", "keydown"];
@@ -162,13 +164,15 @@ export function bufferOf(pcm) {
 
 /** A voice of `buffer` on the bus named at a playback rate and two gains, looping over `loop`'s
     samples, from `offset` and for `length` seconds of the buffer where given, and through the send
-    `send` makes as well where given; null with no context. Its `level` eases the gains, its `stop`
-    fades them over `fade` seconds from `from` and ends it. */
+    `send` makes as well where given; null with no context. Begun past the buffer's start, its gains
+    rise from nothing. Its `level` eases the gains, its `stop` fades them over `fade` seconds from
+    `from` and ends it. */
 export function voice(
   buffer,
   { bus: name, rate = 1, left = 1, right = 1, loop, offset = 0, length, send },
 ) {
   if (!context || !buffer) return null;
+  const at = context.currentTime;
   const source = context.createBufferSource();
   source.buffer = buffer;
   source.playbackRate.value = rate;
@@ -179,7 +183,8 @@ export function voice(
   }
   const sides = [left, right].map((level) => {
     const gain = context.createGain();
-    gain.gain.value = level;
+    gain.gain.value = offset > 0 ? 0 : level;
+    if (offset > 0) gain.gain.setTargetAtTime(level, at, RISE);
     return gain;
   });
   const merger = context.createChannelMerger(2);
@@ -189,7 +194,6 @@ export function voice(
   });
   merger.connect(bus(name));
   if (send) merger.connect(sendOf(send));
-  const at = context.currentTime;
   if (length === undefined) source.start(at, offset);
   else source.start(at, offset, length);
   const ended = new Promise((done) => source.addEventListener("ended", done, { once: true }));

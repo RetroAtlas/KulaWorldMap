@@ -34,6 +34,7 @@ import {
   sampleOf,
   secondsOf,
   sidesOf,
+  voiced,
 } from "../../public/js/viewer/sounds.js";
 import { KIND, TYPE, cellKey } from "../../public/js/format/lattice.js";
 
@@ -209,6 +210,134 @@ test("a followed voice's sides are the call's from the level it kept, each shift
     );
   assert.deepEqual(followedOf(moment, [300, 0, 0]), [2029, 4077]);
   assert.deepEqual(gainsOf({ left: 8154, right: -3 }), [8154 / base.full, 0]);
+});
+
+// --- what a draw does with a game's voices ------------------------------------------------------
+
+const LOOP = base.samples.findIndex((s) => s.loop !== null);
+const SHOT = base.samples.findIndex((s) => s.loop === null);
+const HZ = objects.motion.hz;
+const ALLOWED = { on: true, landed: true, running: true, held: false };
+/** A voice of a game's table as play keeps one, of `sample`, called on frame nothing. */
+const voiceOf = (sample, more = {}) => ({
+  number: 1,
+  sample,
+  start: 0,
+  tag: base.tag.none,
+  left: 7000,
+  right: 7000,
+  cut: null,
+  free: null,
+  reverb: false,
+  ...more,
+});
+/** A table of `voices` standing at frame `time`. */
+const tableOf = (voices, time = 0) => ({ voices, time, hz: HZ });
+const begins = (out) => out.starts.map((s) => [s.v, s.at]);
+
+test("a draw starts a voice new to the table at its gains and its sample's rate, as far into its sample as the table's frames since its call have taken, and once", () => {
+  const v = voiceOf(SHOT, { left: 8000, right: 4000, tag: base.tag.over + 1 });
+  const table = tableOf([v, null], 3);
+  const seen = new Map();
+  const out = voiced(seen, table, ALLOWED);
+  assert.deepEqual(out, {
+    starts: [
+      {
+        v,
+        at: heardAt(SHOT, 3 / HZ, v.tag),
+        rate: rateOf(base.samples[SHOT].note, v.tag),
+        gains: gainsOf(v),
+      },
+    ],
+    stops: [],
+    fades: [],
+    moves: [],
+  });
+  assert.deepEqual(voiced(seen, table, ALLOWED).starts, []);
+});
+
+test("a one-shot new to the table while the switch is off, the bank is on its way or the context does not run is never heard late, where a loop starts once all three allow, as far into its repeat as its frames have taken", () => {
+  for (const not of ["on", "landed", "running"]) {
+    const shot = voiceOf(SHOT);
+    const loop = voiceOf(LOOP);
+    const table = tableOf([shot, loop]);
+    const seen = new Map();
+    assert.deepEqual(voiced(seen, table, { ...ALLOWED, [not]: false }).starts, [], not);
+    table.time = 90;
+    assert.deepEqual(begins(voiced(seen, table, ALLOWED)), [[loop, heardAt(LOOP, 90 / HZ)]], not);
+  }
+});
+
+test("while the frames are held a sounding loop fades and a new one waits, a one-shot ringing on and starting as it would, and as they run the loops start as far into their repeat as their frames have taken", () => {
+  const shot = voiceOf(SHOT);
+  const loop = voiceOf(LOOP);
+  const table = tableOf([shot, loop]);
+  const seen = new Map();
+  voiced(seen, table, ALLOWED);
+  const later = voiceOf(LOOP, { start: 10 });
+  const fresh = voiceOf(SHOT, { start: 10 });
+  table.voices.push(later, fresh);
+  table.time = 10;
+  const held = voiced(seen, table, { ...ALLOWED, held: true });
+  assert.deepEqual([held.fades, held.stops, begins(held)], [[loop], [], [[fresh, 0]]]);
+  table.time = 20;
+  assert.deepEqual(begins(voiced(seen, table, ALLOWED)), [
+    [loop, heardAt(LOOP, 20 / HZ)],
+    [later, heardAt(LOOP, 10 / HZ)],
+  ]);
+});
+
+test("a sounding voice the table sets again moves to its new gains, once, and a voice gone from the table stops and is forgotten", () => {
+  const v = voiceOf(LOOP, { tag: 5 });
+  const table = tableOf([v]);
+  const seen = new Map();
+  voiced(seen, table, ALLOWED);
+  v.left = 3000;
+  assert.deepEqual(voiced(seen, table, ALLOWED).moves, [{ v, gains: gainsOf(v) }]);
+  assert.deepEqual(voiced(seen, table, ALLOWED).moves, []);
+  table.voices = [null];
+  assert.deepEqual(voiced(seen, table, ALLOWED).stops, [v]);
+  assert.equal(seen.has(v), false);
+});
+
+test("a cut voice sounds on until the reaper's passes silence it or a call takes its entry, and then stops, and a cut voice not sounding never starts", () => {
+  const v = voiceOf(LOOP);
+  const table = tableOf([v]);
+  const seen = new Map();
+  voiced(seen, table, ALLOWED);
+  Object.assign(v, { cut: base.passes.silent, free: base.passes.free });
+  const cut = voiced(seen, table, ALLOWED);
+  assert.deepEqual([cut.stops, cut.starts], [[], []], "sounding on");
+  v.cut = 0;
+  assert.deepEqual(voiced(seen, table, ALLOWED).stops, [v], "silenced");
+  const taken = voiceOf(LOOP);
+  voiced(seen, tableOf([taken]), ALLOWED);
+  taken.cut = base.passes.silent;
+  const call = voiceOf(SHOT);
+  assert.deepEqual(voiced(seen, tableOf([call]), ALLOWED).stops, [taken], "its entry taken");
+  const silent = voiceOf(LOOP, { cut: base.passes.silent, free: base.passes.free });
+  assert.deepEqual(voiced(new Map(), tableOf([silent]), ALLOWED).starts, [], "never started");
+});
+
+test("turning the switch off stops every sounding voice, a loop starting again once it is on and a one-shot never", () => {
+  const shot = voiceOf(SHOT);
+  const loop = voiceOf(LOOP);
+  const table = tableOf([shot, loop]);
+  const seen = new Map();
+  voiced(seen, table, ALLOWED);
+  assert.deepEqual(voiced(seen, table, { ...ALLOWED, on: false }).stops, [shot, loop]);
+  table.time = 5;
+  assert.deepEqual(begins(voiced(seen, table, ALLOWED)), [[loop, heardAt(LOOP, 5 / HZ)]]);
+});
+
+test("a one-shot past its sound's end starts nothing, and with no table every voice a draw has seen stops", () => {
+  const ended = Math.ceil(secondsOf(SHOT) * HZ) + 1;
+  assert.deepEqual(voiced(new Map(), tableOf([voiceOf(SHOT)], ended), ALLOWED).starts, []);
+  const voices = [voiceOf(LOOP), voiceOf(SHOT)];
+  const seen = new Map();
+  voiced(seen, tableOf(voices), ALLOWED);
+  assert.deepEqual(voiced(seen, null, ALLOWED).stops, voices);
+  assert.equal(seen.size, 0);
 });
 
 test("a thing's moments are its type's in the table's order, a key's take before its last, and a thing the game is silent for has none", () => {

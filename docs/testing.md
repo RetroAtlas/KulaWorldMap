@@ -10,7 +10,11 @@ Every check of the repo lives where what it checks is computed: a unit test for 
 
 `adpcm.test.js` holds the viewer's decoder of the sound bank to the vectors of `tests/fixtures/adpcm-vectors.json`, which `python3 tools/kula_sfx.py --vectors` writes from synthetic blocks with the Python decoder, to every refusal of a bank or a sample out of its shape, and to every sample of the banks the release files name, each as the release's sound table ships it.
 
+`sounds.test.js` holds the pure module `js/viewer/sounds.js` to the shipped sound tables and banks: a number's sample, a note's rate, how long a voice sounds and what of its sample it plays when, a moment's level, its sides and a follow's, the moments a thing, a pick and a press play, a bank held to its table as it lands and the deadline a sound waits on its bank by, and what a draw does with a game's voice table through `voiced`, over voices the test lays.
+
 `play-sounds.test.js` holds play's sounds, the pure module `js/play/sounds.js`, over levels the rules' builders lay: the calls each frame makes from its events and the run's words and the voices they take and free, every number and volume read from the shipped sound table, and the gates no level reaches and the voice table's counts driven with events of the test's own.
+
+`play-sounds.test.js` holds a cut voice the same way, standing in the table until the reaper's next pass silences it, its entry taken by a call later in the frame of its cut under the US disc's table and held until its silence under the Japanese disc's.
 
 `play-sounds.test.js` holds what moves the same way, its calls, follows and cuts from what travels as the rules step it, each frame handed the game's view through `gameView` in `js/play/eye.js` as play hands it, the sides read through `sidesOf` and `followedOf` in `js/viewer/sounds.js` and the frames through the walkers and `lands` in `js/viewer/motion.js`, so nothing of the call's arithmetic is derived again in the test.
 

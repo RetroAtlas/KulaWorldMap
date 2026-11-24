@@ -482,7 +482,9 @@ The game weighs a level's first pass against the clock it kept from whatever was
 
 So of the one level whose clock starts under the bound ("The clock's last seconds" above), play sounds the first pass's tick on the PAL disc and takes its silent voice on the Japanese disc, whose starts leave a remainder under `before`, as the game does after a level that left one so, and sounds none on the US disc, whose start leaves one past it, where the game sounds it after such a level.
 
-The outcome's first frame cuts every voice whose tag is not nothing, the loops among them, and the others ring on; a cut voice falls silent at once, and its entry is free at once on the US and PAL discs and on the reaper's next pass on the Japanese disc, as `sound.passes.free` ships.
+The outcome's first frame cuts every voice whose tag is not nothing, the loops among them, and the others ring on.
+
+A cut voice sounds on at its sides until the reaper's next pass silences it, as `sound.passes.silent` ships, the release's envelope never moving it, and its entry is free at once on the US and PAL discs, where a call later in the frame of the cut takes it and so ends its sound, and only with its silence on the Japanese disc, as `sound.passes.free` ships.
 
 On the Japanese disc play sounds the ending on the outcome's first frame after that cut, as the level's loop does, by the outcome's code, the one the run's `ended` event carries: a way out its `perfect` where the end screen calls it perfect, by `perfectOf` in `js/play/game.js` over the disc's rules and the levels of the run's pack, and its `done` otherwise, a Simon room done among them, and the clock run out, `play.ending.time`, its `time` ("The endings on the Japanese disc" above).
 
@@ -496,7 +498,11 @@ Play keeps the game's 24 voices in the game's frames whether the switch is on or
 
 The voices start afresh with each run, as the game cuts every voice once the level's loop returns.
 
-Each draw, a voice new to the table starts on play's own bus at its two sides, each a gain of the full side, and at its sample's rate, as far into its sample as the frames since its call have taken, a loop's voice playing its first pass and then its repeat over and over, decoded as `public/js/viewer/adpcm.js` gives it, and a voice gone from the table or cut stops, ramping down over 5 ms as the SPU keys a voice off; leaving play or starting the level again cuts what play's bus plays.
+Each draw, `voiced` in `public/js/viewer/sounds.js` decides what play's voices do and the page carries it out: a voice new to the table starts on play's own bus at its two sides, each a gain of the full side, and at its sample's rate, as far into its sample as the frames since its call have taken, a loop's voice playing its first pass and then its repeat over and over, decoded as `public/js/viewer/adpcm.js` gives it; leaving play or starting the level again cuts what play's bus plays.
+
+A voice started partway into its sample, as a loop sounding again or a sound that waited, rises from nothing with a time constant of 2 ms rather than start partway through a wave at its full level.
+
+A voice gone from the table, or silenced by the reaper after its cut, stops, ramping down over 5 ms against the click the SPU's step to nothing would make, and a cut voice that is not sounding never starts.
 
 Each draw, a voice the table has followed since it started moves its sides to the follow's, eased with a time constant of 10 ms.
 
