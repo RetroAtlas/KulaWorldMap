@@ -12,7 +12,7 @@ const of = (s, type) => s.sound.types[String(type)];
 const kindOf = (s, kind) => s.sound.kinds[String(kind)];
 const AT_BALL = [0, 0, 0];
 
-/** A run's sound as its level starts, every voice free and the start called in the arcade's mode. */
+/** A run's sound as its level starts: every voice free, the clock kept at the level's own start and the start called in the arcade's mode. */
 export function soundsOf(live) {
   const { sound, hz, kinds, play } = live.tables.motion;
   const s = {
@@ -34,6 +34,7 @@ export function soundsOf(live) {
     caught: live.words.ending === play.ending.captivator,
     world: null,
     spikes: [],
+    clock: live.words.clock,
   };
   if (live.words.mode === MODE.arcade) call(s, sound.moments.start);
   return s;
@@ -215,6 +216,16 @@ function spiked(s, live, view, n) {
   }
 }
 
+// The clock's last seconds, as the level's loop reads the clock against the one it kept the pass before.
+function ticked(s, w) {
+  const c = s.sound.moments.clock;
+  const now = w.clock;
+  if (w.outcome || now <= 0 || now >= c.below) return;
+  if (now % c.every < c.past || s.clock % c.every >= c.before) return;
+  const tag = now % c.tagged.of >= c.tagged.from ? c.tag : s.sound.tag.none;
+  call(s, { number: c.number, volume: c.volume + c.louder.per * (c.louder.under - now) }, tag);
+}
+
 /** One game frame of the run's sound after the rules ran it, the spikes heard from `view`, the game's. */
 export function sounded(s, live, out, view = null) {
   const w = live.words;
@@ -233,6 +244,7 @@ export function sounded(s, live, out, view = null) {
     if (moment) call(s, moment);
   }
   if (!s.outcome && view) spiked(s, live, view, n);
+  ticked(s, w);
   if (w.outcome && !s.outcome) cutTagged(s);
   s.next = blanksOf(live);
   s.under = w.standing;
@@ -240,4 +252,5 @@ export function sounded(s, live, out, view = null) {
   s.outcome = w.outcome;
   s.centre = positionOf(live.ball);
   s.caught = w.ending === live.tables.motion.play.ending.captivator;
+  s.clock = w.clock;
 }

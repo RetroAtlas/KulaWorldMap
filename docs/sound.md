@@ -344,7 +344,7 @@ The PAL disc sounds the last 1000 ticks, at every 50, which its HUD's count drop
 
 The Japanese disc's calls are the US's, at the US's bound, count, tag and mark, its HUD's count dropping every 60 ticks as the US's does (`SCPS_100.64`, `0x80041058` to `0x80041168`).
 
-Play does not sound the clock's last seconds, and no panel has a button for them.
+Play sounds the clock's last seconds as the game does ("What the map plays" below), and no panel has a button for them.
 
 ## What the map plays
 
@@ -372,7 +372,7 @@ A press or a pick plays its moment's sample centred, both sides at the moment's 
 
 One sound plays at a time, each cutting the one before it with a fade of 30 ms, and a loop plays its first pass alone, fading over its last 100 ms where the game would go back to its block 1.
 
-With Sound effects on, play sounds every moment heard at the ball but the clock's last seconds as the game sounds it, each game frame making the game's calls from what happened in it: a thing's take by its type, the last key's in place of a key's as it opens the exits, a switch's throw by the state it stood in, a teleporter's send, a boost button's launch, a crumbling block's break once, as the ball first stands on the block whole, the spikes' and a captivator's catch and never the hedgehog's, every landing, a block marked on a level with no key, and the level's start as the run begins, never in the Simon rooms.
+With Sound effects on, play sounds every moment heard at the ball as the game sounds it, each game frame making the game's calls from what happened in it: a thing's take by its type, the last key's in place of a key's as it opens the exits, a switch's throw by the state it stood in, a teleporter's send, a boost button's launch, a crumbling block's break once, as the ball first stands on the block whole, the spikes' and a captivator's catch and never the hedgehog's, every landing, a block marked on a level with no key, and the level's start as the run begins, never in the Simon rooms.
 
 Play sounds fire's and ice's loops as the game does, each under its tag, by the word for what the ball stood on as the frame before left it, on the frames whose hazards run: fire's called where its count stands at nothing on a frame on fire on the ground, the count set to its hold there, neither restarting nor falling in the air over fire and falling a frame on anything else, the loop cut as the count reaches nothing; ice's called on the first frame on ice on the ground and cut on the first frame the word is anything else.
 
@@ -391,6 +391,14 @@ Each call's two sides are the sound call's, from its position in whole units: it
 A call whose sides come out at nothing takes its voice all the same, so a level of many moving spikes runs out of voices as the game's does.
 
 On the Japanese disc the map's platforms move a frame ahead of the game's, the walkers laying every dwell at nothing as on the other two discs, so a platform's first hum is called on the level's first frame as the game calls it, while the map's platform already moves, and each hum after it is called, followed and cut a frame early.
+
+Play sounds the clock's last seconds as the level's loop does, after the frame's other calls, by the figures of the disc shown: on a frame the run's clock, in the ticks the table's `play.clock` counts, stands under `below` and above nothing, its remainder by `every` at `past` or more where the clock the frame before had one under `before`, so each time it crosses a multiple of `every` as the HUD's count drops, and never once an outcome stands.
+
+A tick plays under the moment's `tag`, a semitone low, where the clock's remainder by `tagged.of` is `tagged.from` or more, and at its `volume` less `louder.per` for each tick the clock stands over `louder.under`, so a tick whose volume comes to nothing or below is silent and takes its voice all the same.
+
+The game weighs a level's first pass against the clock it kept from whatever was played before, which the map cannot know, so play weighs a run's first frame against its level's own start.
+
+So of the one level whose clock starts under the bound ("The clock's last seconds" above), play sounds the first pass's tick on the PAL disc and takes its silent voice on the Japanese disc, whose starts leave a remainder under `before`, as the game does after a level that left one so, and sounds none on the US disc, whose start leaves one past it, where the game sounds it after such a level.
 
 The outcome's first frame cuts every voice whose tag is not nothing, the loops among them, and the others ring on; a cut voice falls silent at once, and its entry is free at once on the US and PAL discs and on the reaper's next pass on the Japanese disc, as `sound.passes.free` ships.
 

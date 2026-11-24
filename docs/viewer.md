@@ -103,7 +103,7 @@ Among them, `c` draws where the game's camera comes to rest at the level's start
 
 Invisible blocks, on by default so that the map shows the whole level, draws every invisible block in the look it has beside the ball; off, one is drawn only where the game would show it, beside the ball or beside the selected block or the pointer, which stand in for the ball on the map, while the sunglasses in play still show them all.
 
-Under Audio, Sound effects, off by default so that the map is silent until asked, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above), and in play the game's sounds of what the ball takes and meets and of what moves about it ("Rolling the ball" below).
+Under Audio, Sound effects, off by default so that the map is silent until asked, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above), and in play the game's sounds of what the ball takes and meets, of what moves about it and of the clock's last seconds ("Rolling the ball" below).
 
 Under Play, Perspective, on by default, shows play through the game's own camera, in perspective from where the game stands its eye behind the ball; off, play keeps the map's flat view, turned to stand behind the ball ("Rolling the ball" below).
 
@@ -719,6 +719,8 @@ Each of those falls off with its distance from where the game hears it and leans
 
 The captivators fall silent while one of them holds the ball, as they stand still in the game, and while an ending's view turns the moving spikes are not heard, since the game hears them through that view, which is not read ([sound.md](sound.md)).
 
+Play sounds the clock's last seconds too, a tick each time the HUD's count drops in them, louder as the time runs out and some a semitone low, as the game plays them on the disc shown, and none once the level has ended; the first ones are silent on the US and Japanese discs, as in the game.
+
 What the game leaves silent stays silent: a jump, a turn and a roll, the hedgehog in both its forms, the slow star and the wheel as they move, and the laser, acid and fire as they kill the ball.
 
 The game plays its sounds on 24 voices, each free again soon after its sound ends, and play counts them as the game does, so a sound the game would find no voice for is not heard.
@@ -1098,7 +1100,9 @@ The module has every count and threshold read from the motion table, the clock's
 
 The screen's shake is among its words too, which a break and the thud landing start with the table's figures, its timer losing one a frame and its shift along each axis of its mask drawn from the game's dice, the draw less the magnitude times the timer over the frames added to the display's origin, the sum clamped at nothing and the origin taken off again, let go as the timer passes nothing.
 
-`js/play/sounds.js` is the game's sounds in play, pure too: each frame's sound calls, made from the frame's events and the run's words as the game makes them for every moment heard at the ball but the clock's last seconds, a landing on a block only once the view has marked the ball live, with no teleporter's mark and the start's guard down, and the level's start as the run's sound is made, in the arcade's mode alone.
+`js/play/sounds.js` is the game's sounds in play, pure too: each frame's sound calls, made from the frame's events and the run's words as the game makes them for every moment heard at the ball, a landing on a block only once the view has marked the ball live, with no teleporter's mark and the start's guard down, and the level's start as the run's sound is made, in the arcade's mode alone.
+
+`js/play/sounds.js` sounds the clock's last seconds after the frame's other calls, from the run's clock weighed against the clock it kept the frame before, which a run starts at its level's own start, each tick tagged and its volume grown by the table's figures, and none once an outcome stands.
 
 `js/play/sounds.js` keeps the game's voices in the game's frames: a call takes the first free voice for as long as its sample sounds at its note's rate, none where its number takes no sample or no voice is free, and a voice is freed the reaper's passes after its sound ends, the time on by the blanks each frame waited, every count read from the motion table's sound and the whole made afresh with each run.
 
