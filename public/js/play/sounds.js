@@ -6,7 +6,7 @@ import { lands, phaseField } from "../viewer/motion.js";
 import { aloft, positionOf } from "./ball.js";
 import { pointOf } from "./hazards.js";
 import { blanksOf } from "./passes.js";
-import { MODE, perfectOf } from "./game.js";
+import { FORM, MODE, perfectOf } from "./game.js";
 
 const of = (s, type) => s.sound.types[String(type)];
 const kindOf = (s, kind) => s.sound.kinds[String(kind)];
@@ -34,6 +34,7 @@ export function soundsOf(live, count) {
     under: live.words.standing,
     aloft: aloft(live.ball),
     outcome: live.words.outcome,
+    ended: 0,
     centre: [...positionOf(live.ball)],
     walked: walkedOf(live),
     caught: live.words.ending === play.ending.captivator,
@@ -295,7 +296,25 @@ function ending(s, live) {
   if (moment) call(s, moment);
 }
 
-// A take's call, made in the contact walk after the ball's routine's others, the lethargy pill's once its case has written the mode word.
+/** The pass of an ending, its outcome's first the first, on which the end screen's fade comes full
+    after the death `code`. */
+export const fullOf = (over, code) =>
+  Math.max(1, Math.ceil((over.full + over.lag[code] - over.laid) / over.rise));
+
+/** The pass of an ending on which the end screen turns to the game's end after the death `code`. */
+export const overOf = (over, code) => fullOf(over, code) + Math.floor(over.full / over.fall) + 1;
+
+// The game's end, where a death on an ordinary level of the arcade has put the run's total below
+// nothing.
+function gameEnded(s, live) {
+  const w = live.words;
+  const { over } = s.sound.moments;
+  if (w.outcome >= 0 || w.mode !== MODE.arcade || w.form !== FORM.arcade) return;
+  if (live.game?.total < 0 && s.ended === overOf(over, w.outcome)) call(s, over);
+}
+
+// A take's call, made in the contact walk after the ball's routine's others, the lethargy pill's
+// once its case has written the mode word.
 const walked = (e) => e.took !== undefined || e.keys !== undefined;
 
 /** One game frame of the run's sound after the rules ran it, the spikes heard from the game's view
@@ -330,6 +349,8 @@ export function sounded(s, live, out, eye = null) {
     cutTagged(s);
     ending(s, live);
   }
+  s.ended = w.outcome ? s.ended + 1 : 0;
+  gameEnded(s, live);
   s.screen = w.screen;
   s.next = blanksOf(live);
   s.under = w.standing;

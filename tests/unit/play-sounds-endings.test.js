@@ -4,7 +4,8 @@ import { KIND } from "../../public/js/format/lattice.js";
 import { releases } from "./fixtures.js";
 import { PAD, REST } from "../../public/js/play/ball.js";
 import { end, frame, restart } from "../../public/js/play/rules.js";
-import { sounded, soundsOf } from "../../public/js/play/sounds.js";
+import { overOf, sounded, soundsOf } from "../../public/js/play/sounds.js";
+import { conclude, startGame, startSimon } from "../../public/js/play/game.js";
 import { TOP, UP, begin, level, motion, play, row, standing, start } from "./hazards-level.js";
 import {
   ASKS,
@@ -117,5 +118,53 @@ test("on the US and PAL discs, whose tables ship the endings null, no way out, c
     }
     const { done, lost } = rounds(sound, null);
     assert.deepEqual(calls([...done, ...lost]), []);
+  }
+});
+
+/** Each disc's sound table beside its rules. */
+const DISCS = releases.map((r, i) => [i ? r.objects.motion.sound : SOUND, r.rules]);
+
+/** A run of `l` with `game` ended by `code`: its sound and the calls of its ending's first `n`
+    passes. */
+function endingOf(l, code, sound, rules, game, n) {
+  const live = under(beginRun(l, null, game), sound, rules);
+  const s = soundsOf(live, COUNT);
+  const first = endedWith(live, s, code);
+  conclude(live);
+  return { s, passes: [first, ...stepped(live, s, n - 1).map((f) => f.calls)] };
+}
+
+const ordinary = () => counted(keyless(row(10, 18), [start()]), 0, 0);
+const passesOf = (passes, { number }) =>
+  passes.flatMap((calls, i) => (calls.some((c) => c.number === number) ? [i + 1] : []));
+
+test("on every disc a death that puts a run's total below nothing on an ordinary level of the arcade sounds the game's end untagged on the pass of its ending overOf gives, and on no other", () => {
+  for (const [sound, rules] of DISCS) {
+    const { over } = sound.moments;
+    for (const code of Object.keys(over.lag).map(Number)) {
+      const at = overOf(over, code);
+      const { s, passes } = endingOf(ordinary(), code, sound, rules, startGame(), at + 20);
+      assert.deepEqual(passesOf(passes, over), [at], `${code}`);
+      assert.deepEqual(
+        passes[at - 1].filter((c) => c.number === over.number),
+        [called(over)],
+      );
+      assert.equal(s.voices.find((v) => v?.number === over.number).tag, sound.tag.none);
+    }
+  }
+});
+
+test("no game's end sounds where a death leaves the run's total at or above nothing, where the run keeps no game, or in the Simon rooms' mode", () => {
+  for (const [sound, rules] of DISCS) {
+    const { over } = sound.moments;
+    const code = play.ending.spikes;
+    const n = overOf(over, code) + 20;
+    for (const game of [{ ...startGame(), total: 1000 }, null]) {
+      const { passes } = endingOf(ordinary(), code, sound, rules, game, n);
+      assert.deepEqual(passesOf(passes, over), [], `${game?.total}`);
+    }
+    const lost = { ...startSimon(ROOMS), total: -1 };
+    const { passes } = endingOf(room(), play.ending.simon, sound, rules, lost, n);
+    assert.deepEqual(passesOf(passes, over), [], "a room");
   }
 });

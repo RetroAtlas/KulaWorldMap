@@ -30,6 +30,8 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-endings.test.js` holds the Japanese disc's endings over levels ended and rooms played under that disc's sound table and rules, a way out at the end screen's perfect score and short of it, the lesson told by its pack's count, the clock run out and a Simon room done and lost, and the US and PAL discs' tables calling nothing at the same endings.
 
+`play-sounds-endings.test.js` holds the game's end the same way on every disc's table, a death taking a run's total below nothing on an ordinary level of the arcade sounding it on the pass of its ending `overOf` in `js/play/sounds.js` gives, and a death that leaves the total at or above nothing, a run with no game and a Simon room sounding none.
+
 `play-sounds-hall.test.js` holds which voices play sends to the reverb, by the lethargy pill's mode word as each call reads it: a voice keeping the mark for its life and one keyed on once the word has cleared unmarked, the pill's own take sent where a call of the ball's routine before it on that frame is not, and on the frame the screen's fade clears the word the clock's last seconds unsent where the ball's routine's calls are sent.
 
 `reverb.test.js` holds the hall's response, the pure module `js/viewer/reverb.js`, to the registers the motion table ships: each side's first sound at the delay they give and at the shares of the volumes it passes, the decay a round of the same-side reflection on, the end at the floor with nothing at it a turn of the ring past, the ring's clamp, and the response at the SPU's own rate and at another.
@@ -40,7 +42,7 @@ The unit tests also hold the repo to its conventions: `imports.test.js` the laye
 
 Of the other conventions, `docs.test.js`, `docs-releases.test.js`, `docs-sound.test.js` and `counts.test.js` hold the README's and the docs' figures to the data, `hashes.test.js` that nothing cites a commit by its hash, `kinds.test.js` that every kind and type a script names is one `KIND` and `TYPE` hold, `site.test.js` what the site may say, `address.test.js` that the contact address stands whole in nothing the site serves, `backlog.test.js` the backlog's numbering and links, `ci.test.js` the image of CI's browser job to Playwright's pin, and `frame.test.js` the frame tool's parts to the functions the viewer defines.
 
-`docs-sound.test.js` holds a figure of `docs/sound.md` that the map computes to what the module computing it gives over the shipped tables, the clock's ticks through `tickOf` and a load's first hum through `firstHumOf` in `js/play/sounds.js` and a level's starting clock through `clockFilled` in `js/viewer/release.js`, so it derives none of their arithmetic again.
+`docs-sound.test.js` holds a figure of `docs/sound.md` that the map computes to what the module computing it gives over the shipped tables, the clock's ticks through `tickOf`, a load's first hum through `firstHumOf` and the game's end's passes through `fullOf` and `overOf` in `js/play/sounds.js` and a level's starting clock through `clockFilled` in `js/viewer/release.js`, so it derives none of their arithmetic again.
 
 `imports.test.js` holds its table of layers to an order of its own too, a row naming only itself and the rows beneath it, where a file a row names stands for its folder, so two rows that name each other fail there, a cycle through them named once, though no module yet imports along it.
 

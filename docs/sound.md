@@ -468,6 +468,8 @@ The reader holds the state a death starts to the one the fade comes full in, the
 
 The motion table ships it as the level's own `over` under `sound.moments`: its number and its volume, the count a loaded level opens with as its `laid`, the count's step as its `rise`, the fade's full as its `full`, its fall a pass as its `fall`, and how far the fade lags the count, by each death's outcome, as its `lag`.
 
+Play sounds it on every disc as the game does, while no panel has a button for it and no pick plays it ("What the map plays" below).
+
 ## What the map plays
 
 The build ships each disc's bank whole, header and all, as the disc stores it, once the bank holds to the shapes `--check` holds: the US disc's at `public/sfx/HIRO.sfx`, and for a disc whose bank is not the US one byte for byte a bank of its own under `public/sfx/<id>/`, the Japanese disc's at `public/sfx/jp/HIRO.sfx`, any bank an earlier build left there removed.
@@ -536,7 +538,15 @@ On the Japanese disc play sounds the ending on the outcome's first frame after t
 
 Play sounds a Simon room's `wrong` on the frame the wrong move's verdict becomes the room's ending, read off the run's verdict as the frame before left it and as the frame leaves it, ahead of the frame's other calls, as the game's ball routine makes it before its platforms' and its captivators' calls.
 
-On the US and PAL discs, whose tables ship the four null, play sounds nothing at an ending, and on no disc does it ask the trial's test, since play plays no trial.
+On the US and PAL discs, whose tables ship the four null, play makes none of those calls, and on no disc does it ask the trial's test, since play plays no trial.
+
+On every disc play sounds the game's end as the end screen does, where a death on an ordinary level of the arcade has put a run's total below nothing, Play on through the levels being on: on the pass of the ending `overOf` in `js/play/sounds.js` gives, the outcome's first frame the first, its fade come full on the pass `fullOf` gives from the table's `laid`, `rise`, `full` and the death's `lag` and fallen from there by the table's `fall` to below nothing ("The game's end" above).
+
+It reads the run's total on the call's pass, long after the ending's step has settled it on the outcome's first frame, after that frame's sound, as the game's points routine settles it ahead of the end screen's first pass.
+
+Play's ending runs one swing of the arcade's eye, longer on every disc than the passes the game's end waits for, so it sounds with Motion on unless a key cuts the ending short, and never with Motion off, whose ending stands until a key.
+
+Play takes every level as one the game loop has loaded, its count laid as the table's `laid` gives, so a death on a game's first level, which the game sounds sooner after its menu has laid the count at 256, sounds on the same pass as on any other, and play, having no tally, has no held button to turn the screen to Game Over! at once.
 
 A landing on a block sounds only once the view has marked the ball live, which play's view, having no fly-in, does on the run's first frame after that frame's landings, with no teleporter's mark and the start's guard down, while a landing on a platform, a hop's end and a block met in the air sound whatever those hold.
 
@@ -556,7 +566,7 @@ A one-shot called while the switch is off, the bank is on its way or the page's 
 
 While play's frames stand, as with Motion off and the ball at rest or while an ending waits for a key, play's loops fade out over 30 ms and its one-shots ring on, and the loops sound again as the frames run.
 
-Play marks a voice as sent to the hall as it calls it where the lethargy pill's mode word stands as the game's call reads it, and the voice keeps the mark for its life: the word as the frame found it for the calls of the ball's routine, standing from the pill's own take on in its contact walk and for the moving spikes in the draw, and as the screen's step leaves it for the clock's last seconds and the Japanese disc's endings ("The hall under the lethargy pill" above).
+Play marks a voice as sent to the hall as it calls it where the lethargy pill's mode word stands as the game's call reads it, and the voice keeps the mark for its life: the word as the frame found it for the calls of the ball's routine, standing from the pill's own take on in its contact walk and for the moving spikes in the draw, and as the screen's step leaves it for the clock's last seconds, the Japanese disc's endings and the game's end ("The hall under the lethargy pill" above).
 
 Each draw, a voice so marked starts on play's bus and into the hall as well, its two sides into a convolver of the hall's response, and a preview never does.
 

@@ -107,7 +107,7 @@ Among them, `c` draws where the game's camera comes to rest at the level's start
 
 Invisible blocks, on by default so that the map shows the whole level, draws every invisible block in the look it has beside the ball; off, one is drawn only where the game would show it, beside the ball or beside the selected block or the pointer, which stand in for the ball on the map, while the sunglasses in play still show them all.
 
-Under Audio, Sound effects, off by default so that the map is silent until asked, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above), and in play the game's sounds of what the ball takes and meets, of what moves about it, of the clock's last seconds and of the Japanese disc's endings, ringing in the game's hall while a lethargy pill lasts ("Rolling the ball" below).
+Under Audio, Sound effects, off by default so that the map is silent until asked, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above), and in play the game's sounds of what the ball takes and meets, of what moves about it, of the clock's last seconds, of the Japanese disc's endings and of the game's end, ringing in the game's hall while a lethargy pill lasts ("Rolling the ball" below).
 
 Under Play, Perspective, on by default, shows play through the game's own camera, in perspective from where the game stands its eye behind the ball; off, play keeps the map's flat view, turned to stand behind the ball ("Rolling the ball" below).
 
@@ -727,6 +727,8 @@ Play sounds the clock's last seconds too, a tick each time the HUD's count drops
 
 On the Japanese disc play sounds the level's ending as the game does, the moment the level ends: a way out a sound of its own, another where the end screen calls the way out Perfect!, the clock running out a third, and a Simon room the wrong move's as its round is lost; the US and PAL discs make none of those sounds as a level ends, and neither does play on them.
 
+On every disc play sounds the game's end as the game does, where a death with Play on through the levels on takes the run's total below nothing: a second and a half or so into the ending, as the game's end screen turns from the death's word to Game Over!, unless a key cuts the ending short first; with Motion off the ending stands and nothing sounds.
+
 While a lethargy pill lasts every sound play starts rings in the game's hall as well, the pill's own take among them, as the game's reverb takes it, and rings in it for as long as it sounds, while a sound started once the pill's screen has faded rings without it.
 
 What the game leaves silent stays silent: a jump, a turn and a roll, the hedgehog in both its forms, the slow star and the wheel as they move, and the laser, acid and fire as they kill the ball.
@@ -1136,11 +1138,13 @@ The screen's shake is among its words too, which a break and the thud landing st
 
 `js/play/sounds.js` sounds the endings the table ships after that cut, by the outcome's code, a way out perfect by `perfectOf` in `js/play/game.js` over the levels of the pack the run's sound is made with, and a Simon room's wrong move ahead of the frame's other calls as its verdict becomes the room's ending, calling nothing where the table ships them null, as the US and PAL tables do.
 
+`js/play/sounds.js` sounds the game's end on every disc where a death on an ordinary level of the arcade has put the run's total below nothing, counting the ending's passes from the outcome's first frame and calling on the one `overOf` gives from the table's count, fade and lag, the pass `fullOf` gives the fade's full on before it.
+
 `js/play/sounds.js` sounds what moves from what travels as the rules step it, ahead of the hazards' calls: a platform's hum by its dwell, the fast star's whirr by its sway's angle, the corkscrew's landing by `lands` in `js/viewer/motion.js` and the wandering ball's dash by the frame its walker keeps for its shake's end, the captivators standing while a catch's ending stands and nothing of it once the outcome stands, each heard from the ball's centre as the frame began, a platform and the fast star where each stood as the frame began, before the rules stepped it, and a platform followed on the frame it arrives on before its cut.
 
 `js/play/sounds.js` sounds the moving spikes after the frame's other calls, on the frames of their cycle the table gives their phase, heard from the game's view, which it builds through what the caller hands it with the frame on a frame they sound alone, and none while an ending's view turns.
 
-`js/play/sounds.js` marks each voice it calls as sent to the reverb where the lethargy pill's mode word stands as the game's call reads it: as the frame found it for the ball's routine's calls, standing from the pill's take on in the contact walk and for the moving spikes, and as the frame leaves it for the clock's last seconds and the endings, the voice keeping the mark for its life.
+`js/play/sounds.js` marks each voice it calls as sent to the reverb where the lethargy pill's mode word stands as the game's call reads it: as the frame found it for the ball's routine's calls, standing from the pill's take on in the contact walk and for the moving spikes, and as the frame leaves it for the clock's last seconds, the endings and the game's end, the voice keeping the mark for its life.
 
 `js/play/sounds.js` gives every call the sides the sound call gives it from where it is heard, the zero vector for what is heard at the ball, and a follow sets a voice's sides again, halved, a call that comes out silent taking its voice all the same.
 
