@@ -339,7 +339,7 @@ test("the hedgehog is taken in its green form, where it circles, and in its brow
   const [caught] = trace(brown, 1, 0);
   assert.deepEqual(
     caught.events.filter((e) => e.dying),
-    [{ dying: { cause: "captivator", wait: play.wait.captivator } }],
+    [{ dying: { cause: "captivator", wait: play.wait.captivator, type: HEDGEHOG } }],
   );
   assert.equal(taken(brown), 0, "the hedgehog is kept");
   assert.deepEqual(

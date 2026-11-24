@@ -1,5 +1,5 @@
 // The game's sounds on the page: a disc's bank fetched as first wanted, a sample decoded as first
-// played, and the previews of the panel, a pick and a press, one at a time.
+// played, the previews of the panel, a pick and a press, one at a time, and a game's voices.
 import { on } from "../ui/dom.js";
 import { toast } from "../ui/toast.js";
 import { bufferOf, unlock, voice, wantSound } from "../ui/audio.js";
@@ -17,10 +17,14 @@ const LATE = 500;
 const UNLOADED = "The game's sounds could not be loaded; press Play sound again to try once more.";
 
 const banks = new Map();
+const landed = new Map();
 let pending = null;
 let playing = null;
 let turn = 0;
 let editing = false;
+// each voice of a game's table seen, by what sounds of it, null where it was dropped
+const games = new Map();
+const sounding = new Set();
 
 /** The bank at `path`, its bytes, samples and decoded buffers, fetched once at the priority given
     and forgotten where it does not land or read, so the next sound wanted fetches it again. */
@@ -33,7 +37,9 @@ function bankAt(path, priority = "auto") {
       })
       .then((b) => {
         const bytes = new Uint8Array(b);
-        return { bytes, samples: parseBank(bytes), buffers: new Map() };
+        const bank = { bytes, samples: parseBank(bytes), buffers: new Map() };
+        landed.set(path, bank);
+        return bank;
       });
     landing.catch(() => {
       if (banks.get(path) === landing) banks.delete(path);
@@ -127,17 +133,59 @@ export function aloud(moment) {
   if (state.show.sound && moment) preview(moment, LATE);
 }
 
-/** Cut what the previews' bus plays, and drop a preview on its way. */
+/** Start voice `v` of a game's table as far into its sample as the frames since its call took. */
+function begun(bank, v, { time, hz }, sound, bus) {
+  const { buffer, note } = decoded(bank, v.sample);
+  const rate = rateOf(note, v.tag, sound);
+  const offset = ((time - v.start) / hz) * rate;
+  if (!buffer || offset >= buffer.duration) return null;
+  const gain = gainOf(v, sound);
+  const handle = voice(buffer, { bus, rate, left: gain, right: gain, offset });
+  if (!handle) return null;
+  const now = { bus, number: v.number, sample: v.sample, loop: false, left: gain, right: gain };
+  sounding.add(now);
+  handle.ended.then(() => sounding.delete(now));
+  return { handle, now };
+}
+
+function stopped(heard) {
+  if (!heard) return;
+  heard.handle.stop(CUT);
+  sounding.delete(heard.now);
+}
+
+/** Sound a game's voice table on `bus` once a draw, its new voices started and those gone stopped. */
+export function voicing(table, bus) {
+  for (const [v, heard] of games) {
+    if (table?.voices.includes(v)) continue;
+    stopped(heard);
+    games.delete(v);
+  }
+  if (!table) return;
+  const sound = state.show.sound ? soundTable() : null;
+  for (const v of table.voices) {
+    if (!v || games.has(v)) continue;
+    const bank = sound && landed.get(sound.bank);
+    if (sound && !bank) fetchBank();
+    games.set(v, bank ? begun(bank, v, table, sound, bus) : null);
+  }
+}
+
+/** Cut the previews' bus and every voice of a game's table, and drop a preview on its way. */
 function hush() {
   turn++;
   pending = null;
   playing?.handle.stop(CUT);
   playing = null;
+  for (const [v, heard] of games) {
+    stopped(heard);
+    games.set(v, null);
+  }
 }
 
 /** What sounds now, each voice by its bus, the number it plays, its sample, whether that loops,
     and its left and right gains. */
-export const voices = () => (playing ? [{ ...playing.now }] : []);
+export const voices = () => [...(playing ? [playing.now] : []), ...sounding].map((v) => ({ ...v }));
 
 export function wireSound() {
   on("show-changed", (key) => {

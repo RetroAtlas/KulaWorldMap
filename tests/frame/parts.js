@@ -23,5 +23,7 @@ export const PARTS = {
   drawJumps: "course",
   drawRings: "course",
   drawDust: "play",
+  sounded: "sound",
+  voicing: "sound",
 };
 export const OUTSIDE = { "(idle)": "idle", "(program)": "native", "(garbage collector)": "gc" };

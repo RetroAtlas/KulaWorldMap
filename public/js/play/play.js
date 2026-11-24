@@ -33,9 +33,11 @@ import { centreOn, chip, fit, fitWith, settle, writeHash } from "../viewer/chrom
 import { slotOf } from "../viewer/permalink.js";
 import { onShow, refreshDetail } from "../viewer/chrome/detail.js";
 import { tipWith } from "../viewer/chrome/interaction.js";
+import { voicing } from "../viewer/chrome/sound.js";
 import { REST, aloft, blockUnder, moving } from "./ball.js";
 import { drives, frame as gameFrame, heeds, relevel, stand, startRun } from "./rules.js";
 import { blanksOf } from "./passes.js";
+import { sounded, soundsOf } from "./sounds.js";
 import {
   DYING,
   LEFT_PLAY,
@@ -101,6 +103,7 @@ import { gameFor, happened, startOver as restarted } from "./events.js";
 
 const LEAVE_MS = 450;
 const GAP_MS = 250;
+const BUS = "play";
 
 let live = null;
 const keys = keyPad();
@@ -166,6 +169,7 @@ function advance() {
   const dt = Math.min(GAP_MS, now - last);
   last = now;
   let moved = live ? stepped(dt) : false;
+  if (live) voicing(live.sound, BUS);
   // after the step, so the ease ends on this frame
   if (easeOn()) {
     if (easing(now)) {
@@ -212,6 +216,7 @@ function stepped(dt) {
       if (live.ended) {
         const events = [];
         const done = turning(live, events);
+        sounded(live.sound, live.run, events);
         for (const event of events) happened(live, event);
         if (done) startOver();
       } else played();
@@ -252,6 +257,7 @@ function played() {
   const was = !aloft(b) ? footOf(b) : null;
   const blinked = !!run.words.blink;
   const events = gameFrame(run, pad);
+  sounded(live.sound, run, events);
   if (events.some((e) => e.pill?.type === TYPE.LETHARGY_PILL)) lit = true;
   if (!motionOn()) ageDust(1 / motionTable().hz);
   else if (was && !aloft(b) && !events.some((e) => e.sent)) {
@@ -372,6 +378,7 @@ function enter(at = null) {
     level: l,
     idx: state.idx,
     run,
+    sound: soundsOf(run),
     probe: liveProbe(run),
     markers: markersFor(start),
     still: null,
@@ -428,6 +435,7 @@ function leave({ restore = true } = {}) {
   const home = () => parked !== null && slotOf(state.lvl) === parked.slot;
   const back = home();
   live = null;
+  voicing(null, BUS);
   keys.clear();
   clearSaying();
   fitWith(null);
@@ -517,6 +525,8 @@ function startOver(opts) {
     leave();
     return;
   }
+  live.sound = soundsOf(live.run);
+  voicing(live.sound, BUS);
   keys.clear();
   owed = 0;
   last = performance.now();

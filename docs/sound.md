@@ -240,8 +240,18 @@ A press or a pick plays its moment's sample centred, both sides at the moment's 
 
 One sound plays at a time, each cutting the one before it with a fade of 30 ms, and a loop plays its first pass alone, fading over its last 100 ms where the game would go back to its block 1.
 
+With Sound effects on, play sounds every moment heard at the ball as the game sounds it, each game frame making the game's calls from what happened in it: a thing's take by its type, the last key's in place of a key's as it opens the exits, a switch's throw by the state it stood in, a teleporter's send, a boost button's launch, a crumbling block's break once, as the ball first stands on the block whole, the spikes' and a captivator's catch and never the hedgehog's, every landing, a block marked on a level with no key, and the level's start as the run begins, never in the Simon rooms.
+
+A landing on a block sounds only once the view has marked the ball live, which play's view, having no fly-in, does on the run's first frame after that frame's landings, with no teleporter's mark and the start's guard down, while a landing on a platform, a hop's end and a block met in the air sound whatever those hold.
+
+Play keeps the game's 24 voices in the game's frames whether the switch is on or not: a call whose number takes no sample takes no voice, a call with no voice free plays nothing, and a voice is freed the reaper's passes after its sound ends, the sound lasting its sample's heard samples at the rate its note plays at in the SPU's own time, so where the game's passes wait longer, under the lethargy pill's screen or a teleport's flash, a voice is freed in fewer frames.
+
+The voices start afresh with each run, as the game cuts every voice once the level's loop returns.
+
+Each draw, a voice new to the table starts on play's own bus, centred at its level and at its sample's rate, as far into its sample as the frames since its call have taken, and a voice gone from the table stops; leaving play or starting the level again cuts what play's bus plays, and a sound called while the switch is off or the bank is on its way is never heard.
+
 The sounds run through a master gain of a half, for headroom, into a limiter, so sounds that add up past full scale are held under it rather than clipped, as the SPU clamps its sum.
 
-A disc's bank is fetched the first time a press or a pick wants one of its sounds and never on a plain visit, the US and the PAL discs sharing theirs, and a sample is decoded the first time it plays; a bank that does not land is said once, and the next press fetches it again.
+A disc's bank is fetched the first time a press, a pick or play wants one of its sounds and never on a plain visit, the US and the PAL discs sharing theirs, and a sample is decoded the first time it plays; a bank that does not land is said once, and the next press fetches it again.
 
 Turning Sound effects on fetches the shown disc's bank, and with the switch kept on from an earlier visit the bank is fetched once the map has drawn the world's textures and the page is idle, at a low priority, never ahead where the browser is set to save data; while the switch is on, a press anywhere on the page wakes the sound, as a browser starts a page's sound only from a press.

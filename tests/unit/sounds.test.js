@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { annotations, mapData, objects, releases } from "./fixtures.js";
+import { decodeSample, parseBank } from "../../public/js/viewer/adpcm.js";
 import { state } from "../../public/js/viewer/state.js";
 import {
   LAST_KEY,
@@ -22,6 +24,7 @@ import {
   pressedMoment,
   rateOf,
   sampleOf,
+  secondsOf,
 } from "../../public/js/viewer/sounds.js";
 import { KIND, TYPE, cellKey } from "../../public/js/format/lattice.js";
 
@@ -33,6 +36,8 @@ const base = objects.motion.sound;
 const levelAt = (pack, i) => mapData.levels.find((l) => l.pack === pack && l.index === i);
 const LESSON = levelAt("/HIRO/HIRO.PAK", 19);
 const thing = (type) => ({ face: 0, type, f: [], variant: null });
+// the rate the page's buffers keep, at which the panel plays a sample
+const BUFFERS = 44100;
 const named = (entry) => Object.entries(entry).map(([name, moment]) => ({ name, ...moment }));
 
 test("a number takes the sample the table names, none where it names none, and a number past the table is a sample itself", (t) => {
@@ -70,6 +75,19 @@ test("a tag past the table's lowers the note by the table's step, and a tag at i
     assert.equal(rateOf(note, over + 1), rateOf(note - step));
     assert.equal(rateOf(note, over), rateOf(note));
     assert.ok(rateOf(note, over + 1) < rateOf(note));
+  }
+});
+
+test("a voice sounds a one-shot for as long as its decoded samples last at the rate its note plays at, longer under a tag past the table's, and a loop for ever", () => {
+  const bytes = new Uint8Array(readFileSync(new URL(`../../public/${base.bank}`, import.meta.url)));
+  for (const [i, { at, end, note }] of parseBank(bytes).entries()) {
+    const { pcm, loop } = decodeSample(bytes.subarray(at, end));
+    if (loop) {
+      assert.equal(secondsOf(i), Infinity, `sample ${i}`);
+      continue;
+    }
+    assert.ok(Math.abs(secondsOf(i) - pcm.length / BUFFERS / rateOf(note)) < 1e-12, `sample ${i}`);
+    assert.ok(secondsOf(i, base.tag.over + 1) > secondsOf(i), `sample ${i}`);
   }
 });
 

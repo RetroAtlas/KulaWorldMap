@@ -650,6 +650,6 @@ test("the captivators' hit test takes the ball's position words as they stand, r
   assert.ok(dying(stood), "a ball standing in that place is caught");
   assert.deepEqual(
     caught.at(-1).events.filter((e) => e.dying),
-    [{ dying: { cause: "captivator", wait: play.wait.captivator } }],
+    [{ dying: { cause: "captivator", wait: play.wait.captivator, type: CORKSCREW } }],
   );
 });

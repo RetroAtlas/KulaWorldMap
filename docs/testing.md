@@ -10,6 +10,8 @@ Every check of the repo lives where what it checks is computed: a unit test for 
 
 `adpcm.test.js` holds the viewer's decoder of the sound bank to the vectors of `tests/fixtures/adpcm-vectors.json`, which `python3 tools/kula_sfx.py --vectors` writes from synthetic blocks with the Python decoder, to every refusal of a bank or a sample out of its shape, and to every sample of the banks the release files name, each as the release's sound table ships it.
 
+`play-sounds.test.js` holds play's sounds, the pure module `js/play/sounds.js`, over levels the rules' builders lay: the calls each frame makes from its events and the run's words and the voices they take and free, every number and volume read from the shipped sound table, and the gates no level reaches and the voice table's counts driven with events of the test's own.
+
 `community.test.js` holds the committed index of the community levels, `public/community/index.json`, to the records under `catalogue/levels/` and the ledger `catalogue/ids.json` through the functions of `tools/community.js`, the one tool under `tools/` whose check runs under `npm test` rather than the Python suite, every id the ledger has issued to exactly one of a record and a retired id, the tool's refusals to hostile documents built in the test, its command over a scratch root, and the lines of `docs/tools.md` and `docs/community.md` that count the tools and say what this one refuses.
 
 The unit tests also hold the repo to its conventions: `imports.test.js` the layers, the preloads, the pure modules of play, the page's wiring to the boot and every module to parsing in older WebKit and in the Wayback Machine, `prose.test.js` the docs' one-point lines, `sizes.test.js` every module, stylesheet partial, spec, unit test, other script under `tests/` and tool to a size, and `stylesheet.test.js` the stylesheet's partials to the two pages' links.
@@ -137,6 +139,8 @@ A browser test of the game's sounds, in `sounds.spec.js`, reads what sounds thro
 `banked` in `soundhelpers.js` awaits the bank's response and then the page's own landing of it through `landing` in `js/viewer/chrome/sound.js`, since the response comes in before the page has read the bank, and a sound wanted in between finds no bank to play from.
 
 A test that wants Sound effects on keeps it on through `soundOn` before the page loads, awaits the bank through `banked` where a pick or a press must not wait on it, since such a sound is dropped past half a second, and picks a thing at the point `pickable` finds, where the pick reads the thing's own face.
+
+A browser test of play's sounds, in `play-sounds.spec.js`, reads play's bus through `voices` and the audio graph through the same spy, awaits the bank through `banked` before the ball is stood on the level, since a sound play makes while the bank is on its way is dropped, and steps the game through the shared helpers with the page's clock held.
 
 The suite runs in Chromium, where Playwright grants the page activation, so no browser test holds the unlock a press makes in a browser that starts a page's sound only from a press, nor the press on the window that wakes a context the switch wants; `js/viewer/ui/audio.js` keeps the unlock within the press, before anything is awaited.
 

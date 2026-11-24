@@ -21,9 +21,10 @@ const standingOf = (motion, kind) => motion.kinds[String(kind)].standing;
 
 /** The death `cause` as a countdown, refused once the outcome stands, while a wait runs or the
     invincibility pill stands, or while the ending is this cause's own ending where it
-    `overrides` another cause's ending; whether it took. */
+    `overrides` another cause's ending, said with the `type` of the thing that caught the ball
+    where a thing did; whether it took. */
 export function die(live, out, cause, how = {}) {
-  const { freeze = false, mark = false, kept = false, wait = null, overrides = false } = how;
+  const { freeze = false, mark = false, kept = false, wait = null, overrides = false, type } = how;
   const w = live.words;
   const b = live.ball;
   const { play } = live.tables.motion;
@@ -40,7 +41,9 @@ export function die(live, out, cause, how = {}) {
     b.speed = 0;
     b.spinSpeed = 0;
   }
-  out.push({ dying: { cause, wait: w.wait } });
+  const dying = { cause, wait: w.wait };
+  if (type !== undefined) dying.type = type;
+  out.push({ dying });
   return true;
 }
 
@@ -164,7 +167,8 @@ export function crumble(live, out) {
 export function spiked(live, out) {
   const w = live.words;
   const b = live.ball;
-  if (w.standing === TYPE.SPIKES) die(live, out, "spikes", { freeze: true, mark: true });
+  if (w.standing === TYPE.SPIKES)
+    die(live, out, "spikes", { freeze: true, mark: true, type: TYPE.SPIKES });
   if (w.standing !== TYPE.MOVING_SPIKES) return;
   const entry = live.tables.motion.types[String(TYPE.MOVING_SPIKES)];
   const { cell, face } = station(b);
@@ -172,7 +176,7 @@ export function spiked(live, out) {
   const deadly = entry.deadly[phaseField(m)];
   if (!deadly[(w.frame + deadly.length - 1) % deadly.length]) return;
   const wait = b.landed ? null : entry.harm.standing;
-  die(live, out, "spikes", { freeze: true, mark: true, wait });
+  die(live, out, "spikes", { freeze: true, mark: true, wait, type: TYPE.MOVING_SPIKES });
 }
 
 /** The boost button under the ball on the ground: from the roll's progress the self-roll's count
@@ -224,7 +228,7 @@ export function catching(live, out) {
   const { frame } = live.words;
   for (const c of live.world.captivators) {
     if (squared(pos, pointOf(live, c, frame)) > c.square) continue;
-    die(live, out, "captivator", { freeze: true, mark: true, overrides: true });
+    die(live, out, "captivator", { freeze: true, mark: true, overrides: true, type: c.m.type });
     return;
   }
 }

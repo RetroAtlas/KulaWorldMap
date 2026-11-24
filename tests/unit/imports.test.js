@@ -169,6 +169,7 @@ const PURE = [
   "play/phrases.js",
   "play/traveller.js",
   "play/eye.js",
+  "play/sounds.js",
 ];
 
 test("a pure module of play imports only the model, the lattice and the pure modules", () => {

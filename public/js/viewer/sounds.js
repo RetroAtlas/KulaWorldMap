@@ -1,8 +1,12 @@
 // What the game sounds and how, read off the sound table of the disc shown: the sample a number
-// names, the rate a note plays it at, the level of a moment and the moments a thing sounds.
+// names, the rate a note plays it at, how long a voice sounds it, the level of a moment and the
+// moments a thing sounds.
 import { state } from "./state.js";
 import { OFF_LATTICE, exitsOpen, isExit, markerNow, soundTable } from "./data.js";
 import { TYPE, cellKey } from "../format/lattice.js";
+
+// the SPU plays a sample on its sample note at this many of its samples a second
+const RATE = 44100;
 
 /** The sample the game plays for sound `number`, or null where it plays none. */
 export function sampleOf(number, sound = soundTable()) {
@@ -17,6 +21,12 @@ export function rateOf(note, tag = 0, sound = soundTable()) {
   const { pitch } = sound;
   const word = tag > sound.tag.over ? note - sound.tag.step : note;
   return pitch.notes[word >> 8] / pitch.notes[pitch.sample >> 8];
+}
+
+/** The seconds a voice sounds sample `sample` for under `tag`, a loop for ever. */
+export function secondsOf(sample, tag = 0, sound = soundTable()) {
+  const { note, heard, loop } = sound.samples[sample];
+  return loop === null ? heard / (RATE * rateOf(note, tag, sound)) : Infinity;
 }
 
 /** The level a moment plays at, its volume times the options' level over the divisor. */

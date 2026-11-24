@@ -595,7 +595,7 @@ test("spikes under the ball kill it at once, frozen and marked dying for the spi
   const at = frames.at(-1);
   assert.deepEqual(
     at.events.filter((e) => e.dying),
-    [{ dying: { cause: "spikes", wait: play.wait.spikes } }],
+    [{ dying: { cause: "spikes", wait: play.wait.spikes, type: SPIKES } }],
   );
   assert.deepEqual(at.block, [17, 15, 17]);
   assert.deepEqual(
@@ -634,7 +634,7 @@ test("the moving spikes kill while the table's list says their flag held the dea
     );
     assert.deepEqual(
       frames.at(-1).events.filter((e) => e.dying),
-      [{ dying: { cause: "spikes", wait: harm.standing } }],
+      [{ dying: { cause: "spikes", wait: harm.standing, type: MOVING_SPIKES } }],
     );
     assert.deepEqual([live.words.frozen, live.words.dying], [1, 1]);
     const shown = cycle[phase][frameShown(live) % cycle[phase].length];
@@ -677,7 +677,7 @@ test("the moving spikes kill while the table's list says their flag held the dea
   assert.ok(DEADLY[2][landing.words.frame - 2], "while the list says deadly");
   assert.deepEqual(
     after.events.filter((e) => e.dying),
-    [{ dying: { cause: "spikes", wait: play.wait.spikes } }],
+    [{ dying: { cause: "spikes", wait: play.wait.spikes, type: MOVING_SPIKES } }],
   );
 });
 
@@ -708,7 +708,7 @@ test("a captivator catches the ball within its reach of its position as the rule
   const at = seen.at(-1);
   assert.deepEqual(
     out.filter((e) => e.dying),
-    [{ dying: { cause: "captivator", wait: play.wait.captivator } }],
+    [{ dying: { cause: "captivator", wait: play.wait.captivator, type: SLOW_STAR } }],
   );
   assert.ok(at.d2 <= square, `caught at ${at.d2}`);
   assert.ok(seen.at(-2).d2 > square, "and not a frame before");
@@ -779,7 +779,7 @@ test("the corkscrew catches from where it bounces: a ball under it is caught at 
       face: TOP,
       h: UP,
     });
-  const caught = [{ dying: { cause: "captivator", wait: play.wait.captivator } }];
+  const caught = [{ dying: { cause: "captivator", wait: play.wait.captivator, type: CORKSCREW } }];
 
   const landed = under(LANDED, [17, 15, 17]);
   const [c] = landed.world.captivators;

@@ -76,6 +76,7 @@ test("p stands the ball on the start and takes its view, the arrows roll it, and
       "/js/play/route.js",
       "/js/play/rules.js",
       "/js/play/screen.js",
+      "/js/play/sounds.js",
       "/js/play/strip.js",
       "/js/play/traveller.js",
       "/js/play/world.js",

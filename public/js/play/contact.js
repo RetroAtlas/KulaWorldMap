@@ -89,7 +89,7 @@ export function contact(live, out) {
           if (squared(b.pos, at) >= p.take.reach ** 2 + b.radius ** 2) continue;
           const harm = types[String(p.m.type)].harm;
           if (harm?.form !== undefined && form === harm.form)
-            die(live, out, "captivator", { freeze: true, mark: true });
+            die(live, out, "captivator", { freeze: true, mark: true, type: p.m.type });
           else take(live, p, at, out);
         }
       }
