@@ -29,6 +29,7 @@ import kula_motion_effects
 import kula_motion_harms
 import kula_motion_jump
 import kula_motion_light
+import kula_motion_moments
 import kula_motion_roll
 import kula_motion_run
 import kula_motion_simon
@@ -47,9 +48,9 @@ from kula_motion_light import (GLINT_RECORDS, GLINT_STATE, GLINT_TIMES, LIGHT_RO
 from kula_motion_roll import body, moves, roll
 from kula_motion_run import GAME_MODE_READ, LEVEL_MODE_READ, NEXT_ROUND, WORDS_TABLE, play, words
 from kula_motion_simon import SIMON_FILL, SIMON_STORE
-from kula_motion_sound import (ENVELOPE_AT, FIRE_STORES, HEARD_AT, NOTE_CALL, SOUND_REVERB, SOUND_TABLE, SWAP_READ,
-                               envelope, fire_count, handed, moments, note_routine, pitches, root_routine, sound, still,
-                               table_of)
+from kula_motion_moments import FIRE_STORES, HEARD_AT, fire_count, handed, moments, still
+from kula_motion_sound import (ENVELOPE_AT, NOTE_CALL, SOUND_REVERB, SOUND_TABLE, SWAP_READ, envelope, note_routine,
+                               pitches, root_routine, sound, table_of)
 from kula_motion_take import devices, end_cases, exits, take
 from kula_motion_things import (BUTTON_REACH, DICE_TIMES, LASER_LEVELS, QUARTER, QUARTERED, WORLD_AXES, laser,
                                 spin_orders)
@@ -69,6 +70,7 @@ CHECKS = [
     *kula_motion_simon.CHECKS,
     *kula_motion_effects.CHECKS,
     *kula_motion_sound.CHECKS,
+    *kula_motion_moments.CHECKS,
 ]
 
 # A number that is the immediate of one instruction: the pattern is the
@@ -86,6 +88,7 @@ IMMEDIATES = [
     *kula_motion_simon.IMMEDIATES,
     *kula_motion_effects.IMMEDIATES,
     *kula_motion_sound.IMMEDIATES,
+    *kula_motion_moments.IMMEDIATES,
 ]
 
 # A number that is the multiplier a run of shifts and adds applies to what a
@@ -104,6 +107,7 @@ MULTIPLIERS = [
     *kula_motion_simon.MULTIPLIERS,
     *kula_motion_effects.MULTIPLIERS,
     *kula_motion_sound.MULTIPLIERS,
+    *kula_motion_moments.MULTIPLIERS,
 ]
 
 # A divisor the compiler turned into a multiply by a reciprocal and a shift:
@@ -121,6 +125,7 @@ DIVISORS = [
     *kula_motion_simon.DIVISORS,
     *kula_motion_effects.DIVISORS,
     *kula_motion_sound.DIVISORS,
+    *kula_motion_moments.DIVISORS,
 ]
 
 # A brightness or a step of one, a grey held as a colour word in two halves.
@@ -137,6 +142,7 @@ GREYS = [
     *kula_motion_simon.GREYS,
     *kula_motion_effects.GREYS,
     *kula_motion_sound.GREYS,
+    *kula_motion_moments.GREYS,
 ]
 
 # A stretch of code whose every store the scan resolves to an address, none within a span of the
@@ -156,6 +162,7 @@ SCANS = [
     *kula_motion_simon.SCANS,
     *kula_motion_effects.SCANS,
     *kula_motion_sound.SCANS,
+    *kula_motion_moments.SCANS,
 ]
 
 

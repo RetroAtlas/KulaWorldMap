@@ -19,7 +19,8 @@ from kula_motion_effects import effects  # noqa: E402
 from kula_motion_harms import harms  # noqa: E402
 from kula_motion_light import GLOW_CASES, glint  # noqa: E402
 from kula_motion_run import NEXT_MODE, play  # noqa: E402
-from kula_motion_sound import moments, sound  # noqa: E402
+from kula_motion_moments import moments  # noqa: E402
+from kula_motion_sound import sound  # noqa: E402
 from kula_motion_things import QUARTER, SPUN_AT  # noqa: E402
 from kula_skins import CHECKS as SKIN_CHECKS, IMMEDIATES as SKIN_IMMEDIATES  # noqa: E402
 from motion_fixture import (AT, GAME, GAME_EU, GAME_JP, addiu, addu, beq, code, j, jal, jalr, jr, lh, lui, lw, ori, sb,  # noqa: E402

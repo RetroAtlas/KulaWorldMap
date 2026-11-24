@@ -4,7 +4,7 @@ This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads i
 
 Every figure of the bank is measured on the discs with `tools/kula_sfx.py`, which reads the US disc's bank unless `--release` names another, and its `--check` holds that disc's bank to the readings below.
 
-Every figure of the executable's is `tools/kula_motion_sound.py`'s, which `python3 tools/kula_motion.py` prints with the address each is read at, the US disc's unless `--release` names another, and composes into the motion table's `sound`, which the build ships for each disc ([tools.md](tools.md)).
+Every figure of the executable's is `tools/kula_motion_sound.py`'s or `tools/kula_motion_moments.py`'s, which `python3 tools/kula_motion.py` prints with the address each is read at, the US disc's unless `--release` names another, and composes into the motion table's `sound`, which the build ships for each disc ([tools.md](tools.md)).
 
 ```bash
 python3 tools/kula_sfx.py                        # each sample: its offset, blocks, note word, shape and seconds
