@@ -47,12 +47,16 @@ export const firstSounds = (page, ms = 3000) =>
     return voices();
   }, ms);
 
-/** Wait until nothing sounds. */
-export const quiet = (page) =>
-  page.evaluate(async () => {
+/** Wait until nothing sounds, failing where something still does after `ms`. */
+export const quiet = (page, ms = 3000) =>
+  page.evaluate(async (ms) => {
     const { voices } = await import(new URL("js/viewer/chrome/sound.js", location.href).href);
-    while (voices().length) await new Promise(requestAnimationFrame);
-  });
+    const deadline = Date.now() + ms;
+    while (voices().length) {
+      if (Date.now() > deadline) throw new Error(`still sounding after ${ms} ms`);
+      await new Promise(requestAnimationFrame);
+    }
+  }, ms);
 
 /** The moment `name` of a thing of `type` on the disc shown, by its number, the sample the table
     takes it to and the gain it plays at, as the page's model reads them. */

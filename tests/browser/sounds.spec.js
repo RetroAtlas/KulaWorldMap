@@ -28,6 +28,84 @@ async function turnSound(page) {
   await page.keyboard.press("Escape");
 }
 
+/** Keep each toast the page says from before it loads, again as one still showing is said anew. */
+const keepingToasts = (page) =>
+  page.addInitScript(() => {
+    window.__toasts = [];
+    new MutationObserver((records) => {
+      for (const r of records) {
+        const made = [...r.addedNodes].filter((n) => n.classList?.contains("toast"));
+        const bar = r.target.classList?.contains("toast-bar");
+        const again = bar && r.oldValue?.includes("animation") ? [r.target.parentElement] : [];
+        for (const el of [...made, ...again]) window.__toasts.push(el.textContent);
+      }
+    }).observe(document, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ["style"],
+      attributeOldValue: true,
+    });
+  });
+
+/** The toasts the page has said, as `keepingToasts` kept them. */
+const toastsSaid = (page) => page.evaluate(() => window.__toasts);
+
+/** Press Play sound on LEVEL 1's coin with its bank held back until `land`: the button and `land`. */
+async function pressedWaiting(page) {
+  let land;
+  const landing = new Promise((done) => (land = done));
+  await page.route(BANK, async (route) => {
+    await landing;
+    await route.continue();
+  });
+  await page.goto(LEVEL);
+  await settle(page);
+  await panelOn(page, TYPE.COIN);
+  const press = page.locator("#detail .sound button");
+  await press.click();
+  await expect(press).toHaveAttribute("aria-busy", "true");
+  return { press, land };
+}
+
+/** Press Play sound on LEVEL 1's coin with its bank lost until `found`: the button, the fetches and `found`. */
+async function pressedLost(page) {
+  const asked = [];
+  page.on("request", (r) => r.url().endsWith("/sfx/HIRO.sfx") && asked.push(r.url()));
+  let lost = true;
+  await page.route(BANK, (route) => (lost ? route.fulfill({ status: 404 }) : route.continue()));
+  await page.goto(LEVEL);
+  await settle(page);
+  await panelOn(page, TYPE.COIN);
+  const press = page.locator("#detail .sound button");
+  await press.click();
+  await expect(press).not.toHaveAttribute("aria-busy");
+  return { press, asked, found: () => (lost = false) };
+}
+
+/** Pick LEVEL 1's coin with Sound effects off: the fetches of a bank asked since the page
+    loaded. */
+async function pickedSilent(page) {
+  const asked = [];
+  page.on("request", (r) => r.url().includes("/sfx/") && asked.push(r.url()));
+  await page.goto(LEVEL);
+  await settle(page);
+  const at = await pickable(page, TYPE.COIN);
+  await page.mouse.click(at.x, at.y);
+  await expect(page.locator("#detail")).toContainText(`cell ${at.cell.join(",")}`);
+  return asked;
+}
+
+/** Open LESSON's exit's panel with Sound effects on and its bank landed: the exits' button. */
+async function exitPanel(page) {
+  await soundOn(page);
+  const bank = banked(page);
+  await page.goto(LESSON);
+  await settle(page);
+  await bank;
+  await panelOn(page, TYPE.EXIT);
+  return page.locator("#detail .press button");
+}
+
 test("a coin's Play sound plays the coin's take from the disc's bank, centred on the previews' bus", async ({
   page,
 }) => {
@@ -122,50 +200,38 @@ test("a switch's sound buttons keep their names and their order as its press tur
   await expect(buttons).toHaveText(said);
 });
 
-test("a press holds its button busy until its sound starts, a press meanwhile starting nothing more, and then marks it playing for the sound's length", async ({
+test("a press holds its button busy until its sound starts, and then marks it playing until the sound ends", async ({
   page,
 }) => {
-  await listening(page);
-  let land;
-  const landing = new Promise((done) => (land = done));
-  await page.route(BANK, async (route) => {
-    await landing;
-    await route.continue();
-  });
-  await page.goto(LEVEL);
-  await settle(page);
-  await panelOn(page, TYPE.COIN);
-  const press = page.locator("#detail .sound button");
-  await press.click();
-  await expect(press).toHaveAttribute("aria-busy", "true");
+  const { press, land } = await pressedWaiting(page);
   await expect(press).toHaveClass(/\bbusy\b/);
-  await press.click();
   land();
   await expect(press).toHaveClass(/\bplaying\b/);
   await expect(press).not.toHaveAttribute("aria-busy");
-  expect(await started(page)).toBe(1);
   await expect(press).not.toHaveClass(/\bplaying\b/);
 });
 
-test("a bank that does not land is said once, and the next press fetches it again and plays", async ({
-  page,
-}) => {
-  const asked = [];
-  page.on("request", (r) => r.url().endsWith("/sfx/HIRO.sfx") && asked.push(r.url()));
-  let lost = true;
-  await page.route(BANK, (route) => (lost ? route.fulfill({ status: 404 }) : route.continue()));
-  await page.goto(LEVEL);
-  await settle(page);
-  await panelOn(page, TYPE.COIN);
-  const press = page.locator("#detail .sound button");
+test("a press while its button is busy starts nothing more", async ({ page }) => {
+  await listening(page);
+  const { press, land } = await pressedWaiting(page);
   await press.click();
-  await expect(page.locator("#toastStack .toast")).toHaveText(/sounds could not be loaded/);
-  await expect(press).not.toHaveAttribute("aria-busy");
-  lost = false;
+  land();
+  await expect(press).toHaveClass(/\bplaying\b/);
+  expect(await started(page)).toBe(1);
+});
+
+test("a bank that does not land is said once, in a toast", async ({ page }) => {
+  await keepingToasts(page);
+  await pressedLost(page);
+  expect(await toastsSaid(page)).toEqual([expect.stringMatching(/sounds could not be loaded/)]);
+});
+
+test("the press after a bank that did not land fetches it again and plays", async ({ page }) => {
+  const { press, asked, found } = await pressedLost(page);
+  found();
   await press.click();
   expect(await firstSounds(page)).toHaveLength(1);
   expect(asked).toHaveLength(2);
-  await expect(page.locator("#toastStack .toast")).toHaveCount(1);
 });
 
 test("with Sound effects on, a pick of a thing plays the thing's sound once", async ({ page }) => {
@@ -208,19 +274,15 @@ test("Play sound pressed while a pick's sound of the same thing waits on its ban
   expect(await firstSounds(page)).toEqual([expect.objectContaining({ number })]);
 });
 
-test("with Sound effects off, a pick of a thing plays nothing and fetches no bank", async ({
-  page,
-}) => {
+test("with Sound effects off, a pick of a thing plays nothing", async ({ page }) => {
   await listening(page);
-  const asked = [];
-  page.on("request", (r) => r.url().includes("/sfx/") && asked.push(r.url()));
-  await page.goto(LEVEL);
-  await settle(page);
-  const at = await pickable(page, TYPE.COIN);
-  await page.mouse.click(at.x, at.y);
-  await expect(page.locator("#detail")).toContainText(`cell ${at.cell.join(",")}`);
+  await pickedSilent(page);
   expect(await firstSounds(page, 500)).toEqual([]);
   expect(await started(page)).toBe(0);
+});
+
+test("with Sound effects off, a pick of a thing fetches no bank", async ({ page }) => {
+  const asked = await pickedSilent(page);
   expect(asked).toEqual([]);
 });
 
@@ -291,19 +353,21 @@ test("with Sound effects on, a switch's press sounds the throw it makes from the
   expect(await firstSounds(page)).toEqual([expect.objectContaining({ number: off.number })]);
 });
 
-test("with Sound effects on, an exit's press sounds the last key as it opens the exits, and nothing as it shuts them", async ({
+test("with Sound effects on, an exit's press sounds the last key as it opens the exits", async ({
   page,
 }) => {
-  await soundOn(page);
-  const bank = banked(page);
-  await page.goto(LESSON);
-  await settle(page);
-  await bank;
-  await panelOn(page, TYPE.EXIT);
-  const press = page.locator("#detail .press button");
+  const press = await exitPanel(page);
   await press.click();
   const last = await momentOf(page, TYPE.KEY, "last");
   expect(await firstSounds(page)).toEqual([expect.objectContaining({ number: last.number })]);
+});
+
+test("with Sound effects on, an exit's press sounds nothing as it shuts the exits", async ({
+  page,
+}) => {
+  const press = await exitPanel(page);
+  await press.click();
+  await expect(press).toHaveText(/Open · press to shut/);
   await quiet(page);
   await press.click();
   await expect(press).toHaveText(/Shut · press to open/);

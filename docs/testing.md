@@ -168,7 +168,13 @@ A test of a browser with no Web Audio takes it from the page through `unheard` i
 
 A test that wants Sound effects on keeps it on through `soundOn` before the page loads, awaits the bank through `banked` where a pick or a press must not wait on it, since such a sound is dropped past half a second, and picks a thing at the point `pickable` finds, where the pick reads the thing's own face.
 
-A browser test of play's sounds, in `play-sounds.spec.js`, reads play's bus through `voices` and the audio graph through the same spy, awaits the bank through `banked` before the ball is stood on the level, since a sound play makes while the bank is on its way is dropped, and steps the game through the shared helpers with the page's clock held.
+A test that lets one sound end before its next press waits through `quiet` in `soundhelpers.js`, which fails where anything still sounds past its deadline rather than leave the test to run out its time.
+
+A test of what the toasts say keeps each as it appears, through `keepingToasts` at the head of `sounds.spec.js`, which counts a toast said again while it shows as its bar starts afresh, rather than counting the toasts standing, since each leaves on a timer of its own.
+
+A browser test of play's sounds, in `play-sounds.spec.js`, reads play's bus through `voices` and the audio graph through the same spy, awaits the bank through `banked` before it steps the game to a one-shot it reads, or to a loop that must sound before play's frames stand, since a one-shot play calls while the bank is on its way is dropped and a loop waits for it, and steps the game through the shared helpers with the page's clock held.
+
+`firstTwo` at the head of `play-sounds.spec.js` steps the held clock itself, a game frame at a time, and reads a sound's voice on the frame it first sounds and on the frame after, since a short sound can end between two of Playwright's round trips, and fails where it does not sound within the frames it is given.
 
 The suite runs in Chromium, where Playwright grants the page activation, so no browser test holds the unlock a press makes in a browser that starts a page's sound only from a press, nor the press on the window that wakes a context the switch wants; `js/viewer/ui/audio.js` keeps the unlock within the press, before anything is awaited.
 

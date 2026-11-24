@@ -55,12 +55,12 @@ const burnOf = (page) =>
   });
 
 /** Play a level of your own, the clock held, rolling the ball to rest on a fire block two on. */
-async function restedOnFire(page, motion = true) {
-  await arcadeDraft(page, { blocks: [[FIRE, { kind: KIND.FIRE }]], motion });
+async function restedOnFire(page) {
+  await arcadeDraft(page, { blocks: [[FIRE, { kind: KIND.FIRE }]] });
   const { hz } = await table(page);
   await startPlay(page);
   await frozen(page);
-  if (motion) await stepUntil(page, { eased: true }, hz);
+  await stepUntil(page, { eased: true }, hz);
   await page.keyboard.press("ArrowUp");
   await stepUntil(page, { block: FIRE, moving: false }, 2 * hz);
 }
@@ -72,9 +72,10 @@ const onPlay = (page) =>
     return voices().filter((v) => v.bus === "play");
   });
 
-/** A voice of sound `number` on play's bus as it first sounds within `most` held frames, and a frame on. */
-const firstTwo = (page, number, most) =>
-  page.evaluate(
+/** Sound `number`'s voice on play's bus on the first held frame it sounds within `most`, and a
+    frame on. */
+async function firstTwo(page, number, most) {
+  const [first, next] = await page.evaluate(
     async ([number, most]) => {
       const at = (p) => import(new URL(`js/${p}`, location.href).href);
       const [{ voices }, { draw }, { motionTable }] = await Promise.all(
@@ -92,6 +93,9 @@ const firstTwo = (page, number, most) =>
     },
     [number, most],
   );
+  expect(first, `sound ${number} within ${most} frames`).not.toBeNull();
+  return [first, next];
+}
 
 /** Play a level of your own laid with `blocks` and `faces` beside the start, the clock held. */
 async function playBeside(page, more) {
@@ -100,8 +104,8 @@ async function playBeside(page, more) {
   await frozen(page);
 }
 
-/** Play LEVEL 1, the clock held, rolling the ball onto its coin's block two blocks on: a take. */
-async function rolledToCoin(page) {
+/** Play LEVEL 1, the clock held, the ball rested a block on and the roll onto its coin asked. */
+async function towardCoin(page) {
   const { hz } = await table(page);
   await flatView(page);
   await startPlay(page);
@@ -109,8 +113,51 @@ async function rolledToCoin(page) {
   await page.keyboard.press("ArrowUp");
   await stepUntil(page, { block: [17, 17, 17], moving: false }, hz);
   await page.keyboard.press("ArrowUp");
+}
+
+/** Play LEVEL 1, the clock held, rolling the ball onto its coin's block two blocks on: a take. */
+async function rolledToCoin(page) {
+  const { hz } = await table(page);
+  await towardCoin(page);
   await stepUntil(page, { block: [17, 16, 17], moving: false }, hz);
   await expect(page.locator("#playPoints")).toHaveText("250 points");
+}
+
+/** Rest the ball on fire with Sound effects on and the bank landed, then draw a frame, so its loop
+    sounds. */
+async function burning(page) {
+  await soundOn(page);
+  const bank = banked(page);
+  await restedOnFire(page);
+  await bank;
+  await onward(page, 1);
+}
+
+/** Roll the ball to rest on fire with Motion off, the bank landed first, and draw a frame there:
+    the loop as it first sounded. */
+async function heldOnFire(page) {
+  await soundOn(page);
+  const bank = banked(page);
+  await arcadeDraft(page, { blocks: [[FIRE, { kind: KIND.FIRE }]], motion: false });
+  const { hz } = await table(page);
+  await startPlay(page);
+  await frozen(page);
+  await bank;
+  const { number } = await burnOf(page);
+  await page.keyboard.press("ArrowUp");
+  const [rolling] = await firstTwo(page, number, 2 * hz);
+  await stepUntil(page, { block: FIRE, moving: false }, 2 * hz);
+  await onward(page, 1);
+  return rolling;
+}
+
+/** Play LEVEL 1 to its coin's take with Sound effects off: the fetches of a bank asked. */
+async function rolledSilent(page) {
+  const asked = [];
+  page.on("request", (r) => r.url().includes("/sfx/") && asked.push(r.url()));
+  await opened(page, { motion: false });
+  await rolledToCoin(page);
+  return asked;
 }
 
 test("with Sound effects on, the coin the ball takes in play sounds its take on play's bus, through the audio graph", async ({
@@ -123,9 +170,11 @@ test("with Sound effects on, the coin the ball takes in play sounds its take on 
   await opened(page, { motion: false });
   await bank;
   const before = await started(page);
-  await rolledToCoin(page);
   const { number, sample, gain } = await momentOf(page, TYPE.COIN, "take");
-  expect(await onPlay(page)).toContainEqual({
+  const { hz } = await table(page);
+  await towardCoin(page);
+  const [take] = await firstTwo(page, number, hz);
+  expect(take).toEqual({
     bus: "play",
     number,
     sample,
@@ -163,13 +212,12 @@ test("the coin the ball takes while the page's sound is suspended starts nothing
   expect(await started(page)).toBe(before);
 });
 
-test("leaving play hushes play's bus", async ({ page }) => {
-  await soundOn(page);
-  const bank = banked(page);
-  await opened(page, { motion: false });
-  await bank;
-  await rolledToCoin(page);
-  expect(await onPlay(page)).not.toEqual([]);
+test("leaving play hushes play's bus, the fire's loop that would never end by itself among it", async ({
+  page,
+}) => {
+  await burning(page);
+  const { number } = await burnOf(page);
+  expect((await onPlay(page)).map((v) => v.number)).toContain(number);
   await page.keyboard.press("Escape");
   await expect(page.locator("#play")).toBeHidden();
   expect(await onPlay(page)).toEqual([]);
@@ -179,11 +227,7 @@ test("with Sound effects on, a fire block under the ball in play sounds the fire
   page,
 }) => {
   const errors = trackErrors(page);
-  await soundOn(page);
-  const bank = banked(page);
-  await restedOnFire(page);
-  await bank;
-  await onward(page, 1);
+  await burning(page);
   const { number, sample, gain } = await burnOf(page);
   expect(await onPlay(page)).toContainEqual({
     bus: "play",
@@ -210,15 +254,17 @@ test("a bank that does not land is asked for once while play's fire loop stands,
   expect(asked).toHaveLength(1);
 });
 
-test("while play's frames stand the fire's loop fades out, and it sounds again as they run", async ({
+test("while play's frames stand the fire's loop that sounded as the ball rolled fades out", async ({
   page,
 }) => {
-  await soundOn(page);
-  const bank = banked(page);
-  await restedOnFire(page, false);
-  await bank;
-  const { number } = await burnOf(page);
+  const { number } = await heldOnFire(page);
   expect((await onPlay(page)).map((v) => v.number)).not.toContain(number);
+});
+
+test("as play's frames run again the fire's loop that faded while they stood sounds again", async ({
+  page,
+}) => {
+  const { number } = await heldOnFire(page);
   await page.keyboard.press("ArrowUp");
   await onward(page, 2);
   expect((await onPlay(page)).map((v) => v.number)).toContain(number);
@@ -264,6 +310,7 @@ test("with Sound effects on, a platform's hum in play moves its sides on play's 
   const { sound } = await table(page);
   const [hum, next] = await firstTwo(page, sound.kinds[KIND.PLATFORM].hum.number, 300);
   expect(hum.loop).toBe(true);
+  expect(next, "the hum a frame on").not.toBeNull();
   expect([next.left, next.right]).not.toEqual([hum.left, hum.right]);
 });
 
@@ -313,13 +360,14 @@ test("with Sound effects on, play lays the hall at the page's idle once its soun
     .toEqual([{ normalize: false, channels: 4, atRate: true }]);
 });
 
-test("with Sound effects off, play sounds nothing and fetches no bank", async ({ page }) => {
+test("with Sound effects off, play sounds nothing", async ({ page }) => {
   await listening(page);
-  const asked = [];
-  page.on("request", (r) => r.url().includes("/sfx/") && asked.push(r.url()));
-  await opened(page, { motion: false });
-  await rolledToCoin(page);
+  await rolledSilent(page);
   expect(await onPlay(page)).toEqual([]);
   expect(await started(page)).toBe(0);
+});
+
+test("with Sound effects off, play fetches no bank", async ({ page }) => {
+  const asked = await rolledSilent(page);
   expect(asked).toEqual([]);
 });
