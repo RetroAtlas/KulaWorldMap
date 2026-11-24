@@ -1,0 +1,79 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { KIND } from "../../public/js/format/lattice.js";
+import { PAD, aloft } from "../../public/js/play/ball.js";
+import { frame } from "../../public/js/play/rules.js";
+import { sounded, soundsOf } from "../../public/js/play/sounds.js";
+import { TOP, UP, begin, level, motion, row, standing, start } from "./hazards-level.js";
+import { FIRE, burn, called, kinds, tagged } from "./play-sounds-run.js";
+
+const ICE = motion.kinds[String(KIND.ICE)].standing;
+const { slide } = kinds[KIND.ICE];
+
+/** `n` frames: the word the hazards read under the ball, whether aloft, and the voice under
+    `tag`. */
+function underfoot(live, s, n, pad, tag) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const under = live.words.standing;
+    const up = aloft(live.ball);
+    sounded(s, live, frame(live, pad));
+    out.push({ under, up, voice: tagged(s, tag) });
+  }
+  return out;
+}
+
+test("fire under the ball on the ground calls the fire's loop under its tag where its count stood at nothing, holds the count while the ball stands there, and cuts the loop on the hold's frame off fire", () => {
+  const live = begin(level([...row(17, 18), [17, 16, 17, KIND.FIRE], ...row(10, 15)], [start()]));
+  const s = soundsOf(live);
+  const frames = underfoot(live, s, 120, PAD.up, burn.tag);
+  const on = frames.findIndex((f) => f.under === FIRE);
+  const off = frames.findIndex((f, i) => i > on && f.under !== FIRE);
+  assert.ok(frames.slice(0, on).every((f) => !f.voice));
+  const [voice] = [frames[on].voice];
+  assert.deepEqual([called(voice), voice.tag], [called(burn), burn.tag]);
+  assert.ok(frames.slice(on, off + burn.hold - 1).every((f) => f.voice === voice));
+  assert.equal(frames[off + burn.hold - 1].voice, null, "cut on the hold's frame off fire");
+});
+
+test("in the air over fire the fire's count neither restarts nor falls: a hop on fire holds the loop while the ball is over fire, cuts it on the hold's frame the ball has risen out of the fire's cell, and calls it again only as the ball is back on the ground", () => {
+  const l = level([...row(10, 18).filter(([, y]) => y !== 15), [17, 15, 17, KIND.FIRE]], [start()]);
+  const live = standing(l, { cell: [17, 15, 17], face: TOP, h: UP });
+  const s = soundsOf(live);
+  const [first] = underfoot(live, s, 1, 0, burn.tag);
+  const hop = underfoot(live, s, 32, PAD.cross, burn.tag);
+  const off = hop.findIndex((f) => f.under !== FIRE);
+  assert.ok(hop.slice(0, off).some((f) => f.up));
+  assert.ok(
+    hop.slice(0, off).every((f) => f.voice === first.voice),
+    "held over fire",
+  );
+  assert.equal(hop[off + burn.hold - 2].voice, first.voice);
+  assert.equal(hop[off + burn.hold - 1].voice, null, "cut on the hold's frame off fire");
+  const back = hop.findIndex((f, i) => i > off && f.under === FIRE);
+  const ground = hop.findIndex((f, i) => i > back && !f.up);
+  assert.ok(
+    hop.slice(back, ground).every((f) => f.up && f.voice === null),
+    "not called in the air",
+  );
+  assert.deepEqual(called(hop[ground].voice), called(burn), "called again on the ground");
+});
+
+test("ice under the ball on the ground calls the ice's loop under its tag, which rings on while the ball jumps over ice, and is cut on the first frame the ball's word is anything else", () => {
+  const ice = [16, 15, 14, 13, 12].map((y) => [17, y, 17, KIND.ICE]);
+  const live = begin(level([...row(17, 18), ...ice, ...row(8, 11)], [start()]));
+  const s = soundsOf(live);
+  const frames = underfoot(live, s, 60, PAD.up, slide.tag);
+  const on = frames.findIndex((f) => f.under === ICE && !f.up);
+  const voice = frames[on].voice;
+  assert.deepEqual([called(voice), voice.tag], [called(slide), slide.tag]);
+  frames.push(...underfoot(live, s, 1, PAD.up | PAD.cross, slide.tag));
+  frames.push(...underfoot(live, s, 80, PAD.up, slide.tag));
+  const off = frames.findIndex((f, i) => i > on && f.under !== ICE);
+  assert.ok(
+    frames.slice(on, off).some((f) => f.up),
+    "in the air over ice",
+  );
+  assert.ok(frames.slice(on, off).every((f) => f.voice === voice));
+  assert.equal(frames[off].voice, null, "cut on the first frame off ice");
+});
