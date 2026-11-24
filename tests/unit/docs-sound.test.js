@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { mapData, objects, releases } from "./fixtures.js";
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
-import { FULL, RATE, SAMPLE, responseOf } from "../../public/js/viewer/reverb.js";
+import { DOWN, FULL, SAMPLE, responseOf } from "../../public/js/viewer/reverb.js";
 
 const sound = readFileSync(fileURLToPath(new URL("../../docs/sound.md", import.meta.url)), "utf8");
 const number = (s) => Number(s.replace(/,/g, "").replace("\u2212", "-"));
@@ -27,6 +27,15 @@ const pitchOf = (table, word) => table.pitch.notes[word >> 8];
 test("sound.md's pitch of a note on the sample note is what every disc's table ships at the sample note's high byte", () => {
   for (const table of [base, pal, japanese])
     assert.equal(table.pitch.notes[table.pitch.sample >> 8], unit);
+});
+
+test("sound.md's rate a sample plays at on its sample note is the SPU's output rate every disc's table ships", () => {
+  const [shipped] = line(
+    /^Beside them it ships the SPU's own output rate, ([\d,]+) Hz,.*`sound\.rate`/m,
+    "the shipped rate",
+  ).map(number);
+  assert.equal(shipped, rate);
+  for (const table of [base, pal, japanese]) assert.equal(table.rate, rate);
 });
 
 test("sound.md's line on the US bank's words gives the pitches the US and the PAL tables ship for them and the rates they play at", () => {
@@ -242,14 +251,15 @@ test("sound.md's hall gives the mode, the depth, the preset's registers, its sta
 
 test("sound.md's hall in play gives the response's rate, its first sounds, its decay, its end and the depth as the module gives them from the shipped hall", () => {
   const { reverb } = base;
-  const response = responseOf(reverb);
+  const response = responseOf(reverb, base.rate);
   const [ll, lr, rl, rr] = response.channels;
   const first = (c) => c.findIndex((v) => v !== 0);
   const [rate, left, ms, right, across, back] = line(
     /^The hall's response is the formula's output to an impulse on each side, .*?, at ([\d,]+) Hz and before the depth: the left's first sound ([\d,]+) samples after its input, (\d+) ms, the right's ([\d,]+), and each other side's at ([\d,]+) and ([\d,]+), by the reflection across\.$/m,
     "the response's first sounds",
   ).map(number);
-  assert.deepEqual([response.rate, RATE], [rate, rate]);
+  assert.equal(response.rate, rate);
+  assert.equal(rate * DOWN, base.rate);
   assert.deepEqual([first(ll), first(rr), first(lr), first(rl)], [left, right, across, back]);
   assert.equal(Math.round((1000 * left) / rate), ms);
   const [round, share] = line(
@@ -264,7 +274,7 @@ test("sound.md's hall in play gives the response's rate, its first sounds, its d
     "the response's end",
   );
   assert.equal(Number.parseInt(step, 16), FULL);
-  assert.deepEqual([ll.length, (ll.length / RATE).toFixed(3)], [number(samples), seconds]);
+  assert.deepEqual([ll.length, (ll.length / rate).toFixed(3)], [number(samples), seconds]);
   assert.equal(reverb.area / SAMPLE, number(turn));
   const [depth, full] = line(
     /joins the master at the depth as a gain of full scale, (0x[0-9a-f]+) of (0x[0-9a-f]+)\.$/m,

@@ -65,7 +65,8 @@ function bankAt(sound, priority = "auto") {
       })
       .then((b) => {
         const bytes = new Uint8Array(b);
-        const bank = { path, bytes, samples: bankOf(bytes, sound), buffers: new Map() };
+        const samples = bankOf(bytes, sound);
+        const bank = { path, rate: sound.rate, bytes, samples, buffers: new Map() };
         landed.set(path, bank);
         return bank;
       });
@@ -100,7 +101,7 @@ function decoded(bank, sample) {
       if (landed.get(bank.path) === bank) lost(bank.path);
       return null;
     }
-    const buffer = bufferOf(pcm);
+    const buffer = bufferOf(pcm, bank.rate);
     if (!buffer) return null;
     bank.buffers.set(sample, { buffer, loop, note: bank.samples[sample].note });
   }
@@ -180,8 +181,11 @@ export function aloud(moment) {
 
 // The hall of the disc shown at the context's rate and its depth, made the first time a voice rings in it.
 function hall(rate) {
-  const { reverb } = soundTable();
-  return { channels: responseAt(responseOf(reverb), rate), gain: depthOf(reverb) };
+  const sound = soundTable();
+  return {
+    channels: responseAt(responseOf(sound.reverb, sound.rate), rate),
+    gain: depthOf(sound.reverb),
+  };
 }
 
 /** Start a game's voice as the draw decided, on `bus` and into the hall where it rings there; whether it sounds. */

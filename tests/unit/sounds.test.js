@@ -46,8 +46,8 @@ const base = objects.motion.sound;
 const levelAt = (pack, i) => mapData.levels.find((l) => l.pack === pack && l.index === i);
 const LESSON = levelAt("/HIRO/HIRO.PAK", 19);
 const thing = (type) => ({ face: 0, type, f: [], variant: null });
-// the rate the page's buffers keep, at which the panel plays a sample
-const BUFFERS = 44100;
+// the SPU's rate the table ships, at which a voice plays a sample on its sample note
+const SPU = base.rate;
 const named = (entry) => Object.entries(entry).map(([name, moment]) => ({ name, ...moment }));
 
 test("a number takes the sample the table names, none where it names none, and a number past the table is a sample itself", (t) => {
@@ -96,7 +96,7 @@ test("a voice sounds a one-shot for as long as its decoded samples last at the r
       assert.equal(secondsOf(i), Infinity, `sample ${i}`);
       continue;
     }
-    assert.ok(Math.abs(secondsOf(i) - pcm.length / BUFFERS / rateOf(note)) < 1e-12, `sample ${i}`);
+    assert.ok(Math.abs(secondsOf(i) - pcm.length / SPU / rateOf(note)) < 1e-12, `sample ${i}`);
     assert.ok(secondsOf(i, base.tag.over + 1) > secondsOf(i), `sample ${i}`);
   }
 });
@@ -110,7 +110,7 @@ test("a voice plays its first pass and then its repeat again and again where its
       { note, heard: 280, loop: null },
     ],
   };
-  const at = (sample, samples) => Math.round(heardAt(sample, samples / BUFFERS, 0, sound) ?? -1);
+  const at = (sample, samples) => Math.round(heardAt(sample, samples / SPU, 0, sound) ?? -1);
   assert.deepEqual(
     [100, 279, 280, 280 + 252, 280 + 252 + 5, 280 + 3 * 252 + 7].map((n) => at(0, n)),
     [100, 279, 280, 280, 285, 287],

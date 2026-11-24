@@ -1,7 +1,7 @@
 // The SPU's reverb by psx-spx's formula over the registers the game lays, and the hall's response.
 
-/** The rate the SPU runs its reverb at, half its own. */
-export const RATE = 22050;
+/** The factor the SPU runs its reverb at under its own rate, a reverb's pass every other sample. */
+export const DOWN = 2;
 /** A volume's and a sample's full scale, by which the formula divides every product. */
 export const FULL = 0x8000;
 const MOST = 0x7fff / FULL;
@@ -9,8 +9,7 @@ const MOST = 0x7fff / FULL;
 export const FLOOR = 1 / FULL;
 /** The bytes of a sample, which the ring's address steps each pass. */
 export const SAMPLE = 2;
-// the SPU's own rate, and psx-spx's taps it interpolates the reverb to it by, outward from the middle
-const SPU = 44100;
+// psx-spx's taps the SPU interpolates its reverb to its own rate by, outward from the middle
 const MIDDLE = 0x4000;
 const TAPS = [0x2806, -0x0b90, 0x0534, -0x0268, 0x010a, -0x0067, 0x0023, -0x000a, 0x0002, -0x0001];
 
@@ -92,8 +91,9 @@ export function ring(hall, [left, right], samples) {
   return out;
 }
 
-/** The hall's response at its rate, left to left, left to right, right to left and right to right, nothing under the floor. */
-export function responseOf(hall) {
+/** The hall's response at its rate, the SPU's `spu` over DOWN: left to left, left to right, right
+    to left and right to right. */
+export function responseOf(hall, spu) {
   const rings = [ringOf(hall), ringOf(hall)];
   const { size } = rings[0];
   const sides = [
@@ -123,7 +123,7 @@ export function responseOf(hall) {
       });
     }
   }
-  return { rate: RATE, channels: channels.map((c) => c.slice(0, end)) };
+  return { rate: spu / DOWN, channels: channels.map((c) => c.slice(0, end)) };
 }
 
 // A channel interpolated to the SPU's rate by psx-spx's taps, at the level a convolution there
@@ -143,10 +143,10 @@ function doubled(c) {
 /** The response's channels at `rate`, by the SPU's interpolation and then linearly, at the hall's
     level. */
 export function responseAt(response, rate) {
-  const step = SPU / rate;
+  const step = (DOWN * response.rate) / rate;
   return response.channels.map((c) => {
     const spu = doubled(c);
-    if (rate === SPU) return spu;
+    if (step === 1) return spu;
     const out = new Float32Array(Math.floor((spu.length - 1) / step) + 1);
     for (let m = 0; m < out.length; m++) {
       const at = m * step;

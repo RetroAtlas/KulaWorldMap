@@ -54,7 +54,7 @@ from kula_place import RECOMPRESS, ROOM
 from kula_release import rules as release_rules
 from kula_score import HOURGLASS
 from kula_sector import USER, sectors_of
-from kula_sfx import FILE as SFX, PER_BLOCK, bank as sound_bank
+from kula_sfx import FILE as SFX, PER_BLOCK, RATE, bank as sound_bank
 from kula_skins import copycat_worlds, table as skins_table, tint
 from kula_tex import base_atlases, digest, sheet_at, sheets, write_sheets
 from png import write_png
@@ -302,13 +302,14 @@ def bank_of(release, blob, base):
 
 
 def with_bank(motion, path, samples):
-    """The motion table with its sound naming first the bank its numbers take a sample of, and then each sample of
-    that bank as a voice plays it: its note word, the samples it plays through its last block heard and, for a loop,
-    the sample its repeat goes back to, None for a one-shot."""
-    sound = {k: v for k, v in motion["sound"].items() if k not in ("bank", "samples")}
+    """The motion table with its sound naming first the bank its numbers take a sample of, then the rate the SPU
+    plays a sample at on its sample note, the hardware's own and read off no disc, and then each sample of that bank
+    as a voice plays it: its note word, the samples it plays through its last block heard and, for a loop, the sample
+    its repeat goes back to, None for a one-shot."""
+    sound = {k: v for k, v in motion["sound"].items() if k not in ("bank", "rate", "samples")}
     voiced = [{"note": s.note, "heard": (s.heard + 1) * PER_BLOCK,
                "loop": None if s.loop is None else s.loop * PER_BLOCK} for s in samples]
-    return {**motion, "sound": {"bank": path, "samples": voiced, **sound}}
+    return {**motion, "sound": {"bank": path, "rate": RATE, "samples": voiced, **sound}}
 
 
 def write_bank(release, blob):

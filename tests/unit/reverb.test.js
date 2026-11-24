@@ -4,7 +4,7 @@ import { objects } from "./fixtures.js";
 import {
   FLOOR,
   FULL,
-  RATE,
+  DOWN,
   SAMPLE,
   depthOf,
   responseAt,
@@ -18,12 +18,13 @@ const r = hall.registers;
 const PER = hall.unit / SAMPLE;
 const of = (name) => r[name] / FULL;
 const TURN = hall.area / SAMPLE;
-const response = responseOf(hall);
+const SPU = objects.motion.sound.rate;
+const response = responseOf(hall, SPU);
 const [ll, lr, rl, rr] = response.channels;
 const first = (c) => c.findIndex((v) => v !== 0);
 
 test("the hall's response is true stereo at the reverb's own rate, four channels of one length: left to left, left to right, right to left and right to right", () => {
-  assert.equal(response.rate, RATE);
+  assert.equal(response.rate * DOWN, SPU);
   assert.equal(response.channels.length, 4);
   assert.equal(new Set(response.channels.map((c) => c.length)).size, 1);
 });
@@ -80,7 +81,7 @@ test("the ring holds what it writes to 16 bits, so an impulse past what a reflec
 });
 
 test("at the SPU's own rate every other sample of the response is its own at half, a convolution at twice its rate keeping the hall's level", () => {
-  const spu = responseAt(response, 2 * RATE);
+  const spu = responseAt(response, SPU);
   spu.forEach((c, k) => {
     assert.equal(c.length, 2 * response.channels[k].length);
     response.channels[k].forEach((v, n) => assert.equal(c[2 * n], v / 2));
@@ -92,8 +93,8 @@ test("at the SPU's own rate every other sample of the response is its own at hal
 });
 
 test("at another rate the response follows the SPU rate's linearly, each sample taken by the rates' ratio", () => {
-  const spu = responseAt(response, 2 * RATE);
-  const twice = responseAt(response, 4 * RATE);
+  const spu = responseAt(response, SPU);
+  const twice = responseAt(response, 2 * SPU);
   twice.forEach((c, k) => {
     const s = spu[k];
     for (let m = 0; m + 1 < s.length; m += 997) {

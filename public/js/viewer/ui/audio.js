@@ -1,8 +1,6 @@
 // The page's sound: one context, its named buses through a master with headroom and a limiter, its
 // sends, and voices each a source panned by two gains; with no Web Audio every call does nothing.
 
-// buffers keep the SPU's rate, a voice's pitch being its playback rate against it
-const RATE = 44100;
 const HEADROOM = 0.5;
 const LIMITER = { threshold: -3, knee: 0, ratio: 20, attack: 0.001, release: 0.1 };
 // seconds a level change is eased over, a voice begun past its buffer's start rises from nothing
@@ -154,10 +152,11 @@ export function hushSends() {
   }
 }
 
-/** A buffer of `pcm`, mono samples of full scale at the SPU's rate, or null with no context. */
-export function bufferOf(pcm) {
+/** A buffer of `pcm`, mono samples of full scale at `rate`, against which a voice's playback rate
+    is its pitch, or null with no context. */
+export function bufferOf(pcm, rate) {
   if (!context) return null;
-  const buffer = context.createBuffer(1, pcm.length, RATE);
+  const buffer = context.createBuffer(1, pcm.length, rate);
   buffer.getChannelData(0).set(pcm);
   return buffer;
 }
@@ -178,8 +177,8 @@ export function voice(
   source.playbackRate.value = rate;
   if (loop) {
     source.loop = true;
-    source.loopStart = loop.start / RATE;
-    source.loopEnd = loop.end / RATE;
+    source.loopStart = loop.start / buffer.sampleRate;
+    source.loopEnd = loop.end / buffer.sampleRate;
   }
   const sides = [left, right].map((level) => {
     const gain = context.createGain();

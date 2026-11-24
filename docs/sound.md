@@ -438,6 +438,8 @@ The motion table's sound names the bank its numbers take their samples from as `
 
 It ships each sample of that bank as a voice plays it as `sound.samples`, by its place in the bank: its note word, the samples it plays through its last block heard and, for a loop, the sample its repeat goes back to, nothing for a one-shot, so how long a voice sounds is known without the bank's own bytes; `tests/unit/adpcm.test.js` holds each to the bank the release plays.
 
+Beside them it ships the SPU's own output rate, 44,100 Hz, at which a sample plays on its sample note, a figure of the hardware read off no disc, as `sound.rate`, by which the map times a voice and lays a sample's buffer and the hall's response.
+
 `public/js/viewer/adpcm.js` reads a bank's header and decodes a sample as `kula_sfx.py` does, a one-shot through its last block heard and a loop's first pass followed by one repeat, with where the repeat begins and ends, holding the header and every block to the same shapes; `tests/unit/adpcm.test.js` holds it to the vectors `--vectors` writes and to every sample of the banks the build ships.
 
 A thing's panel, and a block's where its kind sounds, has a button for each moment the motion table ships under its type or its kind, the one the ball's meeting plays first where there is one, and none for a moment whose number takes no sample or whose level is nothing, which the game plays silent ([viewer.md](viewer.md)).

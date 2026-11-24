@@ -7,9 +7,6 @@ import { OFF_LATTICE, exitsOpen, isExit, markerNow, soundTable } from "./data.js
 import { parseBank, shapeOf } from "./adpcm.js";
 import { TYPE, cellKey } from "../format/lattice.js";
 
-// the SPU plays a sample on its sample note at this many of its samples a second
-const RATE = 44100;
-
 /** Milliseconds a pick's or a press's sound may wait on its bank before it is dropped. */
 export const LATE = 500;
 
@@ -31,14 +28,14 @@ export function rateOf(note, tag = 0, sound = soundTable()) {
 /** The seconds a voice sounds sample `sample` for under `tag`, a loop for ever. */
 export function secondsOf(sample, tag = 0, sound = soundTable()) {
   const { note, heard, loop } = sound.samples[sample];
-  return loop === null ? heard / (RATE * rateOf(note, tag, sound)) : Infinity;
+  return loop === null ? heard / (sound.rate * rateOf(note, tag, sound)) : Infinity;
 }
 
 /** The decoded sample a voice plays `seconds` after its call, a loop round its repeat, else
     null. */
 export function heardAt(sample, seconds, tag = 0, sound = soundTable()) {
   const { note, heard, loop } = sound.samples[sample];
-  const at = seconds * RATE * rateOf(note, tag, sound);
+  const at = seconds * sound.rate * rateOf(note, tag, sound);
   if (at < heard) return at;
   return loop === null ? null : heard + ((at - heard) % (heard - loop));
 }
