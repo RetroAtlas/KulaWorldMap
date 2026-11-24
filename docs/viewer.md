@@ -103,7 +103,7 @@ Among them, `c` draws where the game's camera comes to rest at the level's start
 
 Invisible blocks, on by default so that the map shows the whole level, draws every invisible block in the look it has beside the ball; off, one is drawn only where the game would show it, beside the ball or beside the selected block or the pointer, which stand in for the ball on the map, while the sunglasses in play still show them all.
 
-Under Audio, Sound effects, off by default so that the map is silent until asked, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above), and in play the game's sounds of what the ball takes and meets, of what moves about it and of the clock's last seconds ("Rolling the ball" below).
+Under Audio, Sound effects, off by default so that the map is silent until asked, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above), and in play the game's sounds of what the ball takes and meets, of what moves about it, of the clock's last seconds and of the Japanese disc's endings ("Rolling the ball" below).
 
 Under Play, Perspective, on by default, shows play through the game's own camera, in perspective from where the game stands its eye behind the ball; off, play keeps the map's flat view, turned to stand behind the ball ("Rolling the ball" below).
 
@@ -721,6 +721,8 @@ The captivators fall silent while one of them holds the ball, as they stand stil
 
 Play sounds the clock's last seconds too, a tick each time the HUD's count drops in them, louder as the time runs out and some a semitone low, as the game plays them on the disc shown, and none once the level has ended; the first ones are silent on the US and Japanese discs, as in the game.
 
+On the Japanese disc play sounds the level's ending as the game does, the moment the level ends: a way out a sound of its own, another where the end screen calls the way out Perfect!, the clock running out a third, and a Simon room the wrong move's as its round is lost; the US and PAL discs play nothing at an ending, and neither does play on them.
+
 What the game leaves silent stays silent: a jump, a turn and a roll, the hedgehog in both its forms, the slow star and the wheel as they move, and the laser, acid and fire as they kill the ball.
 
 The game plays its sounds on 24 voices, each free again soon after its sound ends, and play counts them as the game does, so a sound the game would find no voice for is not heard.
@@ -1108,6 +1110,8 @@ The screen's shake is among its words too, which a break and the thud landing st
 
 `js/play/sounds.js` keeps fire's count and ice's flag as the game keeps them, from the word for what the ball stood on as the frame before left it, on the frames whose hazards run, calling and cutting each loop under its tag, and cuts every tagged voice on the outcome's first frame, a cut voice marked silent at once and freed after the passes the table gives a cut.
 
+`js/play/sounds.js` sounds the endings the table ships after that cut, by the outcome's code, a way out perfect by `perfectOf` in `js/play/game.js` over the levels of the pack the run's sound is made with, and a Simon room's wrong move ahead of the frame's other calls as its verdict becomes the room's ending, calling nothing where the table ships them null, as the US and PAL tables do.
+
 `js/play/sounds.js` sounds what moves from what travels as the rules step it, ahead of the hazards' calls: a platform's hum by its dwell, the fast star's whirr by its sway's angle, the corkscrew's landing by `lands` in `js/viewer/motion.js` and the wandering ball's dash by the frame its walker keeps for its shake's end, the captivators standing while a catch's ending stands and nothing of it once the outcome stands, each heard from the ball's centre as the frame began.
 
 `js/play/sounds.js` sounds the moving spikes after the frame's other calls, on the frames of their cycle the table gives their phase, heard from the game's view the caller hands it with the frame, and none while an ending's view turns.
@@ -1133,7 +1137,7 @@ The screen's shake is among its words too, which a break and the thud landing st
 - It draws the ball, its dust and the view's target where a platform has carried it.
 - It jolts the picture by the game's shake, through the shift it hands the frame, as a crumbling block breaks under the ball and as the ball lands from the fall's top speed, the hit test following the picture.
 - It shows the cause of a death in red on the strip while its countdown runs.
-- It runs the run's sound of `js/play/sounds.js` on every game frame it steps, the ending's view's among them, made afresh as each run starts, handing it the game's view of `js/play/eye.js` on each frame the rules run, and hands its voices to `js/viewer/chrome/sound.js` through `voicing` on each draw, on play's own bus, saying that its frames are held while the level stands, which leaving play hushes.
+- It runs the run's sound of `js/play/sounds.js` on every game frame it steps, the ending's view's among them, made afresh as each run starts with the levels of the run's pack, handing it the game's view of `js/play/eye.js` on each frame the rules run, and hands its voices to `js/viewer/chrome/sound.js` through `voicing` on each draw, on play's own bus, saying that its frames are held while the level stands, which leaving play hushes.
 - It asks for the next frame through the frame hook while the level runs, the ending's view turns or something moves.
 - It fills the panel through `onShow`.
 - It ends editing through an event the editor listens to.

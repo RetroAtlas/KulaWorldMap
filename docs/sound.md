@@ -368,7 +368,7 @@ The reader reads every one of them at the Japanese executable's own addresses, t
 
 The motion table ships them as the level's own `done`, `perfect`, `time` and `wrong` under `sound.moments`, each a number and a volume, `perfect` at the way out's call's volume, and the US and PAL tables ship each as null; no table ships the trial's test, since play plays no trial.
 
-No panel has a button for them and no pick plays them, the panel and a pick playing a thing's or a block's moments and never the level's own ("What the map plays" below).
+Play sounds them on the Japanese disc as the game does, while no panel has a button for them and no pick plays them, the panel and a pick playing a thing's or a block's moments and never the level's own ("What the map plays" below).
 
 The Japanese disc's level routine plays 111 under 888, the world-loading loop's sound, at two places of its own after its loop has returned, as a world loads (`0x80041d48`, `0x80041f04`), outside a level.
 
@@ -427,6 +427,12 @@ The game weighs a level's first pass against the clock it kept from whatever was
 So of the one level whose clock starts under the bound ("The clock's last seconds" above), play sounds the first pass's tick on the PAL disc and takes its silent voice on the Japanese disc, whose starts leave a remainder under `before`, as the game does after a level that left one so, and sounds none on the US disc, whose start leaves one past it, where the game sounds it after such a level.
 
 The outcome's first frame cuts every voice whose tag is not nothing, the loops among them, and the others ring on; a cut voice falls silent at once, and its entry is free at once on the US and PAL discs and on the reaper's next pass on the Japanese disc, as `sound.passes.free` ships.
+
+On the Japanese disc play sounds the ending on the outcome's first frame after that cut, as the level's loop does, by the outcome's code, the one the run's `ended` event carries: a way out its `perfect` where the end screen calls it perfect, by `perfectOf` in `js/play/game.js` over the disc's rules and the levels of the run's pack, and its `done` otherwise, a Simon room done among them, and the clock run out, `play.ending.time`, its `time` ("The endings on the Japanese disc" above).
+
+Play sounds a Simon room's `wrong` on the frame the wrong move's verdict becomes the room's ending, read off the run's verdict as the frame before left it and as the frame leaves it, ahead of the frame's other calls, as the game's ball routine makes it before its platforms' and its captivators' calls.
+
+On the US and PAL discs, whose tables ship the four null, play sounds nothing at an ending, and on no disc does it ask the trial's test, since play plays no trial.
 
 A landing on a block sounds only once the view has marked the ball live, which play's view, having no fly-in, does on the run's first frame after that frame's landings, with no teleporter's mark and the start's guard down, while a landing on a platform, a hop's end and a block met in the air sound whatever those hold.
 

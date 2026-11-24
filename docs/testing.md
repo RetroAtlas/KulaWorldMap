@@ -16,6 +16,8 @@ Every check of the repo lives where what it checks is computed: a unit test for 
 
 `play-sounds.test.js` holds the clock's last seconds over levels run down to them, on the US disc's table and the PAL disc's, each tick's frame read off the drops of the HUD's count through `secondsOf` in `js/play/phrases.js` by the release's own rules.
 
+`play-sounds.test.js` holds the Japanese disc's endings over levels ended and rooms played under that disc's sound table and rules, a way out at the end screen's perfect score and short of it, the lesson told by its pack's count, the clock run out and a Simon room done and lost, and the US and PAL discs' tables calling nothing at the same endings.
+
 `community.test.js` holds the committed index of the community levels, `public/community/index.json`, to the records under `catalogue/levels/` and the ledger `catalogue/ids.json` through the functions of `tools/community.js`, the one tool under `tools/` whose check runs under `npm test` rather than the Python suite, every id the ledger has issued to exactly one of a record and a retired id, the tool's refusals to hostile documents built in the test, its command over a scratch root, and the lines of `docs/tools.md` and `docs/community.md` that count the tools and say what this one refuses.
 
 The unit tests also hold the repo to its conventions: `imports.test.js` the layers, the preloads, the pure modules of play, the page's wiring to the boot and every module to parsing in older WebKit and in the Wayback Machine, `prose.test.js` the docs' one-point lines, `sizes.test.js` every module, stylesheet partial, spec, unit test, other script under `tests/` and tool to a size, and `stylesheet.test.js` the stylesheet's partials to the two pages' links.

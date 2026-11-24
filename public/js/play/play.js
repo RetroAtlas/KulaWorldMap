@@ -12,6 +12,7 @@ import {
   blockUnits,
   flip,
   jumpTable,
+  levelsIn,
   litNow,
   markerNow,
   motionTable,
@@ -379,7 +380,7 @@ function enter(at = null) {
     level: l,
     idx: state.idx,
     run,
-    sound: soundsOf(run),
+    sound: soundsOf(run, levelsIn(l.pack).length),
     probe: liveProbe(run),
     markers: markersFor(start),
     still: null,
@@ -526,7 +527,7 @@ function startOver(opts) {
     leave();
     return;
   }
-  live.sound = soundsOf(live.run);
+  live.sound = soundsOf(live.run, levelsIn(live.level.pack).length);
   voicing(live.sound, BUS, idle);
   keys.clear();
   owed = 0;

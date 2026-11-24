@@ -6,18 +6,19 @@ import { lands, phaseField } from "../viewer/motion.js";
 import { aloft, positionOf } from "./ball.js";
 import { pointOf } from "./hazards.js";
 import { blanksOf } from "./passes.js";
-import { MODE } from "./game.js";
+import { MODE, perfectOf } from "./game.js";
 
 const of = (s, type) => s.sound.types[String(type)];
 const kindOf = (s, kind) => s.sound.kinds[String(kind)];
 const AT_BALL = [0, 0, 0];
 
-/** A run's sound as its level starts: every voice free, the clock kept at the level's own start and the start called in the arcade's mode. */
-export function soundsOf(live) {
+/** A run's sound as its level starts, `count` the levels of its pack: every voice free, the clock kept at the level's own start and the start called in the arcade's mode. */
+export function soundsOf(live, count) {
   const { sound, hz, kinds, play } = live.tables.motion;
   const s = {
     sound,
     hz,
+    count,
     voices: Array(sound.voices).fill(null),
     time: 0,
     next: blanksOf(live),
@@ -32,6 +33,7 @@ export function soundsOf(live) {
     outcome: live.words.outcome,
     centre: positionOf(live.ball),
     caught: live.words.ending === play.ending.captivator,
+    verdict: live.words.verdict,
     world: null,
     spikes: [],
     clock: live.words.clock,
@@ -226,6 +228,29 @@ function ticked(s, w) {
   call(s, { number: c.number, volume: c.volume + c.louder.per * (c.louder.under - now) }, tag);
 }
 
+// A Simon room's wrong move, as its verdict becomes the room's ending.
+function failed(s, live) {
+  const { wrong } = s.sound.moments;
+  const { verdict } = live.tables.motion.play.simon;
+  if (wrong && s.verdict === verdict.wrong && !live.words.verdict) call(s, wrong);
+}
+
+// The ending by its outcome: a way out the end screen calls perfect, any other way out, or the
+// clock run out.
+function ending(s, live) {
+  const { done, perfect, time } = s.sound.moments;
+  const code = live.words.outcome;
+  const moment =
+    code > 0
+      ? perfectOf(live, s.count)
+        ? perfect
+        : done
+      : code === live.tables.motion.play.ending.time
+        ? time
+        : null;
+  if (moment) call(s, moment);
+}
+
 /** One game frame of the run's sound after the rules ran it, the spikes heard from `view`, the game's. */
 export function sounded(s, live, out, view = null) {
   const w = live.words;
@@ -233,6 +258,7 @@ export function sounded(s, live, out, view = null) {
   s.frames += 1;
   s.time += s.next;
   reap(s);
+  failed(s, live);
   if (!s.outcome) {
     for (const mover of live.world.walkers.values())
       if (mover.kind === KIND.PLATFORM) hummed(s, live, mover, n);
@@ -245,12 +271,16 @@ export function sounded(s, live, out, view = null) {
   }
   if (!s.outcome && view) spiked(s, live, view, n);
   ticked(s, w);
-  if (w.outcome && !s.outcome) cutTagged(s);
+  if (w.outcome && !s.outcome) {
+    cutTagged(s);
+    ending(s, live);
+  }
   s.next = blanksOf(live);
   s.under = w.standing;
   s.aloft = aloft(live.ball);
   s.outcome = w.outcome;
   s.centre = positionOf(live.ball);
   s.caught = w.ending === live.tables.motion.play.ending.captivator;
+  s.verdict = w.verdict;
   s.clock = w.clock;
 }
