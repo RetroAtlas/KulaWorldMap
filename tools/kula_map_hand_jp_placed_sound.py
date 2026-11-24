@@ -126,4 +126,8 @@ PLACED = {
     0x8003cb18: (0x8003ce4c, "the wandering ball's branch past the call while it shakes, after the count's test and the "
                              "position's multiply on this disc"),
     0x8003cb54: (0x8003ce58, "its sound, 23, after the entry's index is loaded"),
+    # The clock's last seconds.
+    0x8003b4b0: (0x8003bb08, "the clock's high half for the clock's routine's store, as on the US"),
+    0x80041470: (0x80041138, "the call's tag of nothing, set in the delay slot of the branch on the hundred's remainder, "
+                             "where the US sets it in the jump's"),
 }

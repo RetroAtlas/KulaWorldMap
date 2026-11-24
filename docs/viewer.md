@@ -1084,7 +1084,7 @@ The module has every count and threshold read from the motion table, the clock's
 
 The screen's shake is among its words too, which a break and the thud landing start with the table's figures, its timer losing one a frame and its shift along each axis of its mask drawn from the game's dice, the draw less the magnitude times the timer over the frames added to the display's origin, the sum clamped at nothing and the origin taken off again, let go as the timer passes nothing.
 
-`js/play/sounds.js` is the game's sounds in play, pure too: each frame's sound calls, made from the frame's events and the run's words as the game makes them for every moment heard at the ball, a landing on a block only once the view has marked the ball live, with no teleporter's mark and the start's guard down, and the level's start as the run's sound is made, in the arcade's mode alone.
+`js/play/sounds.js` is the game's sounds in play, pure too: each frame's sound calls, made from the frame's events and the run's words as the game makes them for every moment heard at the ball but the clock's last seconds, a landing on a block only once the view has marked the ball live, with no teleporter's mark and the start's guard down, and the level's start as the run's sound is made, in the arcade's mode alone.
 
 `js/play/sounds.js` keeps the game's voices in the game's frames: a call takes the first free voice for as long as its sample sounds at its note's rate, none where its number takes no sample or no voice is free, and a voice is freed the reaper's passes after its sound ends, the time on by the blanks each frame waited, every count read from the motion table's sound and the whole made afresh with each run.
 

@@ -79,6 +79,11 @@ PLACED = {
     # The platforms' load.
     0x80032a78: (0x800332e8, "the dwell laid at nothing through v0, the record's address, with no scaling of the speed "
                              "on this disc to stand around it"),
+    # The clock's last seconds.
+    0x800413a8: (0x80041ab0, "the clock's quotient by 50, the reciprocal's product shifted down by 4 with nothing added "
+                             "back, the reciprocal being positive on this disc where the US's 60 needs the clock added"),
+    0x80041424: (0x80041b38, "the outcome's word read through gp as the last test before the call, after the pause's, as "
+                             "on the US"),
     # The level loop and the draw.
     0x80041c34: (0x80042328, "the level loop's branch back to its frame loop while the word it tests is nothing, kept in s7 "
                              "on this disc where the US reloads it into t2 off the stack, between a word copied across gp "
@@ -136,6 +141,9 @@ TUNED = {
 }
 
 ABSENT = {
+    0x80041438: (0x80041b44, "sra $v1, $t0, 5",
+                 "the hundred's quotient taken from the product the clock's remainder by 50 left in t0, its reciprocal "
+                 "the same and shifted once more, where the US multiplies the clock by the hundred's reciprocal again"),
     "platform.scale": (0x800332e4, "lhu $v1, 36($v0)",
                        "the loader reads the speed's halfword at 36 and stores it back two instructions on as it is, "
                        "where the US multiplies it by 50 first, so the speed ships as the disc holds it"),

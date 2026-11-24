@@ -1,6 +1,6 @@
 # The sounds
 
-This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, the helpers that follow, lower, cut and free them, the moments of a level heard at the ball, by what plays each, the loops fire and ice play under it, and what moves, heard from where it stands; and last what the map plays of them.
+This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, the helpers that follow, lower, cut and free them, the moments of a level heard at the ball, by what plays each, the loops fire and ice play under it, what moves, heard from where it stands, and the clock's last seconds; and last what the map plays of them.
 
 Every figure of the bank is measured on the discs with `tools/kula_sfx.py`, which reads the US disc's bank unless `--release` names another, and its `--check` holds that disc's bank to the readings below.
 
@@ -212,7 +212,7 @@ A level's start plays 30 just before the level's loop is entered, where the game
 
 The sound call is reached by `jal` alone on all three discs, no data word holding its address and no code building it, so its calls are every sound the game makes.
 
-Of a level's other calls on the US disc, two are the fire's and the ice's loops (`0x8003aba4`, `0x8003ad20`, "Fire and ice under the ball" below), five are moving things heard from where they stand, the moving spikes as they rise and retract, a platform as it sets off and the fast star, the corkscrew and the wandering ball (`0x8002be1c`, `0x80032bc4`, `0x8003c218`, `0x8003c2f0`, `0x8003cbc8`, "What moves, heard from where it stands" below), and one is the clock's last seconds (`0x80041494`), not read here.
+Of a level's other calls on the US disc, two are the fire's and the ice's loops (`0x8003aba4`, `0x8003ad20`, "Fire and ice under the ball" below), five are moving things heard from where they stand, the moving spikes as they rise and retract, a platform as it sets off and the fast star, the corkscrew and the wandering ball (`0x8002be1c`, `0x80032bc4`, `0x8003c218`, `0x8003c2f0`, `0x8003cbc8`, "What moves, heard from where it stands" below), and one is the clock's last seconds (`0x80041494`, "The clock's last seconds" below).
 
 So the game plays nothing for a jump, a turn or a roll, and on the US and PAL discs nothing as the laser, acid or fire kills the ball, as it falls out of the lattice or as the clock runs out, the fire's loop cut with the other tagged voices on the outcome's first frame.
 
@@ -316,6 +316,34 @@ On the PAL disc the corkscrew's angle steps 28 and the wandering ball shakes to 
 
 Play sounds none of what moves; a thing's panel has a button for each of these moments and a platform's for its hum, and a pick of a platform plays the hum's first pass ("What the map plays" below).
 
+## The clock's last seconds
+
+As the level's clock comes within 1200 ticks of running out, the level's loop plays 112 each time the clock crosses a multiple of 60, on the pass the HUD's count drops, from 20 down to 1 ([motion.md](motion.md)), heard at the ball on the level start's vector of nothing (`0x8004137c` to `0x80041498`).
+
+The loop reads the clock the clock's routine ticks and calls where it stands under 1200 and above nothing, its remainder by 60 at 26 or more where the clock the pass before had one under 25, the pause's word at `0x800a38a4` clear and no outcome standing (`0x80041388` to `0x8004142c`), so on the first pass the clock stands under a multiple of 60, even where it has stepped past it by several ticks at once, as it does under the lethargy pill.
+
+The loop keeps the clock each pass in a word only it writes, which the executable loads as nothing (`0x800414a8`), so a level's first pass weighs its clock against the last level's last.
+
+So the one level whose clock starts under 1200 ticks, `/ARCTIC/ARCTIC.PAK` at index 2, 20 seconds, sounds on its first pass, as its clock first ticks to 999, where the clock kept from whatever was played last has a remainder under 25, at 1010 a semitone low; on the PAL disc its 999 sounds the same way at 510, and on the Japanese disc, whose clock starts at 1200, its 1199 takes a voice silently.
+
+Its tag is 37000, past the 32768 that lowers a voice a semitone ("The sound call" above), where the clock's remainder by 100 is 60 or more, and nothing otherwise (`0x80041430` to `0x80041474`), so the calls at 1199, 1139, 1079, 1019 and 959 play low, as they are, low, as they are and as they are, and every 300 ticks the same.
+
+Its volume is 8000 less 10 for each tick the clock stands over 300, so it grows louder as the clock runs down, to 10,410 at 59 (`0x80041480` to `0x80041498`).
+
+At 1199 and 1139 that volume is below nothing, which the call's fall-off takes as its own, both sides coming out at nothing, so those two calls are silent but each takes a voice ("The sound call" above).
+
+A press of Start or the outcome's first frame cuts a tagged call with the other tagged voices and the others ring on, though the loop makes none while the pause or an outcome stands ("The helpers" above).
+
+The table takes 112 to sample 25, a one-shot.
+
+The motion table ships it as the level's own `clock` under `sound.moments`, in the ticks of the clock the table's `play.clock` counts: its number, its volume at the mark and the 10 it grows by for each tick under it as its `louder`, its tag and the remainder it is tagged by as its `tagged`, and the bound, the count and the two remainders that take a crossing as its `below`, `every`, `past` and `before`.
+
+The PAL disc sounds the last 1000 ticks, at every 50, which its HUD's count drops by, tags the calls where the remainder by 100 is 50 or more, so that they alternate low and as they are from the first, and puts the mark at 250, so that even the first, at 999, is heard, at 510 (`SCES_010.00`, `0x80041a94`, `0x80041b64`, `0x80041b84`).
+
+The Japanese disc's calls are the US's, at the US's bound, count, tag and mark, its HUD's count dropping every 60 ticks as the US's does (`SCPS_100.64`, `0x80041058` to `0x80041168`).
+
+Play does not sound the clock's last seconds, and no panel has a button for them.
+
 ## What the map plays
 
 The build ships each disc's bank whole, header and all, as the disc stores it, once the bank holds to the shapes `--check` holds: the US disc's at `public/sfx/HIRO.sfx`, and for a disc whose bank is not the US one byte for byte a bank of its own under `public/sfx/<id>/`, the Japanese disc's at `public/sfx/jp/HIRO.sfx`, any bank an earlier build left there removed.
@@ -342,7 +370,7 @@ A press or a pick plays its moment's sample centred, both sides at the moment's 
 
 One sound plays at a time, each cutting the one before it with a fade of 30 ms, and a loop plays its first pass alone, fading over its last 100 ms where the game would go back to its block 1.
 
-With Sound effects on, play sounds every moment heard at the ball as the game sounds it, each game frame making the game's calls from what happened in it: a thing's take by its type, the last key's in place of a key's as it opens the exits, a switch's throw by the state it stood in, a teleporter's send, a boost button's launch, a crumbling block's break once, as the ball first stands on the block whole, the spikes' and a captivator's catch and never the hedgehog's, every landing, a block marked on a level with no key, and the level's start as the run begins, never in the Simon rooms.
+With Sound effects on, play sounds every moment heard at the ball but the clock's last seconds as the game sounds it, each game frame making the game's calls from what happened in it: a thing's take by its type, the last key's in place of a key's as it opens the exits, a switch's throw by the state it stood in, a teleporter's send, a boost button's launch, a crumbling block's break once, as the ball first stands on the block whole, the spikes' and a captivator's catch and never the hedgehog's, every landing, a block marked on a level with no key, and the level's start as the run begins, never in the Simon rooms.
 
 A landing on a block sounds only once the view has marked the ball live, which play's view, having no fly-in, does on the run's first frame after that frame's landings, with no teleporter's mark and the start's guard down, while a landing on a platform, a hop's end and a block met in the air sound whatever those hold.
 

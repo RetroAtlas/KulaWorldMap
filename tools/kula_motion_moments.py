@@ -2,10 +2,12 @@
 read at its site as a number and a volume, by what plays it: those heard at
 the ball, each handed a vector of nothing, the loops fire and ice play under
 it, each under a tag of its own, fire's held on by a count and ice's by a
-flag, and what moves, each handed where it stands, through the view to the
-eye or less the ball's centre, on the frames its own motion gives: "The
-moments heard at the ball", "Fire and ice under the ball" and "What moves,
-heard from where it stands" in docs/sound.md.
+flag, what moves, each handed where it stands, through the view to the eye
+or less the ball's centre, on the frames its own motion gives, and the
+clock's last seconds, as the clock crosses each count of its ticks: "The
+moments heard at the ball", "Fire and ice under the ball", "What moves,
+heard from where it stands" and "The clock's last seconds" in
+docs/sound.md.
 """
 import struct
 import sys
@@ -263,6 +265,30 @@ CHECKS = [
     (0x8003cb9c, "lui $a2, 0x000a", ""),
     (0x8003cba0, "addiu $a2, $a2, 19676", ""),
     (0x8003cbc8, "jal 0x8004ddbc", ""),
+    # The clock's last seconds.
+    (0x8004137c, "lui $a3, 0x000a", "the level's loop reads the clock"),
+    (0x80041380, "lw $a3, 22332($a3)", ""),
+    (0x8003b4b0, "lui $at, 0x000a", "the clock's routine ticks"),
+    (0x8004138c, "beq $v0, $zero, 0x8004149c", "and under the bound"),
+    (0x80041398, "mult $a3, $a1", "takes its remainder"),
+    (0x800413c4, "bne $v0, $zero, 0x8004149c", "where that is past the one"),
+    (0x800413cc, "lw $a0, 1216($gp)", "and the clock the pass before"),
+    (0x800413d4, "mult $a0, $a1", "by the same reciprocal"),
+    (0x80041400, "beq $a0, $zero, 0x8004149c", "had its remainder under the other"),
+    (0x80041408, "blez $a3, 0x8004149c", "with time left"),
+    (0x80041410, "lui $v0, 0x000a", "the pause's word"),
+    (0x80041414, "lw $v0, 14500($v0)", ""),
+    (0x8004141c, "bne $v0, $zero, 0x8004149c", "clear"),
+    (0x80041424, "lw $v0, 11976($gp)", "and no outcome"),
+    (0x8004142c, "bne $v0, $zero, 0x8004149c", ""),
+    (0x80041438, "mult $a3, $v0", "it takes the clock's remainder by the hundred"),
+    (0x80041464, "beq $v0, $zero, 0x80041474", "and where it is past the low one"),
+    (0x80041470, "addu $a1, $zero, $zero", "calls with no tag under it"),
+    (0x80041478, "lui $a2, 0x000a", "and the level's start's vector of nothing"),
+    (0x8004147c, "addiu $a2, $a2, 13408", ""),
+    (0x80041498, "subu $a3, $v0, $a3", "at a volume less for each tick of the clock past the mark"),
+    (0x80041494, "jal 0x8004ddbc", ""),
+    (0x800414a8, "sw $v0, 1216($gp)", "then keeps the clock for the pass after"),
 ]
 IMMEDIATES = [
     ("the moments heard at the ball", "heard.lethargy", "the lethargy pill's take plays this", 0x80038800,
@@ -388,9 +414,32 @@ IMMEDIATES = [
     ("what moves", "heard.bounce.volume", "at this volume", 0x8003c2f4, "addiu $a3, $zero, {}"),
     ("what moves", "heard.dash", "the wandering ball this as its shake runs out", 0x8003cb54, "addiu $a0, $zero, {}"),
     ("what moves", "heard.dash.volume", "at this volume", 0x8003cbcc, "addiu $a3, $zero, {}"),
+
+    ("the clock's last seconds", "clock.below", "the level's loop sounds the clock under this", 0x80041388,
+     "slti $v0, $a3, {}"),
+    ("the clock's last seconds", "clock.past", "where its remainder is this or more", 0x800413c0, "slti $v0, $v0, {}"),
+    ("the clock's last seconds", "clock.before", "and the pass before's was under this", 0x800413fc, "slti $a0, $a0, {}"),
+    ("the clock's last seconds", "heard.clock", "playing this", 0x80041468, "addiu $a0, $zero, {}"),
+    ("the clock's last seconds", "clock.low", "under a tag where its remainder by the hundred is this or more",
+     0x80041460, "slti $v0, $v0, {}"),
+    ("the clock's last seconds", "clock.tag", "this tag", 0x80041474, "ori $a1, $zero, {}"),
+    ("the clock's last seconds", "heard.clock.volume", "at this volume", 0x80041490, "addiu $v0, $zero, {}"),
+    ("the clock's last seconds", "clock.mark", "where the clock with this added is nothing", 0x80041480,
+     "addiu $v0, $a3, {}"),
 ]
-MULTIPLIERS = []
-DIVISORS = []
+MULTIPLIERS = [
+    ("the clock's last seconds", "clock.every", "the remainder taking this times the quotient off the clock",
+     0x800413b0, 3, "v1", "v0"),
+    ("the clock's last seconds", "clock.every.before", "and off the pass before's", 0x800413ec, 3, "v1", "v0"),
+    ("the clock's last seconds", "clock.of", "the remainder by the hundred taking this times its quotient", 0x80041448,
+     5, "v1", "v0"),
+    ("the clock's last seconds", "clock.louder", "the volume less this for each tick past the mark", 0x80041484, 3,
+     "v0", "a3"),
+]
+DIVISORS = [
+    ("the clock's last seconds", "clock.every.by", "the quotient by the reciprocal of this", 0x80041390,
+     "lui $a1, {}", 0x80041394, "ori $a1, $a1, {}", 0x800413a8, "sra $v1, $v1, {}"),
+]
 GREYS = []
 SCANS = []
 
@@ -411,8 +460,11 @@ HEARD_AT = {
     0x80030c7c: (0x80030c74, 0x80030c78), 0x80030204: (0x800301fc, 0x80030200), 0x80030914: (0x8003090c, 0x80030910),
     0x80030a84: (0x80030a7c, 0x80030a80), 0x800330d0: (0x800330c8, 0x800330cc), 0x80033250: (0x80033248, 0x8003324c),
     0x8002dd54: (0x8002dc5c, 0x8002dc60), 0x8004066c: (0x80040664, 0x80040668), 0x8003aba4: (0x8003ab9c, 0x8003aba0),
-    0x8003ad20: (0x8003ad18, 0x8003ad1c),
+    0x8003ad20: (0x8003ad18, 0x8003ad1c), 0x80041494: (0x80041478, 0x8004147c),
 }
+CLOCK_READ = (0x8004137c, 0x80041380)       # the level's loop's read of the clock for its last seconds
+CLOCK_TICKED = (0x8003b4b0, 0x8003b4b4)     # the clock's routine's store of the clock it ticks
+KEPT = (0x800413cc, 0x800414a8)             # the read of the clock the pass before, and the store that keeps it
 
 EYE, BALL = "eye", "ball"     # where a moving moment is heard from: through the view, or less the ball's centre
 VIEW_INDEX = (0x8002bc8c, 0x8002bc90)       # the word that picks the view the spikes' cell is turned by
@@ -480,6 +532,11 @@ OWN_MOMENTS = {
               "heard.ride.end.volume")),
     "start": (("heard.start",), ("heard.start.volume",)),
     "mark": (("heard.mark",), ("heard.mark.volume",)),
+    "clock": (("heard.clock",), ("heard.clock.volume",),
+              {"louder": lambda r: {"under": -r["clock.mark"], "per": r["clock.louder"]}, "tag": ("clock.tag",),
+               "tagged": lambda r: {"of": r["clock.of"], "from": r["clock.low"]}, "below": ("clock.below",),
+               "every": ("clock.every", "clock.every.before", "clock.every.by"), "past": ("clock.past",),
+               "before": ("clock.before",)}),
 }
 
 
@@ -559,6 +616,19 @@ def laid(code):
     return out
 
 
+def clock_words(code):
+    """The clock the level's loop sounds the last seconds of, the one the clock's routine ticks, and the word it keeps
+    the clock in for the pass after, which that store alone writes and the executable loads as nothing."""
+    read, ticked = code.address(*CLOCK_READ), code.address(*CLOCK_TICKED)
+    if read != ticked:
+        sys.exit(f"the level's loop sounds the clock at 0x{read:08x}, not the one ticked at 0x{ticked:08x}")
+    kept = code.gp + code.immediate_at(code.at(KEPT[0]), "lw $a0, {}($gp)")
+    stores = sorted(a for byte in range(kept, kept + 4) for a, _ in code.stores_to(byte))
+    if stores != [code.at(KEPT[1])] or code.word(kept) != 0:
+        sys.exit(f"the clock the pass before, at 0x{kept:08x}, is not kept by the loop's store alone from nothing")
+    return read, kept
+
+
 def spike_calls(r, name):
     """The frame of the moving spikes' cycle, by phase, on whose step they call `name`, once a cycle."""
     out = []
@@ -579,8 +649,10 @@ def moments(r):
     instructions one, the number one the call's table takes to a sample, every vector a still call is handed nothing
     in every halfword and written by no store, the switch thrown off where its own f4 is the one an exit opens with,
     a tag one the cuts of the tagged voices take, the fire's count falling by one a frame, the spikes' cell shifted
-    to its block's centre, a platform humming within its dwell under a tag that steps a record at a time, and the
-    fast star sounding at its sway's two ends under one that steps an entry at a time."""
+    to its block's centre, a platform humming within its dwell under a tag that steps a record at a time, the fast
+    star sounding at its sway's two ends under one that steps an entry at a time, and the clock's last seconds
+    sounding as the clock crosses a count under their bound, by one reciprocal and one multiple, under a tag that
+    lowers the note."""
     if any(any(v) for v in r["heard.at"].values()) or r["heard.writes"]:
         sys.exit("a moment's call is handed a vector that is not nothing, or that a store writes")
     if r["heard.switch.lit"] != r["take.open"]:
@@ -596,6 +668,10 @@ def moments(r):
         sys.exit(f"the platforms' routine steps {r['hum.per']} halfwords a record, not a record's {RECORD // 2}")
     if (r["sway.at"], r["sway.at.back"]) != (TURN // 4, 3 * TURN // 4) or r["sway.per"] != 1:
         sys.exit("the fast star sounds at angles other than its sway's two ends, or under a tag not its own")
+    if not r["clock.before"] < r["clock.past"] < r["clock.every"] < r["clock.below"] or r["clock.mark"] >= 0:
+        sys.exit("the clock's last seconds take no crossing of their count, or no mark for their volume")
+    if not 0 < r["clock.low"] < r["clock.of"] or r["clock.tag"] <= r["sound.tag"]:
+        sys.exit("the clock's last seconds are tagged by no remainder, or under a tag that does not lower the note")
     table = r["sound.table"]
 
     def one(keys, what):

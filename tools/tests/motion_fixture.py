@@ -397,6 +397,9 @@ GAME = {
     "hum.per": 128, "sway.at": 1024, "sway.at.back": 3072, "heard.sway": 22, "sway.tag": 666, "heard.sway.volume": 2000,
     "sway.follow.tag": 666, "sway.per": 1, "heard.bounce": 24, "heard.bounce.volume": 7000, "heard.dash": 23,
     "heard.dash.volume": 7000, "hum.laid": 0,
+    "clock.below": 1200, "clock.past": 26, "clock.before": 25, "heard.clock": 112, "clock.low": 60, "clock.tag": 37000,
+    "heard.clock.volume": 8000, "clock.mark": -300, "clock.every": 60, "clock.every.before": 60, "clock.of": 100,
+    "clock.louder": 10, "clock.every.by": 60, "clock.word": 0x800a573c, "clock.kept": 0x800a33f8,
     "eye.index": 0x800a33d0, "eye.view": 0x800a5964, "eye.turn": 0x4a486012,
     "heard.laid": {0x800a489c: ["hum"], 0x800a4cdc: ["sway", "bounce", "dash"]},
     "names": {name: value for name, (_, value) in registry().items()},
@@ -464,6 +467,8 @@ EU = {
     "fire.count": 0x800a47b4,
     "eye.index": 0x800a2e68, "eye.view": 0x800a547c,
     "heard.laid": {0x800a43a0: ["hum"], 0x800a47e8: ["sway", "bounce", "dash"]},
+    "clock.below": 1000, "clock.low": 50, "clock.mark": -250, "clock.every": 50, "clock.every.before": 50,
+    "clock.every.by": 50, "clock.word": 0x800a52c8, "clock.kept": 0x800a2e90,
     "names": names_on("eu"),
 }
 GAME_EU = {**GAME, **EU}
@@ -501,6 +506,7 @@ JP = {
     "fire.count": 0x800a1ce2,
     "eye.index": 0x8009f4d0, "eye.view": 0x800a1ae8, "hum.laid": 2,
     "heard.laid": {0x800a18e8: ["hum"], 0x800a1d38: ["sway", "bounce", "dash"]},
+    "clock.word": 0x800a12ec, "clock.kept": 0x8009f4f8,
     "names": names_on("jp"),
 }
 GAME_JP = {**GAME, **JP}

@@ -48,8 +48,9 @@ from kula_motion_light import (GLINT_RECORDS, GLINT_STATE, GLINT_TIMES, LIGHT_RO
 from kula_motion_roll import body, moves, roll
 from kula_motion_run import GAME_MODE_READ, LEVEL_MODE_READ, NEXT_ROUND, WORDS_TABLE, play, words
 from kula_motion_simon import SIMON_FILL, SIMON_STORE
-from kula_motion_moments import (DWELL_LAID, FIRE_STORES, HEARD_AT, LAID, LOAD_WALK, TURN_AT, VIEW_INDEX, VIEW_TURNED,
-                                 fire_count, handed, laid, moments, still, turn, view, view_index)
+from kula_motion_moments import (DWELL_LAID, FIRE_STORES, HEARD_AT, KEPT, LAID, LOAD_WALK, TURN_AT, VIEW_INDEX,
+                                 VIEW_TURNED, clock_words, fire_count, handed, laid, moments, still, turn, view,
+                                 view_index)
 from kula_motion_sound import (ENVELOPE_AT, NOTE_CALL, SOUND_REVERB, SOUND_TABLE, SWAP_READ, envelope, note_routine,
                                pitches, root_routine, sound, table_of)
 from kula_motion_take import devices, end_cases, exits, take
@@ -231,6 +232,7 @@ def readings(code):
     out["fire.count"] = fire_count(code)
     out["eye.index"], out["eye.view"], out["eye.turn"] = view_index(code), view(code), turn(code)
     out["heard.laid"], out["hum.laid"] = laid(code), code.stored(DWELL_LAID, LOAD_WALK)
+    out["clock.word"], out["clock.kept"] = clock_words(code)
     moves(code, out)
     dispatch(code, code.named("TAKE_TYPES"), code.named("TAKE_CASES"), code.named("TAKE_TAIL"), "the contact walk")
     dispatch(code, code.named("LOADER_TYPES"), code.named("LOADER_CASES"), code.named("LOADER_PLAIN"), "the loader")
@@ -498,6 +500,9 @@ def show_readings(code, hz):
     for at, names in run["heard.laid"].items():
         rows.append(("what moves", f"the vector laid before each call of {', '.join(names)}, less the ball's position",
                      code.at(LAID[names[0]][0][0][0]), f"0x{at:08x}"))
+    rows.append(("the clock's last seconds", f"the word that keeps the clock at 0x{run['clock.word']:08x}, the one the "
+                 "clock's routine ticks, for the pass after, which this store alone writes", code.at(KEPT[1]),
+                 f"0x{run['clock.kept']:08x}"))
     order = {g: i for i, g in enumerate(dict.fromkeys(r[0] for r in rows))}
     rows.sort(key=lambda r: (order[r[0]], r[2]))
     last = None

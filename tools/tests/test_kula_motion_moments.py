@@ -10,14 +10,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from kula_disc import EXE_BASE  # noqa: E402
 from kula_motion_code import Code, Readings  # noqa: E402
 from kula_motion_light import spike_cycle  # noqa: E402
-from kula_motion_moments import (HEARD_AT, LAID, TURN_AT, VIEW_BUILT, VIEW_INDEX, VIEW_TURNED, handed, laid,  # noqa: E402
-                                 moments, still, turn, view, view_index)
-from motion_fixture import AT, GAME, GAME_EU, GAME_JP, SIZE, addiu, lui, lw, sb, sh  # noqa: E402
+from kula_motion_moments import (CLOCK_READ, CLOCK_TICKED, HEARD_AT, KEPT, LAID, TURN_AT, VIEW_BUILT,  # noqa: E402
+                                 VIEW_INDEX, VIEW_TURNED, clock_words, handed, laid, moments, still, turn, view,
+                                 view_index)
+from motion_fixture import AT, GAME, GAME_EU, GAME_JP, SIZE, addiu, lui, lw, sb, sh, sw  # noqa: E402
 
 VECTOR = 0x800a335c       # the vector the takes' calls are handed on the US
 INDEX, VIEW = 0x800a33d0, 0x800a5964        # the word that picks the spikes' view on the US, and that view
 TURN = 0x4a486012         # the library's command that turns their cell
 HUM, CAUGHT = 0x800a489c, 0x800a4cdc        # the vectors the hum's and the captivators' calls are handed on the US
+CLOCK, KEPT_CLOCK = 0x800a573c, 0x800a33f8  # the level's clock on the US, and the word that keeps it a pass
 
 
 def executable(words, store=None):
@@ -65,6 +67,15 @@ def laying(off=None):
     return executable(words)
 
 
+def ticking(ticked=CLOCK, store=None):
+    """An executable whose level's loop reads the clock and keeps it as the US's does, the clock's routine ticking the
+    one at `ticked`."""
+    gp = Code(b"").gp
+    return executable({CLOCK_READ[0]: lui("a3", CLOCK >> 16 & 0x7FFF), CLOCK_READ[1]: lw("a3", "a3", CLOCK & 0xFFFF),
+                       CLOCK_TICKED[0]: lui("at", ticked >> 16 & 0x7FFF), CLOCK_TICKED[1]: sw("v0", "at", ticked & 0xFFFF),
+                       KEPT[0]: lw("a0", "gp", KEPT_CLOCK - gp), KEPT[1]: sw("v0", "gp", KEPT_CLOCK - gp)}, store)
+
+
 class Moments(unittest.TestCase):
     def test_a_thing_s_moments_stand_by_its_type_or_its_kind_the_one_its_meeting_plays_first(self):
         m = moments(GAME)
@@ -81,10 +92,12 @@ class Moments(unittest.TestCase):
                                                                {"launch": {"number": 10, "volume": 7000}}))
         self.assertEqual(m["kinds"]["6"], {"break": {"number": 101, "volume": 7000}})
 
-    def test_the_ball_s_and_the_level_s_own_moments_are_one_landing_on_every_path_the_start_and_a_block_marked(self):
-        self.assertEqual(moments(GAME)["moments"], {"land": {"number": 102, "volume": 7000},
-                                                    "start": {"number": 30, "volume": 7000},
-                                                    "mark": {"number": 116, "volume": 5000}})
+    def test_the_ball_s_and_the_level_s_own_moments_are_one_landing_on_every_path_the_start_a_block_marked_and_the_clock(self):
+        own = moments(GAME)["moments"]
+        self.assertEqual(list(own), ["land", "start", "mark", "clock"])
+        self.assertEqual({name: own[name] for name in ("land", "start", "mark")},
+                         {"land": {"number": 102, "volume": 7000}, "start": {"number": 30, "volume": 7000},
+                          "mark": {"number": 116, "volume": 5000}})
 
     def test_a_pickup_plays_its_own_type_but_the_pills_which_do_not_follow_theirs(self):
         types = moments(GAME)["types"]
@@ -100,6 +113,7 @@ class Moments(unittest.TestCase):
                 for name in ("rise", "retract"):
                     theirs["types"]["11"][name]["frames"] = base["types"]["11"][name]["frames"]
                 theirs["kinds"]["5"]["hum"]["laid"] = base["kinds"]["5"]["hum"]["laid"]
+                theirs["moments"]["clock"] = base["moments"]["clock"]
                 self.assertEqual(theirs, base)
 
     def test_a_reading_otherwise_stops_the_moments(self):
@@ -177,6 +191,35 @@ class Movers(unittest.TestCase):
             with self.subTest(change):
                 with self.assertRaises(SystemExit):
                     moments(Readings({**GAME, **change}))
+
+
+class Clock(unittest.TestCase):
+    def test_the_last_seconds_sound_as_the_clock_crosses_each_count_under_the_bound_louder_as_it_falls(self):
+        self.assertEqual(moments(GAME)["moments"]["clock"],
+                         {"number": 112, "volume": 8000, "louder": {"under": 300, "per": 10}, "tag": 37000,
+                          "tagged": {"of": 100, "from": 60}, "below": 1200, "every": 60, "past": 26, "before": 25})
+
+    def test_the_pal_last_seconds_take_its_own_count_bound_mark_and_tagged_remainder(self):
+        clock = moments(Readings(GAME_EU))["moments"]["clock"]
+        self.assertEqual((clock["below"], clock["every"], clock["louder"], clock["tagged"]),
+                         (1000, 50, {"under": 250, "per": 10}, {"of": 100, "from": 50}))
+        self.assertEqual(moments(Readings(GAME_JP))["moments"]["clock"], moments(GAME)["moments"]["clock"])
+
+    def test_a_clock_s_figures_otherwise_stop_the_moments(self):
+        for change in ({"clock.past": 25}, {"clock.every.before": 50}, {"clock.every.by": 59}, {"clock.below": 50},
+                       {"clock.mark": 300}, {"clock.low": 100}, {"clock.tag": 32768}):
+            with self.subTest(change):
+                with self.assertRaises(SystemExit):
+                    moments(Readings({**GAME, **change}))
+
+    def test_the_loop_sounds_the_clock_the_routine_ticks_and_keeps_it_a_pass_in_a_word_it_alone_writes(self):
+        self.assertEqual(clock_words(ticking()), (CLOCK, KEPT_CLOCK))
+
+    def test_another_clock_or_another_store_to_the_kept_word_stops_the_reading(self):
+        for given in ({"ticked": CLOCK + 4}, {"store": KEPT_CLOCK + 1}):
+            with self.subTest(given):
+                with self.assertRaises(SystemExit):
+                    clock_words(ticking(**given))
 
 
 class Listeners(unittest.TestCase):
