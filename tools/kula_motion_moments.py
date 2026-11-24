@@ -3,11 +3,14 @@ read at its site as a number and a volume, by what plays it: those heard at
 the ball, each handed a vector of nothing, the loops fire and ice play under
 it, each under a tag of its own, fire's held on by a count and ice's by a
 flag, what moves, each handed where it stands, through the view to the eye
-or less the ball's centre, on the frames its own motion gives, and the
-clock's last seconds, as the clock crosses each count of its ticks: "The
-moments heard at the ball", "Fire and ice under the ball", "What moves,
-heard from where it stands" and "The clock's last seconds" in
-docs/sound.md.
+or less the ball's centre, on the frames its own motion gives, the clock's
+last seconds, as the clock crosses each count of its ticks, and the calls a
+release alone makes, where the base has no instruction for them, read at
+that release's own addresses, the Japanese disc's endings by the outcome on
+an ending's first pass and its failed Simon room: "The moments heard at the
+ball", "Fire and ice under the ball", "What moves, heard from where it
+stands", "The clock's last seconds" and "The endings on the Japanese disc"
+in docs/sound.md.
 """
 import struct
 import sys
@@ -466,6 +469,60 @@ CLOCK_READ = (0x8004137c, 0x80041380)       # the level's loop's read of the clo
 CLOCK_TICKED = (0x8003b4b0, 0x8003b4b4)     # the clock's routine's store of the clock it ticks
 KEPT = (0x800413cc, 0x800414a8)             # the read of the clock the pass before, and the store that keeps it
 
+# What a release alone calls, read at its own addresses: a check's sentence and text, or a reading's, each by release.
+ALONE_CHECKS = [
+    # The endings.
+    ("the level's routine keeps 1 before its loop", "addiu $s2, $zero, 1", {"jp": 0x80040564}),
+    ("on an ending's first pass the loop asks the perfect routine", "jal 0x80042e84", {"jp": 0x80041aa4}),
+    ("then sounds a way out", "blez $v0, 0x80041b74", {"jp": 0x80041ae0}),
+    ("by the game's mode word", "bne $v1, $zero, 0x80041b0c", {"jp": 0x80041af4}),
+    ("and the perfect word at the 1 kept", "beq $v0, $s2, 0x80041b5c", {"jp": 0x80041b04}),
+    ("or the trial's mode", "bne $v1, $v0, 0x80041b60", {"jp": 0x80041b0c}),
+    ("the trial reads the player's word", "lw $v1, 11904($gp)", {"jp": 0x80041b14}),
+    ("and over 60, by the reciprocal", "lui $a0, 0x8888", {"jp": 0x80041b18}),
+    ("the time its table keeps for the player", "addiu $v0, $v0, 7888", {"jp": 0x80041b24}),
+    ("", "ori $a0, $a0, 34953", {"jp": 0x80041b30}),
+    ("plus the difficulty's word", "lw $a0, 1280($gp)", {"jp": 0x80041b38}),
+    ("and the shift", "sra $v0, $v0, 5", {"jp": 0x80041b44}),
+    ("past nothing sounding as any other way out", "bgtz $v0, 0x80041b60", {"jp": 0x80041b54}),
+    ("with no tag", "addu $a1, $zero, $zero", {"jp": 0x80041b60}),
+    ("and then sounds a death", "bgez $v1, 0x80041ba0", {"jp": 0x80041b7c}),
+    ("the clock's alone", "bne $v1, $v0, 0x80041ba0", {"jp": 0x80041b84}),
+    ("with no tag", "addu $a1, $zero, $zero", {"jp": 0x80041b8c}),
+    # A failed Simon room.
+    ("a failed Simon room calls with no tag", "addu $a1, $zero, $zero", {"jp": 0x800366bc}),
+]
+ALONE_IMMEDIATES = [
+    ("the endings", "ending.word.kept", "on an ending's first pass the loop keeps the perfect routine's answer this far "
+     "past gp", "sw $v0, {}($gp)", {"jp": 0x80041aac}),
+    ("the endings", "ending.outcome", "and reads the outcome this far", "lw $v0, {}($gp)", {"jp": 0x80041ad8}),
+    ("the endings", "ending.trial", "the trial's mode is this", "addiu $v0, $zero, {}", {"jp": 0x80041af8}),
+    ("the endings", "ending.word", "the perfect word, read this far", "lw $v0, {}($gp)", {"jp": 0x80041afc}),
+    ("the endings", "ending.trial.again", "on its path too", "addiu $v0, $zero, {}", {"jp": 0x80041b08}),
+    ("the endings", "heard.done", "any other way out plays this", "addiu $a0, $zero, {}", {"jp": 0x80041b10}),
+    ("the endings", "heard.done.trial", "as the trial past its time does", "addiu $a0, $zero, {}", {"jp": 0x80041b58}),
+    ("the endings", "heard.perfect", "a perfect way out in the game's first mode this", "addiu $a0, $zero, {}",
+     {"jp": 0x80041b5c}),
+    ("the endings", "heard.done.volume", "at this volume", "addiu $a3, $zero, {}", {"jp": 0x80041b70}),
+    ("the endings", "ending.outcome.death", "the outcome read again this far", "lw $v1, {}($gp)", {"jp": 0x80041b74}),
+    ("the endings", "ending.clock", "where it is this, the clock's", "addiu $v0, $zero, {}", {"jp": 0x80041b80}),
+    ("the endings", "heard.time", "plays this", "addiu $a0, $zero, {}", {"jp": 0x80041b88}),
+    ("the endings", "heard.time.volume", "at this volume", "addiu $a3, $zero, {}", {"jp": 0x80041b9c}),
+    ("a failed Simon room", "heard.wrong", "a failed Simon room plays this", "addiu $a0, $zero, {}",
+     {"jp": 0x800366b8}),
+    ("a failed Simon room", "heard.wrong.volume", "at this volume", "addiu $a3, $zero, {}", {"jp": 0x800366c8}),
+]
+# A call a release alone makes, by what it sounds, to its address and the lui and the addiu building its vector.
+ENDING_CALLS = {"way out": {"jp": (0x80041b6c, (0x80041b64, 0x80041b68))},
+                "clock": {"jp": (0x80041b98, (0x80041b90, 0x80041b94))}}
+FAILED_CALL = {"failed room": {"jp": (0x800366d8, (0x800366c0, 0x800366c4))}}
+ENDING_MODE = {"jp": (0x80041ae8, 0x80041aec)}     # the lui and the load of the mode word an ending's first pass reads
+OUTCOME_READ = 0x80041424     # the clock's last seconds' read of the outcome word
+START_CALL = 0x8004066c       # the level's start's call of the sound routine
+FIRST_CUT = 0x80041ba0        # the cut of the tagged voices on the outcome's first frame
+FIRST_GATE = 0x80041b10       # the branch past the ending's first pass where the pass before kept an outcome
+FAILED = (0x800363d4, 0x800363e0)     # a failed Simon room's stores of its ending and of its wait
+
 EYE, BALL = "eye", "ball"     # where a moving moment is heard from: through the view, or less the ball's centre
 VIEW_INDEX = (0x8002bc8c, 0x8002bc90)       # the word that picks the view the spikes' cell is turned by
 VIEW_TURNED = (0x8002bc7c, 0x8002bc80)      # that view
@@ -537,6 +594,12 @@ OWN_MOMENTS = {
                "tagged": lambda r: {"of": r["clock.of"], "from": r["clock.low"]}, "below": ("clock.below",),
                "every": ("clock.every", "clock.every.before", "clock.every.by"), "past": ("clock.past",),
                "before": ("clock.before",)}),
+}
+ALONE_MOMENTS = {
+    "done": (("heard.done", "heard.done.trial"), ("heard.done.volume",)),
+    "perfect": (("heard.perfect",), ("heard.done.volume",)),
+    "time": (("heard.time",), ("heard.time.volume",)),
+    "wrong": (("heard.wrong",), ("heard.wrong.volume",)),
 }
 
 
@@ -629,6 +692,50 @@ def clock_words(code):
     return read, kept
 
 
+def alone_calls(release):
+    """The calls the release alone makes, by what each sounds, to its address and the lui and the addiu building its
+    vector."""
+    return {name: where[release] for calls in (ENDING_CALLS, FAILED_CALL) for name, where in calls.items()
+            if release in where}
+
+
+def alone(code, r):
+    """The readings the release alone has, each read at its own address once the checks it has pass, and the vectors
+    its calls are handed, each to the calls handed it, every one None on a release that has none: an ending's first
+    pass reading the outcome the clock's last seconds read and the game's mode word, each call the sound call the
+    level's start makes, an ending's made on its first pass once the tagged voices are cut and a failed Simon room's
+    where its ending is written, its wait stored in the call's delay slot."""
+    release = code.release
+    out = {key: None for _, key, *_ in ALONE_IMMEDIATES}
+    calls = alone_calls(release)
+    if not calls:
+        return {**out, "heard.alone": None}
+    own = code.own()
+    for _, pattern, where in ALONE_CHECKS:
+        if release in where:
+            own.immediate_at(where[release], pattern)
+    for _, key, _, pattern, where in ALONE_IMMEDIATES:
+        if release in where:
+            out[key] = own.immediate_at(where[release], pattern)
+    if {out["ending.outcome"], out["ending.outcome.death"]} != {code.immediate(OUTCOME_READ, "lw $v0, {}($gp)")}:
+        sys.exit("an ending's first pass reads another word than the outcome the clock's last seconds read")
+    if own.address(*ENDING_MODE[release]) != r["game.mode.word"]:
+        sys.exit("an ending's first pass reads another word than the game's mode word")
+    sound, cut = code.immediate(START_CALL, "jal {}"), code.at(FIRST_CUT)
+    gate, past = code.at(FIRST_GATE), code.immediate(FIRST_GATE, "bne $v0, $zero, {}")
+    ended, waited = (code.at(a) for a in FAILED)
+    heard = {}
+    for name, (at, pair) in calls.items():
+        if own.immediate_at(at, "jal {}") != sound:
+            sys.exit(f"0x{at:08x} calls another routine than the sound call the level's start makes")
+        placed = gate < cut < at < past if name in ENDING_CALLS else ended < at and at + 4 == waited
+        if not placed:
+            sys.exit(f"0x{at:08x} is not made on an ending's first pass after its cut, or where a failed room's ending "
+                     "is written")
+        heard.setdefault(own.address(*pair), []).append(name)
+    return {**out, "heard.alone": heard}
+
+
 def spike_calls(r, name):
     """The frame of the moving spikes' cycle, by phase, on whose step they call `name`, once a cycle."""
     out = []
@@ -644,17 +751,32 @@ def moments(r):
     """The moments of a level the game sounds, each a number and a volume, a tagged voice's tag, the fire's hold, and
     for what moves where it is heard from, how its tag runs on from one to the next, whether its voice is followed
     and on what frames it calls: by type and by kind, each keyed by its number as the table's own types and kinds are,
-    the one the ball's meeting a thing plays first, the ball's and the level's own, and the two places a moving moment
-    is heard from; each held against the others: every path's number, every call's volume and every figure's
-    instructions one, the number one the call's table takes to a sample, every vector a still call is handed nothing
-    in every halfword and written by no store, the switch thrown off where its own f4 is the one an exit opens with,
-    a tag one the cuts of the tagged voices take, the fire's count falling by one a frame, the spikes' cell shifted
-    to its block's centre, a platform humming within its dwell under a tag that steps a record at a time, the fast
-    star sounding at its sway's two ends under one that steps an entry at a time, and the clock's last seconds
-    sounding as the clock crosses a count under their bound, by one reciprocal and one multiple, under a tag that
-    lowers the note."""
+    the one the ball's meeting a thing plays first, the ball's and the level's own, the release's own among them, each
+    None where the release makes no such call, and the two places a moving moment is heard from; each held against the
+    others: every path's number, every call's volume and every figure's instructions one, the number one the call's
+    table takes to a sample, every vector a still call is handed nothing in every halfword and written by no store,
+    the switch thrown off where its own f4 is the one an exit opens with, a tag one the cuts of the tagged voices take,
+    the fire's count falling by one a frame, the spikes' cell shifted to its block's centre, a platform humming within
+    its dwell under a tag that steps a record at a time, the fast star sounding at its sway's two ends under one that
+    steps an entry at a time, the clock's last seconds sounding as the clock crosses a count under their bound, by one
+    reciprocal and one multiple, under a tag that lowers the note, and the release's own read whole or not at all, an
+    ending's perfect word the one the loop keeps the perfect routine's answer in, its trial the mode the end screen
+    letters the trial's words in, its death the clock's and every call of them handed a still call's vector."""
     if any(any(v) for v in r["heard.at"].values()) or r["heard.writes"]:
         sys.exit("a moment's call is handed a vector that is not nothing, or that a store writes")
+    absent = {r.get(key) is None for _, key, *_ in ALONE_IMMEDIATES} | {r.get("heard.alone") is None}
+    if len(absent) != 1:
+        sys.exit("the executable reads some of the calls it alone makes and not others")
+    alone_heard = absent == {False}
+    if alone_heard:
+        if r["ending.word"] != r["ending.word.kept"]:
+            sys.exit("an ending's first pass reads another word than the one it keeps the perfect routine's answer in")
+        if {r["ending.trial"], r["ending.trial.again"]} != {r["words.trial"]}:
+            sys.exit("an ending's first pass tells the trial by another mode than the one the end screen letters it in")
+        if r["ending.clock"] != r["end.time"]:
+            sys.exit("an ending's first pass sounds another death than the clock's")
+        if not set(r["heard.alone"]) <= set(r["heard.at"]):
+            sys.exit("a call the executable alone makes is handed a vector no still call is handed")
     if r["heard.switch.lit"] != r["take.open"]:
         sys.exit("a switch is thrown off from an f4 other than the one an exit opens with")
     if r["fire.fade"] != -1:
@@ -697,5 +819,6 @@ def moments(r):
 
     return {"types": {str(t): {name: heard(*keys) for name, keys in TYPE_MOMENTS[t].items()} for t in sorted(TYPE_MOMENTS)},
             "kinds": {str(k): {name: heard(*keys) for name, keys in KIND_MOMENTS[k].items()} for k in sorted(KIND_MOMENTS)},
-            "moments": {name: heard(*keys) for name, keys in OWN_MOMENTS.items()},
+            "moments": {**{name: heard(*keys) for name, keys in OWN_MOMENTS.items()},
+                        **{name: heard(*keys) if alone_heard else None for name, keys in ALONE_MOMENTS.items()}},
             "from": {BALL: {"axes": "world"}, EYE: {"axes": "view", "shift": r["eye.shift"]}}}

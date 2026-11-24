@@ -3,7 +3,8 @@ python3 -m unittest discover -s tools/tests
 
 Nothing here needs the disc. The names relation holds the registry's names to the map's places, which the map writer
 wrote from the same registry, so it guards the fixture's copy of them and nothing of the disc; the address relation
-accepts any address in RAM.
+accepts any address in RAM; and a reading the release alone has, read at its own address where the base has no
+instruction for it, stands as the release's own.
 """
 
 import json
@@ -27,6 +28,7 @@ KEYED = {entry[1] for module in MODULES for name in ("IMMEDIATES", "MULTIPLIERS"
 OFFSETS = {key: name for module in MODULES for name, entry in module.NAMED.items()
            if entry[0] == "offset" for key in (entry[2] if len(entry) > 2 else ())}
 COUNTED = {"sound.table": "sound.bound"}    # a table read by hand to the length a keyed reading gives
+ALONE = {key: where for module in MODULES for _, key, _, _, where in getattr(module, "ALONE_IMMEDIATES", ())}
 
 
 def hz(release):
@@ -70,14 +72,17 @@ class Release:
 
     def relation_of(self, key, us, value):
         """How a reading of the release stands to the base's: a keyed row's as the map writer relates it, None where
-        the hand table lists the reading as absent, the map's places for a registered name, the hand table's words for
-        the end screen's pairs, an address or a structure of addresses the release's own, a table as long as the
+        the hand table lists the reading as absent, a reading of the release's own where the base has no instruction
+        for it and the reader keys it by this release, the map's places for a registered name, the hand table's words
+        for the end screen's pairs, an address or a structure of addresses the release's own, a table as long as the
         reading that counts it on the release, and a word of the release's own data in the base's shape; None where it
         stands in none of these."""
         if key in self.absent:
             return "absent" if value is None else None
         if value is None:
             return None
+        if key in ALONE:
+            return "alone" if us is None and self.release in ALONE[key] else None
         if key in KEYED:
             address = None
             if key in OFFSETS:
@@ -98,7 +103,7 @@ class Release:
 
 EU, JP = Release("eu", GAME_EU), Release("jp", GAME_JP)
 REACHED = {"eu": {"rate", "count", "tuned", "absent", "address", "names", "words", "data"},
-           "jp": {"tuned", "absent", "address", "names", "words", "counted", "data"}}
+           "jp": {"tuned", "absent", "alone", "address", "names", "words", "counted", "data"}}
 
 
 class Overrides(unittest.TestCase):
@@ -153,6 +158,11 @@ class Overrides(unittest.TestCase):
         self.assertEqual(JP.relation_of("hourglass.second", 50, None), "absent")
         self.assertEqual(JP.relation_of("pad.repeat", 6, None), "absent")
         self.assertEqual(JP.relation_of("simon.menu.cross", 16384, 8192), "tuned")
+
+    def test_a_reading_the_release_alone_has_stands_where_the_base_reads_none_and_the_reader_keys_it_by_that_release(self):
+        self.assertEqual(JP.relation_of("heard.done", None, 118), "alone")
+        self.assertIsNone(EU.relation_of("heard.done", None, 118))
+        self.assertIsNone(JP.relation_of("heard.done", 117, 118))
 
     def test_the_hiding_sets_each_release_gives_are_the_bases_the_japanese_paths_folding_kinds_into_ranges(self):
         for game in (GAME_EU, GAME_JP):

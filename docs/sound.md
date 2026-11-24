@@ -1,6 +1,6 @@
 # The sounds
 
-This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, the helpers that follow, lower, cut and free them, the moments of a level heard at the ball, by what plays each, the loops fire and ice play under it, what moves, heard from where it stands, and the clock's last seconds; and last what the map plays of them.
+This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, the helpers that follow, lower, cut and free them, the moments of a level heard at the ball, by what plays each, the loops fire and ice play under it, what moves, heard from where it stands, the clock's last seconds and the endings the Japanese disc alone sounds; and last what the map plays of them.
 
 Every figure of the bank is measured on the discs with `tools/kula_sfx.py`, which reads the US disc's bank unless `--release` names another, and its `--check` holds that disc's bank to the readings below.
 
@@ -216,7 +216,7 @@ Of a level's other calls on the US disc, two are the fire's and the ice's loops 
 
 So the game plays nothing for a jump, a turn or a roll, and on the US and PAL discs nothing as the laser, acid or fire kills the ball, as it falls out of the lattice or as the clock runs out, the fire's loop cut with the other tagged voices on the outcome's first frame.
 
-The PAL disc's calls are the US ones; the Japanese disc adds two calls as a level ends, by its outcome, and one as a Simon room is failed (`SCPS_100.64`, `0x80041b6c`, `0x80041b98`, `0x800366d8`), not read here, so on that disc an ending is heard.
+The PAL disc's calls are the US ones; the Japanese disc adds two calls as a level ends, by its outcome, and one as a Simon room is failed (`SCPS_100.64`, `0x80041b6c`, `0x80041b98`, `0x800366d8`), so on that disc an ending is heard ("The endings on the Japanese disc" below).
 
 ## Fire and ice under the ball
 
@@ -345,6 +345,32 @@ The PAL disc sounds the last 1000 ticks, at every 50, which its HUD's count drop
 The Japanese disc's calls are the US's, at the US's bound, count, tag and mark, its HUD's count dropping every 60 ticks as the US's does (`SCPS_100.64`, `0x80041058` to `0x80041168`).
 
 Play sounds the clock's last seconds as the game does ("What the map plays" below), and no panel has a button for them.
+
+## The endings on the Japanese disc
+
+On the outcome's first frame the Japanese disc's level loop sounds the ending by its outcome, where the US and PAL loops make no call, so those two discs play nothing at an ending.
+
+It does so once its next-level routine has run and the tagged voices are cut, reading the outcome word again and calling the sound routine by it (`SCPS_100.64`, `0x80041ab8`, `0x80041ac0`, `0x80041ad8` to `0x80041b9c`).
+
+A way out, an outcome above nothing, plays 119 where the game's mode word is nothing and the word the loop keeps the perfect routine's answer in on that first frame is the 1 its routine keeps, the test by which the end screen letters the way out Perfect! ([motion.md](motion.md), `0x80041aa4`, `0x80041aac`, `0x80040564`, `0x80041ae0` to `0x80041b04`), and 118 on any other way out, a Simon room done among them, its outcome the exit's 1 in the Simon rooms' mode (`0x80041b0c`, `0x80041b10`).
+
+The time trial, the game's mode 2, plays 119 by a time test of its own, where the time the trial keeps for the player, at `0x800a1ed0` by the player's word at `0x800a1ee4`, over 60 toward nothing, plus the difficulty's word at `0x8009f564`, is nothing or less, and 118 otherwise (`0x80041b14` to `0x80041b5c`); the end screen tests the same time in frames ([motion.md](motion.md)).
+
+The clock run out, the outcome −2, plays 121 (`0x80041b74` to `0x80041b88`), and every other death nothing on that frame.
+
+The two calls play at 8000 with no tag on the level start's vector of nothing at `0x8009f568` (`0x80041b60` to `0x80041b70`, `0x80041b8c` to `0x80041b9c`), so the cut before them leaves them ringing, as it leaves every moment heard at the ball ("The helpers" above).
+
+A Simon room failed plays 122 at 7000 with no tag on the takes' vector of nothing at `0x8009f468`, in the ball's routine on the frame its wrong move's verdict becomes the room's ending −8, the ball at rest with no turn running, the wait of 25 stored in the call's delay slot (`SCPS_100.64`, `0x800366b8` to `0x800366dc`), and the outcome's first frame that follows, an outcome below nothing and not the clock's, plays nothing more.
+
+The table takes 118, 119, 121 and 122 to samples 28, 33, 35 and 36, one-shots the US bank lacks ("The bank" above), and 120 to sample 34, which no call plays.
+
+The reader reads every one of them at the Japanese executable's own addresses, the US executable having no instruction for the map to place them by, and holds the outcome word to the one the clock's last seconds read, the mode word to the game's, each call to the sound call the level's start makes and the two of an ending to its first pass past the cut.
+
+The motion table ships them as the level's own `done`, `perfect`, `time` and `wrong` under `sound.moments`, each a number and a volume, `perfect` at the way out's call's volume, and the US and PAL tables ship each as null; no table ships the trial's test, since play plays no trial.
+
+No panel has a button for them and no pick plays them, the panel and a pick playing a thing's or a block's moments and never the level's own ("What the map plays" below).
+
+The Japanese disc's level routine plays 111 under 888, the world-loading loop's sound, at two places of its own after its loop has returned, as a world loads (`0x80041d48`, `0x80041f04`), outside a level.
 
 ## What the map plays
 

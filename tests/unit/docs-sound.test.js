@@ -201,6 +201,7 @@ test("sound.md's helpers give the follow's shift and the reaper's passes on the 
 });
 
 const { types, kinds, moments } = base;
+const ENDINGS = ["done", "perfect", "time", "wrong"];
 const heard = (by) => Object.values(by).flatMap((m) => Object.values(m));
 const still = (by) => heard(by).filter((s) => s.from === undefined);
 const [, palMotion] = releases.map((r) => ({ ...objects.motion, ...r.objects.motion }));
@@ -320,7 +321,7 @@ test("sound.md's landings, block marked and level's start are the ball's and the
     /^A level's start plays (\d+) just before the level's loop/m,
     "the start",
   ).map(number);
-  assert.deepEqual(Object.keys(moments), ["land", "start", "mark", "clock"]);
+  assert.deepEqual(Object.keys(moments), ["land", "start", "mark", "clock", ...ENDINGS]);
   assert.deepEqual(
     [moments.land.number, moments.mark.number, moments.mark.volume, moments.start.number],
     [landing, marked, softer, start],
@@ -329,7 +330,9 @@ test("sound.md's landings, block marked and level's start are the ball's and the
     /^Every one of them plays at a volume of (\d+) but a block marked, which plays at (\d+)/m,
     "the volumes",
   ).map(number);
-  const own = Object.entries(moments).filter(([name]) => !["mark", "clock"].includes(name));
+  const own = Object.entries(moments).filter(
+    ([name, s]) => s !== null && !["mark", "clock"].includes(name),
+  );
   for (const s of [...still(types), ...still(kinds), ...own.map(([, s]) => s)])
     assert.equal(s.volume, volume);
   assert.equal(quieter, softer);
@@ -379,7 +382,7 @@ test("sound.md's fire holds its loop by the count the table ships, and a tagged 
   for (const s of tagged) assert.notEqual(s.tag, base.tag.none);
 });
 
-test("sound.md's PAL and Japanese discs ship the base's moments under the sound, the PAL spikes on its own cycle and its clock on its own count and the Japanese platforms from its own dwell", () => {
+test("sound.md's PAL and Japanese discs ship the base's moments under the sound, the PAL spikes on its own cycle and its clock on its own count and the Japanese platforms from its own dwell and its endings besides", () => {
   line(/^The PAL disc makes the same calls with the same numbers and volumes/m, "the PAL calls");
   line(/^The Japanese disc makes them too/m, "the Japanese calls");
   for (const table of [pal, japanese]) {
@@ -388,6 +391,7 @@ test("sound.md's PAL and Japanese discs ship the base's moments under the sound,
       t[TYPE.MOVING_SPIKES][name].frames = types[TYPE.MOVING_SPIKES][name].frames;
     k[KIND.PLATFORM].hum.laid = kinds[KIND.PLATFORM].hum.laid;
     m.clock = moments.clock;
+    for (const name of ENDINGS) m[name] = moments[name];
     assert.deepEqual([t, k, m], [types, kinds, moments]);
   }
 });
@@ -693,4 +697,62 @@ test("sound.md's one level that starts under the clock's bound sounds on its fir
     [japaneseStart, japaneseFirst],
   );
   assert.ok(volumeAt(japaneseFirst, japanese.moments.clock) < 0);
+});
+
+test("sound.md's Japanese endings play the numbers at the volumes the Japanese table ships, with no tag, to the one-shots its bank alone holds, and the US and PAL tables ship them null", () => {
+  const [perfect, done] = line(
+    /^A way out, an outcome above nothing, plays (\d+) where .*?, and (\d+) on any other way out/m,
+    "the way out",
+  ).map(number);
+  const [code, time] = line(
+    /^The clock run out, the outcome (\u2212\d+), plays (\d+)/m,
+    "the clock run out",
+  ).map(number);
+  const [volume] = line(
+    /^The two calls play at (\d+) with no tag on the level start's vector of nothing/m,
+    "the endings' calls",
+  ).map(number);
+  const [wrong, failed] = line(
+    /^A Simon room failed plays (\d+) at (\d+) with no tag/m,
+    "the failed room",
+  ).map(number);
+  const ships = japanese.moments;
+  assert.deepEqual(
+    ENDINGS.map((name) => ships[name]),
+    [
+      { number: done, volume },
+      { number: perfect, volume },
+      { number: time, volume },
+      { number: wrong, volume: failed },
+    ],
+  );
+  assert.equal(code, objects.motion.play.ending.time);
+  for (const table of [base, pal])
+    assert.deepEqual(
+      ENDINGS.map((name) => table.moments[name]),
+      ENDINGS.map(() => null),
+    );
+  const [numbers, samples, unplayed, sample] = line(
+    /^The table takes ((?:\d+, )*\d+ and \d+) to samples ((?:\d+, )*\d+ and \d+), one-shots the US bank lacks .*?, and (\d+) to sample (\d+), which no call plays\.$/m,
+    "the endings' samples",
+  );
+  assert.deepEqual(
+    list(numbers).map(number),
+    ENDINGS.map((name) => ships[name].number),
+  );
+  assert.deepEqual(
+    list(samples).map(number),
+    list(numbers).map((n) => japanese.table[number(n)]),
+  );
+  for (const s of list(samples).map(number)) {
+    assert.equal(japanese.samples[s].loop, null, `sample ${s}`);
+    assert.notDeepEqual(base.samples[s], japanese.samples[s], `sample ${s}`);
+  }
+  assert.equal(japanese.table[number(unplayed)], number(sample));
+  const played = [
+    ...heard(japanese.types),
+    ...heard(japanese.kinds),
+    ...Object.values(japanese.moments),
+  ].map((s) => s.number);
+  assert.ok(!played.includes(number(unplayed)));
 });

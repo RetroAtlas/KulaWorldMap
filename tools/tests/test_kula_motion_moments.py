@@ -7,19 +7,37 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kula_disc import EXE_BASE  # noqa: E402
-from kula_motion_code import Code, Readings  # noqa: E402
+from kula_disc import EXE_BASE, RELEASES  # noqa: E402
+from kula_motion_code import Code, Map, Readings  # noqa: E402
 from kula_motion_light import spike_cycle  # noqa: E402
-from kula_motion_moments import (CLOCK_READ, CLOCK_TICKED, HEARD_AT, KEPT, LAID, TURN_AT, VIEW_BUILT,  # noqa: E402
-                                 VIEW_INDEX, VIEW_TURNED, clock_words, handed, laid, moments, still, turn, view,
-                                 view_index)
-from motion_fixture import AT, GAME, GAME_EU, GAME_JP, SIZE, addiu, lui, lw, sb, sh, sw  # noqa: E402
+from kula_motion_moments import (ALONE_IMMEDIATES, ALONE_MOMENTS, CLOCK_READ, CLOCK_TICKED, FAILED,  # noqa: E402
+                                 FIRST_CUT, FIRST_GATE, HEARD_AT, KEPT, LAID, OUTCOME_READ, START_CALL, TURN_AT,
+                                 VIEW_BUILT, VIEW_INDEX, VIEW_TURNED, alone, clock_words, handed, laid, moments, still,
+                                 turn, view, view_index)
+from motion_fixture import (AT, GAME, GAME_EU, GAME_JP, SIZE, addiu, finished, jal, lui, lw, sb, sh,  # noqa: E402
+                            sw)
 
 VECTOR = 0x800a335c       # the vector the takes' calls are handed on the US
 INDEX, VIEW = 0x800a33d0, 0x800a5964        # the word that picks the spikes' view on the US, and that view
 TURN = 0x4a486012         # the library's command that turns their cell
 HUM, CAUGHT = 0x800a489c, 0x800a4cdc        # the vectors the hum's and the captivators' calls are handed on the US
 CLOCK, KEPT_CLOCK = 0x800a573c, 0x800a33f8  # the level's clock on the US, and the word that keeps it a pass
+# The Japanese executable's words where the readings it alone has stand, a stretch at a time from its first word's address.
+JP_WORDS = {
+    0x80040564: [0x24120001],
+    0x80041aa4: [0x0c010ba1, 0x00000000, 0xaf822ea4],
+    0x80041ad8: [0x8f822eb4, 0x00000000, 0x18400024, 0x00000000, 0x3c03000a, 0x8c63f4ac, 0x00000000, 0x14600005,
+                 0x24020002, 0x8f822ea4, 0x00000000, 0x10520015, 0x24020002, 0x14620014, 0x24040076, 0x8f832e80,
+                 0x3c048888, 0x00431804, 0x3c02000a, 0x24421ed0, 0x00621821, 0x8c630000, 0x34848889, 0x00640018,
+                 0x8f840500, 0x00005010, 0x01431021, 0x00021143, 0x00031fc3, 0x00431023, 0x00441021, 0x1c400002,
+                 0x24040076, 0x24040077, 0x00002821, 0x3c06000a, 0x24c6f568, 0x0c01434c, 0x24071f40, 0x8f832eb4,
+                 0x00000000, 0x04610008, 0x2402fffe, 0x14620006, 0x24040079, 0x00002821, 0x3c06000a, 0x24c6f568,
+                 0x0c01434c, 0x24071f40],
+    0x800366b8: [0x2404007a, 0x00002821, 0x3c06000a, 0x24c6f468, 0x24071b58, 0x2402fff8, 0xad02021c, 0x24020019,
+                 0x0c01434c, 0xa5020172],
+}
+HELD_TO = (OUTCOME_READ, START_CALL, FIRST_CUT, FIRST_GATE, *FAILED)    # the base's instructions those are held to
+ALONE_KEYS = [key for _, key, *_ in ALONE_IMMEDIATES] + ["heard.alone"]
 
 
 def executable(words, store=None):
@@ -76,6 +94,24 @@ def ticking(ticked=CLOCK, store=None):
                        KEPT[0]: lw("a0", "gp", KEPT_CLOCK - gp), KEPT[1]: sw("v0", "gp", KEPT_CLOCK - gp)}, store)
 
 
+def japanese(change=None):
+    """The Japanese executable as its words at the readings it alone has and its committed map's rows for the base's
+    instructions they are held to lay it, read through that map, the word at an address changed where `change` gives
+    the two."""
+    data = Map.read("jp")
+    base = RELEASES["jp"]["base"]
+    blob = bytearray(SIZE["jp"])
+    for us in HELD_TO:
+        row = data["rows"][f"0x{us:08x}"]
+        struct.pack_into("<I", blob, int(row["at"], 16) - base, int(row["word"], 16))
+    for at, words in JP_WORDS.items():
+        for i, word in enumerate(words):
+            struct.pack_into("<I", blob, at + 4 * i - base, word)
+    if change is not None:
+        struct.pack_into("<I", blob, change[0] - base, change[1])
+    return Code.of("jp", bytes(blob), finished(data))
+
+
 class Moments(unittest.TestCase):
     def test_a_thing_s_moments_stand_by_its_type_or_its_kind_the_one_its_meeting_plays_first(self):
         m = moments(GAME)
@@ -92,9 +128,9 @@ class Moments(unittest.TestCase):
                                                                {"launch": {"number": 10, "volume": 7000}}))
         self.assertEqual(m["kinds"]["6"], {"break": {"number": 101, "volume": 7000}})
 
-    def test_the_ball_s_and_the_level_s_own_moments_are_one_landing_on_every_path_the_start_a_block_marked_and_the_clock(self):
+    def test_the_ball_s_and_the_level_s_own_moments_are_one_landing_on_every_path_the_start_a_block_marked_the_clock_and_the_endings(self):
         own = moments(GAME)["moments"]
-        self.assertEqual(list(own), ["land", "start", "mark", "clock"])
+        self.assertEqual(list(own), ["land", "start", "mark", "clock", "done", "perfect", "time", "wrong"])
         self.assertEqual({name: own[name] for name in ("land", "start", "mark")},
                          {"land": {"number": 102, "volume": 7000}, "start": {"number": 30, "volume": 7000},
                           "mark": {"number": 116, "volume": 5000}})
@@ -105,7 +141,7 @@ class Moments(unittest.TestCase):
         self.assertEqual(takes, {t: t for t in takes})
         self.assertEqual([types[t]["take"]["number"] for t in ("32", "33", "34")], [32, 34, 32])
 
-    def test_every_executable_plays_the_base_s_moments_its_spikes_on_its_own_cycle_and_its_platforms_from_its_own_dwell(self):
+    def test_every_executable_plays_the_base_s_moments_its_spikes_on_its_own_cycle_its_platforms_from_its_own_dwell_and_its_own_calls_besides(self):
         base = moments(GAME)
         for game in (GAME_EU, GAME_JP):
             with self.subTest(vectors=len(game["heard.at"])):
@@ -114,6 +150,7 @@ class Moments(unittest.TestCase):
                     theirs["types"]["11"][name]["frames"] = base["types"]["11"][name]["frames"]
                 theirs["kinds"]["5"]["hum"]["laid"] = base["kinds"]["5"]["hum"]["laid"]
                 theirs["moments"]["clock"] = base["moments"]["clock"]
+                theirs["moments"].update({name: base["moments"][name] for name in ALONE_MOMENTS})
                 self.assertEqual(theirs, base)
 
     def test_a_reading_otherwise_stops_the_moments(self):
@@ -220,6 +257,49 @@ class Clock(unittest.TestCase):
             with self.subTest(given):
                 with self.assertRaises(SystemExit):
                     clock_words(ticking(**given))
+
+
+class Alone(unittest.TestCase):
+    MODE = {"game.mode.word": GAME_JP["game.mode.word"]}
+
+    def test_on_the_japanese_executable_an_ending_plays_119_perfect_118_otherwise_and_121_for_the_clock_and_a_failed_room_122(self):
+        own = moments(Readings(GAME_JP))["moments"]
+        self.assertEqual({name: own[name] for name in ALONE_MOMENTS},
+                         {"done": {"number": 118, "volume": 8000}, "perfect": {"number": 119, "volume": 8000},
+                          "time": {"number": 121, "volume": 8000}, "wrong": {"number": 122, "volume": 7000}})
+
+    def test_the_us_and_pal_executables_play_nothing_at_an_ending_their_tables_shipping_each_of_those_moments_null(self):
+        for game in (GAME, GAME_EU):
+            with self.subTest(vectors=len(game["heard.at"])):
+                own = moments(Readings(game))["moments"]
+                self.assertEqual({name: own[name] for name in ALONE_MOMENTS}, dict.fromkeys(ALONE_MOMENTS))
+
+    def test_a_reading_of_its_own_otherwise_or_read_in_part_stops_the_moments(self):
+        for change in ({"heard.done.trial": 119}, {"heard.time": 125}, {"ending.word.kept": 11944}, {"ending.trial": 3},
+                       {"ending.clock": -3}, {"heard.alone": {0x8009f46c: ["failed room"]}}, {"heard.wrong": None},
+                       {"heard.alone": None}):
+            with self.subTest(change):
+                with self.assertRaises(SystemExit):
+                    moments(Readings({**GAME_JP, **change}))
+
+    def test_the_japanese_executable_s_own_readings_are_read_at_its_own_addresses_held_to_the_base_s_it_maps(self):
+        self.assertEqual(alone(japanese(), self.MODE), {key: GAME_JP[key] for key in ALONE_KEYS})
+
+    def test_the_base_s_executable_and_the_pal_one_read_none_of_them(self):
+        for code in (Code(b""), Code.of("eu", b"")):
+            with self.subTest(code.release):
+                self.assertEqual(alone(code, self.MODE), dict.fromkeys(ALONE_KEYS))
+
+    def test_a_changed_word_another_outcome_another_routine_called_or_another_mode_word_stops_the_reading(self):
+        for change, read in (((0x80041b10, addiu("a1", "zero", 118)), self.MODE),
+                             ((0x80041b60, addiu("a1", "zero", 1)), self.MODE),
+                             ((0x80041ad8, lw("v0", "gp", 11960)), self.MODE),
+                             ((0x80041b6c, jal(0x80050d34)), self.MODE),
+                             ((0x800366d8, jal(0x80050d34)), self.MODE),
+                             (None, {"game.mode.word": GAME_JP["game.mode.word"] + 4})):
+            with self.subTest(change=change):
+                with self.assertRaises(SystemExit):
+                    alone(japanese(change), read)
 
 
 class Listeners(unittest.TestCase):

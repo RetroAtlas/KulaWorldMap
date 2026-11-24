@@ -19,7 +19,7 @@ from kula_motion_effects import effects  # noqa: E402
 from kula_motion_harms import harms  # noqa: E402
 from kula_motion_light import GLOW_CASES, glint  # noqa: E402
 from kula_motion_run import NEXT_MODE, play  # noqa: E402
-from kula_motion_moments import moments  # noqa: E402
+from kula_motion_moments import ALONE_CHECKS, ALONE_IMMEDIATES, moments  # noqa: E402
 from kula_motion_sound import sound  # noqa: E402
 from kula_motion_things import QUARTER, SPUN_AT  # noqa: E402
 from kula_skins import CHECKS as SKIN_CHECKS, IMMEDIATES as SKIN_IMMEDIATES  # noqa: E402
@@ -74,12 +74,15 @@ class Reads(unittest.TestCase):
         self.assertEqual(c.stores_to(0x800a3448), [(AT + shift, 2)])
         self.assertEqual([c.holds(a) for a in (EXE_BASE + shift, EXE_BASE + shift - 4)], [True, False])
 
-    def test_a_code_is_built_at_the_base_the_gp_and_the_record_of_its_release(self):
+    def test_a_code_is_built_at_the_base_the_gp_and_the_record_of_its_release_and_read_at_its_own_as_that_release(self):
         for release, entry in RELEASES.items():
             c = Code.of(release, bytes(0x800))
-            self.assertEqual((c.base, c.gp, c.record), (entry["base"], entry["gp"], entry["record"]))
+            self.assertEqual((c.base, c.gp, c.record, c.release), (entry["base"], entry["gp"], entry["record"], release))
+            own = c.own()
+            self.assertEqual((own.base, own.gp, own.record, own.release, own.map), (c.base, c.gp, c.record, release, None))
         c = code()
-        self.assertEqual((c.base, c.gp, c.record), tuple(RELEASES["us"][k] for k in ("base", "gp", "record")))
+        self.assertEqual((c.base, c.gp, c.record, c.release),
+                         (*(RELEASES["us"][k] for k in ("base", "gp", "record")), "us"))
 
     def test_a_store_through_gp_is_found_under_the_gp_the_code_is_given_and_missed_under_the_us_one(self):
         c = code(sw("v0", "gp", 1296), gp=0x800a29e0)
@@ -437,7 +440,7 @@ class Mapped(unittest.TestCase):
         self.assertNotIn(hexed(AT), str(stopped.exception))
 
 
-LISTED = [row[1] for rows in (IMMEDIATES, MULTIPLIERS, DIVISORS, GREYS, SCANS) for row in rows]
+LISTED = [row[1] for rows in (IMMEDIATES, MULTIPLIERS, DIVISORS, GREYS, SCANS, ALONE_IMMEDIATES) for row in rows]
 
 
 def tabled(game):
@@ -606,7 +609,7 @@ class Lists(unittest.TestCase):
                "names", *(f"screen.load.{name}" for name in ("wide", "high", "distance", "across", "down")),
                "screen.origin.x", "screen.origin.y", "sound.table", "sound.reverb", "sound.swaps", "sound.notes",
                "sound.root", "heard.at", "heard.writes", "fire.count", "eye.index", "eye.view", "eye.turn",
-               "heard.laid", "hum.laid", "clock.word", "clock.kept"}
+               "heard.laid", "hum.laid", "clock.word", "clock.kept", "heard.alone"}
 
     def test_the_six_lists_hold_their_counts_and_every_check_is_an_address_an_instruction_and_a_sentence(self):
         self.assertEqual([len(t) for t in (CHECKS, IMMEDIATES, MULTIPLIERS, DIVISORS, GREYS, SCANS)], [2673, 903, 73, 15, 7, 2])
@@ -616,8 +619,9 @@ class Lists(unittest.TestCase):
         self.assertEqual(sorted(set(LISTED) - self.BY_HAND), sorted(LISTED))
 
     def test_no_check_sentence_and_no_readings_meaning_names_an_address(self):
-        sentences = [check[2] for check in (*CHECKS, *SKIN_CHECKS)]
-        sentences += [entry[2] for t in (IMMEDIATES, MULTIPLIERS, DIVISORS, GREYS, SCANS, SKIN_IMMEDIATES) for entry in t]
+        sentences = [check[2] for check in (*CHECKS, *SKIN_CHECKS)] + [check[0] for check in ALONE_CHECKS]
+        sentences += [entry[2] for t in (IMMEDIATES, MULTIPLIERS, DIVISORS, GREYS, SCANS, SKIN_IMMEDIATES, ALONE_IMMEDIATES)
+                      for entry in t]
         self.assertEqual([s for s in sentences if re.search(r"0x8[0-9a-f]{7}", s)], [])
 
 

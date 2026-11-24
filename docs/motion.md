@@ -742,7 +742,7 @@ The US and PAL executables hold no such table.
 
 So the Japanese disc shows Perfect! at a way out by the exit or the hidden exit, in the normal mode, on a level with a key that is not hidden, outside the finals, with every collectable point taken, and in the lesson with 14875 or more; never on a bonus level, a hidden level, a Simon room, a trial level or a final.
 
-The same first frame plays sound 119 through the sound call (`0x80050d30`; here `0x8004ddbc`) where the word is 1 and the game's mode is nothing, 118 on any other way out and 121 on the clock's death (`0x80041ad8` to `0x80041b9c`), calls this disc's loop and the PAL's loop do not make; the trial plays 119 by a time test of its own.
+The same first frame plays sound 119 through the sound call (`0x80050d30`; here `0x8004ddbc`) where the word is 1 and the game's mode is nothing, 118 on any other way out and 121 on the clock's death (`0x80041ad8` to `0x80041b9c`), calls this disc's loop and the PAL's loop do not make; the trial plays 119 by a time test of its own ("The endings on the Japanese disc" in [sound.md](sound.md)).
 
 The Japanese end screen's tally in the normal mode draws the score as a share of the table's word for the level, 100 at most, or of 14875 in the lesson (`0x80049400` to `0x800494f8`), so a Perfect! run reads 100.
 

@@ -274,30 +274,32 @@ class Map:
 
 class Code:
     """The executable's bytes, addressed from `base`, where its first byte stands in memory, with the pointer the
-    start sets in gp, the address of the ball's record, which the stores a reading resolves go by, and the map that
+    start sets in gp, the address of the ball's record, which the stores a reading resolves go by, the map that
     says where each instruction the readers match on the base's executable stands on this one, none for the base,
-    whose addresses are read as given; a reading the map says this executable has no instruction for reads as None
-    once the instruction standing in its place is matched, a divisor it says this executable lays out as a shift
-    reads as two to the shift once that shift is matched, and an immediate it says this executable lays out as
-    another instruction reads as the hand's value once that instruction is matched."""
+    whose addresses are read as given, and the release it is, by which a reader keyed by release finds its own
+    addresses; a reading the map says this executable has no instruction for reads as None once the instruction
+    standing in its place is matched, a divisor it says this executable lays out as a shift reads as two to the shift
+    once that shift is matched, and an immediate it says this executable lays out as another instruction reads as the
+    hand's value once that instruction is matched."""
 
     def __init__(self, blob, base=RELEASES[BASE]["base"], gp=RELEASES[BASE]["gp"], record=RELEASES[BASE]["record"],
-                 map=None):
+                 map=None, release=BASE):
         self.blob = blob
         self.base = base
         self.gp = gp
         self.record = record
         self.map = map
+        self.release = release
 
     @classmethod
     def of(cls, release, blob, map=None):
         """The release's executable at the addresses its entry of the release table gives, read through `map`."""
         entry = RELEASES[release]
-        return cls(blob, entry["base"], entry["gp"], entry["record"], map)
+        return cls(blob, entry["base"], entry["gp"], entry["record"], map, release)
 
     def own(self):
         """The executable read at its own addresses, with no map between, which a reader keyed by release takes."""
-        return Code(self.blob, self.base, self.gp, self.record)
+        return Code(self.blob, self.base, self.gp, self.record, release=self.release)
 
     def word(self, addr):
         return struct.unpack_from("<I", self.blob, addr - self.base)[0]

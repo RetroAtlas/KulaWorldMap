@@ -402,6 +402,10 @@ GAME = {
     "clock.louder": 10, "clock.every.by": 60, "clock.word": 0x800a573c, "clock.kept": 0x800a33f8,
     "eye.index": 0x800a33d0, "eye.view": 0x800a5964, "eye.turn": 0x4a486012,
     "heard.laid": {0x800a489c: ["hum"], 0x800a4cdc: ["sway", "bounce", "dash"]},
+    "ending.word.kept": None, "ending.outcome": None, "ending.trial": None, "ending.word": None,
+    "ending.trial.again": None, "heard.done": None, "heard.done.trial": None, "heard.perfect": None,
+    "heard.done.volume": None, "ending.outcome.death": None, "ending.clock": None, "heard.time": None,
+    "heard.time.volume": None, "heard.wrong": None, "heard.wrong.volume": None, "heard.alone": None,
     "names": {name: value for name, (_, value) in registry().items()},
 }
 
@@ -507,6 +511,11 @@ JP = {
     "eye.index": 0x8009f4d0, "eye.view": 0x800a1ae8, "hum.laid": 2,
     "heard.laid": {0x800a18e8: ["hum"], 0x800a1d38: ["sway", "bounce", "dash"]},
     "clock.word": 0x800a12ec, "clock.kept": 0x8009f4f8,
+    "ending.word.kept": 11940, "ending.outcome": 11956, "ending.trial": 2, "ending.word": 11940,
+    "ending.trial.again": 2, "heard.done": 118, "heard.done.trial": 118, "heard.perfect": 119,
+    "heard.done.volume": 8000, "ending.outcome.death": 11956, "ending.clock": -2, "heard.time": 121,
+    "heard.time.volume": 8000, "heard.wrong": 122, "heard.wrong.volume": 7000,
+    "heard.alone": {0x8009f568: ["way out", "clock"], 0x8009f468: ["failed room"]},
     "names": names_on("jp"),
 }
 GAME_JP = {**GAME, **JP}

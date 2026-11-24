@@ -15,7 +15,9 @@ the release has no instruction for a reading, the one that stands in its
 place is matched and the reading is null, which stops this too wherever the
 table has no rule for a null. A library routine a mapped call reaches is read
 at the executable's own address, since a release may link a version of its
-own. The game runs its loop once per vertical blank.
+own, and so is a call a release alone makes, where the US executable has no
+instruction for the map to place, keyed by release and null on every other.
+The game runs its loop once per vertical blank.
 """
 import argparse
 import json
@@ -48,9 +50,9 @@ from kula_motion_light import (GLINT_RECORDS, GLINT_STATE, GLINT_TIMES, LIGHT_RO
 from kula_motion_roll import body, moves, roll
 from kula_motion_run import GAME_MODE_READ, LEVEL_MODE_READ, NEXT_ROUND, WORDS_TABLE, play, words
 from kula_motion_simon import SIMON_FILL, SIMON_STORE
-from kula_motion_moments import (DWELL_LAID, FIRE_STORES, HEARD_AT, KEPT, LAID, LOAD_WALK, TURN_AT, VIEW_INDEX,
-                                 VIEW_TURNED, clock_words, fire_count, handed, laid, moments, still, turn, view,
-                                 view_index)
+from kula_motion_moments import (ALONE_CHECKS, ALONE_IMMEDIATES, DWELL_LAID, FAILED_CALL, FIRE_STORES, HEARD_AT, KEPT,
+                                 LAID, LOAD_WALK, TURN_AT, VIEW_INDEX, VIEW_TURNED, alone, alone_calls, clock_words,
+                                 fire_count, handed, laid, moments, still, turn, view, view_index)
 from kula_motion_sound import (ENVELOPE_AT, NOTE_CALL, SOUND_REVERB, SOUND_TABLE, SWAP_READ, envelope, note_routine,
                                pitches, root_routine, sound, table_of)
 from kula_motion_take import devices, end_cases, exits, take
@@ -233,6 +235,7 @@ def readings(code):
     out["eye.index"], out["eye.view"], out["eye.turn"] = view_index(code), view(code), turn(code)
     out["heard.laid"], out["hum.laid"] = laid(code), code.stored(DWELL_LAID, LOAD_WALK)
     out["clock.word"], out["clock.kept"] = clock_words(code)
+    out.update(alone(code, out))
     moves(code, out)
     dispatch(code, code.named("TAKE_TYPES"), code.named("TAKE_CASES"), code.named("TAKE_TAIL"), "the contact walk")
     dispatch(code, code.named("LOADER_TYPES"), code.named("LOADER_CASES"), code.named("LOADER_PLAIN"), "the loader")
@@ -398,6 +401,10 @@ def show_readings(code, hz):
     for addr, pattern, what in CHECKS:
         code.check(addr, pattern)
         print(f"  0x{code.at(addr):08x}  {what}")
+    for what, pattern, where in ALONE_CHECKS:
+        if code.release in where:
+            code.own().immediate_at(where[code.release], pattern)
+            print(f"  0x{where[code.release]:08x}  {what}")
     run = readings(code)
     rows = []
     for group, key, what, addr, pattern in IMMEDIATES:
@@ -503,6 +510,13 @@ def show_readings(code, hz):
     rows.append(("the clock's last seconds", f"the word that keeps the clock at 0x{run['clock.word']:08x}, the one the "
                  "clock's routine ticks, for the pass after, which this store alone writes", code.at(KEPT[1]),
                  f"0x{run['clock.kept']:08x}"))
+    for group, key, what, _, where in ALONE_IMMEDIATES:
+        if code.release in where:
+            rows.append((group, what, where[code.release], run[key]))
+    vectors = {name: at for at, names in (run.get("heard.alone") or {}).items() for name in names}
+    for name, (at, _) in alone_calls(code.release).items():
+        rows.append(("a failed Simon room" if name in FAILED_CALL else "the endings",
+                     f"the vector the {name}'s call is handed, a still call's", at, f"0x{vectors[name]:08x}"))
     order = {g: i for i, g in enumerate(dict.fromkeys(r[0] for r in rows))}
     rows.sort(key=lambda r: (order[r[0]], r[2]))
     last = None
