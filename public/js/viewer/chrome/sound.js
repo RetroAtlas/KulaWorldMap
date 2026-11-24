@@ -122,7 +122,8 @@ function decoded(bank, sample) {
   return bank.buffers.get(sample);
 }
 
-/** Start `moment` centred on the previews' bus, cutting the preview before it; its seconds. */
+/** Start `moment` centred on the previews' bus, cutting the preview before it; its end, done or
+    cut. */
 function start(bank, moment, sound) {
   const sample = sampleOf(moment.number, sound);
   const made = decoded(bank, sample);
@@ -155,12 +156,13 @@ function start(bank, moment, sound) {
   handle.ended.then(() => {
     if (playing?.handle === handle) playing = null;
   });
-  return seconds;
+  return { ended: handle.ended };
 }
 
 /** Play `moment` of the disc shown centred, a loop its first pass alone, dropped where its bank
-    keeps it waiting past `within` milliseconds; a promise of its seconds, or of null, the same one,
-    its deadline raised, for the moment asked again on its way. Run it within the press. */
+    keeps it waiting past `within` milliseconds; a promise of the sound, whose `ended` settles as it
+    stops, or of null, the same one, its deadline raised, for the moment asked again on its way.
+    Run it within the press. */
 export function preview(moment, within = Infinity) {
   const ready = unlock();
   const sound = soundTable();

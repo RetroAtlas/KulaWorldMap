@@ -46,17 +46,19 @@ A teleporter's panel names the teleporter it sends the ball to, which the map dr
 
 Under a thing the game makes a sound for, and under the block's name where its kind makes one, Play sound plays the game's own sound for it, the one the ball's meeting with it makes or a platform's hum as it sets off, from the disc shown ([sound.md](sound.md)).
 
-A thing with more than one sound has a button for each, a key's last key as it opens the exits, a switch's throw as it turns its colour on and off, the moving spikes' rise and retraction, the fast star's whirr at the ends of its swing, the corkscrew's landing and the wandering ball's dash, the switch's first the throw its next press would make; a thing the game is silent for has none.
+A thing with more than one sound has a button for each, a key's last key as it opens the exits, a switch's throw as it turns its colour off and on, the two in that order whatever the switch stands at, the moving spikes' rise and retraction, the fast star's whirr at the ends of its swing, the corkscrew's landing and the wandering ball's dash; a thing the game is silent for has none.
 
-Each button past a thing's first names the moment it plays, as Play sound: last key, Play sound: rising or Play sound: dashing off.
+Every button of a thing with more than one sound names the moment it plays, as Play sound: taking and Play sound: last key, or Play sound: turning off and Play sound: turning on.
+
+A screen reader hears each sound button with its thing after it, as Play sound, Fire block or Play sound: last key, Key, so a block's own sound and that of the thing on it are told apart.
 
 A sound plays centred at the game's volume and pitch for it, one at a time, a press cutting the sound before it, and a loop plays once round with a short fade.
 
 Where the browser cannot play sound the panel has no Play sound.
 
-A pressed button waits, dimmed, until its sound starts, as the first press of a disc's sounds fetches them, a second press meanwhile doing nothing more, and is marked while its sound plays; where the sounds do not arrive the map says so once, and the next press tries again, as turning Sound effects on does.
+A pressed button waits, dimmed, until its sound starts, as the first press of a disc's sounds fetches them, a second press meanwhile doing nothing more, and is marked while its sound plays, until it ends or something cuts it; where the sounds do not arrive the map says so once, and the next press tries again, as turning Sound effects on does.
 
-With Sound effects on in Settings, a pick that opens the panel, a click no tool takes, a right click or a long press, plays the first sound of the thing on the face picked, or, where no thing there sounds, the block's own where its kind sounds, in play as well, and nothing while a level is edited.
+With Sound effects on in Settings, a pick that opens the panel, a click no tool takes, a right click or a long press, plays the first sound of the thing on the face picked, for a switch the throw its next press would make, or, where no thing there sounds, the block's own where its kind sounds, in play as well, and nothing while a level is edited.
 
 With Sound effects on, a switch's button sounds the throw it makes, from the state the switch stands in, and the exits' button sounds the last key as it opens them and nothing as it shuts them; Play sound plays whatever the switch says.
 
@@ -894,13 +896,13 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/adpcm.js`, at the model's root, reads a bank's header and decodes a sample as the SPU plays it, holding both to the shapes the bank's reader under `tools/` holds, and reads how a voice plays a sample off its blocks undecoded through `shapeOf` ([sound.md](sound.md)).
 
-`js/viewer/sounds.js`, at the model's root too, reads the sound table of the disc shown through `soundTable` in `js/viewer/data.js`, which lays a release's table over the base's as the rest of the motion table is laid: the sample a number names, the rate a note plays at, how long a voice sounds and what of its sample it plays when, at the SPU's output rate the table ships as `sound.rate`, a moment's level and its gain, and the moments a thing or a block's kind sounds, a switch's next throw first.
+`js/viewer/sounds.js`, at the model's root too, reads the sound table of the disc shown through `soundTable` in `js/viewer/data.js`, which lays a release's table over the base's as the rest of the motion table is laid: the sample a number names, the rate a note plays at, how long a voice sounds and what of its sample it plays when, at the SPU's output rate the table ships as `sound.rate`, a moment's level and its gain, and the moments a thing or a block's kind sounds, in the table's order, through `momentsOf`.
 
 `js/viewer/sounds.js` also gives the two sides the sound call plays a moment at from where it is heard, by libgte's root as the table ships it, `sidesOf`, the sides a follow sets, `followedOf`, and a voice's sides as gains, `gainsOf`.
 
 `js/viewer/sounds.js` also decides what a draw does with a game's voice table through `voiced`, from what the draws before left sounding, whether Sound effects is on, the bank has landed, the context runs and the caller's frames are held: the voices to start, each as far into its sample as the table's frames since its call have taken through `heardAt`, at its gains and its rate, the voices to stop, gone from the table, silenced after a cut or every one sounding while the switch is off, the loops to fade while the frames are held, and the sounding voices to move to the gains the table has set since; a one-shot new while sound cannot start is never heard late, a loop starting once it can, and a cut voice sounds on until its silence and never starts.
 
-`js/viewer/sounds.js` also says what a pick plays, read off the index the panel reads, the first moment of the thing on the face picked, else the first of the block's kind, and what a press of the panel's button plays, a switch's throw from its state and the last key's as the exits open.
+`js/viewer/sounds.js` also says what a pick plays, read off the index the panel reads, the moment of the thing on the face picked that `meetingOf` gives, its first or a switch's next throw, else the first of the block's kind, and what a press of the panel's button plays, a switch's throw from its state and the last key's as the exits open.
 
 `js/viewer/sounds.js` also holds a bank as it lands to its disc's table through `bankOf`, its count and each sample's note word and shape, and keeps a sound waiting on its bank: `LATE`, how long a pick's or a button's sound may wait, `deadlineOf`, the deadline a sound asked keeps, raised where a later ask of the same moment may wait longer, and `inTime`, whether it still starts.
 
@@ -914,7 +916,7 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/ui/audio.js` keeps the context awake while a module wants sound through `wantSound`: a press anywhere on the page, heard on the window ahead of every other listener, makes or wakes the context until it runs, and again whenever it stops running, as a phone leaves one interrupted after a call.
 
-`js/viewer/chrome/sound.js` fetches a disc's bank as a press first wants one of its sounds, never where `canSound` says the browser cannot sound, keeping the promise by the bank's path, decodes a sample as it first plays and keeps its buffer, and plays a preview through `preview`, which hands the press a promise of the seconds its sound plays, the same promise, its deadline raised, for a press of the moment on its way.
+`js/viewer/chrome/sound.js` fetches a disc's bank as a press first wants one of its sounds, never where `canSound` says the browser cannot sound, keeping the promise by the bank's path, decodes a sample as it first plays and keeps its buffer, and plays a preview through `preview`, which hands the press a promise of the sound, whose `ended` settles as the sound stops, done or cut, the same promise, its deadline raised, for a press of the moment on its way.
 
 `js/viewer/chrome/sound.js` holds a bank to its disc's table through `bankOf` as it lands, and forgets one that does not land, does not hold or holds a sample that does not decode, saying so once in a toast and asking for it again only as Play sound is pressed or the switch turned on; a game's voice that throws as it starts is dropped alone.
 
@@ -934,7 +936,7 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/chrome/sound.js` never suspends the context for a caller's frames, so a voice started rings on while the frames that called it stand, but while its caller says those frames are held it fades the caller's loops over 30 ms, and starts them again as far into their repeat as the table's time takes them once the frames run.
 
-`js/viewer/chrome/detail.js` lays a thing's row of sounds, none where `canSound` says the browser cannot sound, and keeps the moment pressed last, on its way and then playing, so a panel built again marks its button and keeps the focus on a sound button it held.
+`js/viewer/chrome/detail.js` lays a thing's row of sounds, none where `canSound` says the browser cannot sound, each button named for its moment where the thing has more than one and given an `aria-label` that adds the thing, and keeps the moment pressed last, on its way and then playing until its sound's `ended` settles, so a panel built again marks its button and keeps the focus on a sound button it held.
 
 ### The seams
 

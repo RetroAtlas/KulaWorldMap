@@ -124,9 +124,11 @@ const exitPress = (m) => {
     ${open ? "Open" : "Shut"} · press to ${open ? "shut" : "open"}</button></p>`;
 };
 
-// A thing's sounds, each moment its button, the first the one its meeting with the ball plays, and
-// the moment pressed last by its cell, its thing and its name, on its way and then playing.
+// A thing's sounds, each moment its button, named where it has more than one and said with its
+// thing, and the moment pressed last by its cell, its thing and its name, on its way and then
+// playing.
 const MOMENT = {
+  take: "taking",
   last: "last key",
   off: "turning off",
   on: "turning on",
@@ -135,16 +137,18 @@ const MOMENT = {
   sway: "swinging",
   bounce: "landing",
   dash: "dashing off",
+  catch: "catching",
 };
 let moments = new Map();
 let sounding = null;
 
-const soundRow = (list, at) => {
+const soundRow = (list, at, thing) => {
   if (!list.length || !canSound()) return "";
-  const buttons = list.map((s, i) => {
+  const buttons = list.map((s) => {
     moments.set(`${at} ${s.name}`, s);
-    const said = i ? `Play sound: ${MOMENT[s.name] ?? s.name}` : "Play sound";
-    return `<button type="button" data-sound="${s.name}" data-at="${at}">${said}</button>`;
+    const said = list.length > 1 ? `Play sound: ${MOMENT[s.name] ?? s.name}` : "Play sound";
+    const named = escaped(`${said}, ${thing}`).replaceAll('"', "&quot;");
+    return `<button type="button" data-sound="${s.name}" data-at="${at}" aria-label="${named}">${said}</button>`;
   });
   return `<p class="sound">${buttons.join("")}</p>`;
 };
@@ -169,16 +173,16 @@ function playSound(b) {
   const mine = { ...asked, busy: true };
   sounding = mine;
   markSounds($("detail"));
-  preview(moments.get(`${asked.at} ${asked.sound}`)).then((seconds) => {
+  preview(moments.get(`${asked.at} ${asked.sound}`)).then((sound) => {
     if (sounding !== mine) return;
-    if (seconds === null) sounding = null;
+    if (sound === null) sounding = null;
     else {
       mine.busy = false;
-      setTimeout(() => {
+      sound.ended.then(() => {
         if (sounding !== mine) return;
         sounding = null;
         markSounds($("detail"));
-      }, seconds * 1000);
+      });
     }
     markSounds($("detail"));
   });
@@ -229,7 +233,7 @@ export function showCell(c, { raise = true } = {}) {
       the level loads, as one end of a laser.</p>`;
   else if (kindNote(kind)) html += `<p class="sub">${kindNote(kind)}</p>`;
   if (farEnd(kind, end)) html += `<p class="sub">One end of a laser.</p>`;
-  if (kind !== null) html += soundRow(kindMoments(kind), `k${kind}`);
+  if (kind !== null) html += soundRow(kindMoments(kind), `k${kind}`, what);
   html += `<table>${own ? decoded(own, c) : ""}${STORED}`;
   html += `${row("cell", `${c.x}, ${c.y}, ${c.z}`)}${row("cell value", off ? "empty" : c.v)}`;
   if (!plain && !off) html += row("record", c.v - state.data.firstRecord);
@@ -241,15 +245,16 @@ export function showCell(c, { raise = true } = {}) {
   for (const m of marks) {
     if (m === own) continue;
     const name = markerName(m);
+    const unnamed = m.face === null ? `kind ${m.kind}` : `type ${m.type}`;
     const mark = iconAt(() => markerIcon(m, l, ICON) ?? dot(markerColour(m)));
     html += `<h3 style="margin-top:12px">${mark}
-      ${name ? name : `<span class="unnamed">${m.face === null ? `kind ${m.kind}` : `type ${m.type}`}</span>`}${markerHazard(m) ? HAZARD : ""}</h3>`;
+      ${name ? name : `<span class="unnamed">${unnamed}</span>`}${markerHazard(m) ? HAZARD : ""}</h3>`;
     html += `<p class="sub">${m.face === null ? `kind ${m.kind} · type ${m.type}` : `type ${m.type} · on the ${FACE_NAME[m.face]}`}</p>`;
     const note = markerNote(m);
     if (note) html += `<p class="sub">${note}</p>`;
     if (isSwitch(m)) html += press(m);
     else if (isExit(m) && holdsKey(l)) html += exitPress(m);
-    html += soundRow(momentsOf(m), m.face ?? `k${m.kind}`);
+    html += soundRow(momentsOf(m), m.face ?? `k${m.kind}`, name || unnamed);
     html += `<table>${decoded(m, c)}${STORED}${fields(m)}</table>${placed(m)}`;
   }
   const folding = document.activeElement === box.querySelector(".fold");

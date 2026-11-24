@@ -26,6 +26,7 @@ import {
   inTime,
   kindMoments,
   levelOf,
+  meetingOf,
   momentsOf,
   pickedMoment,
   pressedMoment,
@@ -351,19 +352,22 @@ test("a thing's moments are its type's in the table's order, a key's take before
     assert.deepEqual(momentsOf(thing(type)), [], `type ${type}`);
 });
 
-test("a switch's first moment is the throw its next press makes, on while it is off and off while it is on", (t) => {
+test("a switch's moments stand in the table's order whatever its state, and the one a pick or a press plays is the throw its next press makes, on while it is off and off while it is on", (t) => {
   t.after(() => state.presses.clear());
   const marker = levelMarkers(LESSON).find((m) => m.face !== null && m.type === TYPE.SWITCH);
+  const order = Object.keys(base.types[TYPE.SWITCH]);
   assert.deepEqual(
     momentsOf(marker).map((s) => s.name),
-    ["on", "off"],
+    order,
   );
+  assert.equal(meetingOf(marker).name, "on");
   flip(markerCircuit(marker), 0);
   assert.deepEqual(
     momentsOf(marker).map((s) => s.name),
-    ["off", "on"],
+    order,
   );
-  assert.deepEqual(momentsOf(marker)[0], { name: "off", ...base.types[TYPE.SWITCH].off });
+  assert.deepEqual(meetingOf(marker), { name: "off", ...base.types[TYPE.SWITCH].off });
+  assert.deepEqual(meetingOf(thing(TYPE.KEY)), momentsOf(thing(TYPE.KEY))[0]);
 });
 
 test("a block's kind sounds its kind's moments, the crumbling block its break, as a kind's marker does, and a kind the game is silent for has none", () => {

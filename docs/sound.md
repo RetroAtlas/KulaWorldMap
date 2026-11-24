@@ -444,7 +444,7 @@ Beside them it ships the SPU's own output rate, 44,100 Hz, at which a sample pla
 
 A thing's panel, and a block's where its kind sounds, has a button for each moment the motion table ships under its type or its kind, the one the ball's meeting plays first where there is one, and none for a moment whose number takes no sample or whose level is nothing, which the game plays silent ([viewer.md](viewer.md)).
 
-A switch's first moment is the throw its next press would make, the throw off while the switch is on and the throw on while it is off, as the game plays a switch's throw by its own `f4`.
+A switch's panel has its throw off and its throw on in the table's order whatever the switch stands at, and a pick of it plays the throw its next press would make, the throw off while the switch is on and the throw on while it is off, as the game plays a switch's throw by its own `f4`.
 
 With Sound effects on in Settings, off by default, a pick that opens the panel on a face plays the first moment of the thing on that face, or, where no thing there sounds, the first of the block's kind, the one the ball sounds as it stands on the block or a platform's hum, and never one of the ball's or the level's own moments, and a pick plays nothing while a level is edited.
 

@@ -61,18 +61,21 @@ test("a key's second button plays the sound of the last key", async ({ page }) =
   await settle(page);
   await panelOn(page, TYPE.KEY);
   const buttons = page.locator("#detail .sound button");
-  await expect(buttons).toHaveText(["Play sound", "Play sound: last key"]);
+  await expect(buttons).toHaveText(["Play sound: taking", "Play sound: last key"]);
   await buttons.nth(1).click();
   const { number, sample } = await momentOf(page, TYPE.KEY, "last");
   expect(await heard(page)).toEqual([expect.objectContaining({ number, sample })]);
 });
 
-test("the extra buttons of what moves name the moment each plays", async ({ page }) => {
+test("every button of a thing with more than one sound names the moment it plays", async ({
+  page,
+}) => {
   const said = {
-    [TYPE.MOVING_SPIKES]: ["Play sound", "Play sound: rising", "Play sound: retracting"],
-    [TYPE.CAPTIVATOR_QUICK]: ["Play sound", "Play sound: swinging"],
-    [TYPE.CAPTIVATOR_BOUNCING]: ["Play sound", "Play sound: landing"],
-    [TYPE.CAPTIVATOR_WANDERING]: ["Play sound", "Play sound: dashing off"],
+    [TYPE.MOVING_SPIKES]: ["catching", "rising", "retracting"],
+    [TYPE.CAPTIVATOR_QUICK]: ["catching", "swinging"],
+    [TYPE.CAPTIVATOR_BOUNCING]: ["catching", "landing"],
+    [TYPE.CAPTIVATOR_WANDERING]: ["catching", "dashing off"],
+    [TYPE.SWITCH]: ["turning off", "turning on"],
   };
   const types = Object.keys(said).map(Number);
   await drafted(page, {
@@ -81,8 +84,42 @@ test("the extra buttons of what moves name the moment each plays", async ({ page
   });
   for (const type of types) {
     await panelOn(page, type);
-    await expect(page.locator("#detail .sound button")).toHaveText(said[type]);
+    await expect(page.locator("#detail .sound button")).toHaveText(
+      said[type].map((moment) => `Play sound: ${moment}`),
+    );
   }
+});
+
+test("a sound button's name says its thing to a screen reader, so a block's own and the thing's on it differ", async ({
+  page,
+}) => {
+  const cell = [18, 17, 17];
+  await drafted(page, {
+    blocks: [[cell, { kind: KIND.FIRE }]],
+    faces: [[cell, 0, { type: TYPE.COIN }]],
+  });
+  await page.keyboard.press("w");
+  await expect(page.locator("#editBtn")).toHaveAttribute("aria-pressed", "false");
+  await panelOn(page, TYPE.COIN);
+  const [block, coin] = await page.locator("#detail .sound button").all();
+  await expect(block).toHaveAccessibleName("Play sound, Fire block");
+  await expect(coin).toHaveAccessibleName("Play sound, Coin (gold)");
+});
+
+test("a switch's sound buttons keep their names and their order as its press turns it", async ({
+  page,
+}) => {
+  await page.goto(LESSON);
+  await settle(page);
+  await panelOn(page, TYPE.SWITCH);
+  const buttons = page.locator("#detail .sound button");
+  const said = ["Play sound: turning off", "Play sound: turning on"];
+  await expect(buttons).toHaveText(said);
+  const press = page.locator("#detail .press button");
+  const before = await press.innerText();
+  await press.click();
+  await expect(press).not.toHaveText(before);
+  await expect(buttons).toHaveText(said);
 });
 
 test("a press holds its button busy until its sound starts, a press meanwhile starting nothing more, and then marks it playing for the sound's length", async ({
@@ -216,6 +253,23 @@ test("turning Sound effects off hushes the sound that is playing", async ({ page
   await turnSound(page);
   await expect(page.locator("#soundEffects")).not.toBeChecked();
   expect(await heard(page, 0)).toEqual([]);
+});
+
+test("turning Sound effects off takes the playing mark off the button whose sound it cuts", async ({
+  page,
+}) => {
+  await soundOn(page);
+  const bank = banked(page);
+  await page.goto(LESSON);
+  await settle(page);
+  await bank;
+  await panelOn(page, TYPE.LETHARGY_PILL);
+  const press = page.locator("#detail .sound button");
+  await press.click();
+  await expect(press).toHaveClass(/\bplaying\b/);
+  await turnSound(page);
+  // well inside the take's own seconds, after which the mark would go with nothing cutting it
+  await expect(press).not.toHaveClass(/\bplaying\b/, { timeout: 1000 });
 });
 
 test("with Sound effects on, a switch's press sounds the throw it makes from the state it stands in", async ({

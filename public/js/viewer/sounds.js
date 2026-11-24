@@ -153,16 +153,21 @@ const heard = (entry, sound) =>
 export const kindMoments = (kind, sound = soundTable()) =>
   sound ? heard(sound.kinds[String(kind)], sound) : [];
 
-/** The moments marker `m` sounds, in the table's order but for a thing on or off now, whose first
-    is the throw its next press makes: the first is the one its meeting with the ball plays. */
+/** The moments marker `m` sounds, in the table's order, the first the one its meeting with the ball
+    plays. */
 export function momentsOf(m, sound = soundTable()) {
   if (!sound) return [];
   if (m.face === null) return kindMoments(m.kind, sound);
-  const moments = heard(sound.types[String(m.type)], sound);
+  return heard(sound.types[String(m.type)], sound);
+}
+
+/** The moment a pick or a press of marker `m` plays: its first, a thing on or off now its next
+    press's throw. */
+export function meetingOf(m, sound = soundTable()) {
+  const moments = momentsOf(m, sound);
   const now = markerNow(m);
-  const next = moments.findIndex((s) => s.name === (now === "on" ? "off" : "on"));
-  if (now === null || next <= 0) return moments;
-  return [moments[next], ...moments.filter((_, i) => i !== next)];
+  const next = now && moments.find((s) => s.name === (now === "on" ? "off" : "on"));
+  return next || moments[0] || null;
 }
 
 /** The moment a pick of cell `c` on its face plays, read off the index the panel reads: the first
@@ -177,14 +182,14 @@ export function pickedMoment(c, sound = soundTable()) {
       : c.v < state.data.firstRecord
         ? c.v
         : state.idx.records.get(key)?.[0]?.kind;
-  return (thing && momentsOf(thing, sound)[0]) ?? kindMoments(kind, sound)[0] ?? null;
+  return (thing && meetingOf(thing, sound)) ?? kindMoments(kind, sound)[0] ?? null;
 }
 
 /** The moment a press of the panel's button for marker `m` plays: a switch's throw from the state
     it stands in, and the exits' opening as the last key opens them, their shutting none. */
 export function pressedMoment(m, sound = soundTable()) {
   if (!sound || !m) return null;
-  if (!isExit(m)) return momentsOf(m, sound)[0] ?? null;
+  if (!isExit(m)) return meetingOf(m, sound);
   if (exitsOpen()) return null;
   return heard(sound.types[String(TYPE.KEY)], sound).find((s) => s.name === "last") ?? null;
 }
