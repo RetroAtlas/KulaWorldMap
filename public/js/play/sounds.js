@@ -225,14 +225,17 @@ function spikesOf(s, live) {
   return s.spikes;
 }
 
-// The moving spikes sound as their cycle steps onto each moment's frame, heard from the game's eye.
-function spiked(s, live, view, n) {
+// The moving spikes sound as their cycle steps onto each moment's frame, heard from the game's eye, which `eye` builds only then.
+function spiked(s, live, eye, n) {
   const { rise, retract } = of(s, TYPE.MOVING_SPIKES);
   const { cycle } = live.tables.motion.types[String(TYPE.MOVING_SPIKES)];
+  let view = null;
   for (const { at, phase } of spikesOf(s, live)) {
     const k = n % cycle[phase].length;
     const moment = [rise, retract].find((m) => m.frames[phase] === k);
-    if (moment) call(s, moment, s.sound.tag.none, view(at).map(Math.round));
+    if (!moment) continue;
+    view ??= eye();
+    call(s, moment, s.sound.tag.none, view(at).map(Math.round));
   }
 }
 
@@ -272,8 +275,9 @@ function ending(s, live) {
 // A take's call, made in the contact walk after the ball's routine's others, the lethargy pill's once its case has written the mode word.
 const walked = (e) => e.took !== undefined || e.keys !== undefined;
 
-/** One game frame of the run's sound after the rules ran it, the spikes heard from `view`, the game's. */
-export function sounded(s, live, out, view = null) {
+/** One game frame of the run's sound after the rules ran it, the spikes heard from the game's view
+    `eye` builds. */
+export function sounded(s, live, out, eye = null) {
   const w = live.words;
   const n = w.frame - 1;
   const found = Boolean(s.screen);
@@ -296,7 +300,7 @@ export function sounded(s, live, out, view = null) {
     if (moment) call(s, moment);
   }
   s.sending = found || taken;
-  if (!s.outcome && view) spiked(s, live, view, n);
+  if (!s.outcome && eye) spiked(s, live, eye, n);
   s.sending = Boolean(w.screen);
   ticked(s, w);
   if (w.outcome && !s.outcome) {

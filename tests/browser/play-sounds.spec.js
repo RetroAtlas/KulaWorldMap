@@ -299,6 +299,20 @@ test("with no Web Audio and Sound effects on, play fetches no bank", async ({ pa
   expect(asked).toEqual([]);
 });
 
+test("with Sound effects on, play lays the hall at the page's idle once its sounds can start, before any voice rings in it", async ({
+  page,
+}) => {
+  await convolving(page);
+  await soundOn(page);
+  const bank = banked(page);
+  await playBeside(page, {});
+  await bank;
+  await onward(page, 1);
+  await expect
+    .poll(() => convolvers(page))
+    .toEqual([{ normalize: false, channels: 4, atRate: true }]);
+});
+
 test("with Sound effects off, play sounds nothing and fetches no bank", async ({ page }) => {
   await listening(page);
   const asked = [];

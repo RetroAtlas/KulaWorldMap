@@ -908,7 +908,7 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/ui/audio.js`, a primitive that knows nothing of the map, holds the one audio context, made or woken by `unlock` within a press, a master with headroom into a limiter, the named buses into the master, buffers at the rate their caller gives, the SPU's own as the sound table ships it, and the voices, each a source at its pitch's playback rate into two gains, its left and its right, merged into its bus, its gains eased with `setTargetAtTime`, rising from nothing with a time constant of 2 ms where the voice starts past its buffer's start, and stopped with a short fade.
 
-`js/viewer/ui/audio.js` lays a send as a voice is first sent to it, a bus into a convolver of the true-stereo response its caller gives at the context's rate, normalisation off, joined to the master at the gain it gives, and `hushSends` fades every send out until a voice is next sent to it.
+`js/viewer/ui/audio.js` lays a send as a voice is first sent to it, or ahead of that through `laySend`, a bus into a convolver of the true-stereo response its caller gives at the context's rate, normalisation off, joined to the master at the gain it gives, and `hushSends` fades every send out until a voice is next sent to it.
 
 `js/viewer/ui/audio.js` suspends the context while the page is hidden and wakes it as the page shows where it was running, and with no Web Audio, or a context the browser refuses, it makes none and every call does nothing, which `canSound` says; `running` says whether the context runs, so that a voice started now sounds now.
 
@@ -926,7 +926,9 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/chrome/sound.js` sounds a game's voice table through `voicing`, once a draw, on the bus its caller names, carrying out what `voiced` in `js/viewer/sounds.js` decides: it starts a voice at its sides' gains and its rate, as far into its sample as the decision says, a loop playing its first pass and then its repeat over and over, ramps a voice it stops down over 5 ms and fades a held loop over 30 ms; turning the switch off decides on the last table handed with the switch off, which stops them too, and `voices` says them with the preview's.
 
-`js/viewer/chrome/sound.js` starts a voice the table marks as sent to the reverb into the hall as well, a send of `js/viewer/ui/audio.js` whose response it makes through `js/viewer/reverb.js` from the shown disc's table the first time one is, and turning the switch off fades the hall out with the voices.
+`js/viewer/chrome/sound.js` starts a voice the table marks as sent to the reverb into the hall as well, a send of `js/viewer/ui/audio.js` whose response it makes through `js/viewer/reverb.js` from the shown disc's table, every disc's the same, and turning the switch off fades the hall out with the voices.
+
+`js/viewer/chrome/sound.js` lays the hall at the page's idle once a game's voices can sound, the switch on, the bank landed and the context running, so the first voice sent to it does not build it within a frame, and where one is sent sooner the send is laid then.
 
 `js/viewer/chrome/sound.js` moves a sounding voice's gains with `setTargetAtTime` on a draw that finds the table has set its sides again since, as a follow does.
 
@@ -1134,7 +1136,7 @@ The screen's shake is among its words too, which a break and the thud landing st
 
 `js/play/sounds.js` sounds what moves from what travels as the rules step it, ahead of the hazards' calls: a platform's hum by its dwell, the fast star's whirr by its sway's angle, the corkscrew's landing by `lands` in `js/viewer/motion.js` and the wandering ball's dash by the frame its walker keeps for its shake's end, the captivators standing while a catch's ending stands and nothing of it once the outcome stands, each heard from the ball's centre as the frame began, a platform and the fast star where each stood as the frame began, before the rules stepped it, and a platform followed on the frame it arrives on before its cut.
 
-`js/play/sounds.js` sounds the moving spikes after the frame's other calls, on the frames of their cycle the table gives their phase, heard from the game's view the caller hands it with the frame, and none while an ending's view turns.
+`js/play/sounds.js` sounds the moving spikes after the frame's other calls, on the frames of their cycle the table gives their phase, heard from the game's view, which it builds through what the caller hands it with the frame on a frame they sound alone, and none while an ending's view turns.
 
 `js/play/sounds.js` marks each voice it calls as sent to the reverb where the lethargy pill's mode word stands as the game's call reads it: as the frame found it for the ball's routine's calls, standing from the pill's take on in the contact walk and for the moving spikes, and as the frame leaves it for the clock's last seconds and the endings, the voice keeping the mark for its life.
 
@@ -1159,7 +1161,7 @@ The screen's shake is among its words too, which a break and the thud landing st
 - It draws the ball, its dust and the view's target where a platform has carried it.
 - It jolts the picture by the game's shake, through the shift it hands the frame, as a crumbling block breaks under the ball and as the ball lands from the fall's top speed, the hit test following the picture.
 - It shows the cause of a death in red on the strip while its countdown runs.
-- It runs the run's sound of `js/play/sounds.js` on every game frame it steps, the ending's view's among them, made afresh as each run starts with the levels of the run's pack, handing it the game's view of `js/play/eye.js` on each frame the rules run, and hands its voices to `js/viewer/chrome/sound.js` through `voicing` on each draw, on play's own bus, saying that its frames are held while the level stands, which leaving play hushes.
+- It runs the run's sound of `js/play/sounds.js` on every game frame it steps, the ending's view's among them, made afresh as each run starts with the levels of the run's pack, handing it on each frame the rules run what builds the game's view of `js/play/eye.js`, which the sound asks for only on a frame the moving spikes sound, and hands its voices to `js/viewer/chrome/sound.js` through `voicing` on each draw, on play's own bus, saying that its frames are held while the level stands, which leaving play hushes.
 - It asks for the next frame through the frame hook while the level runs, the ending's view turns or something moves.
 - It fills the panel through `onShow`.
 - It ends editing through an event the editor listens to.

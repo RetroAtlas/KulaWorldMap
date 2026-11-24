@@ -43,6 +43,9 @@ const { types, kinds, moments } = SOUND;
 
 const called = ({ number, volume }) => ({ number, volume });
 
+/** What play hands a frame to build the game's view by, as the frame left the run. */
+const eyeOf = (live) => () => gameView(live);
+
 /** The calls made on the frame just run: the voices begun at the table's time now. */
 const begun = (s) => s.voices.filter((v) => v?.start === s.time).map(called);
 
@@ -51,7 +54,7 @@ function heard(live, s, n, pad = 0, until = () => false) {
   const out = [];
   for (let i = 0; i < n; i++) {
     const events = frame(live, pad);
-    sounded(s, live, events, gameView(live));
+    sounded(s, live, events, eyeOf(live));
     out.push({ events, calls: begun(s) });
     if (until(events)) break;
   }
@@ -455,7 +458,7 @@ function moved(live, s, n, tag, w) {
   for (let i = 0; i < n; i++) {
     const centre = [...positionOf(live.ball)];
     const stood = [...w.pos];
-    sounded(s, live, frame(live, 0), gameView(live));
+    sounded(s, live, frame(live, 0), eyeOf(live));
     const call = s.voices.find((v) => v?.tag === tag && v.start === s.time);
     const cut = s.voices.find((v) => v?.tag === tag && v.cut !== null);
     out.push({
@@ -581,7 +584,7 @@ test("the corkscrew sounds its landing untagged on the frames it lands, at the s
   const calls = [];
   for (let n = 0; n < 400; n++) {
     const centre = positionOf(live.ball);
-    sounded(s, live, frame(live, 0), gameView(live));
+    sounded(s, live, frame(live, 0), eyeOf(live));
     for (const v of s.voices.filter((v) => v?.start === s.time && v.number === bounce.number))
       calls.push({ n, v, at: pointOf(live, c, n - 1).map((p, k) => Math.round(p - centre[k])) });
   }
@@ -643,7 +646,7 @@ test("the captivators stand while a catch's ending stands, so a fast star caught
   heard(live, s, at);
   const events = frame(live, 0);
   live.words.ending = motion.play.ending.captivator;
-  sounded(s, live, events, gameView(live));
+  sounded(s, live, events, eyeOf(live));
   assert.equal(swaying(s), 1, "called on the frame the catch comes");
   const w = live.world.walkers.get(live.world.captivators[0].slot);
   heard(live, s, 8);
@@ -668,18 +671,19 @@ test("the moving spikes sound their rise and their retraction untagged on the fr
   const { shift } = SOUND.from.eye;
   const heardOn = [];
   for (let n = 0; n < 2 * cycle[0].length; n++) {
-    const view = gameView(live);
-    sounded(s, live, frame(live, 0), view);
+    let view = null;
+    sounded(s, live, frame(live, 0), () => (view = gameView(live)));
     const calls = s.voices.filter((v) => v?.start === s.time && v.tag === SOUND.tag.none);
     const due = spikes.flatMap((r) => {
       const phase = r.on[0].f[1];
-      const at = view([r.x, r.y, r.z].map((v) => v << shift)).map(Math.round);
       const moment = [own.rise, own.retract].find(
         (m) => m.frames[phase] === n % cycle[phase].length,
       );
-      const call = moment && { ...called(moment), at, sides: sidesOf(moment, at) };
-      return call ? [{ call, left: r.x < 17 }] : [];
+      if (!moment) return [];
+      const at = view([r.x, r.y, r.z].map((v) => v << shift)).map(Math.round);
+      return [{ call: { ...called(moment), at, sides: sidesOf(moment, at) }, left: r.x < 17 }];
     });
+    assert.equal(view !== null, due.length > 0, `the view built on frame ${n}`);
     assert.deepEqual(
       calls.map((v) => ({ ...called(v), at: v.at, sides: sides(v) })),
       due.map((d) => d.call),
@@ -732,7 +736,7 @@ function countedDown(time, sound = SOUND, ready = () => {}) {
   const { number } = sound.moments.clock;
   const frames = [{ clock: live.words.clock, calls: [] }];
   while (!live.words.outcome) {
-    sounded(s, live, frame(live, 0), gameView(live));
+    sounded(s, live, frame(live, 0), eyeOf(live));
     const calls = s.voices.filter((v) => v?.start === s.time && v.number === number);
     frames.push({ clock: live.words.clock, calls: calls.map((v) => ({ ...v })) });
   }
@@ -805,7 +809,7 @@ test("the clock's last seconds call nothing on the frame an outcome comes, thoug
   assert.equal(ticking(), false, "the ticks before it gone");
   const events = frame(live, 0);
   end(live, play.ending.exit, events);
-  sounded(s, live, events, gameView(live));
+  sounded(s, live, events, eyeOf(live));
   assert.equal(ticking(), false);
   heard(live, s, CLOCK.below);
   assert.equal(ticking(), false);
@@ -818,7 +822,7 @@ test("a run weighs its first frame's clock against its level's own start, so the
   assert.ok(frames[0].clock < CLOCK.below);
   const s = soundsOf(live);
   for (let n = 0; n < 2 * CLOCK.every; n++) {
-    sounded(s, live, frame(live, 0), gameView(live));
+    sounded(s, live, frame(live, 0), eyeOf(live));
     const calls = s.voices.filter((v) => v?.start === s.time && v.number === CLOCK.number);
     frames.push({ clock: live.words.clock, calls });
   }
@@ -842,7 +846,7 @@ const under = (ran, sound = JAPANESE.objects.motion.sound, rules = JAPANESE.rule
 function endedWith(live, s, code) {
   const events = frame(live, 0);
   end(live, code, events);
-  sounded(s, live, events, gameView(live));
+  sounded(s, live, events, eyeOf(live));
   return begun(s);
 }
 

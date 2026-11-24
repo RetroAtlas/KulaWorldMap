@@ -16,7 +16,7 @@ Every check of the repo lives where what it checks is computed: a unit test for 
 
 `play-sounds.test.js` holds a cut voice the same way, standing in the table until the reaper's next pass silences it, its entry taken by a call later in the frame of its cut under the US disc's table and held until its silence under the Japanese disc's.
 
-`play-sounds.test.js` holds what moves the same way, its calls, follows and cuts from what travels as the rules step it, each frame handed the game's view through `gameView` in `js/play/eye.js` as play hands it, the sides read through `sidesOf` and `followedOf` in `js/viewer/sounds.js` and the frames through the walkers and `lands` in `js/viewer/motion.js`, so nothing of the call's arithmetic is derived again in the test.
+`play-sounds.test.js` holds what moves the same way, its calls, follows and cuts from what travels as the rules step it, each frame handed what builds the game's view through `gameView` in `js/play/eye.js` as play hands it, the view built only on a frame the moving spikes sound, the sides read through `sidesOf` and `followedOf` in `js/viewer/sounds.js` and the frames through the walkers and `lands` in `js/viewer/motion.js`, so nothing of the call's arithmetic is derived again in the test.
 
 `play-sounds.test.js` holds the clock's last seconds over levels run down to them, on the US disc's table and the PAL disc's, each tick's frame read off the drops of the HUD's count through `secondsOf` in `js/play/phrases.js` by the release's own rules.
 

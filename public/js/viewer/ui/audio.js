@@ -117,8 +117,9 @@ function bus(name) {
   return buses.get(name);
 }
 
-// The send `respond` lays as a voice first needs it: a bus into a convolver of its response, unnormalised.
-function sendOf(respond) {
+// The send `respond` lays, made the first time: a bus into a convolver of its response,
+// unnormalised.
+function laid(respond) {
   if (!sends.has(respond)) {
     const { channels, gain } = respond(context.sampleRate);
     const response = context.createBuffer(channels.length, channels[0].length, context.sampleRate);
@@ -134,7 +135,19 @@ function sendOf(respond) {
     output.connect(master);
     sends.set(respond, { input, output, gain, hushed: false });
   }
-  const send = sends.get(respond);
+  return sends.get(respond);
+}
+
+/** Lay the send `respond` makes ahead of the first voice sent to it; whether there was a context to
+    lay it in. */
+export function laySend(respond) {
+  if (context) laid(respond);
+  return context !== null;
+}
+
+// The input of the send `respond` lays, faded back in where it was hushed.
+function sendOf(respond) {
+  const send = laid(respond);
   if (send.hushed) {
     send.hushed = false;
     send.output.gain.cancelScheduledValues(context.currentTime);

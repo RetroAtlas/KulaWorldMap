@@ -470,7 +470,7 @@ The captivators stand while a catch's ending stands, and nothing of what moves s
 
 Play hears a platform and a captivator from the ball, at its position less the ball's centre as the frame began, along the level's axes: a platform and the fast star where each stood as the frame began, before the rules stepped it, as the game's routines read them before their step, the corkscrew from where the frame before left it, and the wandering ball from its home, where its dash stands it.
 
-Play hears the moving spikes' rise and retraction from the game's eye, on the frames of their cycle the table gives their phase and after the frame's other calls, as the game's draw steps them: their block's centre turned and moved by the game's view in play as the frame left it, which play builds from the run alone, the ball's frame with the look's pitch and depths, the fall's word and the pill's roll, whatever the page draws and however a drag has turned its view.
+Play hears the moving spikes' rise and retraction from the game's eye, on the frames of their cycle the table gives their phase and after the frame's other calls, as the game's draw steps them: their block's centre turned and moved by the game's view in play as the frame left it, which play builds from the run alone, the ball's frame with the look's pitch and depths, the fall's word and the pill's roll, whatever the page draws and however a drag has turned its view, and only on a frame they sound.
 
 While an ending's view turns play makes no call for the moving spikes, since the game hears them then through the ending's view, which is unread ([backlog item 34](../backlog/item-034-what-play-leaves-to-read.md)).
 
@@ -532,7 +532,7 @@ A convolver takes its response at the context's own rate, so the map interpolate
 
 The SPU takes the reverb's input down to 22,050 Hz through the same taps, which the map leaves to the response, since it holds nothing above half the reverb's rate for an input to reach.
 
-The convolver, its normalisation off, is laid the first time a voice rings in the hall and kept, from the table of the disc shown, every disc laying the same hall, and joins the master at the depth as a gain of full scale, 0x7fff of 0x8000.
+The convolver, its normalisation off, is laid at the page's idle once play's sounds can first start, with the switch on and the bank landed, or the first time a voice rings in the hall where that comes sooner, and kept, from the table of the disc shown, every disc laying the same hall, and joins the master at the depth as a gain of full scale, 0x7fff of 0x8000.
 
 The hall rings on as the SPU's does once the voices sent to it are cut, as a level ends or starts again or play is left, its tail running out by itself, and turning Sound effects off fades it out with them.
 

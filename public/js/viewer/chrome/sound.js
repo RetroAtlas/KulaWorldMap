@@ -2,7 +2,16 @@
 // played, the previews of the panel, a pick and a press, one at a time, and a game's voices.
 import { on } from "../ui/dom.js";
 import { toast } from "../ui/toast.js";
-import { bufferOf, canSound, hushSends, running, unlock, voice, wantSound } from "../ui/audio.js";
+import {
+  bufferOf,
+  canSound,
+  hushSends,
+  laySend,
+  running,
+  unlock,
+  voice,
+  wantSound,
+} from "../ui/audio.js";
 import { state } from "../state.js";
 import { decodeSample } from "../adpcm.js";
 import { soundTable } from "../data.js";
@@ -44,6 +53,11 @@ const games = new Map();
 const sounding = new Set();
 // the game's voice table, its bus and whether its frames are held, as the last draw handed them
 let game = null;
+// whether the hall is laid, or waits on the page's idle to be
+let hallLaid = false;
+
+/** Run `fn` once the page is idle, or in two seconds where the browser cannot say when. */
+const idle = (fn) => (globalThis.requestIdleCallback ?? ((then) => setTimeout(then, 2000)))(fn);
 
 /** Forget the bank at `path`, saying so once, until Play sound or the switch turned on asks
     again. */
@@ -179,7 +193,7 @@ export function aloud(moment) {
   if (state.show.sound && moment && sound && !failed.has(sound.bank)) preview(moment, LATE);
 }
 
-// The hall of the disc shown at the context's rate and its depth, made the first time a voice rings in it.
+// The hall of the disc shown at the context's rate and its depth, every disc's the same, laid once.
 function hall(rate) {
   const sound = soundTable();
   return {
@@ -188,7 +202,16 @@ function hall(rate) {
   };
 }
 
-/** Start a game's voice as the draw decided, on `bus` and into the hall where it rings there; whether it sounds. */
+/** Lay the hall at the page's idle while sound is on, so the first voice sent to it does not build
+    it in a frame. */
+function layHall() {
+  if (hallLaid) return;
+  hallLaid = true;
+  idle(() => (hallLaid = Boolean(state.show.sound) && laySend(hall)));
+}
+
+/** Start a game's voice as the draw decided, on `bus` and into the hall where it rings there;
+    whether it sounds. */
 function begun(bank, { v, at, rate, gains: [left, right] }, bus) {
   try {
     const made = decoded(bank, v.sample);
@@ -238,6 +261,7 @@ export function voicing(table, bus, held = false) {
   for (const v of fades) stopped(v, HELD);
   for (const { v, gains } of moves) sided(v, gains);
   for (const start of starts) if (!begun(bank, start, bus)) seen.set(start.v, null);
+  if (table && on && bank && now.running) layHall();
 }
 
 /** Cut the previews' bus, a game's every voice and the hall, and drop a preview on its way. */
@@ -274,7 +298,6 @@ export function wireSound() {
   wantSound(true);
   // a switch kept on fetches its bank behind what the page asks for itself, once the map has drawn
   if (navigator.connection?.saveData) return;
-  const idle = globalThis.requestIdleCallback ?? ((fn) => setTimeout(fn, 2000));
   let started = false;
   on("atlas-loaded", (world) => {
     if (started || world !== state.lvl?.theme) return;

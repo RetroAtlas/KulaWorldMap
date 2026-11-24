@@ -259,7 +259,7 @@ function played() {
   const was = !aloft(b) ? footOf(b) : null;
   const blinked = !!run.words.blink;
   const events = gameFrame(run, pad);
-  sounded(live.sound, run, events, gameView(run));
+  sounded(live.sound, run, events, () => gameView(run));
   if (events.some((e) => e.pill?.type === TYPE.LETHARGY_PILL)) lit = true;
   if (!motionOn()) ageDust(1 / motionTable().hz);
   else if (was && !aloft(b) && !events.some((e) => e.sent)) {
