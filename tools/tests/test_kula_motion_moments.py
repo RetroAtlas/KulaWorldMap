@@ -11,9 +11,9 @@ from kula_disc import EXE_BASE, RELEASES  # noqa: E402
 from kula_motion_code import Code, Map, Readings  # noqa: E402
 from kula_motion_light import spike_cycle  # noqa: E402
 from kula_motion_moments import (ALONE_IMMEDIATES, ALONE_MOMENTS, CLOCK_READ, CLOCK_TICKED, FAILED,  # noqa: E402
-                                 FIRST_CUT, FIRST_GATE, HEARD_AT, KEPT, LAID, OUTCOME_READ, START_CALL, TURN_AT,
-                                 VIEW_BUILT, VIEW_INDEX, VIEW_TURNED, alone, clock_words, handed, laid, moments, still,
-                                 turn, view, view_index)
+                                 FALL, FALL_CALL, FIRST_CUT, FIRST_GATE, HEARD_AT, KEPT, LAID, OUTCOME_READ, OVER_LAID,
+                                 START_CALL, TURN_AT, VIEW_BUILT, VIEW_INDEX, VIEW_TURNED, alone, clock_words, handed,
+                                 laid, moments, over_laid, still, turn, view, view_index)
 from motion_fixture import (AT, GAME, GAME_EU, GAME_JP, SIZE, addiu, finished, jal, lui, lw, sb, sh,  # noqa: E402
                             sw)
 
@@ -22,6 +22,8 @@ INDEX, VIEW = 0x800a33d0, 0x800a5964        # the word that picks the spikes' vi
 TURN = 0x4a486012         # the library's command that turns their cell
 HUM, CAUGHT = 0x800a489c, 0x800a4cdc        # the vectors the hum's and the captivators' calls are handed on the US
 CLOCK, KEPT_CLOCK = 0x800a573c, 0x800a33f8  # the level's clock on the US, and the word that keeps it a pass
+COUNT = 0x800a5acc        # the end screen's count on the US
+DEATH_LAGS = ("-1", "-2", "-3", "-4", "-5", "-7")     # the deaths whose word the end screen draws on the common line
 # The Japanese executable's words where the readings it alone has stand, a stretch at a time from its first word's address.
 JP_WORDS = {
     0x80040564: [0x24120001],
@@ -128,9 +130,9 @@ class Moments(unittest.TestCase):
                                                                {"launch": {"number": 10, "volume": 7000}}))
         self.assertEqual(m["kinds"]["6"], {"break": {"number": 101, "volume": 7000}})
 
-    def test_the_ball_s_and_the_level_s_own_moments_are_one_landing_on_every_path_the_start_a_block_marked_the_clock_and_the_endings(self):
+    def test_the_ball_s_and_the_level_s_own_moments_are_one_landing_on_every_path_the_start_a_block_marked_the_clock_the_game_s_end_and_the_endings(self):
         own = moments(GAME)["moments"]
-        self.assertEqual(list(own), ["land", "start", "mark", "clock", "done", "perfect", "time", "wrong"])
+        self.assertEqual(list(own), ["land", "start", "mark", "clock", "over", "done", "perfect", "time", "wrong"])
         self.assertEqual({name: own[name] for name in ("land", "start", "mark")},
                          {"land": {"number": 102, "volume": 7000}, "start": {"number": 30, "volume": 7000},
                           "mark": {"number": 116, "volume": 5000}})
@@ -150,6 +152,7 @@ class Moments(unittest.TestCase):
                     theirs["types"]["11"][name]["frames"] = base["types"]["11"][name]["frames"]
                 theirs["kinds"]["5"]["hum"]["laid"] = base["kinds"]["5"]["hum"]["laid"]
                 theirs["moments"]["clock"] = base["moments"]["clock"]
+                theirs["moments"]["over"] = base["moments"]["over"]
                 theirs["moments"].update({name: base["moments"][name] for name in ALONE_MOMENTS})
                 self.assertEqual(theirs, base)
 
@@ -259,6 +262,33 @@ class Clock(unittest.TestCase):
                     clock_words(ticking(**given))
 
 
+class GameEnd(unittest.TestCase):
+    def test_the_end_screen_sounds_the_game_s_end_its_fade_lagging_its_count_by_half_the_line_a_death_s_word_is_drawn_on(self):
+        over = moments(GAME)["moments"]["over"]
+        self.assertEqual(over, {"number": 110, "volume": 8000, "laid": 0, "rise": 3, "full": 128, "fall": 3,
+                                "lag": {**dict.fromkeys(DEATH_LAGS, 1), "-6": 25}})
+        self.assertEqual(moments(Readings(GAME_JP))["moments"]["over"], over)
+
+    def test_the_pal_end_screen_draws_a_death_s_word_lower_so_its_fade_lags_its_count_by_more(self):
+        over = moments(Readings(GAME_EU))["moments"]["over"]
+        self.assertEqual(over["lag"], {**dict.fromkeys(DEATH_LAGS, 2), "-6": 25})
+        self.assertEqual({**over, "lag": None}, {**moments(GAME)["moments"]["over"], "lag": None})
+
+    def test_an_end_screen_s_or_a_start_s_figure_otherwise_stops_the_moments(self):
+        for change in ({"over.state": 2}, {"over.rising": 2}, {"over.falls": 3}, {"over.counted": 3}, {"over.reset": 1},
+                       {"over.down.at": 14}, {"over.full.gate": 128}, {"over.full.turn": 127}, {"over.fall": 3},
+                       {"over.rise": 0}, {"over.bound": 128}, {"heard.over": 120}, {"start.quit": 3}):
+            with self.subTest(change):
+                with self.assertRaises(SystemExit):
+                    moments(Readings({**GAME, **change}))
+
+    def test_a_level_s_load_leaves_the_end_screen_s_count_at_the_floor_of_the_fall_its_draw_calls(self):
+        floor = sw("zero", "gp", COUNT - Code(b"").gp)
+        self.assertEqual(over_laid(executable({FALL_CALL: jal(FALL), OVER_LAID: floor})), 0)
+        with self.assertRaises(SystemExit):
+            over_laid(executable({FALL_CALL: jal(FALL + 0x6c), OVER_LAID: floor}))
+
+
 class Alone(unittest.TestCase):
     MODE = {"game.mode.word": GAME_JP["game.mode.word"]}
 
@@ -268,7 +298,7 @@ class Alone(unittest.TestCase):
                          {"done": {"number": 118, "volume": 8000}, "perfect": {"number": 119, "volume": 8000},
                           "time": {"number": 121, "volume": 8000}, "wrong": {"number": 122, "volume": 7000}})
 
-    def test_the_us_and_pal_executables_play_nothing_at_an_ending_their_tables_shipping_each_of_those_moments_null(self):
+    def test_the_us_and_pal_executables_make_none_of_those_calls_their_tables_shipping_each_of_those_moments_null(self):
         for game in (GAME, GAME_EU):
             with self.subTest(vectors=len(game["heard.at"])):
                 own = moments(Readings(game))["moments"]

@@ -140,4 +140,12 @@ PLACED = {
     0x8003b4b0: (0x8003bb08, "the clock's high half for the clock's routine's store, as on the US"),
     0x80041470: (0x80041138, "the call's tag of nothing, set in the delay slot of the branch on the hundred's remainder, "
                              "where the US sets it in the jump's"),
+    # The game's end.
+    0x80015e64: (0x80016388, "the line the word is drawn on stored at 10 off the sprite's address in s0, in the delay "
+                             "slot of the call after its x is stored at 8, where the US stores it at its own address off "
+                             "at"),
+    0x80015f68: (0x8001e708, "the end screen's count's fall by 20 in the routine the load's draw calls second, where "
+                             "a routine of the same shape the draw calls first lowers another word"),
+    0x80015f70: (0x8001e710, "its test below nothing"),
+    0x80015f78: (0x8001e718, "and its store of nothing"),
 }

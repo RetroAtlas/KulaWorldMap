@@ -4,13 +4,14 @@ the ball, each handed a vector of nothing, the loops fire and ice play under
 it, each under a tag of its own, fire's held on by a count and ice's by a
 flag, what moves, each handed where it stands, through the view to the eye
 or less the ball's centre, on the frames its own motion gives, the clock's
-last seconds, as the clock crosses each count of its ticks, and the calls a
+last seconds, as the clock crosses each count of its ticks, the calls a
 release alone makes, where the base has no instruction for them, read at
 that release's own addresses, the Japanese disc's endings by the outcome on
-an ending's first pass and its failed Simon room: "The moments heard at the
-ball", "Fire and ice under the ball", "What moves, heard from where it
-stands", "The clock's last seconds" and "The endings on the Japanese disc"
-in docs/sound.md.
+an ending's first pass and its failed Simon room, and the end screen's as it
+turns to the game's end, on the pass its fade falls below nothing: "The
+moments heard at the ball", "Fire and ice under the ball", "What moves,
+heard from where it stands", "The clock's last seconds", "The endings on the
+Japanese disc" and "The game's end" in docs/sound.md.
 """
 import struct
 import sys
@@ -21,6 +22,7 @@ from kula_level import RECORD
 from kula_motion_blocks import CRUMBLING, PLATFORM
 from kula_motion_code import BLOCK, FIRE, ICE, PHASES, TURN
 from kula_motion_light import MVMVA_SF, spike_cycle
+from kula_motion_run import PAIR
 from kula_motion_sound import UNTAGGED
 
 CHECKS = [
@@ -156,7 +158,10 @@ CHECKS = [
     (0x8002dd38, "addu $a1, $zero, $zero", "calls with no tag"),
     (0x8002dd54, "jal 0x8004ddbc", ""),
     (0x800401f0, "addiu $s0, $zero, 1", "the main routine keeps 1"),
-    (0x80040634, "lw $v1, 13232($v1)", "and a level's start reads the game's mode word"),
+    (0x80040618, "lw $v1, 1280($gp)", "a level's start first reads the word the game's end tells the game's loop"),
+    (0x80040620, "beq $v1, $zero, 0x80040674", "calling nowhere it is nothing"),
+    (0x80040628, "beq $v1, $v0, 0x80040674", "or the game's end's"),
+    (0x80040634, "lw $v1, 13232($v1)", "and then reads the game's mode word"),
     (0x8004063c, "beq $v1, $zero, 0x8004065c", "calling in the arcade's mode"),
     (0x80040640, "addiu $v0, $zero, 2", ""),
     (0x80040644, "bne $v1, $v0, 0x80040674", "or in this one"),
@@ -292,6 +297,38 @@ CHECKS = [
     (0x80041498, "subu $a3, $v0, $a3", "at a volume less for each tick of the clock past the mark"),
     (0x80041494, "jal 0x8004ddbc", ""),
     (0x800414a8, "sw $v0, 1216($gp)", "then keeps the clock for the pass after"),
+    # The game's end.
+    (0x800157c0, "lw $v0, 256($gp)", "a death that ends the game reads the end screen's state"),
+    (0x800157c8, "bne $v0, $zero, 0x800157d4", "and where it stands at nothing"),
+    (0x800157d0, "sw $v0, 256($gp)", "starts it"),
+    (0x80015e64, "sh $s3, 21606($at)", "the loader lays the line the word is drawn on"),
+    (0x8004d28c, "jal 0x80015fe8", "a level's load calls the end screen"),
+    (0x80016004, "bne $s0, $v0, 0x80016014", "which, handed the load's word"),
+    (0x8001600c, "sw $zero, 11156($gp)", "lays its count at nothing"),
+    (0x80016010, "sw $zero, 260($gp)", "and its fade"),
+    (0x8003fee8, "jal 0x80015f60", "the load's draw takes the count down as the level is read"),
+    (0x80015f68, "addiu $v0, $v0, -20", "a blank at a time"),
+    (0x80015f70, "bgez $v0, 0x80015f7c", "and below nothing"),
+    (0x80015f78, "sw $zero, 11156($gp)", "holds it at nothing"),
+    (0x80016014, "lw $v1, 11156($gp)", "on each pass the count"),
+    (0x80016030, "sw $v0, 11156($gp)", "rises"),
+    (0x80016090, "lw $v1, 256($gp)", "and by the state"),
+    (0x800160c4, "lhu $v0, 21606($at)", "the fade is the count less the word's line"),
+    (0x800160e8, "subu $v0, $v0, $v1", "cut"),
+    (0x800160f0, "bne $v1, $v0, 0x80016104", "or in the state that falls"),
+    (0x80016110, "sw $v0, 260($gp)", "falls"),
+    (0x8001611c, "bgez $v0, 0x80016160", "below nothing"),
+    (0x8001612c, "sw $zero, 260($gp)", "it is held at nothing"),
+    (0x80016130, "bne $v1, $v0, 0x80016154", "and in the state that falls"),
+    (0x80016138, "sw $v0, 256($gp)", "the state turns to the game's end"),
+    (0x80016140, "addu $a1, $zero, $zero", "with a call with no tag"),
+    (0x80016144, "lui $a2, 0x000a", "and a vector of nothing"),
+    (0x80016148, "addiu $a2, $a2, 12300", ""),
+    (0x8001614c, "jal 0x8004ddbc", ""),
+    (0x8001615c, "slti $v0, $v0, 129", "past its full"),
+    (0x80016168, "sw $v0, 260($gp)", "the fade is held at it"),
+    (0x80016174, "bne $v1, $v0, 0x80016194", "and in the state that rises"),
+    (0x80016190, "sw $v0, 256($gp)", "turns the state to the fall"),
 ]
 IMMEDIATES = [
     ("the moments heard at the ball", "heard.lethargy", "the lethargy pill's take plays this", 0x80038800,
@@ -373,6 +410,10 @@ IMMEDIATES = [
     ("the moments heard at the ball", "heard.mark.volume", "at this volume", 0x8002dd58, "addiu $a3, $zero, {}"),
     ("the moments heard at the ball", "heard.start", "and a level's start this", 0x8004065c, "addiu $a0, $zero, {}"),
     ("the moments heard at the ball", "heard.start.volume", "at this volume", 0x80040670, "addiu $a3, $zero, {}"),
+    ("the moments heard at the ball", "start.quit", "the start calls nowhere its first word is this", 0x80040624,
+     "addiu $v0, $zero, {}"),
+    ("the moments heard at the ball", "end.quit", "which the game's end tells the game's loop", 0x80041ec0,
+     "addiu $v0, $zero, {}"),
 
     ("fire and ice under the ball", "fire.hold", "on fire on the ground the count is set to this", 0x8003ab90,
      "addiu $v0, $zero, {}"),
@@ -429,6 +470,31 @@ IMMEDIATES = [
     ("the clock's last seconds", "heard.clock.volume", "at this volume", 0x80041490, "addiu $v0, $zero, {}"),
     ("the clock's last seconds", "clock.mark", "where the clock with this added is nothing", 0x80041480,
      "addiu $v0, $a3, {}"),
+
+    ("the game's end", "over.begun", "a death that ends the game starts the end screen's state at this", 0x800157cc,
+     "addiu $v0, $zero, {}"),
+    ("the game's end", "over.down", "the loader draws a death's word this many lines down the screen", 0x80015b38,
+     "addiu $s3, $zero, {}"),
+    ("the game's end", "over.down.at", "and the word at this index", 0x80015b68, "addiu $v0, $zero, {}"),
+    ("the game's end", "over.down.lower", "this many", 0x80015b74, "addiu $s3, $zero, {}"),
+    ("the game's end", "over.reset.load", "a level's load hands the end screen this", 0x8004d290, "addiu $a0, $zero, {}"),
+    ("the game's end", "over.reset", "which lays its count and its fade at nothing handed this", 0x80016000,
+     "addiu $v0, $zero, {}"),
+    ("the game's end", "over.bound", "the count rises on each pass while under this", 0x8001601c, "slti $v0, $v1, {}"),
+    ("the game's end", "over.rise", "by this", 0x80016024, "addiu $v0, $v1, {}"),
+    ("the game's end", "over.counted", "and in the states under this the fade is the count", 0x80016098,
+     "slti $v0, $v1, {}"),
+    ("the game's end", "over.half", "less the word's line shifted down by this", 0x800160e0, "sra $v1, $v1, {}"),
+    ("the game's end", "over.falls", "in this state the fade falls", 0x800160ec, "addiu $v0, $zero, {}"),
+    ("the game's end", "over.fall", "by this a pass", 0x80016100, "addiu $v0, $v0, {}"),
+    ("the game's end", "over.state", "and below nothing the state turns to this", 0x80016134, "addiu $v0, $zero, {}"),
+    ("the game's end", "heard.over", "playing this", 0x8001613c, "addiu $a0, $zero, {}"),
+    ("the game's end", "heard.over.volume", "at this volume", 0x80016150, "addiu $a3, $zero, {}"),
+    ("the game's end", "over.full.gate", "the fade is held under this", 0x80016120, "slti $v0, $v0, {}"),
+    ("the game's end", "over.full", "at this", 0x80016164, "addiu $v0, $zero, {}"),
+    ("the game's end", "over.rising", "in this state", 0x80016170, "addiu $v0, $zero, {}"),
+    ("the game's end", "over.full.turn", "the fade at this", 0x80016184, "slti $v0, $v0, {}"),
+    ("the game's end", "over.falling", "turns the state to this", 0x8001618c, "addiu $v0, $zero, {}"),
 ]
 MULTIPLIERS = [
     ("the clock's last seconds", "clock.every", "the remainder taking this times the quotient off the clock",
@@ -463,11 +529,13 @@ HEARD_AT = {
     0x80030c7c: (0x80030c74, 0x80030c78), 0x80030204: (0x800301fc, 0x80030200), 0x80030914: (0x8003090c, 0x80030910),
     0x80030a84: (0x80030a7c, 0x80030a80), 0x800330d0: (0x800330c8, 0x800330cc), 0x80033250: (0x80033248, 0x8003324c),
     0x8002dd54: (0x8002dc5c, 0x8002dc60), 0x8004066c: (0x80040664, 0x80040668), 0x8003aba4: (0x8003ab9c, 0x8003aba0),
-    0x8003ad20: (0x8003ad18, 0x8003ad1c), 0x80041494: (0x80041478, 0x8004147c),
+    0x8003ad20: (0x8003ad18, 0x8003ad1c), 0x80041494: (0x80041478, 0x8004147c), 0x8001614c: (0x80016144, 0x80016148),
 }
 CLOCK_READ = (0x8004137c, 0x80041380)       # the level's loop's read of the clock for its last seconds
 CLOCK_TICKED = (0x8003b4b0, 0x8003b4b4)     # the clock's routine's store of the clock it ticks
 KEPT = (0x800413cc, 0x800414a8)             # the read of the clock the pass before, and the store that keeps it
+# The load's draw's call of the end screen's count's fall, the fall, and its store of the count where it falls below nothing.
+FALL_CALL, FALL, OVER_LAID = 0x8003fee8, 0x80015f60, 0x80015f78
 
 # What a release alone calls, read at its own addresses: a check's sentence and text, or a reading's, each by release.
 ALONE_CHECKS = [
@@ -594,7 +662,11 @@ OWN_MOMENTS = {
                "tagged": lambda r: {"of": r["clock.of"], "from": r["clock.low"]}, "below": ("clock.below",),
                "every": ("clock.every", "clock.every.before", "clock.every.by"), "past": ("clock.past",),
                "before": ("clock.before",)}),
+    "over": (("heard.over",), ("heard.over.volume",),
+             {"laid": ("over.laid",), "rise": ("over.rise",), "full": ("over.full", "over.full.turn"),
+              "fall": lambda r: -r["over.fall"], "lag": lambda r: lags(r)}),
 }
+DEATHS = ("spikes", "time", "lost", "fire", "captivator", "acid", "laser")    # the endings a game in the arcade can end on
 ALONE_MOMENTS = {
     "done": (("heard.done", "heard.done.trial"), ("heard.done.volume",)),
     "perfect": (("heard.perfect",), ("heard.done.volume",)),
@@ -692,6 +764,14 @@ def clock_words(code):
     return read, kept
 
 
+def over_laid(code):
+    """The count the load's draw leaves the end screen's at as the level is read, the floor its fall stores, which
+    stands in the routine the draw calls as it does on the base."""
+    if code.at(OVER_LAID) - code.immediate(FALL_CALL, "jal {}") != OVER_LAID - FALL:
+        sys.exit("the end screen's count is held at its floor outside the fall the load's draw calls")
+    return code.stored(OVER_LAID)
+
+
 def alone_calls(release):
     """The calls the release alone makes, by what each sounds, to its address and the lui and the addiu building its
     vector."""
@@ -736,6 +816,17 @@ def alone(code, r):
     return {**out, "heard.alone": heard}
 
 
+def lags(r):
+    """How far the end screen's fade lags its count while it follows it, half the line the loader draws a death's word
+    on, by the death's outcome: its word's index twice the outcome's negation, the one index drawn lower apart."""
+    out = {}
+    for name in DEATHS:
+        code = r[f"end.{name}"]
+        down = r["over.down.lower"] if -PAIR * code == r["over.down.at"] else r["over.down"]
+        out[str(code)] = down >> r["over.half"]
+    return out
+
+
 def spike_calls(r, name):
     """The frame of the moving spikes' cycle, by phase, on whose step they call `name`, once a cycle."""
     out = []
@@ -759,7 +850,10 @@ def moments(r):
     the fire's count falling by one a frame, the spikes' cell shifted to its block's centre, a platform humming within
     its dwell under a tag that steps a record at a time, the fast star sounding at its sway's two ends under one that
     steps an entry at a time, the clock's last seconds sounding as the clock crosses a count under their bound, by one
-    reciprocal and one multiple, under a tag that lowers the note, and the release's own read whole or not at all, an
+    reciprocal and one multiple, under a tag that lowers the note, a level's start called nowhere at the word the
+    game's end tells the game's loop, the game's end sounding as the end screen's fade, full at the value it is held at
+    before its count's bound, falls below nothing in the state a death's state turns to, into the state the loader
+    letters the game's end in, and the release's own read whole or not at all, an
     ending's perfect word the one the loop keeps the perfect routine's answer in, its trial the mode the end screen
     letters the trial's words in, its death the clock's and every call of them handed a still call's vector."""
     if any(any(v) for v in r["heard.at"].values()) or r["heard.writes"]:
@@ -794,6 +888,18 @@ def moments(r):
         sys.exit("the clock's last seconds take no crossing of their count, or no mark for their volume")
     if not 0 < r["clock.low"] < r["clock.of"] or r["clock.tag"] <= r["sound.tag"]:
         sys.exit("the clock's last seconds are tagged by no remainder, or under a tag that does not lower the note")
+    if r["start.quit"] != r["end.quit"]:
+        sys.exit("a level's start calls nowhere at another word than the one the game's end tells the game's loop")
+    if r["over.state"] != r["words.over.state"] or r["over.begun"] != r["over.rising"] \
+            or len({r["over.counted"], r["over.falls"], r["over.falling"]}) != 1 or r["over.begun"] >= r["over.falling"]:
+        sys.exit("the end screen's state does not run from the one a death starts through the fall to the game's end's")
+    if r["over.reset"] != r["over.reset.load"] or r["over.down.at"] != r["words.final"]:
+        sys.exit("a level's load hands the end screen another word than the one that lays its count at nothing, or the "
+                 "word drawn lower is not the one the last final's completion picks")
+    if r["over.full.gate"] != r["over.full"] + 1 or r["over.full.turn"] != r["over.full"] or r["over.rise"] <= 0 \
+            or r["over.fall"] >= 0 or r["over.full"] + max(lags(r).values()) >= r["over.bound"]:
+        sys.exit("the end screen's fade turns at another full than it is held at, does not rise and fall, or comes full "
+                 "only past its count's bound")
     table = r["sound.table"]
 
     def one(keys, what):

@@ -725,7 +725,7 @@ The captivators fall silent while one of them holds the ball, as they stand stil
 
 Play sounds the clock's last seconds too, a tick each time the HUD's count drops in them, louder as the time runs out and some a semitone low, as the game plays them on the disc shown, and none once the level has ended; the first ones are silent on the US and Japanese discs, as in the game.
 
-On the Japanese disc play sounds the level's ending as the game does, the moment the level ends: a way out a sound of its own, another where the end screen calls the way out Perfect!, the clock running out a third, and a Simon room the wrong move's as its round is lost; the US and PAL discs play nothing at an ending, and neither does play on them.
+On the Japanese disc play sounds the level's ending as the game does, the moment the level ends: a way out a sound of its own, another where the end screen calls the way out Perfect!, the clock running out a third, and a Simon room the wrong move's as its round is lost; the US and PAL discs make none of those sounds as a level ends, and neither does play on them.
 
 While a lethargy pill lasts every sound play starts rings in the game's hall as well, the pill's own take among them, as the game's reverb takes it, and rings in it for as long as it sounds, while a sound started once the pill's screen has faded rings without it.
 

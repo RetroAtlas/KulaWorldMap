@@ -127,6 +127,8 @@ TUNED = {
                         "parameter steps evenly to 896 and to 944 and eases from there past 1024 with a first step of 16 "
                         "and 13, 69 frames at fifty against 68 at sixty",
     "climb.step": "-73 against -64, the quarter turn's 1024 over the climb's frames, 14 and 16, cut toward nothing",
+    "over.down": "5 against 3, the line the end screen draws a death's word on in the arcade, lower on this disc's screen "
+                 "of 256 lines than on the US's of 240, as its Simon rooms' and its trial's words stand at 20 against 18",
     "screen.rest.down": "4096 against 3840, the scale down equal to the 4096 across, where the US's is fifteen sixteenths "
                         "of it",
     "screen.reset.down": "4096 against 3840, the reset's scale down equal to its 4096 across as the rest's is",

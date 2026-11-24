@@ -43,6 +43,7 @@ The counts that would hold the reading to play, in DuckStation with frame advanc
 - The slide across ice ending at the first stone block's middle.
 - A crumbling block gone on the twentieth frame from the one the ball first stands on.
 - Through a teleport the body's turn, which the reading says is kept, the ball arriving turned within its new frame as it stood within the old rather than laid afresh as the start lays it.
+- The passes from a death that ends the game to the Game Over's sound, 86 on a level the game loop has loaded, where the reading takes the level's reads to outlast the eight blanks LOADING! takes to fade, and 44 on a game's first level on the world the title screen had loaded ("The game's end" in [docs/sound.md](../docs/sound.md)).
 
 Each count that differs corrects motion.md, and the ball on the map with it.
 

@@ -609,10 +609,10 @@ class Lists(unittest.TestCase):
                "names", *(f"screen.load.{name}" for name in ("wide", "high", "distance", "across", "down")),
                "screen.origin.x", "screen.origin.y", "sound.table", "sound.reverb", "sound.swaps", "sound.notes",
                "sound.root", "sound.hall", "heard.at", "heard.writes", "fire.count", "eye.index", "eye.view", "eye.turn",
-               "heard.laid", "hum.laid", "clock.word", "clock.kept", "heard.alone"}
+               "heard.laid", "hum.laid", "clock.word", "clock.kept", "over.laid", "heard.alone"}
 
     def test_the_six_lists_hold_their_counts_and_every_check_is_an_address_an_instruction_and_a_sentence(self):
-        self.assertEqual([len(t) for t in (CHECKS, IMMEDIATES, MULTIPLIERS, DIVISORS, GREYS, SCANS)], [2691, 907, 73, 15, 7, 2])
+        self.assertEqual([len(t) for t in (CHECKS, IMMEDIATES, MULTIPLIERS, DIVISORS, GREYS, SCANS)], [2725, 929, 73, 15, 7, 2])
         self.assertEqual({tuple(type(x) for x in check) for check in CHECKS}, {(int, str, str)})
 
     def test_every_key_is_read_once_and_none_of_them_is_set_by_hand(self):

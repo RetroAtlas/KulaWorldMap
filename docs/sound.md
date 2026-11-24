@@ -1,6 +1,6 @@
 # The sounds
 
-This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, the helpers that follow, lower, cut and free them, the hall the lethargy pill's sounds ring in, the moments of a level heard at the ball, by what plays each, the loops fire and ice play under it, what moves, heard from where it stands, the clock's last seconds and the endings the Japanese disc alone sounds; and last what the map plays of them.
+This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, the helpers that follow, lower, cut and free them, the hall the lethargy pill's sounds ring in, the moments of a level heard at the ball, by what plays each, the loops fire and ice play under it, what moves, heard from where it stands, the clock's last seconds, the endings the Japanese disc alone sounds and the game's end, which every disc sounds as its end screen turns to it; and last what the map plays of them.
 
 Every figure of the bank is measured on the discs with `tools/kula_sfx.py`, which reads the US disc's bank unless `--release` names another, and its `--check` holds that disc's bank to the readings below.
 
@@ -260,17 +260,23 @@ The ball's landings all play 102: a landing, once the view has marked the ball l
 
 A block marked on a level with no key plays 116 at 5000, where the marking sets a mark rather than clearing one (`0x8002dd2c` to `0x8002dd58`).
 
-A level's start plays 30 just before the level's loop is entered, where the game's mode word is nothing, the arcade's, or 2, a mode not read, with the word at `0x800a5928` at 1, so never in the Simon rooms (`0x80040634` to `0x8004066c`).
+A level's start plays 30 just before the level's loop is entered, where the game's mode word is nothing, the arcade's, or 2, the time trial's, with the word at `0x800a5928` at 1, so never in the Simon rooms (`0x80040634` to `0x8004066c`).
+
+Ahead of the mode word the start reads the word at `0x800a3438` and makes no call where it is nothing or 4 (`0x80040618` to `0x80040628`), the 4 that the game's end in the arcade, a Simon match's end, the time trial's end with the word at `0x800a5928` at 2 and a press in the demo write to tell the game's loop the game is over (`0x80041ec0`, `0x80041ec4`, `0x8004ada4`, `0x8004b5bc`, `0x800482c4`) and that the game loop puts back to nothing (`0x800406bc` to `0x800406cc`).
+
+The menus raise the word by one from that nothing as they start a game (`0x80048c44`, `0x80048c80` to `0x80048c90`), so every level of a started game, its first among them, passes the gate.
 
 ### The silences
 
 The sound call is reached by `jal` alone on all three discs, no data word holding its address and no code building it, so its calls are every sound the game makes.
 
-Of a level's other calls on the US disc, two are the fire's and the ice's loops (`0x8003aba4`, `0x8003ad20`, "Fire and ice under the ball" below), five are moving things heard from where they stand, the moving spikes as they rise and retract, a platform as it sets off and the fast star, the corkscrew and the wandering ball (`0x8002be1c`, `0x80032bc4`, `0x8003c218`, `0x8003c2f0`, `0x8003cbc8`, "What moves, heard from where it stands" below), and one is the clock's last seconds (`0x80041494`, "The clock's last seconds" below).
+Of a level's other calls on the US disc, two are the fire's and the ice's loops (`0x8003aba4`, `0x8003ad20`, "Fire and ice under the ball" below), five are moving things heard from where they stand, the moving spikes as they rise and retract, a platform as it sets off and the fast star, the corkscrew and the wandering ball (`0x8002be1c`, `0x80032bc4`, `0x8003c218`, `0x8003c2f0`, `0x8003cbc8`, "What moves, heard from where it stands" below), one is the clock's last seconds (`0x80041494`, "The clock's last seconds" below) and one the end screen's as it turns to the game's end (`0x8001614c`, "The game's end" below).
 
-So the game plays nothing for a jump, a turn or a roll, and on the US and PAL discs nothing as the laser, acid or fire kills the ball, as it falls out of the lattice or as the clock runs out, the fire's loop cut with the other tagged voices on the outcome's first frame.
+The time trial's prompt plays 30 at 7000 with no tag on a vector of nothing at `0x800a3898` on a new press of ✕, while the word at `0x800a57f8` is 1, which the level routine sets only in the game's mode 2 with the word at `0x800a5928` at 2 and the prompt clears with its call (`0x80040880` to `0x800408a4`, `0x8004133c` to `0x80041378`, `0x8004a000` to `0x8004a03c`), so such a trial's level, which the start's call passes over, sounds its start as ✕ is pressed.
 
-The PAL disc's calls are the US ones; the Japanese disc adds two calls as a level ends, by its outcome, and one as a Simon room is failed (`SCPS_100.64`, `0x80041b6c`, `0x80041b98`, `0x800366d8`), so on that disc an ending is heard ("The endings on the Japanese disc" below).
+So the game plays nothing for a jump, a turn or a roll, and on the US and PAL discs nothing as the laser, acid or fire kills the ball, as it falls out of the lattice or as the clock runs out, the fire's loop cut with the other tagged voices on the outcome's first frame, those discs sounding a death only where it ends the game, later in its ending ("The game's end" below).
+
+The PAL disc's calls are the US ones; the Japanese disc adds two calls as a level ends, by its outcome, and one as a Simon room is failed (`SCPS_100.64`, `0x80041b6c`, `0x80041b98`, `0x800366d8`), so on that disc a way out and the clock's death are heard as the level ends ("The endings on the Japanese disc" below).
 
 ## Fire and ice under the ball
 
@@ -406,7 +412,7 @@ Play sounds the clock's last seconds as the game does ("What the map plays" belo
 
 ## The endings on the Japanese disc
 
-On the outcome's first frame the Japanese disc's level loop sounds the ending by its outcome, where the US and PAL loops make no call, so those two discs play nothing at an ending.
+On the outcome's first frame the Japanese disc's level loop sounds the ending by its outcome, where the US and PAL loops make no call, so those two discs sound an ending only where it ends the game, as every disc does later in that ending ("The game's end" below).
 
 It does so once its next-level routine has run and the tagged voices are cut, reading the outcome word again and calling the sound routine by it (`SCPS_100.64`, `0x80041ab8`, `0x80041ac0`, `0x80041ad8` to `0x80041b9c`).
 
@@ -429,6 +435,38 @@ The motion table ships them as the level's own `done`, `perfect`, `time` and `wr
 Play sounds them on the Japanese disc as the game does, while no panel has a button for them and no pick plays them, the panel and a pick playing a thing's or a block's moments and never the level's own ("What the map plays" below).
 
 The Japanese disc's level routine plays 111 under 888, the world-loading loop's sound, at two places of its own after its loop has returned, as a world loads (`0x80041d48`, `0x80041f04`), outside a level.
+
+## The game's end
+
+As the end screen turns from a death's word to Game Over!, it plays 110 at 8000 with no tag, so no cut of the tagged voices reaches it, on a vector of nothing at `0x800a300c`, which no store reaches, on all three discs (`0x80016138` to `0x80016150`, "The helpers" above).
+
+The table takes 110 to sample 21, a one-shot.
+
+The level's loop calls the end screen on every pass of an ending ([motion.md](motion.md), `0x80041bf0`), which keeps a state at `0x800a3038`, 256 past gp: its word's loader starts it at 1 on a death on an ordinary level of the arcade, the game's mode word and the level's both at nothing, where the total stands below nothing once the pass's points are settled, and letters Game Over! once it stands at 3 (`0x800157c0` to `0x800157e4`).
+
+Each pass the routine counts a word at `0x800a5acc` up by 3 while it stands under 256, and in the states under 2 takes its fade at `0x800a303c` to be that count less half the line its word is drawn on, cut toward nothing (`0x80016014` to `0x800160e8`).
+
+It holds the fade at nothing and at 128 (`0x8001611c` to `0x80016168`) and turns the state from 1 to 2 on the pass the fade stands at 128 (`0x80016170` to `0x80016190`); in state 2 it lowers the fade by 3 a pass, and on the pass the fade falls below nothing it turns the state to 3 and makes the call (`0x800160ec` to `0x80016150`).
+
+It writes the fade into the colour of both sprites of its word (`0x800161c4` to `0x800162b8`), so the death's word comes up as the count climbs and goes out again from full, and Game Over! comes up in its place from the call's pass, the fade climbing back by 3 a pass in state 3 (`0x80016104` to `0x80016110`).
+
+The loader draws a death's word in the arcade 3 lines down the screen, and the word at index 12, the acid's and the last final's completion's, 50 lines down as it draws a way out's (`0x80015b38`, `0x80015b68` to `0x80015b74`, `0x80015e64`), so the fade lags the count by 1, and by 25 for the acid.
+
+A level's load calls the end screen with 2 just ahead of the level's reads, which lays the count and the fade at nothing (`0x80040300`, `0x8004d28c`, `0x80016000` to `0x80016010`), and the blank routine that draws LOADING! over the reads raises the count 3 a blank to 128 and, as the level's pack is read and its music started, takes 20 off it a blank after those 3, to nothing, where it holds, eight blanks from 128 (`0x8003feb4`, `0x80016350` to `0x80016364`, `0x800403c0` to `0x800403fc`, `0x8003fee8`, `0x80015f60` to `0x80015f78`).
+
+So a level the game loop loads opens with the count at nothing wherever its reads outlast those eight blanks, and a game's end on it sounds on the ending's 86th pass, the outcome's first the first, the fade full on the 43rd and below nothing 43 passes on, and on the 94th for the acid's.
+
+The menu that starts a game in the arcade lays the count at 256 on every pass of its loop (`0x80048cdc`, `0x80043048`, `0x80015f84` to `0x80015f88`), and where the game opens on the world already loaded the game loop does not load it again (`0x80048d64` to `0x80048d88`, `0x800402f0` to `0x800402f8`), so a death on that first level, where any death ends the game, sounds the game's end on the ending's 44th pass, the fade full on the first.
+
+The tally's button held, ✕ or the Japanese disc's ○, lays the count at 256 and the fade at 128 and puts a game's end straight into state 3, so Game Over! stands at once and the call is never made (`0x8004abe0` to `0x8004abf8`, `0x80015f94` to `0x80015fdc`; `SCES_010.00`, `0x8004b370` to `0x8004b388`; `SCPS_100.64`, `0x80049850` to `0x8004985c`).
+
+The PAL disc's end screen is the US one at addresses of its own, its call at `0x80016f58` to `0x80016f68` on a vector of nothing at `0x800a2ab4`, and its loader draws a death's word 5 lines down, lower on its screen of 256 lines, so its fade lags the count by 2 and its game's end sounds on the ending's 87th pass, the acid's on the 94th (`SCES_010.00`, `0x80016954`).
+
+The Japanese disc's is the US one, its call at `0x80016a20` to `0x80016a30` on a vector of nothing at `0x8009f144` (`SCPS_100.64`).
+
+The reader holds the state a death starts to the one the fade comes full in, the state the fade falls in to the one it turns to there and the state it turns to below nothing to the one the loader letters Game Over! in, the fade's full to the value it is held at, short of the count's bound, the word a load hands the end screen to the one that lays its count at nothing, the word drawn lower to the last final's and the count's floor to the fall the load's draw calls.
+
+The motion table ships it as the level's own `over` under `sound.moments`: its number and its volume, the count a loaded level opens with as its `laid`, the count's step as its `rise`, the fade's full as its `full`, its fall a pass as its `fall`, and how far the fade lags the count, by each death's outcome, as its `lag`.
 
 ## What the map plays
 
@@ -461,6 +499,8 @@ A press or a pick plays its moment's sample centred, both sides at the moment's 
 One sound plays at a time, each cutting the one before it with a fade of 30 ms, and a loop plays its first pass alone, fading over its last 100 ms where the game would go back to its block 1.
 
 With Sound effects on, play sounds every moment heard at the ball as the game sounds it, each game frame making the game's calls from what happened in it: a thing's take by its type, the last key's in place of a key's as it opens the exits, a switch's throw by the state it stood in, a teleporter's send, a boost button's launch, a crumbling block's break once, as the ball first stands on the block whole, the spikes' and a captivator's catch and never the hedgehog's, every landing, a block marked on a level with no key, and the level's start as the run begins, never in the Simon rooms.
+
+Play plays every level as one of a started game, its start's first word past nothing and short of the game's end's 4, so the start sounds as the gate lets it ("The ball and the level" above).
 
 Play sounds fire's and ice's loops as the game does, each under its tag, by the word for what the ball stood on as the frame before left it, on the frames whose hazards run: fire's called where its count stands at nothing on a frame on fire on the ground, the count set to its hold there, neither restarting nor falling in the air over fire and falling a frame on anything else, the loop cut as the count reaches nothing; ice's called on the first frame on ice on the ground and cut on the first frame the word is anything else.
 

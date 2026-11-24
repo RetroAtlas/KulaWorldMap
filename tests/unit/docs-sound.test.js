@@ -407,7 +407,7 @@ test("sound.md's landings, block marked and level's start are the ball's and the
     /^A level's start plays (\d+) just before the level's loop/m,
     "the start",
   ).map(number);
-  assert.deepEqual(Object.keys(moments), ["land", "start", "mark", "clock", ...ENDINGS]);
+  assert.deepEqual(Object.keys(moments), ["land", "start", "mark", "clock", "over", ...ENDINGS]);
   assert.deepEqual(
     [moments.land.number, moments.mark.number, moments.mark.volume, moments.start.number],
     [landing, marked, softer, start],
@@ -417,7 +417,7 @@ test("sound.md's landings, block marked and level's start are the ball's and the
     "the volumes",
   ).map(number);
   const own = Object.entries(moments).filter(
-    ([name, s]) => s !== null && !["mark", "clock"].includes(name),
+    ([name, s]) => s !== null && !["mark", "clock", "over"].includes(name),
   );
   for (const s of [...still(types), ...still(kinds), ...own.map(([, s]) => s)])
     assert.equal(s.volume, volume);
@@ -477,6 +477,7 @@ test("sound.md's PAL and Japanese discs ship the base's moments under the sound,
       t[TYPE.MOVING_SPIKES][name].frames = types[TYPE.MOVING_SPIKES][name].frames;
     k[KIND.PLATFORM].hum.laid = kinds[KIND.PLATFORM].hum.laid;
     m.clock = moments.clock;
+    m.over = moments.over;
     for (const name of ENDINGS) m[name] = moments[name];
     assert.deepEqual([t, k, m], [types, kinds, moments]);
   }
@@ -852,4 +853,69 @@ test("sound.md's Japanese endings play the numbers at the volumes the Japanese t
     ...Object.values(japanese.moments),
   ].map((s) => s.number);
   assert.ok(!played.includes(number(unplayed)));
+});
+
+/** The groups of the line of sound.md's "The game's end" that `pattern` matches. */
+const overLine = (pattern, what) => {
+  const at = sound.indexOf("\n## The game's end\n");
+  assert.ok(at >= 0, "sound.md has no section on the game's end");
+  const m = pattern.exec(sound.slice(at));
+  assert.ok(m, `sound.md's game's end has no line on ${what} matching ${pattern}`);
+  return m.slice(1);
+};
+
+test("sound.md's game's end plays the number at the volume every disc's table ships, untagged, to a one-shot, its count, its fade and its lags by each death as each table ships them", () => {
+  const { over } = moments;
+  const [played, volume] = overLine(
+    /^As the end screen turns from a death's word to Game Over!, it plays (\d+) at (\d+) with no tag/m,
+    "the call",
+  ).map(number);
+  assert.deepEqual(Object.keys(over), ["number", "volume", "laid", "rise", "full", "fall", "lag"]);
+  assert.deepEqual([over.number, over.volume, over.tag], [played, volume, undefined]);
+  const [sampled, sample] = overLine(
+    /^The table takes (\d+) to sample (\d+), a one-shot\.$/m,
+    "the sample",
+  ).map(number);
+  assert.deepEqual([sampled, base.table[sampled]], [played, sample]);
+  assert.equal(base.samples[sample].loop, null);
+  const [rise] = overLine(
+    /^Each pass the routine counts a word at `0x[0-9a-f]+` up by (\d+) while it stands under/m,
+    "the count",
+  ).map(number);
+  const [full, fall] = overLine(
+    /^It holds the fade at nothing and at (\d+) .*?; in state 2 it lowers the fade by (\d+) a pass/m,
+    "the fade",
+  ).map(number);
+  assert.deepEqual([over.rise, over.full, over.fall], [rise, full, fall]);
+  overLine(/^So a level the game loop loads opens with the count at nothing/m, "the count laid");
+  assert.equal(over.laid, 0);
+  const { ending } = objects.motion.play;
+  const byCode = (a, b) => a - b;
+  const deaths = Object.values(ending)
+    .filter((code) => code < 0 && code !== ending.simon)
+    .sort(byCode);
+  const lagsOf = (table) => Object.keys(table.moments.over.lag).map(Number).sort(byCode);
+  const [lag, acid] = overLine(
+    /so the fade lags the count by (\d+), and by (\d+) for the acid\.$/m,
+    "the lags",
+  ).map(number);
+  const [palLag] = overLine(
+    /^The PAL disc's end screen is the US one .*?, so its fade lags the count by (\d+)/m,
+    "the PAL lag",
+  ).map(number);
+  for (const [table, death] of [
+    [base, lag],
+    [pal, palLag],
+  ]) {
+    assert.deepEqual(lagsOf(table), deaths);
+    for (const code of deaths)
+      assert.equal(table.moments.over.lag[code], code === ending.acid ? acid : death, `${code}`);
+  }
+  assert.deepEqual({ ...pal.moments.over, lag: null }, { ...over, lag: null });
+  overLine(/^The Japanese disc's is the US one/m, "the Japanese end screen");
+  assert.deepEqual(japanese.moments.over, over);
+  overLine(
+    /^The motion table ships it as the level's own `over` under `sound\.moments`/m,
+    "the table",
+  );
 });
