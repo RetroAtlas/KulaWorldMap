@@ -53,8 +53,8 @@ from kula_motion_simon import SIMON_FILL, SIMON_STORE
 from kula_motion_moments import (ALONE_CHECKS, ALONE_IMMEDIATES, DWELL_LAID, FAILED_CALL, FIRE_STORES, HEARD_AT, KEPT,
                                  LAID, LOAD_WALK, TURN_AT, VIEW_INDEX, VIEW_TURNED, alone, alone_calls, clock_words,
                                  fire_count, handed, laid, moments, still, turn, view, view_index)
-from kula_motion_sound import (ENVELOPE_AT, NOTE_CALL, SOUND_REVERB, SOUND_TABLE, SWAP_READ, envelope, note_routine,
-                               pitches, root_routine, sound, table_of)
+from kula_motion_sound import (ENVELOPE_AT, NOTE_CALL, SOUND_REVERB, SOUND_TABLE, SWAP_READ, envelope, hall,
+                               note_routine, pitches, root_routine, sound, table_of)
 from kula_motion_take import devices, end_cases, exits, take
 from kula_motion_things import (BUTTON_REACH, DICE_TIMES, LASER_LEVELS, QUARTER, QUARTERED, WORLD_AXES, laser,
                                 spin_orders)
@@ -230,6 +230,7 @@ def readings(code):
     out["sound.swaps"] = sorted(a for a, _ in code.stores_to(code.named("SOUND_SWAP")[0]))
     out["sound.notes"] = pitches(code, out["sound.sample"])
     out["sound.root"] = root_routine(code)[0]
+    out["sound.hall"] = hall(code, out)[0]
     out["heard.at"], out["heard.writes"] = still(code)
     out["fire.count"] = fire_count(code)
     out["eye.index"], out["eye.view"], out["eye.turn"] = view_index(code), view(code), turn(code)
@@ -268,8 +269,9 @@ def table(r, platform_speed, hz):
     and then by circuit where it has one, sit apart from the types, whose
     entries are what moves, as do the effects a pickup or a teleport starts,
     their tables, their sprites' colours and the flash, under `effects`, and
-    the sound call, its table, the pitch of a note and its voices, under
-    `sound`, with the moments of a level by type, by kind and the ball's
+    the sound call, its table, the pitch of a note, its voices and the hall it
+    sends a voice to under the lethargy pill, under `sound`, with the moments
+    of a level by type, by kind and the ball's
     and the level's own, and the two places a moving one is heard from; the
     frames of a second ship as given.
     """
@@ -489,6 +491,8 @@ def show_readings(code, hz):
                  code.at(SWAP_READ), len(run["sound.swaps"])))
     for what, at, value in root_routine(code)[1]:
         rows.append(("the sound call", f"the root: {what}", at, value))
+    for what, at, value in hall(code, run)[1]:
+        rows.append(("the hall", what, at, value))
     for at, calls in handed(code).items():
         rows.append(("the moments heard at the ball", f"the halfwords of the vector at 0x{at:08x}, which {len(calls)} of "
                      f"the calls {'is' if len(calls) == 1 else 'are'} handed", code.at(calls[0]),

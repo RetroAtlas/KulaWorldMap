@@ -349,6 +349,11 @@ GAME = {
     "follow.right": 1, "follow.left": 1, "fade.left": -200, "fade.right": -200, "cut.free": -1, "cut.tagged.free": -1,
     "cut.all.free": -1, "reap.ended": 3, "reap.cut": 2, "reap.voices": 24, "sound.falloff": 3, "follow.falloff": 3,
     "sound.over": 12, "sound.reverb": 0x800a572c, "sound.swaps": [],
+    "reverb.mode": 5, "reverb.depth": 32767, "reverb.on": 1, "reverb.send": 1,
+    "sound.hall": {"registers": [0x01A5, 0x0139, 0x6000, 0x5000, 0x4C00, 0xB800, 0xBC00, 0xC000, 0x6000, 0x5C00, 0x15BA,
+                                 0x11BB, 0x14C2, 0x10BD, 0x11BC, 0x0DC1, 0x11C0, 0x0DC3, 0x0DC0, 0x09C1, 0x0BC4, 0x07C1,
+                                 0x0A00, 0x06CD, 0x09C2, 0x05C1, 0x05C0, 0x041A, 0x0274, 0x013A, 0x8000, 0x8000],
+                   "start": 0xEA44, "end": 0x10000, "shift": 3},
     "sound.table": ([-1, 23, 11, -1, -1, 3, -1, -1, -1, 9, 15, 19] + [-1] * 9 + [27, 31, 24, 30] + [-1] * 5
                     + [0, 7, 13, 13, 1, 4, 6, 8, 20] + [-1] * 4 + [14] * 5 + [-1] * 5 + [24] + [-1] * 46
                     + [10, 2, 5, -1, 13, 16, 17, 12, 18, 18, 21, 22, 25, 26, 29, 28, 32, -1, -1, -1]),

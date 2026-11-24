@@ -6,11 +6,15 @@ that takes a sound's number through its table to a sample, finds it one of
 the voices, sets its two sides from the options' level, the distance and the
 way the position lies, the root of the distance taken through the library's
 table, lowers its note a semitone by its tag, keys it on and sends it to the
-reverb under the lethargy pill, and the helpers that follow a tagged voice,
+reverb under the lethargy pill, the helpers that follow a tagged voice,
 lower it, cut it, cut every tagged voice or every voice, and free each voice
-whose sound has ended: "The voices", "The pitch", "The sound call" and "The
-helpers" in docs/sound.md.
+whose sound has ended, and the hall the loader lays the reverb out as, its
+mode's preset of the SPU's reverb registers, its work area and its depth, read
+in the library's routines at the disc's own addresses: "The voices", "The
+pitch", "The sound call", "The helpers" and "The hall under the lethargy pill"
+in docs/sound.md.
 """
+import re
 import struct
 import sys
 from pathlib import Path
@@ -99,6 +103,7 @@ CHECKS = [
     (0x8004e110, "bne $v0, $zero, 0x8004e124", "and where the lethargy pill's mode word stands"),
     (0x8004e120, "addu $a0, $zero, $zero", "or does not"),
     (0x8004e128, "jal 0x8006b510", "turns the voice's reverb on or off"),
+    (0x8004e12c, "sllv $a1, $s2, $a1", "by the voice's own bit"),
     (0x8004e150, "sw $s3, -17280($at)", "and keeps the tag"),
     (0x8004e15c, "sw $s1, -17276($at)", "the level"),
     (0x8004e168, "sw $v0, -17272($at)", "and the sample in the voice's entry"),
@@ -141,6 +146,24 @@ CHECKS = [
     (0x800371dc, "jal 0x8004e730", "a press of Start, which asks the pause, cuts the tagged voices"),
     (0x80041ba0, "jal 0x8004e730", "as the outcome's first frame does"),
     (0x8004069c, "jal 0x8004e7e8", "and once the level's loop returns every voice is cut"),
+    # The hall.
+    (0x8004dab8, "sw $v0, 23392($at)", "the loader lays the reverb's mode in its attributes"),
+    (0x8004dac4, "sh $v0, 23396($at)", "its depth on the left"),
+    (0x8004dacc, "sh $v0, 23398($at)", "and on the right"),
+    (0x8004db0c, "sw $zero, 11300($gp)", "and their mask at nothing, which sets every one"),
+    (0x8004db08, "sw $zero, 20856($at)", "the CD's reverb word at nothing in the common attributes"),
+    (0x8004db50, "lw $a0, 23392($a0)", "clears the work area of the mode it reads back"),
+    (0x8004db58, "jal 0x8006b800", ""),
+    (0x8004dd38, "lui $a0, 0x000a", "hands the common attributes to the library"),
+    (0x8004dd3c, "addiu $a0, $a0, 20836", ""),
+    (0x8004dd54, "jal 0x8006bcf0", ""),
+    (0x8004dd5c, "lui $a0, 0x000a", "the reverb's to its mode"),
+    (0x8004dd60, "addiu $a0, $a0, 23388", ""),
+    (0x8004dd64, "jal 0x8006aae0", ""),
+    (0x8004dd74, "lui $a0, 0x000a", "then to its depth"),
+    (0x8004dd78, "addiu $a0, $a0, 23388", ""),
+    (0x8004dd7c, "jal 0x8006b490", ""),
+    (0x8004dd84, "jal 0x8006a900", "and turns the reverb on"),
 ]
 IMMEDIATES = [
     ("the voices", "sound.level", "the loader starts the options' level at this", 0x8004da7c, "addiu $v0, $zero, {}"),
@@ -188,6 +211,12 @@ IMMEDIATES = [
      "addiu $s5, $zero, {}"),
     ("the helpers", "reap.cut", "and silences and frees one whose status is this", 0x8004e214, "addiu $v0, $zero, {}"),
     ("the helpers", "reap.voices", "over this many voices", 0x8004e280, "slti $v0, $s2, {}"),
+
+    ("the hall", "reverb.mode", "the loader lays the reverb's mode at this", 0x8004dab0, "addiu $v0, $zero, {}"),
+    ("the hall", "reverb.depth", "and its depth at this", 0x8004dabc, "addiu $v0, $zero, {}"),
+    ("the hall", "reverb.on", "turning it on with this", 0x8004dd88, "addiu $a0, $zero, {}"),
+    ("the hall", "reverb.send", "the call sends a voice to it with this where the lethargy pill's mode word stands",
+     0x8004e114, "addiu $a0, $zero, {}"),
 ]
 MULTIPLIERS = [
     ("the sound call", "sound.falloff", "the fall-off is the root of the squares' sum times this", 0x8004dee8, 2,
@@ -223,16 +252,44 @@ HIGH = 128                # a note word's high bytes under the switch's bit
 HALFWORD = 0xFFFF
 UNTAGGED = 0              # the tag of a call made with none, which the cuts of the tagged voices pass over
 
+SEND_CALL = 0x8004e128    # the call hands the library's send a voice
+MODE_CALL = 0x8004dd64    # the loader hands its attributes to the library's mode
+DEPTH_CALL = 0x8004dd7c   # and to its depth
+SWITCH_CALL = 0x8004dd84  # and turns the reverb on
+CLEAR_CALL = 0x8004db58   # having cleared the mode's work area
+COMMON_CALL = 0x8004dd54  # and handed the library its common attributes
+HALL_PAIRS = ((0x8004dd5c, 0x8004dd60), (0x8004dd74, 0x8004dd78))     # the attributes handed the mode and the depth
+COMMON_PAIR = (0x8004dd38, 0x8004dd3c)
+MODE_STORE, MASK_STORE, CD_STORE = 0x8004dab8, 0x8004db0c, 0x8004db08
+DEPTH_STORES = (0x8004dac4, 0x8004dacc)
+RESET = {"jp": (0x8003fc70, 0x8003fc98)}    # a release's main routine's call of a reset ahead of its call of the loader
+
+SPU = 0x1F801C00          # the SPU's registers, each below by its offset from here
+SPU_DEPTH = (0x184, 0x186)    # the reverb's output volumes
+SPU_SEND = (0x198, 0x19A)     # the voices sent to it, a bit a voice
+SPU_START = 0x1A2         # its work area's start
+SPU_REGISTERS = 0x1C0     # the first of its 32 registers
+SPU_CONTROL = 0x1AA
+REVERB_ON, CD_REVERB = 0x80, 0x04     # the control word's bits for the reverb and for the CD's reverb
+REGISTERS = ("dAPF1", "dAPF2", "vIIR", "vCOMB1", "vCOMB2", "vCOMB3", "vCOMB4", "vWALL", "vAPF1", "vAPF2", "mLSAME",
+             "mRSAME", "mLCOMB1", "mRCOMB1", "mLCOMB2", "mRCOMB2", "dLSAME", "dRSAME", "mLDIFF", "mRDIFF", "mLCOMB3",
+             "mRCOMB3", "mLCOMB4", "mRCOMB4", "dLDIFF", "dRDIFF", "mLAPF1", "mRAPF1", "mLAPF2", "mRAPF2", "vLIN", "vRIN")
+VOLUME = "v"              # a register named so is a signed volume, the rest offsets in the work area's units
+JUMPS = re.compile(r"(b\w+|j|jr|jalr) ")    # an instruction that leaves the straight line
+BRANCHES = re.compile(r"(b\w+|j) ")         # one that goes to a place in its own routine
+
 
 def immediates(own, at, rows, listing):
     """The readings of a routine at its entry `at`, every instruction of `listing` matched at its offset, a check where
-    it names no key, its row kept for the printout."""
+    it names no key, its row kept for the printout where it says what it is and is no branch, a call's routine as an
+    address."""
     out = {}
     for offset, pattern, key, what in listing:
         value = own.immediate_at(at + offset, pattern)
         if key is not None:
             out[key] = value
-            rows.append((what, at + offset, value))
+            if what and not BRANCHES.match(pattern):
+                rows.append((what, at + offset, f"0x{value:08x}" if pattern.startswith("jal ") else value))
     return out
 
 
@@ -431,6 +488,231 @@ def root(r):
     return {"bits": t["none"] + t["lay"], "from": -t["first"], "shift": t["shift"], "table": t["table"]}
 
 
+SEND = (
+    (0x08, "addiu $a2, $zero, {}", "low", "the library's send names the register a voice's bit goes into"),
+    (0x0c, "jal {}", "bits", "for the routine that writes it"),
+    (0x10, "addiu $a3, $zero, {}", "high", "and the one its bits past a halfword go into"),
+)
+BITS = (
+    (0x00, "addu $t1, $a0, $zero", None, "which keeps the word it is handed"),
+    (0x4c, "addiu $t3, $zero, {}", "on", "at this"),
+    (0x50, "beq $t1, $t3, {}", "set", "sets the voice's bit"),
+    (0x64, "beq $t1, $zero, {}", "clear", "and at nothing clears it"),
+    (0x110, "or $v0, $v0, $t0", None, "or-ing it into the register"),
+    (0x1d0, "nor $a0, $zero, $t0", None, "or masking it out"),
+    (0x1d4, "and $v0, $v0, $a0", None, ""),
+)
+MODE = (
+    (0x40, "lw $s3, 0($s2)", None, "the library's mode reads the attributes' mask"),
+    (0x48, "sltiu $s5, $s3, 1", None, "a mask of nothing setting every one"),
+    (0x60, "lw $s0, {}($s2)", "field", "and the mode at this offset in them"),
+    (0x80, "sltiu $v0, $s0, {}", "modes", "one of this many"),
+    (0x9c, "jal {}", "check", "refused where the area check finds its work area allocated"),
+    (0xa4, "beq $v0, $zero, {}", "free", ""),
+    (0xb4, "addiu $a2, $sp, {}", "copy", "copies the mode's preset onto its stack, this far up it"),
+    (0xb8, "addiu $a1, $zero, {}", "count", "this many bytes and one"),
+    (0x35c, "beq $s4, $zero, {}", "kept", "and where it sets the mode, past the depth the attributes give"),
+    (0x380, "beq $s7, $zero, {}", "off", "with the reverb off or on"),
+    (0x394, "j {}", "on", ""),
+    (0x40c, "sh $zero, {}($v0)", "left", "lays the reverb's depth at nothing on the left"),
+    (0x410, "sh $zero, {}($v0)", "right", "and on the right"),
+    (0x43c, "jal {}", "writer", "hands the copy to the writer of the reverb's registers"),
+    (0x440, "addiu $a0, $sp, {}", "handed", ""),
+    (0x468, "addiu $a0, $zero, {}", "start", "and writes the mode's start into this register"),
+    (0x474, "jal {}", "register", ""),
+)
+REGISTER = (
+    (0x00, "bne $a2, $zero, {}", None, "through the library's write of a register"),
+    (0x04, "sll $v0, $a0, 1", None, "by its number"),
+    (0x1c, "sh $a1, 0($v0)", None, "of the value as it stands"),
+)
+DEPTH = (
+    (0x08, "sltiu $a2, $a1, 1", None, "the library's depth sets both sides at a mask of nothing"),
+    (0x24, "lhu $v1, {}($a0)", "left", "the left from this offset in the attributes"),
+    (0x2c, "sh $v1, {}($v0)", "out.left", "into this register"),
+    (0x58, "lhu $v1, {}($a0)", "right", "and the right from this"),
+    (0x60, "sh $v1, {}($v0)", "out.right", "into this one"),
+)
+SWITCH = (
+    (0x14, "addiu $v0, $zero, {}", "on", "the library's switch turns the reverb on at this"),
+    (0x18, "beq $s0, $v0, {}", "turn", ""),
+    (0x64, "jal {}", "check", "where the area check finds its work area free"),
+    (0x6c, "beq $v0, $zero, {}", "free", ""),
+    (0xa0, "lhu $v0, {}($v1)", "control", "setting a bit of the control word"),
+    (0xac, "ori $v0, $v0, {}", "bit", "this one"),
+    (0xb0, "sh $v0, {}($v1)", "written", ""),
+)
+AREA = (
+    (0x14, "bne $v1, $zero, {}", None, "the area check, finding no table of allocated blocks"),
+    (0x1c, "j {}", "back", "returns"),
+    (0x20, "addu $v0, $zero, $zero", None, "nothing, the area free"),
+)
+CLEAR = (
+    (0x64, "lui $v0, {}", "end", "the library's clear runs the work area to this, shifted up 16"),
+    (0x84, "lw $a0, 0($s1)", None, "from the mode's start"),
+    (0x90, "subu $v0, $v0, $a0", None, "the end less the start"),
+    (0x94, "sllv $s1, $v0, $v1", None, "shifted up by the library's unit"),
+)
+COMMON = (
+    (0x234, "lw $v0, {}($a0)", "cd", "the library's common attributes take the CD's reverb from this offset"),
+    (0x23c, "bne $v0, $zero, {}", None, ""),
+    (0x258, "andi $v0, $v0, {}", "off", "masking the control word by this where it is nothing"),
+    (0x270, "ori $v0, $v0, {}", "bit", "and setting this bit otherwise"),
+)
+
+
+def reaches(t, at, targets, what):
+    """Each branch of a routine's readings reaches the offset from its entry given, or the tool's exit."""
+    if any(t[key] != at + offset for key, offset in targets.items()):
+        sys.exit(f"the routine at 0x{at:08x} {what}")
+
+
+def within(own, entry, at):
+    """Whether `at` lies in the routine from `entry` to its first return."""
+    end = entry
+    while own.holds(end) and own.text(end) != "jr $ra":
+        end += 4
+    return entry <= at < end
+
+
+def calls_of(own, routine):
+    """Every call of the routine in the executable, by its address."""
+    words = struct.unpack_from(f"<{len(own.blob) // 4}I", own.blob)
+    jal = (3 << 26) | ((routine >> 2) & 0x3FFFFFF)
+    return [own.base + 4 * i for i, w in enumerate(words) if w == jal]
+
+
+def written(own, at):
+    """The halfwords the writer of the reverb's registers copies, each the offset in the copy it reads and the offset
+    from the SPU's base it writes, in its order to its return."""
+    pairs, read = [], None
+    while own.text(at) != "jr $ra":
+        load = re.match(r"lhu \$v0, (\d+)\(\$a0\)$", own.text(at))
+        store = re.match(r"sh \$v0, (\d+)\(\$v1\)$", own.text(at))
+        if load:
+            read = int(load.group(1))
+        elif store and read is not None:
+            pairs.append((read, int(store.group(1))))
+            read = None
+        at += 4
+    return pairs
+
+
+def switched(code, own, switch, on, rows):
+    """Every call of the library's switch turns the reverb on, but where a release resets the sound ahead of the
+    loader: its main routine's call of the reset, with nothing but calls between it and the call of the loader, whose
+    routine turns the reverb on, the reset's own calls turning it off."""
+    calls = calls_of(own, switch)
+    off = set()
+    if code.release in RESET:
+        call, loader = RESET[code.release]
+        reset = own.immediate_at(call, "jal {}")
+        if any(JUMPS.match(own.text(pc)) for pc in range(call + 8, loader, 4)) \
+                or not within(own, own.immediate_at(loader, "jal {}"), code.at(SWITCH_CALL)):
+            sys.exit(f"0x{call:08x} resets the sound otherwise than just ahead of the loader")
+        off = {a for a in calls if within(own, reset, a)}
+        for a in off:
+            own.immediate_at(a + 4, "addu $a0, $zero, $zero")
+        rows.append(("the main routine resets the sound ahead of the loader, turning the reverb off", call, len(off)))
+    for a in calls:
+        if a not in off and own.immediate_at(a + 4, "addiu $a0, $zero, {}") != on:
+            sys.exit(f"0x{a:08x} hands the reverb's switch another word than the loader's")
+    rows.append(("calls of the switch, every one turning the reverb on", switch, len(calls) - len(off)))
+
+
+def hall(code, r):
+    """The hall the call sends a voice to, read at the library's own addresses: the send by the voice's bit, the mode
+    the loader lays in its attributes, whose preset of the reverb's 32 registers the library's mode copies from its
+    table and writes, with the mode's start from its table, laying the depth at nothing, the depth the library's depth
+    then writes from them, and the switch that turns it on, every call of it doing so but a release's reset ahead of
+    the loader, the library refusing neither, its table of allocated blocks never laid; with the end of the work area
+    and the library's unit by its clear, and the CD's reverb word laid at nothing and never written otherwise. Its
+    readings, the preset's registers, the mode's start, the work area's end and the unit's shift, and the rows of
+    the printout."""
+    own = code.own()
+    rows = []
+    at = code.immediate(SEND_CALL, "jal {}")
+    send = immediates(own, at, rows, SEND)
+    bits = immediates(own, send["bits"], rows, BITS)
+    reaches(bits, send["bits"], {"set": 0x84, "clear": 0x140}, "does not set a voice's bit at its word and clear it at nothing")
+    if (2 * send["low"], 2 * send["high"]) != SPU_SEND or bits["on"] != r["reverb.send"]:
+        sys.exit("the call's send does not set the voice's bit of the SPU's reverb where the pill's mode word stands")
+    records = {code.address(*pair) for pair in HALL_PAIRS}
+    if len(records) != 1:
+        sys.exit("the loader hands the library's mode and its depth other attributes")
+    record = records.pop()
+
+    at = code.immediate(MODE_CALL, "jal {}")
+    mode = immediates(own, at, rows, MODE)
+    reaches(mode, at, {"free": 0xb4, "kept": 0x39c, "off": 0x400, "on": 0x400},
+            "does not copy the preset of a mode it may set and lay the depth at nothing as it sets it")
+    starts, presets = own.address(at + 0x8c, at + 0x94), own.address(at + 0xe4, at + 0xe8)
+    size = own.multiplier(at + 0xd8, 3, "v1", "v0")
+    rows += [(f"the modes' starts at 0x{starts:08x}, a word for each", at + 0x8c, mode["modes"]),
+             (f"and their presets at 0x{presets:08x}, this many bytes each", at + 0xe4, size)]
+    if not 0 <= r["reverb.mode"] < mode["modes"] or size != mode["count"] + 1 or size != 4 + 2 * len(REGISTERS) \
+            or mode["copy"] != mode["handed"] or (mode["left"], mode["right"]) != SPU_DEPTH:
+        sys.exit("the library's mode does not copy a mask and the reverb's registers for a mode it has, or does not "
+                 "lay the reverb's depth at nothing")
+    if written(own, mode["writer"]) != [(4 + 2 * k, SPU_REGISTERS + 2 * k) for k in range(len(REGISTERS))]:
+        sys.exit(f"0x{mode['writer']:08x} does not write the preset's halfwords into the reverb's registers in order")
+    immediates(own, mode["register"], rows, REGISTER)
+    if 2 * mode["start"] != SPU_START:
+        sys.exit("the library's mode does not write the mode's start into the reverb's work area's register")
+    entry = presets + size * r["reverb.mode"]
+    if own.word(entry) != 0:
+        sys.exit("the mode's preset names some of the reverb's registers alone")
+    registers = list(struct.unpack(f"<{len(REGISTERS)}H", own.read(entry + 4, 2 * len(REGISTERS))))
+    start = own.word(starts + 4 * r["reverb.mode"])
+    rows += [("the mode's preset, its registers from dAPF1 to vRIN", entry + 4, ",".join(f"0x{v:04x}" for v in registers)),
+             ("and its start, in the library's units", starts + 4 * r["reverb.mode"], f"0x{start:04x}")]
+
+    at = code.immediate(DEPTH_CALL, "jal {}")
+    depth = immediates(own, at, rows, DEPTH)
+    pointer = own.address(at + 0x1c, at + 0x20)
+    if (depth["out.left"], depth["out.right"]) != SPU_DEPTH or own.word(pointer) != SPU or own.stores_to(pointer):
+        sys.exit("the library's depth does not write the reverb's output volumes through a base nothing writes")
+    for store, field, value in ((MODE_STORE, mode["field"], r["reverb.mode"]),
+                                (DEPTH_STORES[0], depth["left"], r["reverb.depth"]),
+                                (DEPTH_STORES[1], depth["right"], r["reverb.depth"]), (MASK_STORE, 0, 0)):
+        stores = [a for a, _ in own.stores_to(record + field)]
+        if code.at(store) not in stores or own.stored(code.at(store)) != value \
+                or (store != MASK_STORE and any(own.stored(a) != value for a in stores)):
+            sys.exit(f"the reverb's attributes at 0x{record + field:08x} are laid otherwise than by the loader")
+
+    at = code.immediate(CLEAR_CALL, "jal {}")
+    clear = immediates(own, at, rows, CLEAR)
+    unit = [own.stored(a) for a, _ in own.stores_to(own.address(at + 0x88, at + 0x8c))]
+    if own.address(at + 0x34, at + 0x38) != starts or len(unit) != 1:
+        sys.exit("the library's clear does not take the modes' starts by one unit")
+    end = clear["end"] << 16
+    if not 0 < start < end:
+        sys.exit(f"the mode's start, {start}, lies past the end of the SPU's memory")
+    rows.append(("the mode's work area runs this many bytes from its start to the end of the SPU's memory",
+                 starts + 4 * r["reverb.mode"], (end - start) << unit[0]))
+
+    at = code.immediate(SWITCH_CALL, "jal {}")
+    switch = immediates(own, at, rows, SWITCH)
+    reaches(switch, at, {"turn": 0x48, "free": 0x94}, "does not turn the reverb on where its work area is free")
+    if (switch["control"], switch["written"], switch["bit"]) != (SPU_CONTROL, SPU_CONTROL, REVERB_ON) \
+            or switch["on"] != r["reverb.on"] or switch["check"] != mode["check"]:
+        sys.exit("the library's switch does not turn on the reverb's bit of the control word at the loader's word")
+    check = switch["check"]
+    area = immediates(own, check, rows, AREA)
+    table = own.address(check + 0x08, check + 0x0c)
+    if own.text(area["back"]) != "jr $ra" or any(rt for _, rt in own.stores_to(table)) \
+            or (own.holds(table) and own.word(table)):
+        sys.exit("the area check may find a table of allocated blocks, and refuse the mode or the switch")
+    switched(code, own, at, switch["on"], rows)
+
+    common = code.address(*COMMON_PAIR)
+    c = immediates(own, code.immediate(COMMON_CALL, "jal {}"), rows, COMMON)
+    if (c["bit"], c["off"]) != (CD_REVERB, HALFWORD ^ CD_REVERB) \
+            or [a for a, _ in own.stores_to(common + c["cd"])] != [code.at(CD_STORE)] or own.stored(code.at(CD_STORE)):
+        sys.exit("the CD's reverb word is laid otherwise than at nothing, by the loader alone")
+    return {"registers": registers, "start": start, "end": end, "shift": unit[0]}, rows
+
+
 def envelope(r):
     """The two words the library packs every voice's envelope into from the loader's record: the attack's rate, which
     is nothing, laid up the first word, the decay's rate and the sustain level in its low bits, the sustain's rate and
@@ -450,13 +732,31 @@ def table_of(code, bound):
     return list(struct.unpack(f"<{bound}h", code.read(at, 2 * bound)))
 
 
+def reverb(r):
+    """The hall a voice is sent to while the lethargy pill's mode word stands: the mode the loader lays, the depth it
+    lays on both sides, its work area's bytes from the mode's start to the end of the SPU's memory, the bytes of a unit the
+    offsets count, and the mode's preset of the reverb's registers by name, each volume signed and each offset in
+    units; held to each other: 32 registers, the start under the end and every offset inside the work area."""
+    h = r["sound.hall"]
+    if len(h["registers"]) != len(REGISTERS) or not 0 < h["start"] < h["end"]:
+        sys.exit("the hall is not the reverb's 32 registers over a work area")
+    unit = 1 << h["shift"]
+    area = (h["end"] - h["start"]) * unit
+    registers = {name: v - 0x10000 if name.startswith(VOLUME) and v & 0x8000 else v
+                 for name, v in zip(REGISTERS, h["registers"])}
+    if any(v * unit >= area for name, v in registers.items() if not name.startswith(VOLUME)):
+        sys.exit("an offset of the hall's registers runs past its work area")
+    return {"mode": r["reverb.mode"], "depth": r["reverb.depth"], "area": area, "unit": unit, "registers": registers}
+
+
 def sound(r):
     """The sound call and its voices: the table, a sample a number, none where it is under nothing, the pitch every
     whole note word plays at against the sample note, the voices, the full level of a side, the options' level and its
     divisor, the fall-off, the tag that lowers a note and by how much and the tag of a call made with none, which the
-    cuts of the tagged voices pass over, the follow's shift down, the root, and the
+    cuts of the tagged voices pass over, the follow's shift down, the root, the
     reaper's passes from a one-shot's end until its voice is free, and from a cut until the voice is silent and until
-    its entry is free, which is at once where the cut frees it and with the silence where it leaves that to the reaper;
+    its entry is free, which is at once where the cut frees it and with the silence where it leaves that to the reaper,
+    and the hall the call sends a voice to under the lethargy pill;
     each held against the others: the table as long as the bound and every entry the free mark or a sample, the switch's
     bit over the bits taken, the voices the search's and the reaper's, the follow's fall-off and its shifts the call's
     and one, the fade's steps one, the reverb word the lethargy pill's mode word, the swap word never written, the
@@ -492,4 +792,5 @@ def sound(r):
             "tag": {"over": r["sound.tag"], "step": r["sound.tag.back"], "none": UNTAGGED},
             "follow": {"shift": r["follow.right"]},
             "passes": {"ended": KEYED_OFF + 1, "silent": SILENCED,
-                       "free": 0 if r.get("cut.free") is not None else SILENCED}}
+                       "free": 0 if r.get("cut.free") is not None else SILENCED},
+            "reverb": reverb(r)}

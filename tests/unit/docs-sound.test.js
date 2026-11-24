@@ -200,6 +200,45 @@ test("sound.md's helpers give the follow's shift and the reaper's passes on the 
   assert.deepEqual(pal.passes, base.passes);
 });
 
+test("sound.md's hall gives the mode, the depth, the preset's registers, its start and its work area every disc's table ships", () => {
+  const { reverb } = base;
+  const [mode, depth] = line(
+    /^The loader lays the reverb's attributes at `0x[0-9a-f]+`: their mask at nothing, which sets every one, the mode at (\d+) and the depth at (0x[0-9a-f]+) on both sides/m,
+    "the attributes",
+  );
+  assert.deepEqual([reverb.mode, reverb.depth], [number(mode), Number.parseInt(depth, 16)]);
+  const [halfwords] = line(
+    /a mask word and (\d+) halfwords, and writes the \1 in order/m,
+    "the preset's size",
+  ).map(number);
+  const [preset, registers, start] = line(
+    /^Mode (\d+)'s preset, its mask nothing, holds (.+?), psx-spx's Hall, and its start is (0x[0-9A-F]+) /m,
+    "the preset",
+  );
+  assert.equal(number(preset), reverb.mode);
+  const named = list(registers).map((pair) => {
+    const [name, value] = pair.split(" ");
+    const v = Number.parseInt(value, 16);
+    return [name, name.startsWith("v") && v >= 0x8000 ? v - 0x10000 : v];
+  });
+  assert.equal(named.length, halfwords);
+  assert.deepEqual(Object.entries(reverb.registers), named);
+  const [unit, bytes, end] = line(
+    /^Its work area runs from that start, in the SPU's units of (\d+) bytes, to the end of the SPU's memory, ([\d,]+) bytes, as SpuClearReverbWorkArea sizes it, (0x[0-9a-f]+) units less the start/m,
+    "the work area",
+  );
+  assert.deepEqual(
+    [reverb.unit, reverb.area],
+    [number(unit), (Number.parseInt(end, 16) - Number.parseInt(start, 16)) * number(unit)],
+  );
+  assert.equal(reverb.area, number(bytes));
+  line(
+    /^The PAL and Japanese discs lay the same hall, its mode, depth, preset and start/m,
+    "the other discs' hall",
+  );
+  for (const table of [pal, japanese]) assert.deepEqual(table.reverb, reverb);
+});
+
 const { types, kinds, moments } = base;
 const ENDINGS = ["done", "perfect", "time", "wrong"];
 const heard = (by) => Object.values(by).flatMap((m) => Object.values(m));

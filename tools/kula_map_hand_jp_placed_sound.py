@@ -126,6 +126,16 @@ PLACED = {
     0x8003cb18: (0x8003ce4c, "the wandering ball's branch past the call while it shakes, after the count's test and the "
                              "position's multiply on this disc"),
     0x8003cb54: (0x8003ce58, "its sound, 23, after the entry's index is loaded"),
+    # The hall.
+    0x8004e12c: (0x8005107c, "the voice's bit shifted from s3 in the delay slot of the send's call, where the US keeps the "
+                             "1 in s2"),
+    0x8004dab0: (0x80050b18, "the loader's reverb mode set in v0, ahead of the reset's own at another place"),
+    0x8004dab8: (0x80050b1c, "and stored in the attributes through gp, where the US stores it at its own address off at"),
+    0x8004dabc: (0x80050b20, "the depth set in v0"),
+    0x8004dac4: (0x80050b24, "and stored on the left through gp"),
+    0x8004dacc: (0x80050b28, "and on the right"),
+    0x8004db08: (0x80050b4c, "the CD's reverb word cleared in the common attributes through gp"),
+    0x8004db50: (0x80050b8c, "the mode read back through gp for the clear of its work area"),
     # The clock's last seconds.
     0x8003b4b0: (0x8003bb08, "the clock's high half for the clock's routine's store, as on the US"),
     0x80041470: (0x80041138, "the call's tag of nothing, set in the delay slot of the branch on the hundred's remainder, "

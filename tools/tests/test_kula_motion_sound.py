@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kula_motion_code import Readings  # noqa: E402
-from kula_motion_sound import envelope, sound, stepped_pitch, tabled_pitch  # noqa: E402
+from kula_motion_sound import REGISTERS, envelope, reverb, sound, stepped_pitch, tabled_pitch  # noqa: E402
 from motion_fixture import GAME, GAME_EU, GAME_JP  # noqa: E402
 
 # The tabled version's readings, the library's two tables and the figures they are taken with, as the US and the
@@ -98,6 +98,30 @@ class Sound(unittest.TestCase):
 
     def test_the_cuts_of_the_tagged_voices_pass_over_a_call_made_with_no_tag(self):
         self.assertEqual(sound(GAME)["tag"]["none"], 0)
+
+
+class Hall(unittest.TestCase):
+    def test_the_hall_ships_the_loader_s_mode_and_depth_its_work_area_to_the_end_and_the_preset_by_name(self):
+        h = sound(GAME)["reverb"]
+        self.assertEqual((h["mode"], h["depth"], h["area"], h["unit"]), (5, 32767, 0xADE0, 8))
+        self.assertEqual(list(h["registers"]), list(REGISTERS))
+        self.assertEqual([h["registers"][k] for k in ("dAPF1", "mLSAME", "dRDIFF", "mRAPF2")], [421, 5562, 1473, 314])
+
+    def test_a_volume_is_signed_and_an_offset_counts_the_work_area_s_units(self):
+        r = sound(GAME)["reverb"]["registers"]
+        self.assertEqual([r[k] for k in ("vIIR", "vCOMB3", "vWALL", "vLIN", "vRIN")], [24576, -18432, -16384, -32768, -32768])
+        self.assertTrue(all(v >= 0 for k, v in r.items() if not k.startswith("v")))
+
+    def test_every_executable_sends_its_voices_to_the_same_hall(self):
+        self.assertEqual({str(reverb(Readings(g))) for g in (GAME, GAME_EU, GAME_JP)}, {str(reverb(GAME))})
+
+    def test_a_hall_otherwise_stops_the_table(self):
+        hall, registers = GAME["sound.hall"], GAME["sound.hall"]["registers"]
+        for change in ({"registers": registers[:-1]}, {"start": 0x10000}, {"start": 0},
+                       {"registers": [*registers[:10], 0x15BC, *registers[11:]]}):
+            with self.subTest(change):
+                with self.assertRaises(SystemExit):
+                    sound(Readings({**GAME, "sound.hall": {**hall, **change}}))
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # The sounds
 
-This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, the helpers that follow, lower, cut and free them, the moments of a level heard at the ball, by what plays each, the loops fire and ice play under it, what moves, heard from where it stands, the clock's last seconds and the endings the Japanese disc alone sounds; and last what the map plays of them.
+This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads it and the SPU plays it: the file's header, the blocks of each sample and how the SPU decodes them, and the two shapes a sample takes, a one-shot and a loop; and then the executable's side of it: the voices the loader lays the samples out as, the pitch the library gives a note, the sound call that plays a sound's number on one of the voices, the helpers that follow, lower, cut and free them, the hall the lethargy pill's sounds ring in, the moments of a level heard at the ball, by what plays each, the loops fire and ice play under it, what moves, heard from where it stands, the clock's last seconds and the endings the Japanese disc alone sounds; and last what the map plays of them.
 
 Every figure of the bank is measured on the discs with `tools/kula_sfx.py`, which reads the US disc's bank unless `--release` names another, and its `--check` holds that disc's bank to the readings below.
 
@@ -126,7 +126,7 @@ It sets every attribute of the sample's record on the voice it found, its mask n
 
 A tag over 32768 lowers the record's note by 256, a semitone, for the key-on and puts it back after, so its voice plays a semitone low (`0x8004e078` to `0x8004e0f0`).
 
-Once the voice is keyed on, the call turns its reverb on where the lethargy pill's mode word at `0x800a572c` stands and off where it does not, through SpuSetReverbVoice at `0x8006b510` (`0x8004e104` to `0x8004e128`), so a voice keyed on while the pill lasts is sent to the reverb for as long as it sounds; the map plays no reverb.
+Once the voice is keyed on, the call turns its reverb on where the lethargy pill's mode word at `0x800a572c` stands and off where it does not, through SpuSetReverbVoice at `0x8006b510` (`0x8004e104` to `0x8004e12c`), so a voice keyed on while the pill lasts is sent to the reverb for as long as it sounds ("The hall under the lethargy pill" below); the map plays no reverb.
 
 The PAL disc's call and table are the US ones at addresses of their own (`SCES_010.00`, `0x8004eb6c`).
 
@@ -154,6 +154,58 @@ So a one-shot's voice is free two passes after its sound ends, keyed off on the 
 
 On the Japanese disc the cuts key a voice off and free nothing, leaving its entry to the reaper, which reads the sample word before it frees it, silences the voice through its own record and passes over one whose entry names no sample, so a voice cut is free with its silence (`SCPS_100.64`, `0x80051a34`, `0x80051aac`, `0x80051b30`, `0x800510cc`, `0x80051170`).
 
+## The hall under the lethargy pill
+
+The loader lays the SPU's reverb out as libspu's hall, and the sound call sends a voice to it where the lethargy pill's mode word stands as it keys the voice on, so what sounds while the pill lasts rings in the hall.
+
+### What the loader lays
+
+The loader lays the reverb's attributes at `0x800a5b5c`: their mask at nothing, which sets every one, the mode at 5 and the depth at 0x7fff on both sides (`0x8004dab0` to `0x8004dacc`, `0x8004db0c`).
+
+It clears the mode's work area through SpuClearReverbWorkArea at `0x8006b800`, hands the attributes to SpuSetReverbModeParam at `0x8006aae0` and then to SpuSetReverbDepth at `0x8006b490`, and turns the reverb on through SpuSetReverb at `0x8006a900` with 1 (`0x8004db50`, `0x8004db58`, `0x8004dd5c` to `0x8004dd88`).
+
+It lays the common attributes' CD reverb word at nothing, the only store to it, which SpuSetCommonAttr at `0x8006bcf0` makes bit 2 of the control word, so the CD's sound, which the map does not play, rings in no hall (`0x8004db08`, `0x8004dd54`, `0x8006bf24` to `0x8006bf60`).
+
+### What the library writes
+
+SpuSetReverbModeParam takes a mode under 10, 4 bytes into the attributes, copies its preset onto its stack, 68 bytes of a table at `0x800a2ae8`, a mask word and 32 halfwords, and writes the 32 in order through `0x8006afc0` into the SPU's reverb registers, dAPF1 at `0x1f801dc0` to vRIN at `0x1f801dfe`, and the mode's start, a word of a table at `0x800a2ab8`, into mBASE at `0x1f801da2` (`0x8006ab40` to `0x8006af58`).
+
+As it sets a mode it lays the reverb's output volumes, vLOUT and vROUT at `0x1f801d84` and `0x1f801d86`, at nothing (`0x8006aeec`, `0x8006aef0`), and SpuSetReverbDepth writes the attributes' two depths into them (`0x8006b4b4` to `0x8006b4f0`), so the hall's depth is the loader's.
+
+Mode 5's preset, its mask nothing, holds dAPF1 0x01A5, dAPF2 0x0139, vIIR 0x6000, vCOMB1 0x5000, vCOMB2 0x4C00, vCOMB3 0xB800, vCOMB4 0xBC00, vWALL 0xC000, vAPF1 0x6000, vAPF2 0x5C00, mLSAME 0x15BA, mRSAME 0x11BB, mLCOMB1 0x14C2, mRCOMB1 0x10BD, mLCOMB2 0x11BC, mRCOMB2 0x0DC1, dLSAME 0x11C0, dRSAME 0x0DC3, mLDIFF 0x0DC0, mRDIFF 0x09C1, mLCOMB3 0x0BC4, mRCOMB3 0x07C1, mLCOMB4 0x0A00, mRCOMB4 0x06CD, dLDIFF 0x09C2, dRDIFF 0x05C1, mLAPF1 0x05C0, mRAPF1 0x041A, mLAPF2 0x0274, mRAPF2 0x013A, vLIN 0x8000 and vRIN 0x8000, psx-spx's Hall, and its start is 0xEA44 (`0x800a2c40`, `0x800a2acc`).
+
+Its work area runs from that start, in the SPU's units of 8 bytes, to the end of the SPU's memory, 44,512 bytes, as SpuClearReverbWorkArea sizes it, 0x10000 units less the start shifted up by the library's 3 (`0x8006b864` to `0x8006b894`, `0x80069e80`).
+
+SpuSetReverb turns the reverb on by bit 7 of the control word at `0x1f801daa` where its area check at `0x8006aa50` finds the work area free (`0x8006a914` to `0x8006a9b0`), which the check always does, the table of allocated blocks it walks being laid at nothing by the library's start and written by nothing else (`0x8006aa64` to `0x8006aa70`, `0x80069cb4`), and SpuSetReverbModeParam asks the same check of a mode before it sets it (`0x8006ab7c`).
+
+Every call of SpuSetReverb on the US and PAL discs passes 1, five of them, the loader's among them.
+
+The Japanese disc calls it a sixth time, with nothing, in a routine of its own at `0x80051b9c` that turns the reverb off and lays the hall's attributes again, and its main routine calls that routine just ahead of the bank's load and the loader, nothing but calls between them, so the loader turns the reverb on after it (`SCPS_100.64`, `0x8003fc70`, `0x8003fc98`, `0x80051bb0`).
+
+The PAL and Japanese discs lay the same hall, its mode, depth, preset and start, from the same library's tables at addresses of their own (`SCES_010.00`, `0x800a25b4`, `0x800a2584`; `SCPS_100.64`, `0x8009e184`, `0x8009e154`).
+
+### The send
+
+The call's send is SpuSetReverbVoice at `0x8006b510`, which hands the voice's bit to the library's writer of voices' bits at `0x8006b540` for the SPU's reverb-on registers at `0x1f801d98` and `0x1f801d9a`, the writer setting the bit at 1 and clearing it at nothing (`0x8006b518` to `0x8006b520`, `0x8006b58c` to `0x8006b5a4`).
+
+The call hands it 1 where the pill's mode word stands and nothing where it does not, with the voice's bit (`0x8004e110` to `0x8004e12c`), so a voice keyed on while the word stands is sent to the hall for as long as it sounds and one keyed on after it clears is not, however the hall still rings.
+
+The pill's own take rings in the hall, its case writing the mode word before its call ("The takes" below), and the word stands from that pass until the screen's fade clears it ([motion.md](motion.md)).
+
+### The SPU's formula
+
+The SPU runs its reverb as nocash's psx-spx gives it under "SPU Reverb Formula", at 22,050 Hz, half the voices' rate, over the work area as a ring whose address steps a sample of 2 bytes each pass, wrapping from the end of the SPU's memory back to mBASE.
+
+A register named for a place is an offset from the ring's address in units of 8 bytes and one named for a volume a fraction of 0x8000, every product is divided by 0x8000 and every value written to the ring is held to 16 bits, so what is written at one offset is read at an offset under it 4 passes later for each unit between them.
+
+Each pass the input on each side is the voices sent to the reverb, at their sides, times vLIN or vRIN; the side's same-side reflection, written at mLSAME or mRSAME, is the input and the echo read at dLSAME or dRSAME times vWALL, taken vIIR of the way from the reflection the pass before; and its different-side reflection, written at mLDIFF or mRDIFF, the same with the other side's echo, read at dRDIFF or dLDIFF.
+
+Each side's output is its four comb taps, read at mLCOMB1 to mLCOMB4 or mRCOMB1 to mRCOMB4, times vCOMB1 to vCOMB4, through two all-pass filters, of vAPF1 written at mLAPF1 or mRAPF1 and read back dAPF1 units under it, then of vAPF2 at mLAPF2 or mRAPF2 and dAPF2, times vLOUT or vROUT.
+
+The formula's notes find that a vIIR of −0x8000 negates what it writes and leave open whether other volumes of −0x8000 do too, as vLIN and vRIN are, which would turn the whole hall's sign over and change nothing of its delays or its decay.
+
+The motion table ships the hall as `sound.reverb`: the mode, the depth the loader lays on both sides, the work area's bytes, a unit's bytes and the preset's registers by psx-spx's names, each volume signed and each offset in units.
+
 ## The moments heard at the ball
 
 Every moment below is a call of the sound routine handed nothing for its tag and a vector of nothing for its position, so its distance is nothing, both its sides take its level, the volume times the options' 12 over 12, and neither a press of Start nor the outcome's first frame cuts its voice ("The sound call" and "The helpers" above); each is read where its call is made, as a number and a volume, and every number is one the table takes to a sample.
@@ -180,7 +232,7 @@ The last key plays 114 as it opens the exits, set over the 31 of the branch's de
 
 The pills' numbers do not follow their types: the lethargy pill, type 32, plays 32, its case going on to the key's call with the number in its jump's delay slot (`0x800387fc`, `0x80038800`), the invincibility pill, type 34, plays 32 as well (`0x8003883c`, `0x80038858`), and the bouncy pill, type 33, plays 34 (`0x800388a0`, `0x800388bc`), so the lethargy and the invincibility pills sound alike and no call plays 33, which the table takes to their sample.
 
-The lethargy pill's case starts the screen's effect, which writes the pill's mode word in a game of one player, before it goes on to the call, so the reverb takes the pill's own sound (`0x800387d8`, `0x80020210`, "The sound call" above).
+The lethargy pill's case starts the screen's effect, which writes the pill's mode word in a game of one player, before it goes on to the call, so the reverb takes the pill's own sound (`0x800387d8`, `0x80020210`, "The hall under the lethargy pill" above).
 
 The contact walk's case for type 27, which nothing reaches, plays 47 for its five fruit at once (`0x80039000`, `0x80039010`), and the table ships nothing of it.
 
