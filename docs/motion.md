@@ -336,11 +336,16 @@ The level's start lays both as the identity, the body aligned with its frame (`0
 
 The view pitches down after a ball that falls, and after a jump's last rows over nothing ([camera.md](camera.md)).
 
+The viewer runs the landings as the game does: after the move step, by the state the frame's state and move step left, the jump's in the arc's last rows, its wall and its block above, the hop's block above and the fall's platform and block, a fall that neither takes held off a wall, so a ball dropped from rest, from a roll or at a hop's end is landed on the frame it drops, and the words a landing's frame leaves for the next are read about the centre before it landed.
+
+The viewer's roll runs on past its drop as the game's does, the speed the drop put at nothing growing by the roll's gain, the centre moving on by it and the spin's speed taking it.
+
 The viewer hops the ball and lays it at rest as the game does:
 
 - The hop puts the spin's speed at nothing on each frame of its rows, so a ball hopping after a jump does not turn.
 - The rest state lays the centre its radius off the face plane nearest it along the normal, so hops strung together under a held Cross sink it 14 a hop and the first frame without Cross brings it back to its face.
-- A hop's end asks after the block under the cell the centre stands in, by the lattice as it stands rather than by the last frame's read, so over a lone block the eighth held hop ends in the fall and the landing lays the ball at its radius on the next frame, and over a deeper floor the sink goes on for as long as Cross is held.
+- A hop's end asks after the block under the cell the centre stands in, by the lattice as it stands rather than by the last frame's read, so over a lone block the eighth held hop ends in the fall, which the landings take on that frame at the hop's fall start, laying the ball at its radius, and over a deeper floor the sink goes on for as long as Cross is held.
+- The eighth hop's landing leaves the word under the ball as the frame read it about the centre inside the block, so the first frame without Cross drops the ball by it and the landings take it again at once, at the fall's start.
 
 The viewer turns the ball's body as the game does:
 
@@ -693,7 +698,7 @@ Where the map still differs:
 - The word for what the ball stands on is the platform's own word while it rides, what the game's read of the platform's lattice writes being unread.
 - The ball keeps its shadow on the platform, which the game's ball loses.
 - A forgiven rider is set down in the level where it last rested rather than put back riding.
-- The landings run inside the jump's and the fall's own frames, before the read of the cells, so a ball dropped from rest, from a roll or at a hop's end is tried for a platform and a block a frame late, the eighth held hop over a lone block landing at −35 with no second landing after, a falling ball is held off a wall before it is landed, and a roll stops dead on the frame it drops.
+- The probe calls a platform's body solid under a ball that does not ride it, where the game's read of the cells about the ball finds that cell empty, so a ball that rolls onto a body from a block beside it, which only a draft lays, rolls on over it as over stone where the game's drops at 101 of progress and boards, and play boards a ball dropped from a roll or from rest only where a body has come under it since the frame before.
 
 The laser's blocks are read as the game's lattice holds them: a beam's two ends as bare blocks, the loader laying one at each ([level-format.md](level-format.md)), and a lit beam's cell under the ball's cell leaves the word for what the ball stands on as it was, as the game's read does.
 

@@ -356,10 +356,8 @@ function roll(b) {
   const t = b.table.rolling;
   recentre(b.pos, b, t.recentre);
   const over = !b.riding && !b.floor;
-  if (over && b.progress >= t.over[0] && b.progress <= t.over[1]) {
-    drop(b);
-    return;
-  }
+  // the drop puts the speed at nothing, and the roll runs on from there as the game's does
+  if (over && b.progress >= t.over[0] && b.progress <= t.over[1]) drop(b);
   if (b.progress >= t.over[0]) b.wrapped = false;
   b.speed = Math.min(b.speed + t.gain, t.top);
   if (turning(b)) b.speed = Math.min(b.speed, b.table.quarter.clamp);
@@ -402,13 +400,56 @@ function jumping(b, probe, out) {
     return;
   }
   recentre(b.saved, b, j.recentre);
-  const was = b.row ? rowOf(b, b.row - 1) : [0, 0, 0];
   const [height, right, back] = rowOf(b, b.row++);
   if (b.long) b.long += 1;
   b.pos = add(add(add(b.saved, b.n, height), b.s, right), b.h, -back);
-  const rise = height - was[0];
-  const advance = was[2] - back;
+}
+
+function hopping(b, probe, out) {
+  countDown(b);
+  if (b.count <= 0) {
+    if (probe.solid(add(cellOf(b, b.pos), b.n, -1))) {
+      b.state = REST;
+      b.landed = true;
+      out.push({ hopped: true });
+      return;
+    }
+    b.state = FALL;
+    // with no constant in the table the fall starts at the last frame's change along the normal
+    b.v = b.table.fall.hop ?? b.jump.rows[b.row][0] - b.jump.rows[b.row - 1][0];
+    return;
+  }
+  b.spinSpeed = 0;
+  b.row += 1;
+  b.pos = add(b.saved, b.n, b.jump.rows[b.row][0]);
+}
+
+function falling(b) {
+  const f = b.table.fall;
+  const t = b.table.rolling;
+  b.v = Math.max(b.v + f.gain, f.top);
+  if (b.speed > 0) b.speed = 0;
+  else if (b.speed < 0) b.speed = Math.min(0, b.speed + t.gain);
+  b.pos = add(add(b.pos, b.n, b.v), b.h, b.speed);
+  b.spinSpeed = b.forward
+    ? Math.min(b.spinSpeed + f.spin.gain, t.top)
+    : Math.max(0, b.spinSpeed - f.spin.wane);
+}
+
+// --- the landings --------------------------------------------------------------------------
+
+/** The jump's rise along the normal and advance along the heading on the row this frame laid. */
+function stepOf(b) {
+  const now = rowOf(b, b.row - 1);
+  const was = b.row > 1 ? rowOf(b, b.row - 2) : [0, 0, 0];
+  return [now[0] - was[0], was[2] - now[2]];
+}
+
+// A platform or a block in the arc's last rows, a wall, and a block above unless a leave marks.
+function jumpBranch(b, probe, out) {
+  const j = b.table.jump;
   if (b.count < j.catch && land(b, probe, out)) return;
+  const [rise, advance] = stepOf(b);
   const cell = cellOf(b, b.pos);
   const p = progressOf(b);
   const ahead = add(cell, b.h);
@@ -433,44 +474,23 @@ function jumping(b, probe, out) {
   if (!b.left) ceiling(b, probe, rise, out);
 }
 
-function hopping(b, probe, out) {
-  countDown(b);
-  if (b.count <= 0) {
-    if (probe.solid(add(cellOf(b, b.pos), b.n, -1))) {
-      b.state = REST;
-      b.landed = true;
-      out.push({ hopped: true });
-      return;
-    }
-    b.state = FALL;
-    // with no constant in the table the fall starts at the last frame's change along the normal
-    b.v = b.table.fall.hop ?? b.jump.rows[b.row][0] - b.jump.rows[b.row - 1][0];
-    return;
-  }
-  b.spinSpeed = 0;
-  const was = b.jump.rows[b.row][0];
-  b.row += 1;
-  const height = b.jump.rows[b.row][0];
-  b.pos = add(b.saved, b.n, height);
-  ceiling(b, probe, height - was, out);
-}
-
-function falling(b, probe, out) {
+// A platform or a block, and where neither takes the ball, the hold off a block at its level.
+function fallBranch(b, probe, out) {
+  if (land(b, probe, out)) return;
   const f = b.table.fall;
-  const t = b.table.rolling;
-  b.v = Math.max(b.v + f.gain, f.top);
-  if (b.speed > 0) b.speed = 0;
-  else if (b.speed < 0) b.speed = Math.min(0, b.speed + t.gain);
-  b.pos = add(add(b.pos, b.n, b.v), b.h, b.speed);
-  b.spinSpeed = b.forward
-    ? Math.min(b.spinSpeed + f.spin.gain, t.top)
-    : Math.max(0, b.spinSpeed - f.spin.wane);
   const cell = cellOf(b, b.pos);
   const p = progressOf(b);
   const [ahead, behind] = f.hold;
   if (p >= ahead && probe.solid(add(cell, b.h))) lay(b, f.wall);
   else if (p < behind && probe.solid(add(cell, b.h, -1))) lay(b, f.behind);
-  land(b, probe, out);
+}
+
+/** The landings by the state the frame has left, so a ball dropped this frame is tried now. */
+function landings(b, probe, out) {
+  const rows = b.jump.rows;
+  if (b.state === JUMP) jumpBranch(b, probe, out);
+  else if (b.state === HOP) ceiling(b, probe, rows[b.row][0] - rows[b.row - 1][0], out);
+  else if (b.state === FALL) fallBranch(b, probe, out);
 }
 
 // --- the frame run -------------------------------------------------------------------------
@@ -570,7 +590,7 @@ function acting(b, probe, out) {
   else if (b.state === WRAPPING) wrap(b);
   else if (b.state === JUMP) jumping(b, probe, out);
   else if (b.state === HOP) hopping(b, probe, out);
-  else if (b.state === FALL) falling(b, probe, out);
+  else if (b.state === FALL) falling(b);
   else if (b.state === REST) resting(b);
 }
 
@@ -595,14 +615,19 @@ function spinning(b) {
     Between the state and the move step the ball's words for the block under its cell are read,
     whether one is there and whether it is brittle, which the rest state, the roll and the pad's
     reading ask on the next frame, and the probe's `stood`, where it has one, is told the ball,
-    which is where the game reads the cells about it. A landing on a block says the speed the
-    ball came down at along the normal as `down`; a landing on a platform, on its body or
-    against its end, rides it, said as `rode`, and the jump and the hop leave it, said as `alit`,
-    while a ball that rides never drops. The leave marks the ball `left`, which spares the jump's
-    rows the drop under a block above until a jump's end lands the ball on a block, a landing on
-    a platform there leaving the mark standing. A hop's end on a block is said as `hopped`, and the
-    jump's throw back off a wall or the way, and the drop under a block above, as what the ball
-    `met`, a `wall` or the `ceiling`. A lost ball says so and stays where it is. */
+    which is where the game reads the cells about it; the landings run after the move step by the
+    state the frame has left, so a ball dropped from rest, from a roll or at a hop's end is tried
+    for a platform and a block on the frame it drops, and held off a wall where neither takes
+    it, and the words a landing's frame leaves are read about the centre before it landed, the
+    jump's end alone landing the ball within its state, before the read. A landing on a block
+    says the speed the ball came down at along the normal as `down`; a landing on a platform, on
+    its body or against its end, rides it, said as `rode`, and the jump and the hop leave it,
+    said as `alit`, while a ball that rides never drops. The leave marks the ball `left`, which
+    spares the jump's rows the drop under a block above until a jump's end lands the ball on a
+    block, a landing on a platform there leaving the mark standing. A hop's end on a block is
+    said as `hopped`, and the jump's throw back off a wall or the way, and the drop under a block
+    above, as what the ball `met`, a `wall` or the `ceiling`. A lost ball says so and stays where
+    it is. */
 export function run(b, probe, out) {
   b.landed = false;
   intents(b, probe, out);
@@ -616,6 +641,7 @@ export function run(b, probe, out) {
   b.progress = progressOf(b);
   // the game's move step runs before its landings, so a frame that lands takes no roll of its own
   if (b.state === ROLLING && !b.landed && !b.frozen) move(b, probe, out);
+  if (!b.frozen) landings(b, probe, out);
   if (b.ramp) ramping(b);
   if (b.state === REST || b.state === ROLLING) b.held = add(cellOf(b, b.pos), b.n, -1);
   looking(b, probe);

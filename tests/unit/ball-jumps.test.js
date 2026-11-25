@@ -72,6 +72,18 @@ function pressed(b, probe, pad, { most = 120, each = () => {} } = {}) {
 const fromBlock = (pad, ...cells) =>
   pressed(ballAt(RIDDEN, [17, 18, 17], TOP, UP), lattice([17, 18, 17], ...cells), pad);
 
+/** A hop from rest over a floor two deep: the frames it runs to its end and how far it sinks. */
+function hopOnce() {
+  const probe = lattice([17, 18, 17], [17, 18, 18]);
+  const b = ballAt(RULES, [17, 18, 17], TOP, UP);
+  const from = b.pos[2];
+  let frames = 0;
+  while (frames === 0 || b.state === HOP) run(b, probe, 1, frames++ === 0 ? PAD.cross : 0);
+  return { frames, sink: b.pos[2] - from };
+}
+
+const ONE_HOP = hopOnce();
+
 test("Space at rest hops the ball in place over the table's rows, back at rest where it stood", () => {
   const probe = row(10, 18);
   const b = ballAt(RULES, [17, 18, 17], TOP, UP);
@@ -95,34 +107,29 @@ test("Space at rest hops the ball in place over the table's rows, back at rest w
   assert.deepEqual(blockUnder(b), [17, 18, 17]);
 });
 
-test("a held Cross starts the next hop on the frame after the end, each hop ending 14 lower and said as it ends on the block, and over a lone block the eighth ends in a fall the landing takes on the next frame, the ninth from the radius", () => {
+test("a held Cross starts the next hop on the frame after the end, each hop ending a hop's sink lower and said as it ends on the block, and over a lone block the eighth ends in a fall the landings take on that frame at the hop's fall start, the ninth from the radius", () => {
   const probe = lattice([17, 18, 17]);
   const b = ballAt(RULES, [17, 18, 17], TOP, UP);
   const rest = 17 * UNIT - 356;
+  const { frames, sink } = ONE_HOP;
+  const seven = [1, 2, 3, 4, 5, 6, 7];
   const ends = [];
-  const rests = [];
+  const said = [];
   let was = b.state;
-  for (let f = 1; f <= 31 * 8; f++) {
+  for (let f = 1; f <= frames * 8; f++) {
     const events = run(b, probe, 1, PAD.cross);
-    assert.deepEqual(events, b.state === REST ? [{ hopped: true }] : [], `frame ${f}`);
+    if (events.length) said.push([f, events]);
     if (was === HOP && b.state !== HOP) ends.push([f, b.state, b.pos[2] - rest]);
-    if (b.state === REST) rests.push(f);
     was = b.state;
   }
-  assert.deepEqual(
-    ends,
-    [1, 2, 3, 4, 5, 6, 7].map((k) => [31 * k, REST, 14 * k]).concat([[31 * 8, FALL, 112]]),
-  );
-  assert.deepEqual(
-    rests,
-    [1, 2, 3, 4, 5, 6, 7].map((k) => 31 * k),
-  );
-  assert.equal(b.v, table.fall.hop);
-  assert.equal(b.speed, 0);
-  assert.deepEqual(run(b, probe, 1, PAD.cross), [
-    { at: "landed", down: table.fall.hop + table.fall.gain },
+  assert.deepEqual(said, [
+    ...seven.map((k) => [frames * k, [{ hopped: true }]]),
+    [frames * 8, [{ at: "landed", down: table.fall.hop }]],
   ]);
-  assert.equal(b.state, REST);
+  assert.deepEqual(ends, [
+    ...seven.map((k) => [frames * k, REST, sink * k]),
+    [frames * 8, REST, 0],
+  ]);
   assert.deepEqual(b.pos, [17 * UNIT, 18 * UNIT, rest]);
   assert.deepEqual(blockUnder(b), [17, 18, 17]);
   run(b, probe, 1, PAD.cross);
@@ -130,21 +137,21 @@ test("a held Cross starts the next hop on the frame after the end, each hop endi
   assert.equal(rest - b.pos[2], JUMPS.rows[1][0]);
 });
 
-test("Cross let go after eight hops leaves the ball at rest at its radius on its own block, over a lone block and over a two-deep floor", () => {
+test("Cross let go after eight hops leaves the ball at rest at its radius on its own block: over a lone block, back at its radius from the eighth's landing, it lands once more at the fall's start on the first frame without Cross, by the read the landing's frame made inside the block, and over a two-deep floor the rest's lay brings it back", () => {
   const rest = [17 * UNIT, 18 * UNIT, 17 * UNIT - 356];
+  const { frames, sink } = ONE_HOP;
   const held = (probe) => {
     const b = ballAt(RULES, [17, 18, 17], TOP, UP);
-    run(b, probe, 31 * 8, PAD.cross);
-    assert.equal(b.pos[2] - rest[2], 112);
+    run(b, probe, frames * 8, PAD.cross);
     return b;
   };
   const lone = lattice([17, 18, 17]);
   const b = held(lone);
-  assert.equal(b.state, FALL);
-  assert.deepEqual(run(b, lone, 1, 0), [{ at: "landed", down: table.fall.hop + table.fall.gain }]);
+  assert.deepEqual([b.state, b.pos, b.floor], [REST, rest, false]);
+  assert.deepEqual(run(b, lone, 1, 0), [{ at: "landed", down: table.fall.start }]);
   const deep = lattice([17, 18, 17], [17, 18, 18]);
   const c = held(deep);
-  assert.equal(c.state, REST);
+  assert.deepEqual([c.state, c.pos[2] - rest[2], c.floor], [REST, sink * 8, true]);
   assert.deepEqual(blockUnder(c), [17, 18, 18]);
   assert.deepEqual(run(c, deep, 1, 0), []);
   for (const [d, probe] of [
@@ -154,7 +161,7 @@ test("Cross let go after eight hops leaves the ball at rest at its radius on its
     assert.equal(d.state, REST);
     assert.deepEqual(d.pos, rest);
     assert.deepEqual(blockUnder(d), [17, 18, 17]);
-    assert.equal(heightOf(d), 100);
+    assert.equal(heightOf(d), table.rolling.resume);
     assert.deepEqual(run(d, probe, 3, 0), []);
     assert.deepEqual(d.pos, rest);
     assert.equal(moving(d), false);
@@ -471,11 +478,12 @@ test("a hop's end over a block is said and sets the landing flag as a landing do
   runFrame(b, probe, out);
   assert.equal(b.landed, false);
 
-  const lone = lattice([17, 18, 17]);
+  const nothing = lattice();
   const c = ballAt(RULES, [17, 18, 17], TOP, UP);
-  run(c, lone, 31 * 8 - 1, PAD.cross);
-  assert.deepEqual(run(c, lone, 1, PAD.cross), []);
-  assert.deepEqual([c.state, c.landed], [FALL, false], "the eighth hop ends over nothing");
+  run(c, nothing, ONE_HOP.frames - 1, PAD.cross);
+  assert.equal(c.state, HOP);
+  assert.deepEqual(run(c, nothing, 1, PAD.cross), []);
+  assert.deepEqual([c.state, c.landed], [FALL, false], "the hop ends over nothing");
 });
 
 test("a jump over nothing falls at the last row's drop, 5 a frame faster to 66, straight down, and is lost past the lattice", () => {

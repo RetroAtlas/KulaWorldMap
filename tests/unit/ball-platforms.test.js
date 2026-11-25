@@ -128,6 +128,37 @@ test("where the probe says the block under is slick the roll goes on over an edg
   assert.ok(!events.some((e) => e.face), "nothing takes it round");
 });
 
+test("a roll's drop boards on the frame it drops a platform whose body has come under the ball since the frame before, off an ice block's end beside a neighbour with a platform's run beside it in its own layer, as a draft alone lays, and falls past one still away", () => {
+  const slid = (arrives) => {
+    const at = { travel: [2 * UNIT, 0, 0] };
+    const b = ballAt(RIDDEN, [17, 15, 17], TOP, UP);
+    const ice = slippery(row(15, 18, [[18, 15, 17]]), [17, 15, 17]);
+    const probe = carried(ice, [[17, 14, 17]], () => at.travel, b);
+    const forced = () => {
+      const out = [];
+      b.pad = PAD.up;
+      read(b, probe, out);
+      b.forward = true;
+      return runFrame(b, probe, out);
+    };
+    const { over } = table.rolling;
+    for (let f = 0; f < 60 && !(cellOf(b)[1] === 14 && b.progress >= over[0]); f++) forced();
+    assert.deepEqual(
+      [b.state, b.floor],
+      [ROLLING, false],
+      "over the gap, its read finding it empty",
+    );
+    if (arrives) at.travel = [0, 0, 0];
+    return { b, out: forced() };
+  };
+  const boarded = slid(true);
+  assert.deepEqual(boarded.out, RODE);
+  assert.deepEqual([boarded.b.state, boarded.b.riding], [REST, { key: "rail" }]);
+  const away = slid(false);
+  assert.deepEqual(away.out, []);
+  assert.deepEqual([away.b.state, away.b.riding], [FALL, null]);
+});
+
 test("a way the caller sets throws the jump back as off a wall from the wall's progress where the heading differs from it, said as a wall met, and is cleared where it lies along", () => {
   const probe = row(10, 18);
   const rows = JUMPS.rows;

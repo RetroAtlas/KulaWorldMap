@@ -1074,6 +1074,10 @@ The frame run holds the ball's state, its move and its landings still while the 
 
 The frame run drops a ball at rest, or one rolling between the roll's bounds, where its last read of the cells found no block under it, which is the frame after the block has gone.
 
+The frame run tries the landings after its move step, by the state the frame has left, so a ball it drops at rest, rolling or at a hop's end is landed on the frame it drops, a platform tried before a block, and the words it leaves for the next frame are read before the landings, about the centre where it stood.
+
+The frame run's roll runs on past its drop, the speed the drop put at nothing growing by the roll's gain and the centre moving on by it, as the game's roll does.
+
 The frame run rolls on over an edge beside a neighbour where the probe says the block under is slick.
 
 The frame run holds a rolling ball on a block its last read found brittle short of its free edge, the forward request and the speed dropped from the table's progress and the centre set back from its further mark.

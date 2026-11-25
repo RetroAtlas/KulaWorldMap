@@ -760,6 +760,39 @@ test("a ball at rest whose block goes falls at the fall's start on the frame aft
   assert.equal(heightOf(b), 100);
 });
 
+test("a ball at rest dropped by a read that found its block gone is landed on the frame it drops where the block stands again, at the fall's start", () => {
+  const gone = new Set();
+  const base = row(15, 18);
+  const probe = { solid: (c) => !gone.has(cellKey(...c)) && base.solid(c) };
+  const b = ballAt(RULES, [17, 18, 17], TOP, UP);
+  run(b, probe, 3, 0);
+  const at = [...b.pos];
+  gone.add(cellKey(17, 18, 17));
+  assert.deepEqual(run(b, probe, 1, 0), []);
+  assert.deepEqual([b.state, b.floor], [REST, false], "this frame's read finds the block gone");
+  gone.clear();
+  assert.deepEqual(run(b, probe, 1, 0), [{ at: "landed", down: table.fall.start }]);
+  assert.deepEqual([b.state, b.pos, b.floor], [REST, at, true]);
+});
+
+test("a roll dropped by a read that found the block under it gone is landed on the frame it drops where the block stands again, at the fall's start, the roll running on past its drop by its gain and its spin taking that", () => {
+  const gone = new Set();
+  const base = row(14, 18);
+  const probe = { solid: (c) => !gone.has(cellKey(...c)) && base.solid(c) };
+  const { over, gain } = table.rolling;
+  const b = ballAt(RULES, [17, 18, 17], TOP, UP);
+  for (let f = 0; f < 60 && cellOf(b)[1] !== 17; f++) run(b, probe, 1, PAD.up);
+  gone.add(cellKey(17, 17, 17));
+  for (let f = 0; f < 60 && b.progress < over[0]; f++) run(b, probe, 1, PAD.up);
+  assert.deepEqual([b.state, b.floor, cellOf(b)], [ROLLING, false, [17, 17, 16]]);
+  gone.clear();
+  const at = [...b.pos];
+  assert.deepEqual(run(b, probe, 1, PAD.up), [{ at: "landed", down: table.fall.start }]);
+  assert.equal(b.state, REST);
+  assert.deepEqual(b.pos, [at[0], at[1] - gain, at[2]]);
+  assert.equal(b.spinSpeed, gain);
+});
+
 test("place stands the ball at rest on a face, the ramp and the look gone and the frame cut", () => {
   const probe = plate();
   const b = ballAt(RULES, [17, 18, 17], TOP, UP);
