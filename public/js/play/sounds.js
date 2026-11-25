@@ -7,6 +7,7 @@ import { aloft, positionOf } from "./ball.js";
 import { pointOf } from "./hazards.js";
 import { blanksOf } from "./passes.js";
 import { FORM, MODE, perfectOf } from "./game.js";
+import { holds } from "./rules.js";
 
 const of = (s, type) => s.sound.types[String(type)];
 const kindOf = (s, kind) => s.sound.kinds[String(kind)];
@@ -15,7 +16,9 @@ const AT_BALL = [0, 0, 0];
 /** Where each walker of the run stands now, by the walker, which the next frame hears it from. */
 const walkedOf = (live) => new Map([...live.world.walkers.values()].map((w) => [w, [...w.pos]]));
 
-/** A run's sound as its level starts, `count` the levels of its pack: every voice free, the clock kept at the level's own start and the start called in the arcade's mode. */
+/** A run's sound as its level starts, `count` the levels of its pack: every voice free, the hums of
+    the platforms' runs before the first frame, the clock kept as the run starts it and the start
+    called in the arcade's mode. */
 export function soundsOf(live, count) {
   const { sound, hz, kinds, play } = live.tables.motion;
   const s = {
@@ -45,6 +48,7 @@ export function soundsOf(live, count) {
     screen: live.words.screen,
     sending: Boolean(live.words.screen),
   };
+  loaded(s, live);
   if (live.words.mode === MODE.arcade) call(s, sound.moments.start);
   return s;
 }
@@ -186,21 +190,33 @@ export const fromEye = (view, cell, sound) =>
     its own. */
 export const tagOf = ({ tag, per }, n) => tag + (per.record ?? per.entry) * n;
 
-/** The frame a platform's first leg hums on by the dwell the level's load lays, before the first where it lays none. */
-export const firstHumOf = (hum) => hum.laid - hum.dwell - 1;
-
 /** Where walker `w` stood as the frame began, before the rules stepped it, as the game reads a
     record before its move. */
 const stood = (s, w) => s.walked.get(w) ?? w.pos;
 
-// The walkers lay every dwell at nothing, so a load that lays more hums the first leg by its count; an arrival follows, then cuts.
-function hummed(s, live, w, n) {
+const humTag = (s, live, w) => tagOf(kindOf(s, KIND.PLATFORM).hum, w.c.v - live.world.first);
+
+// A platform hums on the last frame of its dwell; a frame it moves on follows, and an arrival
+// follows, then cuts.
+function hummed(s, live, w) {
   const { hum } = kindOf(s, KIND.PLATFORM);
-  const tag = tagOf(hum, w.c.v - live.world.first);
+  const tag = humTag(s, live, w);
   const at = fromBall(s.centre, stood(s, w));
-  if (w.dwell === hum.dwell || n === firstHumOf(hum)) return call(s, hum, tag, at);
+  if (w.dwell === hum.dwell) return call(s, hum, tag, at);
   if (w.dwell === 0 || w.dwell === w.wait) follow(s, tag, at);
   if (w.dwell === w.wait) cutTag(s, tag);
+}
+
+// The platforms' runs before the first frame, run by run and platform by platform, each hum heard
+// from the vector the load hands the routine.
+function loaded(s, live) {
+  const { hum } = kindOf(s, KIND.PLATFORM);
+  const platforms = [...live.world.walkers.values()].filter((w) => w.kind === KIND.PLATFORM);
+  const runs = Math.max(0, ...platforms.map((w) => w.early.length));
+  for (let run = 0; run < runs; run++)
+    for (const w of platforms)
+      if (w.early[run].dwell === hum.dwell)
+        call(s, hum, humTag(s, live, w), fromBall(hum.loader, w.early[run].from));
 }
 
 // The captivators in the order the loader laid them, the fast star heard where it stood as the frame began and the corkscrew where the frame before left it.
@@ -328,9 +344,9 @@ export function sounded(s, live, out, eye = null) {
   reap(s);
   s.sending = found;
   failed(s, live);
-  if (!s.outcome) {
+  if (!s.outcome && !holds(live, n)) {
     for (const mover of live.world.walkers.values())
-      if (mover.kind === KIND.PLATFORM) hummed(s, live, mover, n);
+      if (mover.kind === KIND.PLATFORM) hummed(s, live, mover);
     if (!s.caught) captivated(s, live, n);
   }
   if (!s.outcome && !w.guard) underfoot(s);

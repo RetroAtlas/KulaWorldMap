@@ -194,8 +194,7 @@ test("a switch thrown on the run's frame n is stamped n, and the frame the map d
 
 test("a switch is left while the ball stands more than the band's reach off the middle across, and thrown as it is drawn back within it", () => {
   const l = level(row(10, 18), [start(), on(15, SWITCH)]);
-  const live = begin(l, { cell: [17, 15, 17], face: TOP, h: UP });
-  live.words.wait = 0;
+  const live = standing(l, { cell: [17, 15, 17], face: TOP, h: UP });
   const b = live.ball;
   const reach = THROW.band[1] - UNIT / 2;
   const shift = (by) => {
@@ -317,8 +316,7 @@ test("a turn pressed on the frame the count starts is dropped with the roll's re
     start(),
     on(15, TELEPORTER, { colour: 1, on: false, link: link(1) }),
   ]);
-  const live = begin(l, { cell: [17, 15, 17], face: TOP, h: UP });
-  live.words.wait = 0;
+  const live = standing(l, { cell: [17, 15, 17], face: TOP, h: UP });
   trace(live, 1, 0);
   live.circuits.flip(1, live.words.frame);
   const [started] = trace(live, 1, PAD.left);
@@ -363,8 +361,7 @@ test("an off teleporter never sends, a count is dropped where the teleporter goe
 
 test("a count stands where the progress word is off the band with the ball still on the teleporter, and runs on as the word comes back", () => {
   const l = level(row(10, 18), [start(), on(15, TELEPORTER, { colour: 1, link: link(1) })]);
-  const live = begin(l, { cell: [17, 15, 17], face: TOP, h: UP });
-  live.words.wait = 0;
+  const live = standing(l, { cell: [17, 15, 17], face: TOP, h: UP });
   const [started] = trace(live, 1, 0);
   assert.ok(has(started, "sending"));
   trace(live, 3, 0);
@@ -882,11 +879,12 @@ test("the invincibility pill refuses the beam, fire's heat, acid, the spikes, th
   safe(level(row(10, 18), [start(), on(15, SPIKES)]), at);
   safe(level(row(10, 18), [start(), on(15, MOVING_SPIKES, { colour: 2 })]), at);
   safe(level(row(10, 18), [start(), on(15, CORKSCREW)]), at);
-  const timed = standing({ ...level(row(10, 18), [start()]), time: 1 }, at);
+  const timed = standing({ ...level(row(10, 18), [start()]), time: 2 }, at);
   timed.words.pills[INVINCIBLE] = 400;
-  const frames = trace(timed, 60, 0, over);
+  const ticks = timed.words.clock / play.clock.tick;
+  const frames = trace(timed, 120, 0, over);
   assert.equal(timed.words.outcome, play.clock.out, "the clock still runs out");
-  assert.equal(frames.length, play.clock.second);
+  assert.equal(frames.length, ticks);
 });
 
 test("revive undoes a death and puts the ball back at rest on its last rest, or on the station given, the clock and the score kept", () => {

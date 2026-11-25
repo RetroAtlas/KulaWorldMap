@@ -32,6 +32,7 @@ import {
   level,
   motion,
   object,
+  opened,
   play,
   row,
   start,
@@ -250,9 +251,8 @@ test("a level with no key marks the block under the ball once, skips the invisib
 });
 
 test("the pills' words run down in the hazards' order: the lethargy pill hurries the clock, the invincibility pill cuts the bouncy and lethargy pills short, and the bouncy pill asks the jump every frame", () => {
-  const live = begin(level(row(10, 18), [start()]));
-  live.words.wait = 0;
-  const full = 99 * play.clock.second;
+  const live = opened(begin(level(row(10, 18), [start()])));
+  const full = live.words.clock;
   const lasts = (t) => motion.types[t].lasts;
   Object.assign(live.words.pills, { [LETHARGY]: 4, [BOUNCY]: lasts(BOUNCY).word, [SUNGLASSES]: 2 });
   frame(live, 0);
@@ -276,8 +276,7 @@ test("the pills' words run down in the hazards' order: the lethargy pill hurries
     "and ticks the clock no more",
   );
 
-  const guarded = begin(level(row(10, 18), [start()]));
-  guarded.words.wait = 0;
+  const guarded = opened(begin(level(row(10, 18), [start()])));
   Object.assign(guarded.words.pills, { [INVINCIBLE]: 1, [BOUNCY]: 500, [LETHARGY]: 100 });
   frame(guarded, 0);
   assert.equal(guarded.words.pills[INVINCIBLE], 0);
@@ -297,8 +296,7 @@ test("the pills' words run down in the hazards' order: the lethargy pill hurries
   );
   assert.equal(guarded.ball.state, HOP, "the jump asked before the hazards put the word back");
 
-  const passed = begin(level(row(10, 18), [start()]));
-  passed.words.wait = 0;
+  const passed = opened(begin(level(row(10, 18), [start()])));
   Object.assign(passed.words.pills, { [INVINCIBLE]: 2, [LETHARGY]: -1 });
   steps(passed, 2, 0);
   assert.equal(passed.words.pills[INVINCIBLE], 0);
@@ -308,8 +306,7 @@ test("the pills' words run down in the hazards' order: the lethargy pill hurries
 
 test("the sunglasses show every invisible block while their word stands, blink it off and on in the table's spells as the word runs out, off first and the first spell the table's shorter one, and hide it after, the invincibility pill leaving them and a restart clearing them", () => {
   const { word, step, blink } = motion.types[SUNGLASSES].lasts;
-  const live = begin(level(row(10, 18), [start()]));
-  live.words.wait = 0;
+  const live = opened(begin(level(row(10, 18), [start()])));
   assert.equal(seeing(live), false);
   assert.equal(live.words.blink, null);
   live.words.pills[SUNGLASSES] = word;
@@ -348,8 +345,7 @@ test("the sunglasses show every invisible block while their word stands, blink i
   assert.equal(live.words.blink, null);
   assert.equal(live.words.pills[SUNGLASSES], -1);
 
-  const guarded = begin(level(row(10, 18), [start()]));
-  guarded.words.wait = 0;
+  const guarded = opened(begin(level(row(10, 18), [start()])));
   Object.assign(guarded.words.pills, { [INVINCIBLE]: word, [SUNGLASSES]: 0 });
   assert.equal(seeing(guarded), true);
   frame(guarded, 0);

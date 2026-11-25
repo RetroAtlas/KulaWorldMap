@@ -106,6 +106,13 @@ export const settings = (type) => ({
 export const begin = (l, at = null, game = null, match = null) =>
   startRun(l, index(l), TABLES, circuits(), at, game, match);
 
+/** The run past its opening, its wait out and its hold over. */
+export function opened(live) {
+  live.words.wait = 0;
+  live.opening.to = live.opening.from;
+  return live;
+}
+
 /** The level as the one at `slot` of the world at `place`, of its finals pack where `final`. */
 export const counted = (l, place, slot, final = false) => {
   const w = TABLES.worlds[place];

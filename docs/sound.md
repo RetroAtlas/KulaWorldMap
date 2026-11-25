@@ -356,7 +356,7 @@ The start's run hands the routine the ball's position words before the start lay
 
 The most records a level of the three discs holds is 76 and no platform stands past the 41st, so no tag passes the 32768 past which the call would play a platform's hum a semitone low ("The sound call" above).
 
-The table ships the hum as kind 5's `hum`, with its tag, its step of 128 a record as its `per`, that its voice is followed, the dwell's count it hums at as its `dwell`, the count the load lays as its `laid` and the halfwords of the vector the load's run hands the routine as its `loader`.
+The table ships the hum as kind 5's `hum`, with its tag, its step of 128 a record as its `per`, that its voice is followed, the dwell's count it hums at as its `dwell` and the halfwords of the vector the load's run hands the routine as its `loader`, the count the load lays being kind 5's own `laid` ([motion.md](motion.md)).
 
 On the PAL disc the dwell is 40 frames (`SCES_010.00`, `0x800336d8`), which kind 5's own `dwell` ships, and the hum is the US one.
 
@@ -524,15 +524,19 @@ Each call's two sides are the sound call's, from its position in whole units: it
 
 A call whose sides come out at nothing takes its voice all the same, so a level of many moving spikes runs out of voices as the game's does.
 
-The map's platforms trail the game's by the routine's runs before the level's first frame, which the walkers do not run, laying every dwell at nothing ([motion.md](motion.md)), so play calls, follows and cuts each hum two frames late on the US and PAL discs and a frame late on the Japanese disc, where it calls a platform's first hum on the level's first frame, which the game calls in the load's run.
+Play's walkers lay every dwell at the disc's count and take the routine's runs before the level's first frame as the game's start takes them ([motion.md](motion.md)), so play calls, follows and cuts each hum on the game's frames.
+
+On the Japanese disc play calls a platform's first hum as its run starts, from where the platform stands less the load's vector, both sides at nothing and a voice taken, ahead of the level's start, as the game's load's run calls it, and follows it from the first frame, leaving out the start's run's follow, which is heard from wherever the ball last stood.
+
+While play's opening holds the platforms and the captivators' moves, nothing of what moves sounds, the corkscrew's landings among them, as the game's ball routine moves none of it through its fly-in ([motion.md](motion.md)).
 
 Play sounds the clock's last seconds as the level's loop does, after the moving spikes' calls and ahead of the cut on the outcome's first frame, the Japanese disc's endings and the game's end, by the figures of the disc shown: on a frame the run's clock, in the ticks the table's `play.clock` counts, stands under `below` and above nothing, its remainder by `every` at `past` or more where the clock the frame before had one under `before`, so each time it crosses a multiple of `every` as the HUD's count drops, and never once an outcome stands.
 
 A tick plays under the moment's `tag`, a semitone low, where the clock's remainder by `tagged.of` is `tagged.from` or more, and at its `volume` less `louder.per` for each tick the clock stands over `louder.under`, so a tick whose volume comes to nothing or below is silent and takes its voice all the same.
 
-The game weighs a level's first pass against the clock it kept from whatever was played before, which the map cannot know, so play weighs a run's first frame against its level's own start.
+The game weighs a level's first pass against the clock it kept from whatever was played before, which the map cannot know, and play's clock starts where the game's stands at its first read of the pad ([motion.md](motion.md)), so play weighs a run's first frame against the clock its start leaves, its opening runs through the clock the last frames of the game's flight do, and the calls of the game's first pass and of the flight's frames before those fall before play's first frame.
 
-So of the one level whose clock starts under the bound ("The clock's last seconds" above), play sounds the first pass's tick on the PAL disc and takes its silent voice on the Japanese disc, whose starts leave a remainder under `before`, as the game does after a level that left one so, and sounds none on the US disc, whose start leaves one past it, where the game sounds it after such a level.
+So of the one level whose clock starts under the bound ("The clock's last seconds" above), play sounds none of the ticks the game's first pass and its flight make on the US and PAL discs, whose flights cross 960 and 950 before the frames play's opening runs through, and on the Japanese disc takes the silent voice of the tick at 1139 on its 11th frame, as the game's flight takes it on its 61st.
 
 The outcome's first frame cuts every voice whose tag is not nothing, the loops among them, and the others ring on.
 

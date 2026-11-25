@@ -119,11 +119,13 @@ The one mode whose word at `0x800a33b0` is 1, the Simon rooms' mode, in which th
 
 The table ships the flight as `play`'s `flight`: the hold and the gate it holds at, the 1 it ends with, the parameter's end and steps and the frames flown, the yaw and the bank it undoes, the pitch, the depths and the curve's points as shifts along the ball's frame.
 
-The viewer leaves the fly-in out, its flight undrawn and its hold unkept. The map's flat view is an orthographic orbit about its target with a zoom for its distance ([viewer.md](viewer.md)), with no eye to fly along the curve, so there the flight could only be faked as a turning and zooming orbit, a different picture from the game's swoop in from far off, upside down and to the ball's left, and one that adds nothing to how a level plays; and a pad dead for 69 frames with no flight to watch would read as lag, so the hold goes with the flight.
+The viewer leaves the fly-in out, its flight undrawn and the pad's long wait with it. The map's flat view is an orthographic orbit about its target with a zoom for its distance ([viewer.md](viewer.md)), with no eye to fly along the curve, so there the flight could only be faked as a turning and zooming orbit, a different picture from the game's swoop in from far off, upside down and to the ball's left, and one that adds nothing to how a level plays; and a pad dead for 69 frames with no flight to watch would read as lag, so the pad's wait goes with the flight.
+
+Play keeps the flight's hold of the platforms, the captivators' moves and the hazards in its shorter opening, standing them from its second frame to short of its 19th, so that by its first read of the pad they have run as often as the game's by its own, and starts the level's clock where the game's stands at its first read ([motion.md](motion.md)).
 
 The view through the game's eye, Perspective on, has an eye that could fly the curve, and drawing the flight there, with its hold, is an open question ([backlog item 40](../backlog/item-040-the-fly-in-through-the-games-eye.md)).
 
-A level opens in the viewer by the start's own words, the pad dead for 19 frames and read from the 20th and the platforms and the captivators moving from the first, as the Simon rooms open in the game ([motion.md](motion.md)), and in the flight's place the view eases from where it stood to the ball's view over 600 ms with Motion on, and cuts to it without, as play enters a level, as a level starts again and as a run goes on to the next level.
+A level opens in the viewer by the start's own words, the pad dead for 19 frames and read from the 20th and the platforms where the level's start leaves them, as the Simon rooms open in the game ([motion.md](motion.md)), and in the flight's place the view eases from where it stood to the ball's view over 600 ms with Motion on, and cuts to it without, as play enters a level, as a level starts again and as a run goes on to the next level.
 
 ## The free camera
 

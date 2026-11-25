@@ -649,7 +649,7 @@ KIND_MOMENTS = {FIRE: BURN, ICE: SLIDE,
                 PLATFORM: {"hum": (("heard.hum",), ("heard.hum.volume",),
                                    {"from": BALL, "tag": ("hum.tag", "hum.follow.tag", "hum.cut.tag"),
                                     "per": lambda r: {"record": r["hum.per"]}, "follows": True, "dwell": ("hum.at",),
-                                    "laid": ("platform.laid",), "loader": lambda r: r["heard.at"][r["hum.loaded"]]})},
+                                    "loader": lambda r: r["heard.at"][r["hum.loaded"]]})},
                 CRUMBLING: {"break": (("heard.crumble",), ("heard.crumble.volume",))}}
 OWN_MOMENTS = {
     "land": (("heard.land", "heard.hop", "heard.wall", "heard.wall.above", "heard.wall.floor", "heard.wall.arrow",

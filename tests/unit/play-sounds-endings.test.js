@@ -77,7 +77,7 @@ test("on the Japanese disc a way out calls the table's way out on its outcome's 
 
 test("on the Japanese disc the clock run out calls the table's time on its outcome's first frame, untagged, so it rings on past the cut of the fire's loop, and any other death nothing", () => {
   const l = level([...row(10, 18).filter(([, y]) => y !== 15), [17, 15, 17, KIND.FIRE]], [start()]);
-  const live = under(standing({ ...l, time: 1 }, { cell: [17, 15, 17], face: TOP, h: UP }));
+  const live = under(standing({ ...l, time: 2 }, { cell: [17, 15, 17], face: TOP, h: UP }));
   const s = soundsOf(live, COUNT);
   const frames = stepped(live, s, 200, 0, () => live.words.outcome !== 0);
   assert.equal(live.words.outcome, play.clock.out);

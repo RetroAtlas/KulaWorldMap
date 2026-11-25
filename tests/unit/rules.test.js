@@ -20,6 +20,7 @@ import {
   frame,
   guardWaits,
   heeds,
+  openingOf,
   relevel,
   restart,
   revive,
@@ -30,6 +31,7 @@ import { FORM } from "../../public/js/play/game.js";
 import { probeOf } from "../../public/js/play/world.js";
 import { recorder, replayDriver } from "../../public/js/play/drive.js";
 import {
+  LETHARGY,
   ROLL,
   SIMON,
   TABLES,
@@ -60,11 +62,11 @@ const JAPANESE = {
 /** A run of `l` restarted after an ending, under `tables`. */
 const restarted = (l, tables) => restart(startRun(l, index(l), tables, circuits()));
 
-test("a run opens as the level's start sets the words: the clock full, the pad dead, the keys counted", () => {
+test("a run opens as the level's start sets the words: the clock where the game's stands at its first read of the pad, the pad dead, the keys counted", () => {
   const l = level(row(10, 18), [start(), { x: 17, y: 12, z: 17, kind: 0, on: [object(0, 31)] }]);
   const live = begin(l);
   const w = live.words;
-  assert.equal(w.clock, 99 * play.clock.second);
+  assert.equal(w.clock, 99 * play.clock.second - openingOf(play).behind * play.clock.tick);
   assert.equal(w.wait, play.start.wait);
   assert.equal(w.guard, 0);
   assert.equal(w.frame, 0);
@@ -98,9 +100,9 @@ test("a run opens as the level's start sets the words: the clock full, the pad d
 });
 
 test("the clock ticks once a frame and the level ends with the clock's code as it reaches nothing", () => {
-  const l = level(row(10, 18), [start()], 1);
+  const l = level(row(10, 18), [start()], 2);
   const live = begin(l);
-  const ticks = play.clock.second;
+  const ticks = live.words.clock / play.clock.tick;
   assert.deepEqual(steps(live, ticks - 1), []);
   assert.equal(live.words.clock, play.clock.tick);
   assert.equal(live.words.outcome, 0);
@@ -114,10 +116,11 @@ test("the clock ticks once a frame and the level ends with the clock's code as i
   assert.equal(live.ball.state, REST);
 });
 
-test("a run's clock is filled by the release's rules where they are handed in, the level's time in that disc's ticks a second and the clock its start makes of one it swaps, 4950 for 99 seconds on the US and PAL discs and 7140 on the Japanese, as a level with no trailer gets there, ticking once a frame on each, and by the table's second where none are", () => {
+test("a run's clock is filled by the release's rules where they are handed in, the level's time in that disc's ticks a second and the clock its start makes of one it swaps, 4950 for 99 seconds on the US and PAL discs and 7140 on the Japanese, as a level with no trailer gets there, ticking once a frame on each, and by the table's second where none are, each less the opening's ticks", () => {
   const l = level(row(10, 18), [start()]);
   const under = (rules, on = l) => startRun(on, index(on), { ...TABLES, rules }, circuits());
-  const filled = releases.map((r) => under(r.rules).words.clock);
+  const flown = openingOf(play).behind * play.clock.tick;
+  const filled = releases.map((r) => under(r.rules).words.clock + flown);
   assert.deepEqual(filled, [4950, 4950, 7140]);
   assert.deepEqual(
     filled,
@@ -126,11 +129,11 @@ test("a run's clock is filled by the release's rules where they are handed in, t
   for (const r of releases) {
     const live = under(r.rules);
     steps(live, 10);
-    assert.equal(live.words.clock, r.rules.clock.default - 10 * play.clock.tick, r.id);
+    assert.equal(live.words.clock + flown, r.rules.clock.default - 10 * play.clock.tick, r.id);
   }
   const jp = releases.find((r) => r.id === "jp").rules;
-  assert.equal(under(jp, level(row(10, 18), [start()], 50)).words.clock, 3000);
-  assert.equal(under(null).words.clock, 99 * play.clock.second);
+  assert.equal(under(jp, level(row(10, 18), [start()], 50)).words.clock + flown, 3000);
+  assert.equal(under(null).words.clock + flown, 99 * play.clock.second);
 });
 
 test("the clock stands while the ball is on a clock face and runs again as it rolls off", () => {
@@ -199,8 +202,9 @@ test("a run keeps the game's mode word by the level's pack or its mark as a room
     "which a key makes an arcade level all the same",
   );
   const arcade = begin(level(row(10, 18), [start()]));
+  const started = arcade.words.clock;
   steps(arcade, 60, PAD.up);
-  assert.equal(arcade.words.clock, full - 60 * play.clock.tick, "the arcade's clock falls");
+  assert.equal(arcade.words.clock, started - 60 * play.clock.tick, "the arcade's clock falls");
 });
 
 test("a level opens with the pad dead for 19 frames, read from the 20th", () => {
@@ -224,6 +228,41 @@ test("a level opens with the pad dead for 19 frames, read from the 20th", () => 
   assert.equal(live.ball.state, ROLLING);
   assert.equal(live.ball.speed, motion.types["30"].rolling.gain);
   assert.equal(live.words.frame, play.start.wait);
+});
+
+test("the opening holds the walkers and the hazards from its second frame to short of the frames before the first read that the game runs them on, as the game's flight holds them, and a Simon room holds nothing", () => {
+  const l = level(row(10, 18), [start(), { x: 17, y: 10, z: 17, kind: 0, on: [object(0, 50, 4)] }]);
+  const live = begin(l);
+  const { from, to } = openingOf(play);
+  assert.deepEqual(live.opening, { from, to });
+  assert.ok(from > 0 && to > from && to < play.start.wait - 1, "run on the first and the last");
+  const star = [...live.world.walkers.values()][0];
+  live.words.pills[LETHARGY] = play.start.wait;
+  const ran = [];
+  while (!heeds(live)) {
+    const [pos, word] = [[...star.pos], live.words.pills[LETHARGY]];
+    frame(live, 0);
+    ran.push([star.pos.some((v, i) => v !== pos[i]), live.words.pills[LETHARGY] !== word]);
+  }
+  assert.equal(ran.length, play.start.wait - 1);
+  assert.deepEqual(
+    ran,
+    ran.map((_, n) => Array(2).fill(n < from || n >= to)),
+    "the star and the hazards' pill standing on the frames held alone",
+  );
+  assert.equal(star.at, live.words.frame, "the star's frames kept in step");
+  assert.deepEqual(begin(room()).opening, { from: 0, to: 0 });
+});
+
+test("a run's clock starts where the game's stands at its first read of the pad, ticked through the frames that comes after play's, but for a ball on a clock face, a Simon room and a clock the fly-in would run out, which a tick is left of", () => {
+  const full = 99 * play.clock.second;
+  const ticks = openingOf(play).behind * play.clock.tick;
+  assert.ok(ticks > 0);
+  assert.equal(begin(level(row(10, 18), [start()])).words.clock, full - ticks);
+  assert.equal(begin(level(row(10, 18), [start(29)])).words.clock, full, "standing on a clock");
+  assert.equal(begin(room()).words.clock, full, "in a Simon room, which no fly-in opens");
+  assert.ok(play.clock.second <= ticks);
+  assert.equal(begin(level(row(10, 18), [start()], 1)).words.clock, play.clock.tick);
 });
 
 test("Left held from a level's first frame turns on the 26th frame, the opening's wait plus the repeat count, the frames before having seen it held", () => {
@@ -372,6 +411,7 @@ test("on the Japanese disc a Simon room counts the guard a restart sets as the U
 
 test("a wait holds the pad off and clears the ball's requests, and its ending becomes the result as it runs out", () => {
   const live = begin(level(row(10, 18), [start()]));
+  const started = live.words.clock;
   Object.assign(live.words, { ending: play.ending.exit, wait: play.wait.exit });
   assert.deepEqual(steps(live, play.wait.exit - 1, PAD.up), []);
   assert.equal(live.ball.state, REST);
@@ -385,7 +425,7 @@ test("a wait holds the pad off and clears the ball's requests, and its ending be
         ended: {
           code: play.ending.exit,
           score: 0,
-          clock: 99 * play.clock.second - play.wait.exit * play.clock.tick,
+          clock: started - play.wait.exit * play.clock.tick,
         },
       },
     ],
@@ -413,8 +453,8 @@ test("the spikes' ending becomes the outcome a frame before its wait runs out", 
 test("a pill that hurries the clock ticks it more from the hazards' slot, which the guard holds off", () => {
   const hurry = PILLS.find((t) => motion.types[t].lasts.ticks);
   const extra = motion.types[hurry].lasts.ticks;
-  const full = 99 * play.clock.second;
   const live = begin(level(row(10, 18), [start()]));
+  const full = live.words.clock;
   live.words.pills[hurry] = 0;
   frame(live, 0);
   assert.equal(live.words.clock, full - play.clock.tick - extra);
@@ -463,10 +503,11 @@ test("a frame leaves the words the game's order implies: the clock ticked, the w
   const star = [...live.world.walkers.values()][0];
   const home = [...star.pos];
   const at = [...live.ball.pos];
+  const started = live.words.clock;
   assert.deepEqual(frame(live, PAD.up), []);
   const w = live.words;
   assert.equal(w.frame, 1);
-  assert.equal(w.clock, 99 * play.clock.second - play.clock.tick);
+  assert.equal(w.clock, started - play.clock.tick);
   assert.equal(w.wait, play.start.wait - 1);
   assert.equal(w.guard, 0);
   assert.equal(star.at, 1);

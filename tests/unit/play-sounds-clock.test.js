@@ -101,7 +101,7 @@ test("the clock's last seconds call nothing on the frame an outcome comes, thoug
   assert.equal(ticking(), false);
 });
 
-test("a run weighs its first frame's clock against its level's own start, so the one level whose clock starts under the bound sounds its first tick as the HUD's count first drops", () => {
+test("a run weighs its first frame's clock against the clock its start leaves, so the one level whose clock starts under the bound sounds its first tick as the HUD's count first drops", () => {
   const l = mapData.levels.find((l) => l.pack === "/ARCTIC/ARCTIC.PAK" && l.index === 2);
   const live = begin(l);
   const frames = [{ clock: live.words.clock, calls: [] }];

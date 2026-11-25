@@ -7,7 +7,7 @@ import { KIND, TYPE } from "../../public/js/format/lattice.js";
 import { DOWN, FULL, SAMPLE, responseOf } from "../../public/js/viewer/reverb.js";
 import { clockFilled } from "../../public/js/viewer/release.js";
 import { secondsOf } from "../../public/js/play/phrases.js";
-import { firstHumOf, fullOf, overOf, tickOf } from "../../public/js/play/sounds.js";
+import { fullOf, overOf, tickOf } from "../../public/js/play/sounds.js";
 import { sidesOf } from "../../public/js/viewer/sounds.js";
 
 const sound = readFileSync(fileURLToPath(new URL("../../docs/sound.md", import.meta.url)), "utf8");
@@ -291,7 +291,7 @@ const { types, kinds, moments } = base;
 const ENDINGS = ["done", "perfect", "time", "wrong"];
 const momentsIn = (by) => Object.values(by).flatMap((m) => Object.values(m));
 const still = (by) => momentsIn(by).filter((s) => s.from === undefined);
-const [, palMotion] = releases.map((r) => ({ ...objects.motion, ...r.objects.motion }));
+const [, palMotion, jpMotion] = releases.map((r) => ({ ...objects.motion, ...r.objects.motion }));
 const palType = (t) => ({ ...objects.motion.types[t], ...palMotion.types?.[t] });
 
 test("sound.md's takes give each pickup its own type for its number and the fruit's one sample, as the table ships them", () => {
@@ -469,14 +469,13 @@ test("sound.md's fire holds its loop by the count the table ships, and a tagged 
   for (const s of tagged) assert.notEqual(s.tag, base.tag.none);
 });
 
-test("sound.md's PAL and Japanese discs ship the base's moments under the sound, the PAL spikes on its own cycle and its clock on its own count and the Japanese platforms from its own dwell and its endings besides", () => {
+test("sound.md's PAL and Japanese discs ship the base's moments under the sound, the PAL spikes on its own cycle and its clock on its own count and the Japanese endings besides", () => {
   line(/^The PAL disc makes the same calls with the same numbers and volumes/m, "the PAL calls");
   line(/^The Japanese disc makes them too/m, "the Japanese calls");
   for (const table of [pal, japanese]) {
     const [t, k, m] = structuredClone([table.types, table.kinds, table.moments]);
     for (const name of ["rise", "retract"])
       t[TYPE.MOVING_SPIKES][name].frames = types[TYPE.MOVING_SPIKES][name].frames;
-    k[KIND.PLATFORM].hum.laid = kinds[KIND.PLATFORM].hum.laid;
     m.clock = moments.clock;
     m.over = moments.over;
     for (const name of ENDINGS) m[name] = moments[name];
@@ -541,7 +540,7 @@ test("sound.md's moving spikes rise and retract with the numbers and on the fram
     assert.equal((palRetracting[i] - f + palCycle) % palCycle, palOn);
 });
 
-test("sound.md's platform hums on the last frame of its dwell under a tag a record apart, its load laying the dwell each disc's sound ships", () => {
+test("sound.md's platform hums on the last frame of its dwell under a tag a record apart, its load laying the dwell each disc's kind 5 ships", () => {
   const [hum, volume, at] = line(
     /^A platform hums (\d+) at (\d+) on the last frame of its dwell, as the count the routine takes down each frame stands at (\d+)/m,
     "the hum",
@@ -578,15 +577,14 @@ test("sound.md's platform hums on the last frame of its dwell under a tag a reco
     "the Japanese dwell",
   ).map(number);
   assert.deepEqual(
-    [platform.laid, pal.kinds[KIND.PLATFORM].hum.laid, japanese.kinds[KIND.PLATFORM].hum.laid],
+    [objects.motion, palMotion, jpMotion].map((m) => m.kinds[KIND.PLATFORM].laid),
     [0, 0, laid],
   );
   assert.equal(count, platform.dwell);
   line(
-    /^The map's platforms trail the game's .*?, where it calls a platform's first hum on the level's first frame/m,
-    "the map's first hum",
+    /^On the Japanese disc play calls a platform's first hum as its run starts, from where the platform stands less the load's vector/m,
+    "play's first hum",
   );
-  assert.equal(firstHumOf(japanese.kinds[KIND.PLATFORM].hum), 0);
 });
 
 test("sound.md's load's run is heard from the vector of nothing the hum ships, every platform of the three discs far enough off the lattice's corner for both sides to come out at nothing", () => {
@@ -594,7 +592,10 @@ test("sound.md's load's run is heard from the vector of nothing the hum ships, e
     /at least ([\d,]+) units off its corner on every level of the three discs, (.+?)'s platform the nearest, where both sides come out at nothing/m,
     "the load's vector",
   );
-  line(/the vector the load's run hands the routine as its `loader`\.$/m, "the hum's vector");
+  line(
+    /the vector the load's run hands the routine as its `loader`, the count the load lays being kind 5's own `laid`/m,
+    "the hum's vector",
+  );
   for (const table of [base, pal, japanese])
     assert.deepEqual(table.kinds[KIND.PLATFORM].hum.loader, [0, 0, 0]);
   const hum = kinds[KIND.PLATFORM].hum;

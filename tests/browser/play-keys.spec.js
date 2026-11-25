@@ -296,7 +296,7 @@ test("on the Japanese disc with Motion off a level started again runs its openin
   page,
 }) => {
   const errors = trackErrors(page);
-  await arcadeDraft(page, { hash: "/#HIRO/0/45,35/fit/33/d-jp", time: 1, motion: false });
+  await arcadeDraft(page, { hash: "/#HIRO/0/45,35/fit/33/d-jp", time: 2, motion: false });
   await expect(page.locator("#chipLine .tag")).toHaveText(["Draft", "JP"]);
   const { hz, play } = await table(page);
   await startPlay(page);

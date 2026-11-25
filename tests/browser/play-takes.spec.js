@@ -19,6 +19,8 @@ import {
   toggled,
   top,
 } from "./playhelpers.js";
+import { openingOf } from "../../public/js/play/rules.js";
+import { clockFilled } from "../../public/js/viewer/release.js";
 
 const read = (path) =>
   JSON.parse(readFileSync(new URL(`../../public/${path}`, import.meta.url), "utf8"));
@@ -249,7 +251,7 @@ test("under the PAL disc the hourglass on LEVEL 6 turns the clock round from tha
   const errors = trackErrors(page);
   await opened(page, { motion: false, hash: LEVEL_6 });
   await expect(page.locator('#release button[aria-pressed="true"]')).toHaveText("EU");
-  const { hz } = await table(page);
+  const { hz, play } = await table(page);
   await frozen(page);
   await startPlay(page);
   const points = page.locator("#playPoints");
@@ -275,7 +277,7 @@ test("under the PAL disc the hourglass on LEVEL 6 turns the clock round from tha
   const roll = await stepUntil(page, { say: "^The hourglass turns the clock round" }, hz);
   expect(roll.at(-1).say).toMatch(/^The hourglass turns the clock round/);
   frames += roll.length;
-  const clock = SIX.time * eu.rules.clock.fill - frames;
+  const clock = clockFilled(SIX.time, eu.rules) - openingOf(play).behind * play.clock.tick - frames;
   const left = eu.rules.hourglass.from - clock;
   const scored = eu.rules.hourglass.points * Math.trunc(left / eu.rules.hourglass.second);
   await expect(points).toHaveText(`${before + scored} points`);

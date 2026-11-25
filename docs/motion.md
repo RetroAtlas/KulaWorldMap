@@ -6,6 +6,10 @@ What the executable does to every object and every moving block each frame, read
 
 The viewer draws everything that moves on the spot from that table, under the PAL and the Japanese discs with that disc's release file's entries written over it, on a clock at the frame rate of the disc shown, sixty frames a second on this disc and the Japanese and fifty on the PAL, that starts at the level's first frame as the level opens, as play's clock does, and stands while the page is hidden, and what travels across blocks does so from the same table and the rules below, one game frame at a time; the Motion switch holds all of it at that first frame, except for a few things posed to show what they are.
 
+A moving platform travels from where the level's start leaves it ("The moving platform" below).
+
+The Motion switch draws the platforms at home rather than at that first frame, where the record lays them and the game never draws them.
+
 [level-format.md](level-format.md) is the same document for the level file and [ggi.md](ggi.md) for the meshes.
 
 ## The frame
@@ -860,6 +864,8 @@ The map marks and counts the block as the game does, and paints it as the game d
 
 Elsewhere the fly-in writes 2000 into the same countdown on each of its 68 frames and 1 as it ends ([camera.md](camera.md)), so the pad is dead for 69 frames and read from the 70th, and the platforms, the captivators and the hazards, which the ball's routine skips while the countdown is 1000 or more, stand from the second frame to the 68th.
 
+So by the first read of the pad, on the 70th frame, every platform has run four times, the load's run, the start's, the first frame's and the 69th's ("The moving platform" below), the captivators have moved and the hazards run twice, on the first frame and the 69th, and the clock, which ticks on every frame of the flight, has ticked 70 times; on the PAL disc, whose flight is a frame longer, the second run is the 70th frame's and the read and the clock's 71st tick come on the 71st.
+
 A guard at `0x800a5ed8`, which the ball's routine counts up by one while it stands and clears as it reaches 20 (`0x80036300` to `0x80036328`), holds the hazards and the contact walk off while it stands (`0x800366fc`, `0x80036704`, `0x800368bc`, `0x800368c4`).
 
 On the Japanese disc the ball's routine reads the game's mode word straight after the clock's call and counts the guard in the Simon rooms' mode alone, passing over the count and the rooms' two verdicts in any other (`SCPS_100.64`, `0x8003660c` to `0x80036614`), where the US and PAL discs count it straight after the clock's call in every mode, so outside the rooms nothing clears that disc's guard but the input routine.
@@ -876,11 +882,21 @@ The table ships the two counts as `play`'s `start`, with the mode the guard is c
 
 The table ships no mask of the buttons that hold the guard, since the map's pad has no face button but Cross, which every disc's mask holds it for.
 
-The viewer opens a level by the start's own words, as the game opens a Simon room: the pad is dead for 19 frames and read from the 20th, the platforms and the captivators move from the first, and the guard stands as a level starts again after an ending or follows another in a run, and is clear as the ball is first put down, so the hazards and the contact walk run from the 19th frame where the guard stands and from the first where it is clear.
+The viewer opens a level by the start's own words, as the game opens a Simon room: the pad is dead for 19 frames and read from the 20th, the platforms start where the level's start leaves them, and the guard stands as a level starts again after an ending or follows another in a run, and is clear as the ball is first put down, so the contact walk runs from the 19th frame where the guard stands and from the first where it is clear.
 
 On the Japanese disc the viewer counts the guard in the Simon rooms alone, as that disc does, so outside them a level that starts again or follows another runs the hazards and the contact walk from the first frame that reads the pad with Cross up rather than from the 19th, and Cross held keeps them off until it is let go.
 
-The fly-in's hold is left out by choice with the flight it belongs to, the view easing from where it stood to the ball's view over 600 ms in the flight's place with Motion on, and cutting to it without ([camera.md](camera.md)).
+The fly-in is left out by choice, the view easing from where it stood to the ball's view over 600 ms in the flight's place with Motion on, and cutting to it without ([camera.md](camera.md)), and with it the pad's longer wait, but play keeps the flight's hold in its shorter opening.
+
+Play holds the platforms, the captivators' moves and the hazards from its second frame to short of its 19th, as the game's flight holds them from its second frame to its 68th, and runs them on the first frame and the 19th, as the game runs them on its first and its 69th, so that by play's first read of the pad on the 20th frame they have run as often as the game's by its own; the hazards, which a standing guard holds off to the 19th frame, so run from the 19th either way, and on the first frame too where the guard is clear.
+
+The frames held come from the flight's table and the start's wait, through `openingOf` in `public/js/play/rules.js`, which runs the game's countdown frame by frame under the flight and play's under the start's wait alone, and a Simon room, which opens with no flight, holds nothing.
+
+Play's clock starts where the game's stands at its first read, the frames the game's first read comes after play's ticked off the level's full clock as the run starts, 50 on this disc and the Japanese and 51 on the PAL, unless the ball stands on a clock face or the level is a Simon room, where the clock stands, and short of running out, a tick left of a clock the flight would run out.
+
+The corkscrew, whose bounce the map poses by the run's frame rather than stepping it, bounces on through the hold, as it does through a catch's ending, where the game's stands, its landings unheard there, since nothing of what moves sounds while the hold stands ([sound.md](sound.md)).
+
+What the game's draw steps, the moving spikes, the vanishing blocks and the turns of what stands on a block, runs through the hold on the run's own frames, as the game's runs through its flight, so at play's first read it stands where the game's stood 50 frames before the game's first read, 51 on the PAL disc.
 
 **An ending turns the camera round the level, and a death costs points.** While the loop runs the ending's routine, the view it builds marks the ball not live and turns about the lattice's middle by three angles stepping −8, 3 and 10 a frame (`0x800347c4` to `0x8003483c`), and stands the eye by the level's mode word at `0x800a53d4` ([level-format.md](level-format.md) has its values), which it reads four times (`0x80034834`, `0x80034874`, `0x80034954`, `0x800349cc`), in three cases.
 
@@ -1250,9 +1266,11 @@ The PAL disc runs the routine at the same three places, the load's run, the star
 
 The Japanese loader lays every dwell at 2 rather than nothing, a 2 kept in a register from before its loop over the records (`SCPS_100.64`, `0x80032cf8`, `0x80032f3c`), so on that disc the load's run (`0x80032f98`) takes the dwell to 1, plays sound 107 and moves nothing, and the start's run (`0x80036188`, `0x800361ac`) takes it to nothing and moves the platform once, so every platform there stands a step behind this disc's from the first frame on and does everything a frame later.
 
-The table ships the count each disc's load lays as kind 5's `laid`, which kind 5's hum carries under `sound` too ([sound.md](sound.md)), and the routine's runs before a level's first frame as its `ahead`.
+The table ships the count each disc's load lays as kind 5's `laid` and the routine's runs before a level's first frame as its `ahead`.
 
-The viewer lays every platform at home with its dwell at nothing and runs the routine from the level's first frame alone, so its platforms trail the game's by the two runs on this disc and the PAL, and by the start's one on the Japanese disc.
+The viewer lays every platform's dwell at its disc's `laid` and runs the routine `ahead` times through the walker it draws the platform by as a level starts, in play and out of it, so from the level's first frame its platforms stand and dwell where the game's do, and play holds them through its opening as the game's flight holds them ("The level's clock and its end" above).
+
+With the Motion switch off, and in a still, the viewer draws a platform at home, where its record lays it, which the game never draws; play draws its walkers where its rules have stepped them, so with Motion off there a platform stands where the level's start leaves it until the frames run.
 
 The record's faces are drawn at that position, one block after another the positive way along `f2`'s axis, by `0x8002b26c`, and the map lays the blocks so with the Motion switch on or off.
 

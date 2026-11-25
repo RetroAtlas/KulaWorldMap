@@ -336,7 +336,7 @@ A hashchange to a `#DRAFT` link after a plain boot loads the editor when the sto
 
 The card's title field takes at most 80 characters, and its time field any whole number from 1 to 32767, the most the file's word holds, saying so in a toast when it keeps the old value, and a fraction lands as the nearest whole number; the checks warn above 99 rather than refuse.
 
-A line under the time field says what the clock starts at on each disc for the number the field holds, the figure that disc's HUD shows once its clock has ticked, as the level line gives it, since the discs count the file's number each its own way ([motion.md](motion.md)).
+A line under the time field says what the clock stands at on each disc as the level opens, for the number the field holds, the figure that disc's HUD counts once its clock has ticked, as the level line gives it, since the discs count the file's number each its own way ([motion.md](motion.md)).
 
 The card's Plays as select writes `simon` through `setMeta` as one step, labelled "changed how the level plays", offering a bonus level or a Simon room while the level has no key, and shows an arcade level alone, disabled, where a key stands, since the keys decide and the flag waits, stored, for the last key to go; the sentence under the select says the result, by `playsAs`.
 

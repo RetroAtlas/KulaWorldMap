@@ -29,7 +29,7 @@ test("a level's line of state is its world, then whether it is saved to a file",
   assert.equal(stateLine("INCA", level(500, 1)), "INCA · saved to a file · 1 change since");
 });
 
-test("how a level plays is the kind of level it plays as, then the time its clock starts at", () => {
+test("how a level plays is the kind of level it plays as, then the time its clock stands at as the level opens", () => {
   assert.equal(playsLine("bonus", false, 83), "bonus level · time 83");
   assert.equal(playsLine("simon", false, 99), "Simon room · time 99");
   assert.equal(playsLine("arcade", false, 119), "arcade level · time 119");

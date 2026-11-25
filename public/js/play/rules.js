@@ -85,6 +85,32 @@ const rulesOf = ({ motion, unit, jump }) => ({
 // The clock the start fills: the release's own, or the table's second where no rules are given.
 const filled = (time, play, rules) => (rules ? clockFilled(time, rules) : time * play.clock.second);
 
+// The frame a level first reads the pad on, from 1, and the frames before it that run the movers, under the fly-in where it `flies`.
+function opened({ start, flight }, flies) {
+  const ran = [];
+  let wait = start.wait;
+  let live = true;
+  for (let at = 1; ; at++) {
+    wait = Math.max(0, wait - 1);
+    if (wait === 0 && live) return { read: at, ran };
+    if (wait < flight.gate) ran.push(at);
+    live = !flies || at > flight.frames;
+    if (!live) wait = at < flight.frames ? flight.hold : flight.done;
+  }
+}
+
+/** Play's opening held to the game's under the fly-in: the run's frames, from 0, `from` to short of `to` that hold the movers and the hazards, and the frames the game's first read comes `behind` play's. */
+export function openingOf(play) {
+  const game = opened(play, true);
+  const own = opened(play, false);
+  const from = game.ran.findIndex((at, i) => at !== i + 1);
+  return { from, to: from + own.ran.length - game.ran.length, behind: game.read - own.read };
+}
+
+/** Whether the run's opening holds the platforms, the captivators' moves and the hazards on its
+    frame `n`. */
+export const holds = ({ opening, words }, n = words.frame) => n >= opening.from && n < opening.to;
+
 /** The start the game takes, as a station, or null. */
 function startOf(l) {
   const s = startsOf(l).at(-1);
@@ -106,7 +132,8 @@ function formOf(l, skins, keys, mode) {
     game keeps as the level loads: the game's mode word for the level, the level's word by
     its keys, its settings record and that mode, that fruit word, the run's bank where the level
     is one the game counts, the flash a level with no key opens in, and the rest as the level's
-    start sets them. In a Simon room the run holds a match, `match` where one is carried from a
+    start sets them, the clock ticked on to where the game's stands at its first read of the pad,
+    short of running out. In a Simon room the run holds a match, `match` where one is carried from a
     round done, its round counted on by one and its count of moves by the table's grow as the
     room's start counts them, and else one as the reset leaves it, which the game's loop runs
     after the start on a load that follows no level or one with no way out, the word `game` keeps
@@ -130,6 +157,7 @@ export function startRun(l, idx, tables, circuits, at = null, game = null, match
       kept = startMatch(simon, game ? game.starter : 0);
     }
   }
+  const opening = openingOf(play);
   const live = {
     level: l,
     idx,
@@ -138,6 +166,7 @@ export function startRun(l, idx, tables, circuits, at = null, game = null, match
     at,
     game,
     match: kept,
+    opening: mode === SIMON ? { from: 0, to: 0 } : { from: opening.from, to: opening.to },
     world,
     ball: ballAt(rulesOf(tables), where.cell, where.face, where.h),
     words: {
@@ -188,6 +217,9 @@ export function startRun(l, idx, tables, circuits, at = null, game = null, match
     },
   };
   readCells(live);
+  // the game's clock ticks through its fly-in to its first read, which comes after play's
+  const { clock } = play;
+  tick(live, [], Math.min(opening.behind * clock.tick, live.words.clock - clock.tick));
   if (live.words.form === FORM.bonus) startFlash(live, FLASH.bonus);
   return live;
 }
@@ -274,15 +306,15 @@ function rolled(live) {
   b.turn = 0;
 }
 
-// The walkers take a frame, the captivators standing while the ball is caught.
+// The walkers take a frame, the captivators standing while the ball is caught and all of them while the opening holds them.
 function movers(live) {
   const { walkers, probe, roll } = live.world;
   const { ending } = live.tables.motion.play;
   const to = live.words.frame + 1;
   const all = [...walkers.values()];
   const caught = live.words.ending === ending.captivator;
-  advance(caught ? all.filter((w) => w.type === null) : all, probe, to, roll);
-  if (caught) for (const w of all) w.at = to;
+  if (!holds(live)) advance(caught ? all.filter((w) => w.type === null) : all, probe, to, roll);
+  for (const w of all) w.at = to;
 }
 
 // A riding ball's travel is its platform's shift, taken afresh as the hazards end, so the beam is
@@ -468,7 +500,7 @@ export function frame(live, pad) {
   held(live);
   if (w.result) end(live, w.result, out);
   movers(live);
-  if (!w.guard) hazards(live, out);
+  if (!w.guard && !holds(live)) hazards(live, out);
   if (w.pills[TYPE.INVINCIBILITY_PILL] < 0) catching(live, out);
   b.frozen = w.frozen !== 0;
   b.way = w.way;
@@ -538,10 +570,10 @@ export function stand(live, { cell, face, h }) {
   readCells(live);
 }
 
-/** The level edited under the run: the world laid anew from it, the walkers at the run's frame,
-    what was taken, marked, broken and gone carried where it still names the same thing, the
-    ball set down off a platform the level no longer holds and a hop's carry by one dropped, and
-    the keys and the blocks left counted again. */
+/** The level edited under the run: the world laid anew from it, the walkers at the run's frame as
+    the level's start lays them, what was taken, marked, broken and gone carried where it still
+    names the same thing, the ball set down off a platform the level no longer holds and a hop's
+    carry by one dropped, and the keys and the blocks left counted again. */
 export function relevel(live, l, idx) {
   const was = live.world;
   live.level = l;

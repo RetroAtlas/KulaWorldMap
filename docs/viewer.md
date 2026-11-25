@@ -97,7 +97,7 @@ What moves in play moves here, as the game moves it:
 - A teleporter or a switch that is on, or an exit opened from the panel, casts a light of its colour over the faces round it.
 - A boost button sinks under the ball, the pointer and the selection, beside which an invisible block lights up as it does beside the ball, or on the few levels that show them from afar, fades away.
 
-`v` switches Motion off and holds the level still, every thing where and as the level starts it, except that the moving spikes stand up, a vanishing block shows as it does when it starts to go, there and seen through, and a beam and an invisible block shine at their brightest, the invisible block unlit. Switching it on again starts the level afresh, and a system set to reduce motion opens the map with it off.
+`v` switches Motion off and holds the level still, every thing where and as the level starts it, except that the moving spikes stand up, a vanishing block shows as it does when it starts to go, there and seen through, a beam and an invisible block shine at their brightest, the invisible block unlit, and a moving platform stands at home, where the level lays it, though the game never shows it there. Switching it on again starts the level afresh, and a system set to reduce motion opens the map with it off.
 
 ## The switches and Settings
 
@@ -157,7 +157,9 @@ A search is of the disc shown, and a list on screen is built anew when the disc 
 
 The line at the top of the map names the level and counts what it holds, with the level's note under it where there is one.
 
-Its time is the figure the disc shown's HUD counts as the level starts, once its clock has ticked, one more than the whole seconds the clock holds in the ticks that HUD counts a second, so a level whose file gives 99 reads 83 under the US disc, whose clock runs 82.5 seconds, 99 under the PAL disc and 119 under the Japanese, as The three discs below says of play's clock.
+Its time is the figure the disc shown's HUD counts as the level opens, once its clock has ticked, one more than the whole seconds the clock holds in the ticks that HUD counts a second, so a level whose file gives 99 reads 83 under the US disc, whose clock runs 82.5 seconds, 99 under the PAL disc and 119 under the Japanese.
+
+Play's HUD comes to the ball's first move a second under that figure on every disc, as The three discs below says.
 
 The game's HUD draws its digits only once the clock is down to 50 ([motion.md](motion.md)), and the map shows the figure from the start, on the line and in play's HUD.
 
@@ -209,7 +211,9 @@ The PAL disc's jump is lower and over fewer frames, landing where the US one doe
 
 The motion follows the disc too: the PAL disc runs fifty frames a second, in play and in what moves on the map, with the frame counts its game was compiled for, and play runs by the tables and the rules of the disc shown ([motion.md](motion.md)).
 
-Play's clock follows the disc shown, filled as that disc's game fills it and counted as its HUD counts it, so a 99-second level opens at 83 on the US disc, whose clock runs 82.5 seconds, at 99 on the PAL disc, where it runs its 99, and at 119 on the Japanese disc, where every 99-second level runs 119.
+Play's clock follows the disc shown, filled as that disc's game fills it and counted as its HUD counts it, so a 99-second level's clock runs 82.5 seconds on the US disc, its 99 on the PAL disc and 119 on the Japanese disc, where every 99-second level runs 119.
+
+Play's HUD opens a 99-second level at 82 on the US disc, 98 on the PAL and 119 on the Japanese, where the game's clock stands as play's shorter opening begins ("The clock and the opening" below), and by the ball's first move it reads what the game's does then, 82, 98 and 118, a second under the level line's figure on every disc.
 
 Play's strip gives an ending in the word the disc shown's end screen letters for it, so the Japanese disc's are in Japanese, with that disc's Perfect! where its end screen shows one.
 
@@ -315,7 +319,7 @@ A step taken with the keyboard on a control of the Level card leaves it on the s
 
 Levels this browser holds that could not be read are kept as they are, and a row under the drafts counts them and offers to remove them.
 
-For the shown draft a Level card edits its title, author, notes and world, its time as its file holds it with what the clock starts at on each disc under it, whether it is a hidden level or shows invisible blocks from afar, and whether a level with no key plays as a bonus level or a Simon room; a level with a key plays as an arcade level, since the game decides that from the keys.
+For the shown draft a Level card edits its title, author, notes and world, its time as its file holds it with what the clock stands at on each disc as the level opens under it, whether it is a hidden level or shows invisible blocks from afar, and whether a level with no key plays as a bonus level or a Simon room; a level with a key plays as an arcade level, since the game decides that from the keys.
 
 The name typed into Author is remembered in this browser and given to every level `new level` makes and to every copy of one of the game's levels, while a copy of a draft, of a level that came by its link or of a community level, and a level opened from a file, keep the author they have.
 
@@ -691,6 +695,10 @@ With Play on through the levels on in Settings the rooms play the game's match, 
 
 The level's clock counts down as the game's clock does while the ball is on the level, and the level opens with the view coming to the ball and the keys live after the game's own short hold, with no fly-in ([camera.md](camera.md)).
 
+As the game holds its moving platforms, its captivators and what lies under the ball through its fly-in, play holds them through most of its short opening, so that when the keys come live the platforms and the captivators stand where the game's stand as its keys come live.
+
+The clock stands where the game's does as the keys come live, so play's HUD reads the game's figure then, a second under the level line's figure ("The three discs" above).
+
 On the Japanese disc, Space down as a level of the arcade first reads the keys after starting again, or after following another in a run, holds the ball still, taking nothing and harmed by nothing but a captivator, until Space is let go, as that disc's game does with any of its pad's four buttons on the right, so a tap made while such a level opens hops nothing.
 
 The keys are let go as any level starts again, the press that starts it among them, so on that disc it is Space pressed again as the level opens that holds the ball.
@@ -908,6 +916,8 @@ The caches keyed by a level or its index, the light sets in `js/viewer/data.js`,
 
 The frame's run keeps the time the level's clock started at and reads its frame from the time since at the rate of the table shown, the time the page was hidden added to the start, so a change of disc keeps a level's elapsed time and counts its frames at the new rate, and lays what travels afresh where it was laid from another table.
 
+`js/viewer/travel.js` lays a platform's walker as the level's start lays the platform, its dwell at the count the disc's load lays and the routine's runs before the level's first frame taken through the platform's own step, no other walker stepping, so the frame's run and play both start every platform where the game's start leaves it, the frame's run holding nothing after.
+
 ### Playing a sound
 
 `js/viewer/adpcm.js`, at the model's root, reads a bank's header and decodes a sample as the SPU plays it, holding both to the shapes the bank's reader under `tools/` holds, and reads how a voice plays a sample off its blocks undecoded through `shapeOf` ([sound.md](sound.md)).
@@ -983,6 +993,8 @@ The handed run may shift the whole scene by a vector of canvas pixels, under whi
 So what is gone from the level as it runs is neither drawn nor picked, the walkers stand where the module has stepped them and no invisible face is lit while every one is seen, while the hover, the tip and the panel read the level as installed and the frame's own clock, index and walkers are in use again once it stops.
 
 A platform's walker keeps the step its last stepping took as `step` in `js/viewer/travel.js`, three numbers in the game's units, which a module that steps the walkers reads for what the platform carries.
+
+A platform's walker keeps the routine's runs before the level's first frame as `early`, each where the platform stood as it began and the dwell it left, which a module that sounds the walkers reads for a hum those runs call.
 
 What listens to the pointer registers with `js/viewer/chrome/interaction.js` for a click through `onCellClick`, for a drag through `dragWith`, which what registers may take from the camera at the press, and through `hoverBy` for what about the cell under the pointer matters to the hover, which is how the editor draws its grid, washes and ghost and takes its clicks and drags.
 
@@ -1142,7 +1154,7 @@ Placing the ball clears the mark of a platform's leave, and placing it with the 
 - The guard a level that follows an ending opens with, counted in the modes the disc shown counts it in.
 - The wait that holds the pad off and clears the ball's requests.
 - The pad read, a press a key held now and not on the frame before, whose word is kept whether or not that frame read the pad, as the game's loop keeps it.
-- The walkers stepped.
+- The walkers stepped, but on the frames the opening holds them.
 - What is under the ball on the ground, the block a level with no key marks or the exit the ball leaves by with no key left.
 - The pills' words run down.
 - The devices under the ball and a riding ball's travel taken afresh from its platform's travel.
@@ -1152,6 +1164,12 @@ Placing the ball clears the mark of a platform's leave, and placing it with the 
 - The endings, with a run's start, its start again after an ending and the return of a lost ball, the game carried through the start again.
 
 The module has every count and threshold read from the motion table, the clock's fill from the rules of the disc shown, and no wall clock in it, so a run of pad words replays frame for frame.
+
+`js/play/rules.js` holds a run's opening to the game's under the fly-in through `openingOf`, which runs the game's countdown frame by frame under the flight's table and play's under the start's wait alone: the walkers, what is under the ball, the pills' words and the devices stand on the frames from the opening's second to short of the frame before its first read of the pad, which the run keeps as its `opening` and `holds` answers for, so that by that read the platforms and the captivators have run as often as the game's by its own, and a Simon room, which opens with no flight, holds nothing.
+
+A run's clock starts where the game's stands at its first read, the frames the game's read comes after play's ticked off the fill as the run starts, but on a clock face and in a Simon room, where the clock stands, and short of running out, a tick left of a clock the flight would run out.
+
+`js/play/rules.js` lays the level again under a run where a level of your own is edited with the ball on it, through `relevel`: the world laid anew from the edit, its walkers laid as the level's start lays them, at the run's frame, while what was taken, marked, broken and gone stands where it still names the same thing, the ball rides on where its platform stands, a carry by a platform the edit took away is dropped, the opening's hold and the clock run on as they stood, and the keys and the blocks left are counted again.
 
 `js/play/rules.js` tells the route's driver and the frames that run with Motion off whether the guard waits on a read of the pad, standing in a mode the disc shown does not count it in, so that only a frame that reads the pad with Cross up clears it.
 
@@ -1186,7 +1204,7 @@ The screen's shake is among its words too, which a break and the thud landing st
 
 `js/play/sounds.js` sounds the game's end on every disc where a death on an ordinary level of the arcade has put the run's total below nothing, counting the ending's passes from the outcome's first frame and calling on the one `overOf` gives from the table's count, fade and lag, the pass `fullOf` gives the fade's full on before it.
 
-`js/play/sounds.js` sounds what moves from what travels as the rules step it, ahead of the hazards' calls: a platform's hum by its dwell, the fast star's whirr by its sway's angle, the corkscrew's landing by `lands` in `js/viewer/motion.js` and the wandering ball's dash by the frame its walker keeps for its shake's end, the captivators standing while a catch's ending stands and nothing of it once the outcome stands, each heard from the ball's centre as the frame began, a platform and the fast star where each stood as the frame began, before the rules stepped it, and a platform followed on the frame it arrives on before its cut.
+`js/play/sounds.js` sounds what moves from what travels as the rules step it, ahead of the hazards' calls: a platform's hum by its dwell, the fast star's whirr by its sway's angle, the corkscrew's landing by `lands` in `js/viewer/motion.js` and the wandering ball's dash by the frame its walker keeps for its shake's end, the captivators standing while a catch's ending stands and nothing of it while the opening holds the walkers or once the outcome stands, a hum the routine's runs before the first frame call called as the run starts, from where the platform stood less the vector the load hands the routine, and each other heard from the ball's centre as the frame began, a platform and the fast star where each stood as the frame began, before the rules stepped it, and a platform followed on the frame it arrives on before its cut.
 
 `js/play/sounds.js` sounds the moving spikes after the calls of the frame's events and ahead of the clock's last seconds, on the frames of their cycle the table gives their phase, heard from the game's view, which it builds through what the caller hands it with the frame on a frame they sound alone, and none while an ending's view turns.
 

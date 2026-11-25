@@ -4,6 +4,12 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { mapData, most, objects, releases } from "./fixtures.js";
 import { RULES, heldHops, travelling } from "./ball-lattice.js";
+import { TABLES, circuits, level, row, start } from "./rules-level.js";
+import { index, levelClock } from "../../public/js/viewer/data.js";
+import { clockFilled, setReleases } from "../../public/js/viewer/release.js";
+import { hudOf } from "../../public/js/play/phrases.js";
+import { frame, heeds, openingOf, startRun } from "../../public/js/play/rules.js";
+import { sounded, soundsOf } from "../../public/js/play/sounds.js";
 
 const text = (path) =>
   readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), "utf8");
@@ -546,4 +552,157 @@ test("motion.md's Japanese lines on the Simon match and the landing and tgi.md's
     ].map(jpRow),
   );
   assert.ok(!("hides" in jp.objects.skins));
+});
+
+const sound = text("docs/sound.md");
+/** Each disc's motion table composed as the viewer composes it, the release's keys over the
+    base's. */
+const composed = releases.map(({ objects: { motion: own } }) => ({
+  ...objects.motion,
+  ...own,
+  kinds: { ...objects.motion.kinds, ...own.kinds },
+  types: { ...objects.motion.types, ...own.types },
+}));
+/** A run of `l` under disc `i`'s table and rules. */
+const runOn = (l, i) =>
+  startRun(l, index(l), { ...TABLES, motion: composed[i], rules: releases[i].rules }, circuits());
+const WORDED = { second: 2, four: 4 };
+/** A line's figures, a figure written as a word read as its number. */
+const worded = (doc, pattern, what) => {
+  const m = pattern.exec(doc);
+  assert.ok(m, `${what} has no line matching ${pattern}`);
+  return m.slice(1).map((v) => WORDED[v] ?? number(v));
+};
+
+test("motion.md's game opening and play's held to it: by the game's first read the platforms have run four times and its clock ticked to the read's frame, and play's opening holds them so that its platform has run as often by its own first read, on every disc, its clock the frames behind it started from", () => {
+  const [read, runs, ticked, palTicked, palRead] = worded(
+    motion,
+    /^So by the first read of the pad, on the (\d+)th frame, every platform has run (four) times, .*? has ticked (\d+) times; on the PAL disc, .*? the read and the clock's (\d+)st tick come on the (\d+)st\.$/m,
+    "the game's first read",
+  );
+  const [first, short, flown, own] = worded(
+    motion,
+    /^Play holds the platforms, the captivators' moves and the hazards from its (second) frame to short of its (\d+)th, as the game's flight holds them from its second frame to its (\d+)th, .*? by play's first read of the pad on the (\d+)th frame/m,
+    "play's opening",
+  );
+  const [behind, palBehind] = said(
+    motion,
+    /^Play's clock starts where the game's stands at its first read, .*?, (\d+) on this disc and the Japanese and (\d+) on the PAL,/m,
+    "play's clock",
+  );
+  const openings = composed.map((m) => openingOf(m.play));
+  assert.deepEqual(
+    openings.map((o) => [o.from + 1, o.to + 1, o.behind]),
+    [
+      [first, short, behind],
+      [first, short, palBehind],
+      [first, short, behind],
+    ],
+  );
+  assert.equal(flown, composed[0].play.flight.frames);
+  assert.deepEqual(
+    [own, own + behind, own + palBehind],
+    [composed[0].play.start.wait, read, palRead],
+  );
+  assert.deepEqual([ticked, palTicked], [read, palRead]);
+  const f = [2, 1, 20, 4, 17, 20, 10, 17, -1, -1, -1];
+  const l = level(
+    [...row(10, 18), [20, 10, 17]],
+    [start(), { x: 20, y: 10, z: 17, kind: 5, type: 3, f, length: 2 }],
+  );
+  const live = runOn(l, 0);
+  const w = [...live.world.walkers.values()].find((v) => v.kind === 5);
+  while (!heeds(live)) frame(live, 0);
+  const moved = (10 * objects.block - w.pos[1]) / composed[0].kinds["5"].speed;
+  assert.equal(moved, runs, "the platform's runs by play's read");
+  frame(live, 0);
+  assert.equal(
+    live.words.clock,
+    99 * composed[0].play.clock.second - ticked,
+    "the clock at the read",
+  );
+});
+
+test("sound.md's line on the short level's ticks in play gives the calls play's opening makes on each disc's table, none on the US and PAL discs, whose flights cross the counts it names first, and the Japanese disc's silent one", () => {
+  const [usCrossed, palCrossed, clock, at, gameAt] = saidOn("short level's")(
+    sound,
+    /^So of the one level whose clock starts under the bound .*? on the US and PAL discs, whose flights cross (\d+) and (\d+) before the frames play's opening runs through, and on the Japanese disc takes the silent voice of the tick at (\d+) on its (\d+)th frame, as the game's flight takes it on its (\d+)st\.$/m,
+    "sound.md",
+  );
+  const arctic = mapData.levels.find((l) => l.pack === "/ARCTIC/ARCTIC.PAK" && l.index === 2);
+  const opening = releases.map((r, i) => {
+    const live = runOn(arctic, i);
+    const s = soundsOf(live);
+    const ticks = [];
+    while (!heeds(live)) {
+      sounded(s, live, frame(live, 0));
+      for (const v of s.voices)
+        if (v?.start === s.time && v.number === composed[i].sound.moments.clock.number)
+          ticks.push([live.words.frame, live.words.clock, v.left, v.right]);
+    }
+    return { ticks, start: live.words.clock + live.words.frame };
+  });
+  assert.deepEqual(
+    opening.map((o) => o.ticks),
+    [[], [], [[at, clock, 0, 0]]],
+  );
+  assert.equal(gameAt, at + openingOf(composed[2].play).behind);
+  const crossed = [0, 1].map((i) => {
+    const { every } = composed[i].sound.moments.clock;
+    const passed = clockFilled(arctic.time, releases[i].rules) - composed[i].play.clock.tick;
+    return Math.floor(passed / every) * every;
+  });
+  assert.deepEqual(crossed, [usCrossed, palCrossed]);
+  crossed.forEach((c, i) => assert.ok(c >= opening[i].start, "crossed before play's opening"));
+});
+
+const viewer = text("docs/viewer.md");
+
+test("viewer.md's lines on the level line and play's clock give the figure each disc's HUD counts as a 99-second level opens, the seconds its clock runs, and the figures play's HUD opens at and comes to the ball's first move at, a second under the level line's on every disc", (t) => {
+  t.after(() => setReleases([]));
+  setReleases(releases);
+  const [time, ...line] = worded(
+    viewer,
+    /^Its time is the figure the disc shown's HUD counts as the level opens, .*?, so a level whose file gives (\d+) reads (\d+) under the US disc, whose clock runs [\d.]+ seconds, (\d+) under the PAL disc and (\d+) under the Japanese\.$/m,
+    "viewer.md's level line",
+  );
+  assert.deepEqual(
+    line,
+    releases.map((r) => levelClock({ time }, r.id)),
+  );
+  const runs = worded(
+    viewer,
+    /^Play's clock follows the disc shown, .*?, so a 99-second level's clock runs ([\d.]+) seconds on the US disc, its (\d+) on the PAL disc and (\d+) on the Japanese disc, /m,
+    "viewer.md's play's clock",
+  );
+  assert.deepEqual(
+    runs,
+    composed.map((m, i) => clockFilled(time, releases[i].rules) / m.play.clock.tick / m.hz),
+  );
+  const figures = worded(
+    viewer,
+    /^Play's HUD opens a 99-second level at (\d+) on the US disc, (\d+) on the PAL and (\d+) on the Japanese, .*?, and by the ball's first move it reads what the game's does then, (\d+), (\d+) and (\d+), a second under the level line's figure on every disc\.$/m,
+    "viewer.md's play's HUD",
+  );
+  const [opens, moves] = [figures.slice(0, 3), figures.slice(3)];
+  const l = level(row(10, 18), [start()], time);
+  const hud = (live, i) =>
+    Number(hudOf(live.words, null, null, composed[i].play, releases[i].rules).clock.slice(5));
+  const moved = (i) => {
+    const live = runOn(l, i);
+    while (!heeds(live)) frame(live, 0);
+    frame(live, 0);
+    return hud(live, i);
+  };
+  assert.deepEqual(
+    [0, 1, 2].map((i) => hud(runOn(l, i), i)),
+    opens,
+    "as play's run starts",
+  );
+  assert.deepEqual([0, 1, 2].map(moved), moves, "as the ball can first move");
+  assert.deepEqual(
+    moves,
+    line.map((n) => n - 1),
+    "a second under the level line",
+  );
 });

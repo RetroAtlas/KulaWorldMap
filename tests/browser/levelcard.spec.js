@@ -352,7 +352,7 @@ test("the Level card's Circuits rows set a colour's starting state as one step, 
   expect(errors).toEqual([]);
 });
 
-test("the card's time field takes the numbers the file can hold and says when it keeps the old value, its line saying what the clock starts at on each disc, and the title stops at eighty letters", async ({
+test("the card's time field takes the numbers the file can hold and says when it keeps the old value, its line saying what the clock stands at on each disc as the level opens, and the title stops at eighty letters", async ({
   page,
 }) => {
   const errors = trackErrors(page);
@@ -365,7 +365,9 @@ test("the card's time field takes the numbers the file can hold and says when it
   await expect(time).toHaveAttribute("min", "1");
   await expect(time).toHaveAttribute("max", "32767");
   const clock = page.locator("#draftClock");
-  await expect(clock).toHaveText("The clock starts at 83 on US, 99 on EU and 119 on JP.");
+  await expect(clock).toHaveText(
+    "As the level opens the clock stands at 83 on US, 99 on EU and 119 on JP.",
+  );
   for (const bad of ["0", "", "32768", "-5", "0.5", "32767.4"]) {
     await time.fill(bad);
     await time.blur();
@@ -398,7 +400,9 @@ test("the card's time field takes the numbers the file can hold and says when it
   await expect(time).toHaveValue("200");
   expect((await shown(page)).time).toBe(200);
   await expect(page.locator("#chipLine")).toContainText("time 167");
-  await expect(clock).toHaveText("The clock starts at 167 on US, 200 on EU and 200 on JP.");
+  await expect(clock).toHaveText(
+    "As the level opens the clock stands at 167 on US, 200 on EU and 200 on JP.",
+  );
   // the line the settings fold under gives the clock as the level line does
   await expect(page.locator("#draftHow > summary")).toContainText("time 167");
 

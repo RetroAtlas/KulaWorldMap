@@ -35,11 +35,11 @@ const tabbedTo = async (page, button) => {
   await expect(button).toBeFocused();
 };
 
-test("time runs out into the strip's verdict with the pad dead and the view let go of the ball, and Space starts the level again with the clock full, the ball on the start and the circuits as loaded", async ({
+test("time runs out into the strip's verdict with the pad dead and the view let go of the ball, and Space starts the level again with the clock as it starts, the ball on the start and the circuits as loaded", async ({
   page,
 }) => {
   const errors = trackErrors(page);
-  await arcadeDraft(page, { time: 2, motion: false });
+  await arcadeDraft(page, { time: 3, motion: false });
   await flatView(page);
   const { play } = await table(page);
   await startPlay(page);
@@ -48,7 +48,7 @@ test("time runs out into the strip's verdict with the pad dead and the view let 
   await frozen(page);
   // with Motion off the level runs only while a key is held, so Up held runs the clock out
   await page.keyboard.down("ArrowUp");
-  await stepUntil(page, { status: "^TIME OUT" }, 2 * play.clock.second);
+  await stepUntil(page, { status: "^TIME OUT" }, 3 * play.clock.second);
   await page.keyboard.up("ArrowUp");
   await expect(status(page)).toHaveText(TIME_UP);
   await expect(say(page)).toHaveText(TIME_UP);
@@ -92,13 +92,13 @@ test("Enter starts the level again after a button was clicked in the sidebar or 
   page,
 }) => {
   const errors = trackErrors(page);
-  await arcadeDraft(page, { time: 2, motion: false });
+  await arcadeDraft(page, { time: 3, motion: false });
   const { play } = await table(page);
   await startPlay(page);
   await frozen(page);
   const ended = async (verdict) => {
     await page.keyboard.down("ArrowUp");
-    await stepUntil(page, { status: "^TIME OUT" }, 2 * play.clock.second);
+    await stepUntil(page, { status: "^TIME OUT" }, 3 * play.clock.second);
     await page.keyboard.up("ArrowUp");
     await expect(status(page)).toHaveText(verdict);
     await expect(line(page)).toHaveText(ENDED);
@@ -118,7 +118,7 @@ test("Enter starts the level again after a button was clicked in the sidebar or 
   await page.keyboard.press("Enter");
   await started();
   await expect(kind).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator("#chipLine")).toContainText("time 2");
+  await expect(page.locator("#chipLine")).toContainText("time 3");
   // so does a strip button clicked with the mouse, which Enter leaves as the click left it
   await ended(TIME_UP);
   const padBtn = page.locator("#padBtn");
@@ -279,13 +279,13 @@ test("a level whose start was edited away under play starts again on the first f
   page,
 }) => {
   const errors = trackErrors(page);
-  await arcadeDraft(page, { time: 1, motion: false });
+  await arcadeDraft(page, { time: 3, motion: false });
   const { play } = await table(page);
   await startPlay(page);
-  await expect(clockLine(page)).toHaveText("Time 1");
+  await expect(clockLine(page)).toHaveText("Time 2");
   await frozen(page);
   await page.keyboard.down("ArrowUp");
-  await stepUntil(page, { status: "^TIME OUT" }, play.clock.second);
+  await stepUntil(page, { status: "^TIME OUT" }, 3 * play.clock.second);
   await page.keyboard.up("ArrowUp");
   await expect(status(page)).toHaveText(TIME_UP);
   expect(await starts(page)).toBe(1);
@@ -294,7 +294,7 @@ test("a level whose start was edited away under play starts again on the first f
   expect((await probe(page)).playing).toBe(true);
   await page.keyboard.press(" ");
   await expect(status(page)).toHaveText(NO_START);
-  await expect(clockLine(page)).toHaveText("Time 1");
+  await expect(clockLine(page)).toHaveText("Time 2");
   expect((await probe(page)).station).toEqual(
     expect.objectContaining({ block: [17, 17, 17], face: 0, moving: false }),
   );

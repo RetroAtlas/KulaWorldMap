@@ -149,14 +149,13 @@ class Moments(unittest.TestCase):
         self.assertEqual(takes, {t: t for t in takes})
         self.assertEqual([types[t]["take"]["number"] for t in ("32", "33", "34")], [32, 34, 32])
 
-    def test_every_executable_plays_the_base_s_moments_its_spikes_on_its_own_cycle_its_platforms_from_its_own_dwell_and_its_own_calls_besides(self):
+    def test_every_executable_plays_the_base_s_moments_its_spikes_on_its_own_cycle_and_its_own_calls_besides(self):
         base = moments(GAME)
         for game in (GAME_EU, GAME_JP):
             with self.subTest(vectors=len(game["heard.at"])):
                 theirs = moments(Readings(game))
                 for name in ("rise", "retract"):
                     theirs["types"]["11"][name]["frames"] = base["types"]["11"][name]["frames"]
-                theirs["kinds"]["5"]["hum"]["laid"] = base["kinds"]["5"]["hum"]["laid"]
                 theirs["moments"]["clock"] = base["moments"]["clock"]
                 theirs["moments"]["over"] = base["moments"]["over"]
                 theirs["moments"].update({name: base["moments"][name] for name in ALONE_MOMENTS})
@@ -209,7 +208,7 @@ class Movers(unittest.TestCase):
     def test_a_platform_hums_followed_from_the_last_frame_of_its_dwell_under_a_tag_a_record_apart(self):
         self.assertEqual(moments(GAME)["kinds"]["5"], {"hum": {"number": 107, "volume": 8000, "from": "ball", "tag": 1,
                                                                "per": {"record": 128}, "follows": True, "dwell": 1,
-                                                               "laid": 0, "loader": [0, 0, 0]}})
+                                                               "loader": [0, 0, 0]}})
 
     def test_the_load_hands_the_platforms_routine_the_vector_a_landing_on_a_platform_is_handed(self):
         for game in (GAME, GAME_EU, GAME_JP):
@@ -227,9 +226,9 @@ class Movers(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     loaded(loading(**change))
 
-    def test_the_japanese_load_lays_a_dwell_the_first_frame_steps_to_the_hum_s_count(self):
+    def test_the_japanese_load_lays_a_dwell_its_run_of_the_routine_steps_to_the_hum_s_count(self):
         hum = moments(Readings(GAME_JP))["kinds"]["5"]["hum"]
-        self.assertEqual((hum["laid"], hum["laid"] - 1), (2, hum["dwell"]))
+        self.assertEqual((GAME_JP["platform.laid"], GAME_JP["platform.laid"] - 1), (2, hum["dwell"]))
 
     def test_the_fast_star_sounds_at_either_end_of_its_sway_under_a_tag_of_its_entry_and_follows_its_voice(self):
         self.assertEqual(moments(GAME)["types"]["52"]["sway"],

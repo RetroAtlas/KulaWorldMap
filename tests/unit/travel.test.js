@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { objects, mapData } from "./fixtures.js";
+import { objects, mapData, releases } from "./fixtures.js";
 import { state } from "../../public/js/viewer/state.js";
 import { setObjects, index, markersOf } from "../../public/js/viewer/data.js";
 import {
@@ -315,16 +315,18 @@ test("a platform runs its rail at 25 a frame, stands at the far end for the 47 f
   assert.equal(markersOf(l.records[0]).length, marks.length);
   const p = probe(l);
   const roll = dice(table.dice);
+  const { ahead } = table.kinds["5"];
   const ys = [];
   for (let f = 1; f <= 400; f++) {
     advance([w], p, f, roll);
     ys.push(w.pos[1]);
   }
-  assert.equal(ys[0], 18 * UNIT - 25);
-  assert.equal(ys[81], 14 * UNIT - 2, "it overshoots the end by what a step leaves");
-  assert.equal(ys[81 + 47], 14 * UNIT - 2, "and waits there");
-  assert.equal(ys[81 + 48], 14 * UNIT - 2 + 25, "then comes back");
-  assert.equal(ys[81 + 48 + 81], 18 * UNIT);
+  assert.equal(ys[0], 18 * UNIT - 25 * (1 + ahead), "the runs before the first frame taken");
+  const arrives = 81 - ahead;
+  assert.equal(ys[arrives], 14 * UNIT - 2, "it overshoots the end by what a step leaves");
+  assert.equal(ys[arrives + 47], 14 * UNIT - 2, "and waits there");
+  assert.equal(ys[arrives + 48], 14 * UNIT - 2 + 25, "then comes back");
+  assert.equal(ys[arrives + 48 + 81], 18 * UNIT);
   assert.deepEqual(place(w).offset, [0, (ys[399] - 18 * UNIT) / UNIT, 0]);
   assert.equal(w.length, 2);
   assert.equal(w.axis, 1);
@@ -346,10 +348,10 @@ test("a platform's walker keeps the step its last frame moved it by: its speed a
     ],
   );
   const w = [...walkers(l, index(l), table).values()][0];
-  assert.deepEqual(w.step, [0, 0, 0], "before its first frame");
+  const { speed } = table.kinds["5"];
+  assert.deepEqual(w.step, [0, -speed, 0], "before its first frame, the start's run's");
   const p = probe(l);
   const roll = dice(table.dice);
-  const { speed } = table.kinds["5"];
   const steps = [];
   for (let f = 1; f <= 260; f++) {
     const was = [...w.pos];
@@ -364,6 +366,75 @@ test("a platform's walker keeps the step its last frame moved it by: its speed a
   assert.ok(steps.includes(-speed) && steps.includes(speed), "each way along y at its speed");
   assert.ok(steps.includes(0), "and nothing while it dwells");
   assert.ok(steps.every((v) => [-speed, 0, speed].includes(v)));
+});
+
+// A platform two blocks long at (22, 18, 17) whose run goes four blocks toward -y.
+const RAIL = {
+  x: 22,
+  y: 18,
+  z: 17,
+  kind: 5,
+  type: 3,
+  f: [2, 1, 22, 14, 17, 22, 18, 17, -1, -1, -1],
+  length: 2,
+};
+const KINDS_JP = releases.find((r) => r.id === "jp").objects.motion.kinds;
+
+test("a platform's walker lays its dwell at the count its disc's load lays and stands where the routine's runs before the level's first frame leave it, each run kept with where it began and the dwell it left, and no other walker steps before the first frame", () => {
+  const l = level(
+    [
+      [22, 18, 17],
+      [12, 10, 17],
+    ],
+    [RAIL, { x: 12, y: 10, z: 17, kind: 0, on: [object(0, 50, 4)] }],
+  );
+  const idx = index(l);
+  const entry = table.kinds["5"];
+  assert.ok(entry.ahead > 0);
+  const [w, star] = [...walkers(l, idx, table).values()];
+  const none = { ...table, kinds: { ...table.kinds, 5: { ...entry, ahead: 0 } } };
+  const [laid] = [...walkers(l, idx, none).values()];
+  assert.deepEqual(
+    [laid.pos, laid.dwell],
+    [[22, 18, 17].map((v) => v * UNIT), entry.laid],
+    "at home, laid",
+  );
+  const runs = [];
+  for (let f = 1; f <= entry.ahead; f++) {
+    const from = [...laid.pos];
+    advance([laid], probe(l), f, dice(table.dice));
+    runs.push({ from, dwell: laid.dwell });
+  }
+  assert.deepEqual(
+    [w.pos, w.dwell, w.step],
+    [laid.pos, laid.dwell, laid.step],
+    "as the runs leave it",
+  );
+  assert.deepEqual(w.early, runs);
+  assert.equal(w.at, 0);
+  assert.deepEqual([star.pos, star.at], [star.origin, 0], "the star at its home");
+});
+
+test("a Japanese platform, whose load lays the dwell past nothing, trails the US one by a frame from the level's first frame on, through its dwells", () => {
+  assert.notEqual(KINDS_JP["5"].laid, table.kinds["5"].laid);
+  const japanese = { ...table, kinds: { ...table.kinds, ...KINDS_JP } };
+  const l = level([[22, 18, 17]], [RAIL]);
+  const [us] = [...walkers(l, index(l), table).values()];
+  const [jp] = [...walkers(l, index(l), japanese).values()];
+  const p = probe(l);
+  const roll = dice(table.dice);
+  const [ours, theirs] = [[[...us.pos, us.dwell]], [[...jp.pos, jp.dwell]]];
+  for (let f = 1; f <= 300; f++) {
+    advance([us, jp], p, f, roll);
+    ours.push([...us.pos, us.dwell]);
+    theirs.push([...jp.pos, jp.dwell]);
+  }
+  assert.notDeepEqual(theirs[0], ours[0]);
+  assert.deepEqual(theirs.slice(1), ours.slice(0, -1));
+  assert.ok(
+    ours.some(([, , , dwell]) => dwell > 1),
+    "a dwell among them",
+  );
 });
 
 test("the game's dice give the same draws every time they are seeded", () => {

@@ -119,7 +119,8 @@ export const link = (i, face = TOP) => i * 16 + face;
 
 export const slot = (cell, face = TOP) => `${cellKey(...cell)}/${face}`;
 
-export const begin = (l, at = null) => startRun(l, index(l), TABLES, circuits(), at);
+export const begin = (l, at = null, tables = TABLES) =>
+  startRun(l, index(l), tables, circuits(), at);
 
 /** Up to `n` frames with `pad` held, stopping once `until` says so, each with what the hazards
     read before it and what it left. */
@@ -156,10 +157,11 @@ export const over = (l) => l.words.outcome !== 0;
 
 export const resting = (l) => l.ball.state === REST && l.ball.turn === 0 && !l.ball.ramp;
 
-/** The ball at rest on `at`, the opening wait over. */
-export function standing(l, at) {
-  const live = begin(l, at);
+/** The ball at rest on `at`, the opening's wait and its hold over, under `tables`. */
+export function standing(l, at, tables = TABLES) {
+  const live = begin(l, at, tables);
   live.words.wait = 0;
+  live.opening.to = live.opening.from;
   return live;
 }
 

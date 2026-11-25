@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mapData, objects, releases } from "./fixtures.js";
-import { index, levelClock, setObjects } from "../../public/js/viewer/data.js";
-import { setCurrent, setReleases } from "../../public/js/viewer/release.js";
-import { end, startRun } from "../../public/js/play/rules.js";
+import { index, levelClock, motionTableOf, setObjects } from "../../public/js/viewer/data.js";
+import { clockFilled, setReleases } from "../../public/js/viewer/release.js";
+import { end, frame, heeds, startRun } from "../../public/js/play/rules.js";
 import { conclude, startGame, startSimon } from "../../public/js/play/game.js";
 import { banked, howEnded, hudOf, roomTold, thenOn } from "../../public/js/play/phrases.js";
 import {
@@ -37,15 +37,26 @@ const forms = () => ({
   hidden: level(row(10, 18), [start(), settings(objects.skins.hidden.type)]),
 });
 
-/** A run of `l` under a release's `rules` scoring `score`, ended by `code` over `game`: how it
-    ended, in `table`'s words, the ending perfect where `perfect`. */
+/** The run's clock laid as `l`'s start fills it under a release's `rules`, before the opening ticks
+    it on. */
+function filled(live, l, rules = null) {
+  live.words.clock = rules ? clockFilled(l.time, rules) : l.time * play.clock.second;
+  return live;
+}
+
+/** A run of `l` under a release's `rules` scoring `score`, ended by `code` over `game` with its
+    clock full: how it ended, in `table`'s words, the ending perfect where `perfect`. */
 function endedBy(
   l,
   code,
   score,
   { game = null, table = play, rules = null, perfect = false } = {},
 ) {
-  const live = startRun(l, index(l), { ...TABLES, rules }, circuits(), null, game);
+  const live = filled(
+    startRun(l, index(l), { ...TABLES, rules }, circuits(), null, game),
+    l,
+    rules,
+  );
   live.words.score = score;
   end(live, code, []);
   return howEnded(code, live.words, conclude(live), table, rules, perfect);
@@ -251,7 +262,7 @@ test("in a Simon room how the level ended is the room's word with the points and
 });
 
 test("the HUD's figures count the time, the keys or the blocks left and the points, with a run's total, and in a Simon room the round and its moves, with the match's turn and points", () => {
-  const keyed = begin(forms().exit);
+  const keyed = filled(begin(forms().exit), forms().exit);
   const figures = {
     clock: "Time 99",
     keys: "Keys 1",
@@ -291,45 +302,46 @@ test("the HUD's figures count the time, the keys or the blocks left and the poin
   });
 });
 
-test("under a release's rules the HUD counts the time as that disc's HUD does, one more than the whole seconds the clock holds in its ticks, 83 as a 99-second level starts on the US disc, 100 on the PAL disc and 120 on the Japanese, and 1 as the clock runs out, while the ending's seconds left are the whole seconds alone, and with no rules the table's seconds count with nothing added, and once the clock has ticked the HUD reads the figure the level line gives, 83, 99 and 119", (t) => {
+test("under a release's rules the HUD counts the time as that disc's HUD does, one more than the whole seconds the clock holds in its ticks, so a 99-second level's run opens at 82 on the US disc, 98 on the PAL disc and 119 on the Japanese and comes to its first read of the pad at 82, 98 and 118, a second under the level line's figure as the level opens on every disc, and reads 1 as the clock runs out, while the ending's seconds left are the whole seconds alone, and with no rules the table's seconds count with nothing added", (t) => {
   t.after(() => {
     setObjects({});
     setReleases([]);
   });
+  setObjects(objects);
+  setReleases(releases);
   const l = forms().exit;
-  const under = (rules) => startRun(l, index(l), { ...TABLES, rules }, circuits());
+  const under = (r) =>
+    startRun(l, index(l), { ...TABLES, motion: motionTableOf(r.id), rules: r.rules }, circuits());
   const exit = "Out by the exit: the level is done.";
   assert.deepEqual(
     releases.map((r) => {
-      const { words } = under(r.rules);
+      const { words } = under(r);
       return [
         hudOf(words, null, null, play, r.rules).clock,
         howEnded(play.ending.exit, words, null, play, r.rules),
       ];
     }),
     [
-      ["Time 83", `${exit} 0 points, 82 seconds left.`],
-      ["Time 100", `${exit} 0 points, 99 seconds left.`],
-      ["Time 120", `${exit} 0 points, 119 seconds left.`],
+      ["Time 82", `${exit} 0 points, 81 seconds left.`],
+      ["Time 98", `${exit} 0 points, 97 seconds left.`],
+      ["Time 119", `${exit} 0 points, 118 seconds left.`],
     ],
   );
-  setObjects(objects);
-  setReleases(releases);
   assert.deepEqual(
     releases.map((r) => {
-      setCurrent(r.id);
-      const { words } = under(r.rules);
-      words.clock -= play.clock.tick;
-      return [hudOf(words, null, null, play, r.rules).clock, levelClock(l)];
+      const live = under(r);
+      while (!heeds(live)) frame(live, 0);
+      frame(live, 0);
+      return [hudOf(live.words, null, null, play, r.rules).clock, levelClock(l, r.id)];
     }),
     [
-      ["Time 83", 83],
-      ["Time 99", 99],
-      ["Time 119", 119],
+      ["Time 82", 83],
+      ["Time 98", 99],
+      ["Time 118", 119],
     ],
   );
   const us = releases[0].rules;
-  const out = under(us);
+  const out = under(releases[0]);
   for (const clock of [0, -2]) {
     out.words.clock = clock;
     assert.equal(hudOf(out.words, null, null, play, us).clock, "Time 1");
@@ -344,10 +356,10 @@ test("under a release's rules the HUD counts the time as that disc's HUD does, o
     howEnded(play.ending.time, out.words, null, play, us),
     `${play.words.time} 0 points, 1 second left.`,
   );
-  const none = under(null);
-  assert.equal(hudOf(none.words, null, null, play).clock, "Time 99");
+  const none = startRun(l, index(l), TABLES, circuits());
+  assert.equal(hudOf(none.words, null, null, play).clock, "Time 98");
   assert.equal(
     howEnded(play.ending.exit, none.words, null, play),
-    `${exit} 0 points, 99 seconds left.`,
+    `${exit} 0 points, 98 seconds left.`,
   );
 });

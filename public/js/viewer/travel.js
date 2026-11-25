@@ -166,9 +166,16 @@ export function walker(m, c, l, table, frame = 0) {
       dir: FACE_NORMAL[r.type],
       speed: entry.speed,
       wait: entry.dwell,
-      dwell: 0,
+      dwell: entry.laid,
       step: [0, 0, 0],
+      early: [],
     });
+    // the routine's runs before the level's first frame: where each began and the dwell it left
+    for (let run = 0; run < entry.ahead; run++) {
+      const from = [...w.pos];
+      stepPlatform(w);
+      w.early.push({ from, dwell: w.dwell });
+    }
     return w;
   }
   const entry = table.types[String(m.type)];

@@ -683,20 +683,24 @@ test("the probe follows a platform's body: solid where the body stands now and e
   const live = standing(l, [10, 10, 17]);
   const p = probeOf(live);
   const rail = key([20, 14, 17]);
-  const { speed, standing: word } = motion.kinds["5"];
+  const { speed, ahead, standing: word } = motion.kinds["5"];
   assert.equal(p.filled([20, 14, 17]), true);
-  assert.equal(p.filled([20, 15, 17]), true, "the body's second block at home");
-  assert.deepEqual(p.platform([20, 15, 17]), {
-    key: rail,
-    travel: [0, 0, 0],
-    axis: 1,
-    at: [20 * UNIT, 14 * UNIT, 17 * UNIT],
-    count: 2,
-  });
+  assert.equal(p.filled([20, 15, 17]), true, "the body's second block in its home cell");
+  assert.deepEqual(
+    p.platform([20, 15, 17]),
+    {
+      key: rail,
+      travel: [0, -ahead * speed, 0],
+      axis: 1,
+      at: [20 * UNIT, 14 * UNIT - ahead * speed, 17 * UNIT],
+      count: 2,
+    },
+    "the runs before the first frame taken",
+  );
   assert.equal(p.platform([10, 10, 17]), null, "a plain block is no platform's");
   assert.equal(p.standable([20, 14, 17], TOP), true);
   const { walkers, probe: lattice, roll } = live.world;
-  advance([...walkers.values()], lattice, 41, roll);
+  advance([...walkers.values()], lattice, 41 - ahead, roll);
   const w = walkers.get(`${rail}/null`);
   assert.deepEqual(
     w.pos,

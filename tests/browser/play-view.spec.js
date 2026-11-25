@@ -114,20 +114,24 @@ test("with Motion off a step snaps and nothing draws once the ball rests, the le
   const { hz } = await table(page);
   await startPlay(page);
   expect((await probe(page)).frame).toEqual(IDENTITY);
-  await expect(clockLine(page)).toHaveText("Time 83");
+  await expect(clockLine(page)).toHaveText("Time 82");
   expect(await frameAt(page)).toBe(0);
   expect(await drawn(page, 6, 100)).toBe(0);
   await frozen(page);
-  await page.keyboard.press("ArrowUp");
-  const roll = await stepUntil(page, { block: [17, 17, 17], moving: false }, hz, { frame: true });
-  expect(roll.at(-1).station).toMatchObject({ block: [17, 17, 17], moving: false });
+  // Up held over a whole second of the game's frames rolls the ball on, every frame of it run
+  await page.keyboard.down("ArrowUp");
+  await onward(page, hz);
+  await page.keyboard.up("ArrowUp");
+  const roll = await stepUntil(page, { moving: false }, hz, { frame: true });
+  expect(roll.at(-1).station).toMatchObject({ face: 0, moving: false });
+  expect(roll.at(-1).station.block[1]).toBeLessThan(17);
   // the frame drawn is the last the roll ran, the clock having counted down over the frames run,
   // and a frame stepped while the ball rests runs none
   const ran = await frameAt(page);
   expect(ran).toBeGreaterThan(0);
   expect(ran).toBe(roll.at(-1).frame);
   const shown = await clockLine(page).textContent();
-  expect(shown).not.toBe("Time 83");
+  expect(shown).not.toBe("Time 82");
   await onward(page, 1);
   expect(await frameAt(page)).toBe(ran);
   await expect(clockLine(page)).toHaveText(shown);

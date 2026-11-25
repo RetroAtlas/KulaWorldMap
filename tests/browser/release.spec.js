@@ -301,13 +301,13 @@ test("the HUD's clock at LEVEL 1's start reads the PAL figure with EU pressed an
   await expect(pressed(page)).toHaveText("EU");
   await frozen(page);
   await startPlay(page);
-  await expect(clockLine(page)).toHaveText("Time 100");
+  await expect(clockLine(page)).toHaveText("Time 98");
   await page.keyboard.press("Escape");
   await expect(page.locator("#play")).toBeHidden();
   await press(page, "jp");
   await expect(pressed(page)).toHaveText("JP");
   await startPlay(page);
-  await expect(clockLine(page)).toHaveText("Time 120");
+  await expect(clockLine(page)).toHaveText("Time 119");
 });
 
 test("with EU pressed a second of the held clock takes one second off the HUD's time, the level running fifty frames in it", async ({
@@ -320,7 +320,7 @@ test("with EU pressed a second of the held clock takes one second off the HUD's 
   await expect(pressed(page)).toHaveText("EU");
   await frozen(page);
   await startPlay(page);
-  await expect(clockLine(page)).toHaveText("Time 100");
+  await expect(clockLine(page)).toHaveText("Time 98");
   // in steps no longer than one drawn frame may run, so that every frame the second owes is run
   await page.evaluate(async () => {
     const { draw } = await import(new URL("js/viewer/draw/render.js", location.href).href);
@@ -329,7 +329,7 @@ test("with EU pressed a second of the held clock takes one second off the HUD's 
       draw();
     }
   });
-  await expect(clockLine(page)).toHaveText("Time 99");
+  await expect(clockLine(page)).toHaveText("Time 97");
   expect(errors).toEqual([]);
 });
 

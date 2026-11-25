@@ -7,7 +7,6 @@ import { frame, stand } from "../../public/js/play/rules.js";
 import { pointOf } from "../../public/js/play/hazards.js";
 import { gameView } from "../../public/js/play/eye.js";
 import {
-  firstHumOf,
   fromBall,
   fromEye,
   sounded,
@@ -19,8 +18,10 @@ import { lands, phaseField } from "../../public/js/viewer/motion.js";
 import { followedOf, sidesOf } from "../../public/js/viewer/sounds.js";
 import {
   CORKSCREW,
+  TABLES,
   TOP,
   UP,
+  begin,
   level,
   motion,
   object,
@@ -55,8 +56,9 @@ function moved(live, s, n, tag, w) {
   return out;
 }
 
-/** A platform running two blocks along +x from the block ahead of the ball's, the ball standing. */
-function railed(sound = SOUND) {
+/** A platform running two blocks along +x from the block ahead of the ball's, the ball standing,
+    its opening over where `opened`, the walkers laid by `kinds`. */
+function railed(sound = SOUND, kinds = motion.kinds, opened = true) {
   const l = level(
     [
       [17, 17, 17],
@@ -65,8 +67,9 @@ function railed(sound = SOUND) {
     ],
     [start(), platform(17, 15, 17, [19, 15, 17])],
   );
-  const ran = standing(l, { cell: [17, 17, 17], face: TOP, h: UP });
-  const live = { ...ran, tables: { ...ran.tables, motion: { ...motion, sound } } };
+  const tables = { ...TABLES, motion: { ...motion, kinds, sound } };
+  const at = { cell: [17, 17, 17], face: TOP, h: UP };
+  const live = opened ? standing(l, at, tables) : begin(l, at, tables);
   const { hum } = sound.kinds[KIND.PLATFORM];
   const record = l.records.findIndex((r) => r.kind === KIND.PLATFORM);
   const tag = tagOf(hum, record);
@@ -98,21 +101,57 @@ test("a platform hums under its record's tag on the last frame of its dwell, at 
   );
 });
 
-test("where a disc's load lays a platform's dwell past its hum's count, as the Japanese disc's does, the first leg hums on the frame the count comes down to it, the level's first, and follows as the platform moves", () => {
-  const japanese = releases[2].objects.motion.sound.kinds[KIND.PLATFORM];
-  const { live, hum, tag, w } = railed({
-    ...SOUND,
-    kinds: { ...kinds, [KIND.PLATFORM]: japanese },
-  });
-  assert.ok(hum.laid > hum.dwell);
-  const frames = moved(live, soundsOf(live), 60, tag, w);
-  const humming = frames.findIndex((f) => f.voice);
-  assert.equal(humming, firstHumOf(hum));
-  assert.deepEqual(sides(frames[humming].voice), sidesOf(hum, frames[humming].from));
+test("where a disc's load lays a platform's dwell past its hum's count, as the Japanese disc's does, the run's start calls the hum in the run of the routine it comes down to the count in, from where the platform stood less the vector the load hands the routine, both sides at nothing and a voice taken, and the first frame follows it as the platform moves", () => {
+  const japanese = releases[2].objects.motion;
+  const { live, hum, tag, w } = railed(
+    { ...SOUND, kinds: { ...kinds, [KIND.PLATFORM]: japanese.sound.kinds[KIND.PLATFORM] } },
+    { ...motion.kinds, ...japanese.kinds },
+  );
+  const due = w.early.filter((run) => run.dwell === hum.dwell);
+  assert.equal(due.length, 1, "the count comes down to the hum's in one run");
+  const s = soundsOf(live);
+  const voice = tagged(s, tag);
+  assert.deepEqual([called(voice), voice.start], [called(hum), 0], "called as the run starts");
+  assert.deepEqual(sides(voice), sidesOf(hum, fromBall(hum.loader, due[0].from)));
+  assert.deepEqual(sides(voice), [0, 0], "silent");
+  const frames = moved(live, s, 60, tag, w);
   const arrives = frames.findIndex((f) => f.mover.dwell === motion.kinds[KIND.PLATFORM].dwell);
-  for (const f of frames.slice(humming + 1, arrives))
+  assert.ok(arrives > 0);
+  for (const f of frames.slice(0, arrives))
     assert.deepEqual(sides(f.voice), followedOf(hum, f.from), `frame ${f.frame}`);
   assert.equal(frames[arrives].voice, null, "cut as it arrives");
+  const us = railed();
+  assert.equal(
+    tagged(soundsOf(us.live), us.tag),
+    null,
+    "where the load lays nothing, no hum before the first frame",
+  );
+});
+
+test("a frame the opening holds makes none of what moves's calls: a platform its first frame leaves on its hum's count hums once, though the hold keeps the count there, and moves and follows once the hold is over", () => {
+  const { hum } = kinds[KIND.PLATFORM];
+  const entry = motion.kinds[KIND.PLATFORM];
+  const laid = {
+    ...motion.kinds,
+    [KIND.PLATFORM]: { ...entry, laid: entry.ahead + 1 + hum.dwell },
+  };
+  const { live, tag, w } = railed(SOUND, laid, false);
+  const { from, to } = live.opening;
+  const s = soundsOf(live);
+  assert.equal(tagged(s, tag), null);
+  const frames = moved(live, s, to + 1, tag, w);
+  assert.equal(frames[0].mover.dwell, hum.dwell, "the first frame leaves it on the count");
+  assert.deepEqual(
+    frames.map((f) => Boolean(f.call)),
+    frames.map((_, n) => n === 0),
+    "called on the first frame alone",
+  );
+  assert.ok(
+    frames.slice(from, to).every((f) => f.mover.dwell === hum.dwell),
+    "held on the count",
+  );
+  assert.notDeepEqual(frames[to].at, frames[to].from, "moving once the hold is over");
+  assert.deepEqual(sides(frames[to].voice), followedOf(hum, frames[to].from), "and followed");
 });
 
 /** A level with `record` standing beside the ball's row, the ball standing at the row's end. */

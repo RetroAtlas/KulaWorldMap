@@ -22,7 +22,7 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-under.test.js` holds fire's and ice's loops the same way, each called and cut under its tag by the word for what the ball stood on as the frame before left it, on the ground and in the air, and fire's called only once the start's guard is down, under the Japanese disc's level words with Cross held through a restart.
 
-`play-sounds-moving.test.js` holds what moves the same way, its calls, follows and cuts from what travels as the rules step it, each frame handed what builds the game's view through `gameView` in `js/play/eye.js` as play hands it, the view built only on a frame the moving spikes sound, the sides read through `sidesOf` and `followedOf` in `js/viewer/sounds.js`, the frames through the walkers and `lands` in `js/viewer/motion.js`, and the tags, where each is heard from, the spikes' moments and a load's first hum through `tagOf`, `fromBall`, `fromEye`, `spikeMomentOf` and `firstHumOf` in `js/play/sounds.js`, so nothing of the call's arithmetic is derived again in the test.
+`play-sounds-moving.test.js` holds what moves the same way, its calls, follows and cuts from what travels as the rules step it, each frame handed what builds the game's view through `gameView` in `js/play/eye.js` as play hands it, the view built only on a frame the moving spikes sound, the sides read through `sidesOf` and `followedOf` in `js/viewer/sounds.js`, the frames through the walkers and `lands` in `js/viewer/motion.js`, the tags, where each is heard from and the spikes' moments through `tagOf`, `fromBall`, `fromEye` and `spikeMomentOf` in `js/play/sounds.js`, the hums of the platforms' runs before the first frame off the walker's `early` and the frames the opening holds off the run's `opening`, so nothing of the call's arithmetic is derived again in the test.
 
 `play-sounds-moving.test.js` holds a moving spike's rise to the hazards too, in each phase: the ball stood on the spikes the frame before their rise is caught on the frame after it, as the hazards read the frame before, and not on the frame of the rise.
 
@@ -42,7 +42,7 @@ The unit tests also hold the repo to its conventions: `imports.test.js` the laye
 
 Of the other conventions, `docs.test.js`, `docs-releases.test.js`, `docs-sound.test.js` and `counts.test.js` hold the README's and the docs' figures to the data, `hashes.test.js` that nothing cites a commit by its hash, `kinds.test.js` that every kind and type a script names is one `KIND` and `TYPE` hold, `site.test.js` what the site may say, `address.test.js` that the contact address stands whole in nothing the site serves, `backlog.test.js` the backlog's numbering and links, `ci.test.js` the image of CI's browser job to Playwright's pin, and `frame.test.js` the frame tool's parts to the functions the viewer defines.
 
-`docs-sound.test.js` holds a figure of `docs/sound.md` that the map computes to what the module computing it gives over the shipped tables, the clock's ticks through `tickOf`, a load's first hum through `firstHumOf` and the game's end's passes through `fullOf` and `overOf` in `js/play/sounds.js`, the sides of a call made from where a platform stands through `sidesOf` in `js/viewer/sounds.js` and a level's starting clock through `clockFilled` in `js/viewer/release.js`, so it derives none of their arithmetic again.
+`docs-sound.test.js` holds a figure of `docs/sound.md` that the map computes to what the module computing it gives over the shipped tables, the clock's ticks through `tickOf` and the game's end's passes through `fullOf` and `overOf` in `js/play/sounds.js`, the sides of a call made from where a platform stands through `sidesOf` in `js/viewer/sounds.js` and a level's starting clock through `clockFilled` in `js/viewer/release.js`, so it derives none of their arithmetic again.
 
 `imports.test.js` holds its table of layers to an order of its own too, a row naming only itself and the rows beneath it, where a file a row names stands for its folder, so two rows that name each other fail there, a cycle through them named once, though no module yet imports along it.
 
@@ -203,6 +203,8 @@ A bundle's card stands in the list's place too, which a test stands from the lis
 A tile of the list is not painted while the card stands in the list's place, so a test of a tile's picture brings the list back before it awaits the paint.
 
 A unit test of the simulation builds its level from the builders beside its file, `rules-level.js`, `ball-lattice.js`, `hazards-level.js` or `project-doc.js`, which also set the viewer's state from the fixtures.
+
+A unit test that steps a run and is not about its opening puts the run past it through `opened` in `rules-level.js` or `standing` in `hazards-level.js`, its wait out and its hold over, since the hold stands the walkers and the hazards through most of the opening's frames.
 
 A feature commit adds a unit test where the change is arithmetic, one assertion to the browser test of the same behaviour where it is wiring, and a new browser test only for a new behaviour the browser alone shows; its body names the unit test, by file and title, that holds what the change computes.
 

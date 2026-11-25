@@ -12,7 +12,8 @@ export const stateLine = (world, level) => `${world} · ${savedWords(level)}`;
 
 const PLAYS = { arcade: "arcade level", bonus: "bonus level", simon: "Simon room" };
 
-/** How a level plays, in a few words: the kind of level it plays as, `hidden` before it where it is hidden, then the time its clock starts at where one is given. */
+/** How a level plays, in a few words: the kind of level it plays as, `hidden` before it where it is
+    hidden, then the time its clock stands at as the level opens where one is given. */
 export function playsLine(kind, hidden, clock = null) {
   const how = `${hidden ? "hidden " : ""}${PLAYS[kind]}`;
   return clock === null ? how : `${how} · time ${clock}`;

@@ -295,7 +295,7 @@ export function buildForm(id, box, { imported, open, showBundle }) {
     }
   };
 
-  // what each disc's clock starts at for the number the field holds
+  // what each disc's clock stands at as the level opens, for the number the field holds
   const clock = el("p", { id: "draftClock", className: "sub" });
   const starts = (doc) =>
     releases()
@@ -473,7 +473,7 @@ export function buildForm(id, box, { imported, open, showBundle }) {
       set(time, String(d.doc.time));
       const at = starts(d.doc);
       clock.hidden = !at.length;
-      clock.textContent = at.length ? `The clock starts at ${listed(at)}.` : "";
+      clock.textContent = at.length ? `As the level opens the clock stands at ${listed(at)}.` : "";
       const key = keyed(d.doc);
       const kind = key ? "arcade" : d.doc.simon ? "simon" : "bonus";
       offer(key, kind);
