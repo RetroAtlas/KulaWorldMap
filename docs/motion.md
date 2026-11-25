@@ -134,6 +134,10 @@ On ice the predicate lets the ball roll on over such an edge, where nothing take
 
 **Each frame the ball's routine runs in one order: the level's clock, the pad, what moves and what can hurt, the ball's intents and state, the cells about it, its place in its cell, the move step, the landings, its contact with what it stands on, and the camera** (`0x800362f8`, `0x80036540`, `0x800366bc`, `0x800366f4`, `0x8003670c`, `0x8003679c`, `0x80036830` to `0x80036848`, `0x80036890` to `0x800368a0`, `0x800368cc`, `0x800368dc`, `0x800368e4`).
 
+The landings take the state as the state and the move step left it (`0x80030640`), the jump, the hop and the fall each a branch of its own and a ball at rest, rolling or going round an edge none (`0x80030648`, `0x80030658`, `0x80030668`, `0x8003066c`), so a ball the state turns to the fall, from rest, from a roll or at a hop's end, is tried for a platform and then a block on the frame it drops (`0x8003070c`, `0x8003071c`).
+
+The landings come after the frame's read of the cells and lay the ball without reading them again, measuring its place in its cell afresh (`0x80036840`, `0x80036898`, `0x80030d74`), so the words a landing's frame leaves for the next, the block under the ball's cell among them, are read about the centre as it stood before the landing.
+
 The pad is not read while a countdown at 370 or 372 of the record runs, the first a device's, an ending's or the fly-in's wait ([camera.md](camera.md)), the second a run of frames the game rolls the ball for itself: before the pad, on every frame the count at 372 is not nothing, the routine takes one off it, asks the roll and drops the turn and the jump (`0x800364dc` to `0x80036504`), and the gate reads the count after, so the pad is read again on the frame it reaches nothing (`0x80036514`, `0x8003651c`, `0x80036524`); nor is the pad read while the ball stands on a boost button, type 10 in the word at 356 (`0x80036528`, `0x80036538`).
 
 The draw that follows (`0x80036958`) draws the ball and then the things on the blocks (`0x800369ac`, `0x800369b4`), and takes the cell of the point 256 along the normal from the ball's centre on each axis, and where that cell is 36 or more, or −2 or less, writes −3 into the level's outcome word, the ball lost (`0x800369bc` to `0x800369ec`, `0x80036a18`, `0x80036a5c`, `0x80036a64`).
@@ -165,6 +169,8 @@ Rolling on, with Up held through the middle, the ball covers a block in 512/33 f
 On the PAL disc the speed grows by 7 a frame to 40 (`SCES_010.00`, `0x800301f4`, `0x80030204`, `0x8003020c`), so the speeds run 7, 14, 21, 28, 35 and then 40, 105 units in the first five frames, the middle of the next cell is reached on the 16th frame, 0.32 s, and a block rolled through takes 12 or 13 frames by turns, the same 0.26 s.
 
 A roll over nothing, with no block under the ball's cell, between 101 and 427 of progress and not on a platform, drops the ball into a fall (`0x8002f944`, `0x8002f954`, `0x8002f958`, `0x8002f974`), as a ball at rest with the block under it gone is dropped (`0x8002f8f8`, `0x8002f910`), each by the word for the block under the ball's cell as the last frame's read left it (`0x8002f8f0`, `0x8002f93c`), the state running before the frame's read of the cells (`0x80036838`, `0x80036840`); a slide on ice is where a roll gets there.
+
+The roll runs on past its drop as a roll that does not fall runs on, the speed the drop put at nothing growing by the roll's gain and the centre moving on by it, which the spin's speed takes (`0x8002f984` to `0x8002f98c`, `0x8002f9b0`, `0x8002fa10`, `0x8002fa18`), so the ball comes a step on along its heading on the frame it drops, turning at that speed, and the fall drops the speed on the next.
 
 A turn asked while rolling stops the ball at the next middle, as "The ball's moves" above has it, and a held Left or Right, pressing again on every frame once the count has passed 6, asks the turn there; a tap short of the middle is lost.
 
@@ -212,7 +218,7 @@ The spin's speed at 320 grows by 6 to 33 while Up is held and wanes by 1 a frame
 
 On the PAL disc the fall adds −6 a frame to no more than −80 (`SCES_010.00`, `0x800307ec`, `0x800307fc`, `0x80030804`), 4000 units a second, starting down at the same −10, a bounce's speed decays by 7 (`0x800307cc`), and the spin's speed grows by the same 6 a frame to 40 (`0x80030764`, `0x80030774`, `0x8003077c`), the one gain of the roll's and the fall's the PAL build leaves unscaled.
 
-A falling ball with a block ahead at its level, at a progress of 411 or more, is held at 409, and with one behind, under 102, at 103 (`0x80030734` to `0x8003077c`), about its radius, 103, off either wall.
+A falling ball with a block ahead at its level, at a progress of 411 or more, is held at 409, and with one behind, under 102, at 103 (`0x80030734` to `0x8003077c`), about its radius, 103, off either wall, on a frame the landings below take it nowhere, since a platform or a block that takes it ends their branch before the holds (`0x80030714`, `0x80030724`).
 
 Each frame the landings try a platform under it and then a block (`0x8003070c`, `0x8003071c`): the landing takes the point 100 under the centre along the normal and looks up the cell it lies in (`0x80030b5c` to `0x80030bd8`), and where that holds a block that is not part of a moving platform (`0x80030c0c`, `0x80030c14`) lifts the centre 100 along the normal and lays it 100 off the face plane nearest it (`0x80030cc4`, `0x80030cb8`, `0x80030d24`), at rest (`0x80030d30`).
 
@@ -264,7 +270,9 @@ As the count runs out it asks after the block under the cell the centre stands i
 
 The rest state's lay takes the 14 back on the first frame without Cross; but Cross held is the jump asked on every frame (`0x80036e38` to `0x80036e48`), and the intents, which run before the state and take the requests at rest alone (`0x8002f4a8`, `0x8002f4b0`, `0x8002f4c0`, `0x8002f538`, `0x8002f540`), start the next hop on the frame after the end, so the lay never comes between held hops and the 14 adds up, 14 a hop.
 
-On the eighth, 112 in, the centre's cell is the block's own cell, and over a lone block the eighth hop ends in the fall, which the landing takes on the next frame, at −35, laying the ball at 100 again with a landing's squash; over a deeper floor the sink goes on until Cross is let go, and the lay brings the centre back to its face from as far as 356 in, which the 26th hop passes.
+On the eighth, 112 in, the centre's cell is the block's own cell, and over a lone block the eighth hop ends in the fall, which the landings take on that frame, at −30, laying the ball at 100 again with a landing's squash; over a deeper floor the sink goes on until Cross is let go, and the lay brings the centre back to its face from as far as 356 in, which the 26th hop passes.
+
+That frame's read of the cells came before the landing, about the centre inside the block, so on the frame after the word under the ball reads nothing, and where Cross is let go and no hop starts, the rest state drops the ball by it and the landings take it on that frame too, at −10, a second landing with its squash and its sound.
 
 On the PAL disc the hop's count falls to nothing the same way (`SCES_010.00`, `0x800308b8`, `0x800308bc`), so its 27th frame reads the row past the section's 27, a height of nothing ([ggi.md](ggi.md)), and the hop ends at the face's level, held hops sinking the ball by nothing; and a hop over nothing falls at the last frame's change along the normal, the word at 326 stored at 310 as it is (`0x800309f4`, `0x80030a14`), 56 a frame from that row, where this disc's starts at −30.
 
@@ -685,6 +693,7 @@ Where the map still differs:
 - The word for what the ball stands on is the platform's own word while it rides, what the game's read of the platform's lattice writes being unread.
 - The ball keeps its shadow on the platform, which the game's ball loses.
 - A forgiven rider is set down in the level where it last rested rather than put back riding.
+- The landings run inside the jump's and the fall's own frames, before the read of the cells, so a ball dropped from rest, from a roll or at a hop's end is tried for a platform and a block a frame late, the eighth held hop over a lone block landing at −35 with no second landing after, a falling ball is held off a wall before it is landed, and a roll stops dead on the frame it drops.
 
 The laser's blocks are read as the game's lattice holds them: a beam's two ends as bare blocks, the loader laying one at each ([level-format.md](level-format.md)), and a lit beam's cell under the ball's cell leaves the word for what the ball stands on as it was, as the game's read does.
 

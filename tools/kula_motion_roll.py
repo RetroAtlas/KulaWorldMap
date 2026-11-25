@@ -1,9 +1,11 @@
 """The ball's breath at rest and its position in its cell, its moves against
 the walls, the edges and the cells about it, its frame and the pad, the roll,
 the turn in place, the camera over a turn and a face change, the way round an
-edge, the fall and the landing, the landing's shudder of the pad and shake
-of the screen, its squash and the spin, and the body's orientation: "The
-ball", "The ball's moves" and "The ball's roll" in docs/motion.md.
+edge, the fall and the landing, which the landings try by the state the
+frame's state left, so on the frame a ball drops, the landing's shudder of
+the pad and shake of the screen, its squash and the spin, and the body's
+orientation: "The ball", "The ball's moves" and "The ball's roll" in
+docs/motion.md.
 """
 import sys
 from pathlib import Path
@@ -241,6 +243,9 @@ CHECKS = [
     (0x80030e78, "slt $v0, $v1, $v0", "where it is further off than the step"),
     (0x8002f944, "bgez $v0, 0x8002f98c", "then, with no block under the ball's cell"),
     (0x8002f974, "sw $v0, 408($s0)", "within the window, falls"),
+    (0x8002f984, "sh $zero, 312($s0)", "with the speed at nothing"),
+    (0x8002f988, "sh $v0, 310($s0)", "its speed down written last"),
+    (0x8002f98c, "lh $v0, 336($s0)", "and runs on as a roll that does not fall runs on"),
     (0x8002f9a0, "sh $zero, 708($s0)", "lets the next edge be taken once the progress has passed the mark"),
     (0x8002f9b0, "sh $v0, 312($s0)", "the speed grows"),
     (0x8002f9c8, "sh $v0, 312($s0)", "to its top"),
@@ -333,8 +338,14 @@ CHECKS = [
     (0x8002ffd4, "sh $v0, 310($s0)", "to its top"),
     (0x8002ffe4, "mult $v1, $v0", "and the centre moves by it along the normal"),
     (0x8002fff8, "mult $v1, $v0", "and by the speed at 312 along the heading"),
+    (0x80030640, "lw $v1, 408($s0)", "the landings take the state as the state and the move step left it"),
+    (0x80030658, "beq $v1, $zero, 0x8003078c", "a hop's to its branch"),
+    (0x80030668, "addiu $v0, $zero, 6", "and a fall's"),
+    (0x8003066c, "beq $v1, $v0, 0x8003070c", "to its own, whatever turned the ball to the fall that frame"),
     (0x8003070c, "jal 0x80033078", "the landings try a platform under a falling ball"),
+    (0x80030714, "bne $v0, $zero, 0x800307c8", "which taking the ball ends them"),
     (0x8003071c, "jal 0x80030b48", "then a block"),
+    (0x80030724, "bne $v0, $zero, 0x800307c8", "as the block does, before the holds off a wall"),
     (0x80030b5c, "lh $v1, 28($s0)", "the landing takes the normal"),
     (0x80030b80, "sh $v1, 6020($gp)", "to the point under the centre"),
     (0x80030bd8, "jal 0x800379e8", "and looks up the cell it lies in"),
