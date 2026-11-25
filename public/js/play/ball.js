@@ -3,17 +3,20 @@ import { FACE_NORMAL } from "../format/lattice.js";
 import { frameOf } from "../viewer/state.js";
 import { faceOf } from "../viewer/walk.js";
 
+export const LEFT = 1;
+export const RIGHT = -1;
+export const PAD = { up: 16, right: 32, down: 64, left: 128, cross: 16384 };
+// the ramps turn the drawn frame about its own down axis or its across axis
+const AXIS = { quarter: 2, wrap: 0, climb: 0 };
+
+// --- the states and the measures -----------------------------------------------------------
+
 export const REST = -1;
 export const HOP = 0;
 export const JUMP = 1;
 export const ROLLING = 2;
 export const FALL = 6;
 export const WRAPPING = 7;
-export const LEFT = 1;
-export const RIGHT = -1;
-export const PAD = { up: 16, right: 32, down: 64, left: 128, cross: 16384 };
-// the ramps turn the drawn frame about its own down axis or its across axis
-const AXIS = { quarter: 2, wrap: 0, climb: 0 };
 
 const neg = (v) => v.map((x) => -x || 0);
 const add = (p, v, k = 1) => p.map((c, i) => c + v[i] * k);
@@ -25,6 +28,24 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const axisOf = (v) => v.findIndex((c) => c !== 0);
 /** The cell a point of the ball lies in, or where none is given the cell its centre lies in. */
 export const cellOf = (b, p = positionOf(b)) => p.map((c) => Math.floor((c + b.half) / b.unit));
+/** The centre in the level: the position, with the platform's travel added while the ball rides
+    one. */
+export const positionOf = (b) => (b.riding ? add(b.pos, b.travel) : b.pos);
+
+/** How far into its cell the centre has come along the unit axis `v`, the middle at half a block. */
+function along(b, v) {
+  const i = axisOf(v);
+  const within = (((b.pos[i] + b.half) % b.unit) + b.unit) % b.unit;
+  return v[i] > 0 ? within : b.unit - within;
+}
+/** The centre's progress into its cell along the heading. */
+export const progressOf = (b) => along(b, b.h);
+/** The centre's measure across its cell, along the ball's side. */
+export const acrossOf = (b) => along(b, b.s);
+/** The centre's measure into its cell along the normal, its radius at rest. */
+const upOf = (b) => along(b, b.n);
+
+// --- the ball, where it stands and whether it moves ----------------------------------------
 
 const NO_JUMP = { count: 0, rows: [] };
 
@@ -94,9 +115,6 @@ export const aloft = (b) => b.state === JUMP || b.state === HOP || b.state === F
 // The block under the ball in the lattice it rolls in, kept round an edge and in the air.
 const standingOn = (b) =>
   b.state === WRAPPING || aloft(b) ? b.held : add(cellOf(b, b.pos), b.n, -1);
-/** The centre in the level: the position, with the platform's travel added while the ball rides
-    one. */
-export const positionOf = (b) => (b.riding ? add(b.pos, b.travel) : b.pos);
 /** The block the ball stands on, in the level. */
 export const blockUnder = (b) =>
   b.riding
@@ -123,27 +141,8 @@ export const centreOf = (b) => positionOf(b).map((c) => c / b.unit + 0.5);
 /** Whether the ball has anything to do: it moves, a ramp runs, a turn waits or the view's pitch
     returns. */
 export const moving = (b) => b.state !== REST || b.ramp !== null || b.turn !== 0 || b.look.word > 0;
-/** The jump's row `i`, its three halfwords scaled by the long jump's measure while its word
-    stands, the odd half dropped toward nothing. */
-function rowOf(b, i) {
-  const row = b.jump.rows[i];
-  if (!b.long) return row;
-  const [over, under] = b.table.jump.scale;
-  return row.map((v) => Math.trunc((v * over) / under));
-}
 
-/** How far into its cell the centre has come along the unit axis `v`, the middle at half a block. */
-function along(b, v) {
-  const i = axisOf(v);
-  const within = (((b.pos[i] + b.half) % b.unit) + b.unit) % b.unit;
-  return v[i] > 0 ? within : b.unit - within;
-}
-/** The centre's progress into its cell along the heading. */
-export const progressOf = (b) => along(b, b.h);
-/** The centre's measure across its cell, along the ball's side. */
-export const acrossOf = (b) => along(b, b.s);
-/** The centre's measure into its cell along the normal, its radius at rest. */
-const upOf = (b) => along(b, b.n);
+// --- the centre laid, the rest and the drop ------------------------------------------------
 
 /** Lay the centre at progress `p` into its cell along the heading. */
 function lay(b, p) {
@@ -179,12 +178,7 @@ function resting(b) {
   b.spinSpeed = 0;
 }
 
-function mayRollOn(b, probe, cell) {
-  const under = add(cell, b.n, -1);
-  if (probe.solid(add(under, b.h))) return true;
-  if (!probe.solid(add(under, b.s)) && !probe.solid(add(under, neg(b.s)))) return true;
-  return probe.slick?.(under) === true;
-}
+// --- the frame turned and the ramps --------------------------------------------------------
 
 /** The frame `f` turned about its own axis by `t` turns. */
 export function turned(f, axis, t) {
@@ -252,6 +246,8 @@ function swap(b, h, n) {
   b.s = cross(h, n);
 }
 
+// --- the pad read and the requests acted on ------------------------------------------------
+
 /** The pad as held, `b.pad`, into the ball's requests: the roll, the jump and a turn, held back
     while a turn's ramp runs. The roll and the jump are the pad's alone, put at nothing before
     the keys are read, so either asked earlier in the frame stands only where the pad is not
@@ -307,21 +303,6 @@ function turnNow(b, out) {
   out.push({ turned: dir });
 }
 
-/** Off the platform the ball rides, where it rides one: its position the level's again and its
-    travel nothing. */
-export function alight(b) {
-  if (!b.riding) return;
-  b.pos = positionOf(b);
-  b.riding = null;
-  b.travel = null;
-}
-
-// The forward jump and the hop alone take the ball off its platform.
-function leaving(b, out) {
-  if (b.riding) out.push({ alit: { key: b.riding.key } });
-  alight(b);
-}
-
 function startJump(b, probe, out) {
   if (!b.jump.count || !probe.solid(standingOn(b))) return;
   leaving(b, out);
@@ -369,6 +350,15 @@ function intents(b, probe, out) {
   if (mayRollOn(b, probe, cell)) b.state = ROLLING;
 }
 
+// --- the roll ------------------------------------------------------------------------------
+
+function mayRollOn(b, probe, cell) {
+  const under = add(cell, b.n, -1);
+  if (probe.solid(add(under, b.h))) return true;
+  if (!probe.solid(add(under, b.s)) && !probe.solid(add(under, neg(b.s)))) return true;
+  return probe.slick?.(under) === true;
+}
+
 function recentre(p, b, by) {
   const i = axisOf(b.s);
   const off = p[i] - cellOf(b, p)[i] * b.unit;
@@ -389,6 +379,8 @@ function roll(b) {
   b.pos = add(b.pos, b.h, b.speed);
   b.spinSpeed = b.speed;
 }
+
+// --- the landings and the ride -------------------------------------------------------------
 
 /** Whether the ball's face lies along the run of the platform `p`. */
 const alongRun = (b, p) => axisOf(b.n) === p.axis;
@@ -492,6 +484,32 @@ function ceiling(b, probe, rise, out) {
   return true;
 }
 
+/** Off the platform the ball rides, where it rides one: its position the level's again and its
+    travel nothing. */
+export function alight(b) {
+  if (!b.riding) return;
+  b.pos = positionOf(b);
+  b.riding = null;
+  b.travel = null;
+}
+
+// The forward jump and the hop alone take the ball off its platform.
+function leaving(b, out) {
+  if (b.riding) out.push({ alit: { key: b.riding.key } });
+  alight(b);
+}
+
+// --- the jump, the hop and the fall --------------------------------------------------------
+
+/** The jump's row `i`, its three halfwords scaled by the long jump's measure while its word
+    stands, the odd half dropped toward nothing. */
+function rowOf(b, i) {
+  const row = b.jump.rows[i];
+  if (!b.long) return row;
+  const [over, under] = b.table.jump.scale;
+  return row.map((v) => Math.trunc((v * over) / under));
+}
+
 /** The arc's count after a frame of the jump or the hop: one fewer, or nothing where the table's
     skip stands at it, which passes over the rows past the skip; with no skip in the table the
     count falls to nothing by one. */
@@ -583,6 +601,8 @@ function falling(b, probe, out) {
   else if (p < behind && probe.solid(add(cell, b.h, -1))) lay(b, f.behind);
   land(b, probe, out);
 }
+
+// --- the frame run -------------------------------------------------------------------------
 
 // The view pitches further down over a fall, and over the jump's last rows, where no block is
 // under the ball, by a word that grows faster then slower, and comes back once the ball is over
@@ -731,6 +751,8 @@ export function run(b, probe, out) {
   if (lost(b)) out.push({ lost: true });
   return out;
 }
+
+// --- placing and stepping the ball ---------------------------------------------------------
 
 /** The body as it stands within the ball's frame, each column along the side, the heading and
     the normal. */
