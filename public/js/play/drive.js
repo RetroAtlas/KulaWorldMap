@@ -5,8 +5,10 @@
 import { PAD, REST, ROLLING, WRAPPING, aloft, blockUnder, faceUnder } from "./ball.js";
 import { JUMP, headingOn, jumpAt, outcomeAt } from "../viewer/walk.js";
 import { probeOf } from "./world.js";
+import { guardWaits } from "./rules.js";
 
 const VERSION = 1;
+const UP_AND_CROSS = PAD.up | PAD.cross;
 
 const neg = (v) => v.map((x) => -x || 0);
 const same = (a, b) => a.face === b.face && a.cell.every((v, i) => v === b.cell[i]);
@@ -65,42 +67,49 @@ export function keyPad() {
     after the other as a player turns about, or the roll, which it holds while the ball rolls and
     the step on from each station it comes to is a roll the way it heads, so the ball comes to
     rest only where the course turns, jumps, leaps or ends, or the jump, Up and Cross together
-    for the one frame that takes the ball off its station from rest, after which it gives nothing
-    and judges nothing while the ball is in the air, the block under a flying ball being none
-    of the course's stations, and reads the landing as it reads any station; done at the course's
-    end, at a leap, which no roll or jump follows, a roll or a jump the lattice as it stands no
-    longer allows counting as one, or where the ball stands on none of the course's stations,
-    strayed. */
+    for the one frame that takes the ball off its station from rest, nothing in their place on
+    the frame after they did not take while the guard waits on a read, so that the read clears
+    it, after which it gives nothing and judges nothing while the ball is in the air, the block
+    under a flying ball being none of the course's stations, and reads the landing as it reads
+    any station; done at the course's end, at a leap, which no roll or jump follows, a roll or a
+    jump the lattice as it stands no longer allows counting as one, or where the ball stands on
+    none of the course's stations, strayed. */
 export function courseDriver(course, i = 0) {
   const { stations, steps } = course;
   let why = false;
+  let gave = 0;
   const over = (reason) => {
     why = reason;
     return 0;
   };
+  const asked = (live) => {
+    if (why) return 0;
+    const b = live.ball;
+    if (aloft(b)) return 0;
+    const here = { cell: blockUnder(b), face: faceUnder(b) };
+    if (i + 1 < stations.length && same(here, stations[i + 1])) i += 1;
+    if (!same(here, stations[i])) return over("strayed");
+    const step = steps[i];
+    const jumps = step?.o === JUMP;
+    const holds =
+      !!step &&
+      (jumps
+        ? jumpAt(probeOf(live), here, step.k) === step.d
+        : outcomeAt(probeOf(live), here, step.k) === step.o);
+    const facing = holds && step.k === headingOn(here.face, b.h);
+    if (!settled(b)) return facing && !jumps && rolling(b) ? PAD.up : 0;
+    if (i === stations.length - 1) return over("end");
+    if (!holds) return over("leap");
+    if (facing && jumps) return gave === UP_AND_CROSS && guardWaits(live) ? 0 : UP_AND_CROSS;
+    if (facing) return PAD.up;
+    if (step.k === headingOn(here.face, neg(b.s))) return PAD.left;
+    if (step.k === headingOn(here.face, b.s)) return PAD.right;
+    return PAD.left;
+  };
   return {
     pad(live) {
-      if (why) return 0;
-      const b = live.ball;
-      if (aloft(b)) return 0;
-      const here = { cell: blockUnder(b), face: faceUnder(b) };
-      if (i + 1 < stations.length && same(here, stations[i + 1])) i += 1;
-      if (!same(here, stations[i])) return over("strayed");
-      const step = steps[i];
-      const jumps = step?.o === JUMP;
-      const holds =
-        !!step &&
-        (jumps
-          ? jumpAt(probeOf(live), here, step.k) === step.d
-          : outcomeAt(probeOf(live), here, step.k) === step.o);
-      const facing = holds && step.k === headingOn(here.face, b.h);
-      if (!settled(b)) return facing && !jumps && rolling(b) ? PAD.up : 0;
-      if (i === stations.length - 1) return over("end");
-      if (!holds) return over("leap");
-      if (facing) return jumps ? PAD.up | PAD.cross : PAD.up;
-      if (step.k === headingOn(here.face, neg(b.s))) return PAD.left;
-      if (step.k === headingOn(here.face, b.s)) return PAD.right;
-      return PAD.left;
+      gave = asked(live);
+      return gave;
     },
     done: () => why,
   };

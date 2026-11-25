@@ -20,7 +20,7 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-voices.test.js` holds a cut voice the same way, the outcome's first frame cutting every tagged voice, a cut voice standing in the table until the reaper's next pass silences it, its entry taken by a call later in the frame of its cut under the US disc's table and held until its silence under the Japanese disc's.
 
-`play-sounds-under.test.js` holds fire's and ice's loops the same way, each called and cut under its tag by the word for what the ball stood on as the frame before left it, on the ground and in the air.
+`play-sounds-under.test.js` holds fire's and ice's loops the same way, each called and cut under its tag by the word for what the ball stood on as the frame before left it, on the ground and in the air, and fire's called only once the start's guard is down, under the Japanese disc's level words with Cross held through a restart.
 
 `play-sounds-moving.test.js` holds what moves the same way, its calls, follows and cuts from what travels as the rules step it, each frame handed what builds the game's view through `gameView` in `js/play/eye.js` as play hands it, the view built only on a frame the moving spikes sound, the sides read through `sidesOf` and `followedOf` in `js/viewer/sounds.js`, the frames through the walkers and `lands` in `js/viewer/motion.js`, and the tags, where each is heard from, the spikes' moments and a load's first hum through `tagOf`, `fromBall`, `fromEye`, `spikeMomentOf` and `firstHumOf` in `js/play/sounds.js`, so nothing of the call's arithmetic is derived again in the test.
 

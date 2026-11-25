@@ -808,6 +808,8 @@ The table ships no mask of the buttons that hold the guard, since the map's pad 
 
 The viewer opens a level by the start's own words, as the game opens a Simon room: the pad is dead for 19 frames and read from the 20th, the platforms and the captivators move from the first, and the guard stands as a level starts again after an ending or follows another in a run, and is clear as the ball is first put down, so the hazards and the contact walk run from the 19th frame where the guard stands and from the first where it is clear.
 
+On the Japanese disc the viewer counts the guard in the Simon rooms alone, as that disc does, so outside them a level that starts again or follows another runs the hazards and the contact walk from the first frame that reads the pad with Cross up rather than from the 19th, and Cross held keeps them off until it is let go.
+
 The fly-in's hold is left out by choice with the flight it belongs to, the view easing from where it stood to the ball's view over 600 ms in the flight's place with Motion on, and cutting to it without ([camera.md](camera.md)).
 
 **An ending turns the camera round the level, and a death costs points.** While the loop runs the ending's routine, the view it builds marks the ball not live and turns about the lattice's middle by three angles stepping −8, 3 and 10 a frame (`0x800347c4` to `0x8003483c`), and stands the eye by the level's mode word at `0x800a53d4` ([level-format.md](level-format.md) has its values), which it reads four times (`0x80034834`, `0x80034874`, `0x80034954`, `0x800349cc`), in three cases.

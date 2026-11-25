@@ -36,7 +36,15 @@ import { onShow, refreshDetail } from "../viewer/chrome/detail.js";
 import { tipWith } from "../viewer/chrome/interaction.js";
 import { voicing } from "../viewer/chrome/sound.js";
 import { REST, aloft, blockUnder, moving } from "./ball.js";
-import { drives, frame as gameFrame, heeds, relevel, stand, startRun } from "./rules.js";
+import {
+  drives,
+  frame as gameFrame,
+  guardWaits,
+  heeds,
+  relevel,
+  stand,
+  startRun,
+} from "./rules.js";
 import { blanksOf } from "./passes.js";
 import { sounded, soundsOf } from "./sounds.js";
 import {
@@ -198,13 +206,14 @@ const running = () =>
     : motionOn() ||
       moving(live.run.ball) ||
       drives(live.run) ||
+      guardWaits(live.run) ||
       keys.busy() ||
       live.driver !== null;
 
 /** Step the game frames `dt` ms owe, each taking the blanks the run's words ask, the level
-    running at rest with Motion on and only while the ball moves or a key is held without it, and
-    the ending's view in the level's place once it has ended, with Motion on alone: whether
-    anything moved. */
+    running at rest with Motion on and only while the ball moves, a key is held or the guard waits
+    on a read without it, and the ending's view in the level's place once it has ended, with
+    Motion on alone: whether anything moved. */
 function stepped(dt) {
   let moved = false;
   if (running()) {
@@ -294,7 +303,12 @@ const again = () =>
     easeOn() ||
     (live &&
       (motionOn() ||
-        (!live.ended && (moving(live.run.ball) || drives(live.run) || keys.busy() || live.driver))))
+        (!live.ended &&
+          (moving(live.run.ball) ||
+            drives(live.run) ||
+            guardWaits(live.run) ||
+            keys.busy() ||
+            live.driver))))
   );
 
 /** The frame hook: the game's bursts over the scene, the pill's screen over them and the flash

@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { frozen, onward, stepUntil, trackErrors } from "./helpers.js";
 import {
+  arcadeDraft,
   ballOver,
   betweenFrames,
   flatView,
@@ -288,5 +289,28 @@ test("Space hops the ball in place and jumps it two blocks on while it rolls", a
     moving: false,
   });
   await expect(say(page)).toHaveText("17,16,17, top");
+  expect(errors).toEqual([]);
+});
+
+test("on the Japanese disc with Motion off a level started again runs its opening by itself, its guard waiting on a read, and a tap of Space after it hops the ball", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await arcadeDraft(page, { hash: "/#HIRO/0/45,35/fit/33/d-jp", time: 1, motion: false });
+  await expect(page.locator("#chipLine .tag")).toHaveText(["Draft", "JP"]);
+  const { hz, play } = await table(page);
+  await startPlay(page);
+  await frozen(page);
+  // with Motion off the level runs only while a key is held, so Up held runs the clock out
+  await page.keyboard.down("ArrowUp");
+  await stepUntil(page, { status: "^TIME OUT" }, 2 * hz);
+  await page.keyboard.up("ArrowUp");
+  await page.keyboard.press(" ");
+  await expect(status(page)).toHaveText("");
+  // no key is down, and the opening's first read clears the guard the level starts again with
+  await onward(page, play.start.wait);
+  await page.keyboard.press(" ");
+  const lifted = await stepUntil(page, { moving: true }, hz);
+  expect(lifted.at(-1).station.moving).toBe(true);
   expect(errors).toEqual([]);
 });

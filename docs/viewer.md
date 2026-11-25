@@ -683,6 +683,10 @@ With Play on through the levels on in Settings the rooms play the game's match, 
 
 The level's clock counts down as the game's clock does while the ball is on the level, and the level opens with the view coming to the ball and the keys live after the game's own short hold, with no fly-in ([camera.md](camera.md)).
 
+On the Japanese disc, Space down as a level of the arcade first reads the keys after starting again, or after following another in a run, holds the ball still, taking nothing and harmed by nothing but a captivator, until Space is let go, as that disc's game does with any of its pad's four buttons on the right, so a tap made while such a level opens hops nothing.
+
+The keys are let go as any level starts again, the press that starts it among them, so on that disc it is Space pressed again as the level opens that holds the ball.
+
 ### The ending
 
 When the time runs out, the ball is lost or the level is done, the level has ended: the ball is gone, the keys and the pad move nothing, the strip says how the level ended, in the word the game's end screen shows for a death or the clock running out, and the view lets go of the ball and turns about the level's middle as the game's view does at an ending.
@@ -1103,7 +1107,7 @@ A caller may place the ball at rest on any face, its ramp and its look gone, and
 
 - The screen's shake stepped, which the game's loop draws before the level's routine, and which is all the frame runs once the outcome stands, the draw's part going on in the ending's view.
 - The level's clock.
-- The guard a level that follows an ending opens with.
+- The guard a level that follows an ending opens with, counted in the modes the disc shown counts it in.
 - The wait that holds the pad off and clears the ball's requests.
 - The pad read, a press a key held now and not on the frame before, whose word is kept whether or not that frame read the pad, as the game's loop keeps it.
 - The walkers stepped.
@@ -1116,6 +1120,8 @@ A caller may place the ball at rest on any face, its ramp and its look gone, and
 - The endings, with a run's start, its start again after an ending and the return of a lost ball, the game carried through the start again.
 
 The module has every count and threshold read from the motion table, the clock's fill from the rules of the disc shown, and no wall clock in it, so a run of pad words replays frame for frame.
+
+`js/play/rules.js` tells the route's driver and the frames that run with Motion off whether the guard waits on a read of the pad, standing in a mode the disc shown does not count it in, so that only a frame that reads the pad with Cross up clears it.
 
 `js/play/contact.js` is that contact, pure too, the walk over the cells about the ball that takes a pickup within reach of its centre, each type by its own case, the key count, the last key's opening of the exits and the hourglass's turn of the clock by the disc's rules among them.
 
@@ -1161,7 +1167,8 @@ The screen's shake is among its words too, which a break and the thud landing st
 `js/play/drive.js` gives pad words per frame, pure too:
 
 - The keys as they are pressed, each press down on a frame of its own and read up for a frame first where the frame before had its key down, so that no two presses read as one key held on, a key down as a frame that does not read the pad runs sampled by that frame as the game's loop samples the pad on every frame, so that it is no press when the pad is read again, and a key tapped over such frames, which the game never sees, kept for the first that reads the pad, one a key.
-- A planned route followed, which reads the ball's block, face and heading off the ball each frame and, with the ball at rest and no turn asked or running, asks the turn the route's next step wants, by the shorter way, or the roll, which it holds while the ball rolls and the step on from the station it has come to is a roll the way it heads, so the ball rests only where the route turns, leaps or ends, and is done at the route's end, at a leap, which no roll follows, a roll the lattice as it stands no longer allows counting as one, as the planner draws it, read through the probe the rules ask of the level, or where the ball stands on none of the route's stations.
+- A planned route followed, which reads the ball's block, face and heading off the ball each frame and, with the ball at rest and no turn asked or running, asks the turn the route's next step wants, by the shorter way, or the roll, which it holds while the ball rolls and the step on from the station it has come to is a roll the way it heads, so the ball rests only where the route turns, jumps, leaps or ends, and is done at the route's end, at a leap, which no roll or jump follows, a roll or a jump the lattice as it stands no longer allows counting as one, as the planner draws it, read through the probe the rules ask of the level, or where the ball stands on none of the route's stations.
+- A jump the route makes, Up and Cross together for the one frame that takes the ball off its station from rest, with nothing in their place on the frame after they did not take while the guard waits on a read of the pad, so that the read clears it and the frame after asks the jump again.
 - A recording replayed.
 - The recorder that keeps a recording, run-length coded.
 
@@ -1169,7 +1176,7 @@ The screen's shake is among its words too, which a break and the thud landing st
 
 `js/play/play.js` stands the ball on the map as one of the frame's travellers, built by `js/play/traveller.js`:
 
-- It steps the game's frames from the frame's under hook by the wall clock, each through the rules with the pad as the keys give it, the words of a driver following the planner's route, read through an export of its chrome, added to it while one runs and the driver let go on an arrow, Space or a press of the pad, the level running while the ball rests with Motion on and only while the ball moves, a key is held or a driver runs without it.
+- It steps the game's frames from the frame's under hook by the wall clock, each through the rules with the pad as the keys give it, the words of a driver following the planner's route, read through an export of its chrome, added to it while one runs and the driver let go on an arrow, Space or a press of the pad, the level running while the ball rests with Motion on and only while the ball moves, a key is held, a driver runs or the guard waits on a read of the pad without it, so that a level whose guard only a read clears runs its opening by itself.
 - It parks the panel's presses with the view and gives the level its circuits as the game loads them while the ball is on it, and as it leaves, where the level shown is the one they were parked on, gives the presses back, and the view with them unless choosing a level, opening a link or a click on the name a teleporter's panel gives for where it leads is what leaves play.
 - Where a click on the name a teleporter's panel gives for where it leads leaves play, it centres the view there as it leaves, since the click's find is drawn before play hears of it, with the view still following the ball, and writes the history entry the find opened at once, which the find wrote with the view from before play.
 - It draws the ball, its dust and the view's target where a platform has carried it.

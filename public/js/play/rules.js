@@ -222,6 +222,15 @@ export const heeds = (live) => {
   return w.wait <= 1 && w.rolled <= 1 && w.standing !== TYPE.BOOST_BUTTON && !judged(live);
 };
 
+// The guard is counted in every mode where the table names none, and else in the one it names.
+const counts = ({ words, tables }) => {
+  const { counted } = tables.motion.play.start;
+  return counted === null || words.mode === counted;
+};
+
+/** Whether the guard stands uncounted, so that only a read of the pad with Cross up clears it. */
+export const guardWaits = (live) => live.words.guard !== 0 && !counts(live);
+
 // The verdict becomes the ending, the exit's code for the sequence done and the rooms' own code
 // for a wrong move, with the rooms' wait, and is cleared; the sequence done passes the turn to the
 // other player.
@@ -432,7 +441,7 @@ export function frame(live, pad) {
   };
   const heard = heeds(live);
   tick(live, out, clock.tick);
-  if (w.guard) w.guard = (w.guard + 1) % start.guard;
+  if (w.guard && counts(live)) w.guard = (w.guard + 1) % start.guard;
   if (judged(live)) judge(live);
   if (w.wait > 0) waiting(live, out);
   if (w.rolled > 0) rolled(live);

@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { KIND } from "../../public/js/format/lattice.js";
+import { releases } from "./fixtures.js";
 import { PAD, aloft } from "../../public/js/play/ball.js";
-import { frame } from "../../public/js/play/rules.js";
+import { frame, restart } from "../../public/js/play/rules.js";
 import { sounded, soundsOf } from "../../public/js/play/sounds.js";
-import { TOP, UP, begin, level, motion, row, standing, start } from "./hazards-level.js";
+import { TOP, UP, begin, level, motion, play, row, standing, start } from "./hazards-level.js";
 import { FIRE, burn, called, kinds, tagged } from "./play-sounds-run.js";
 
 const ICE = motion.kinds[String(KIND.ICE)].standing;
@@ -57,6 +58,21 @@ test("in the air over fire the fire's count neither restarts nor falls: a hop on
     "not called in the air",
   );
   assert.deepEqual(called(hop[ground].voice), called(burn), "called again on the ground");
+});
+
+test("under the Japanese disc's level words fire under the ball through a restart calls nothing while Cross held keeps the guard waiting, and the fire's loop on the frame Cross is let go", () => {
+  const l = level([...row(10, 18).filter(([, y]) => y !== 15), [17, 15, 17, KIND.FIRE]], [start()]);
+  const live = standing(l, { cell: [17, 15, 17], face: TOP, h: UP });
+  const jp = releases.find((r) => r.id === "jp").objects.motion.play;
+  const again = restart({ ...live, tables: { ...live.tables, motion: { ...motion, play: jp } } });
+  const s = soundsOf(again);
+  const held = underfoot(again, s, play.start.wait + play.start.guard, PAD.cross, burn.tag);
+  const [freed] = underfoot(again, s, 1, 0, burn.tag);
+  assert.deepEqual(
+    [held.some((f) => f.voice), called(freed.voice)],
+    [false, called(burn)],
+    "the loop waits on the guard",
+  );
 });
 
 test("ice under the ball on the ground calls the ice's loop under its tag, which rings on while the ball jumps over ice, and is cut on the first frame the ball's word is anything else", () => {

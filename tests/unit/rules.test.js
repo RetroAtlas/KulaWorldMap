@@ -17,6 +17,7 @@ import {
 import {
   end,
   frame,
+  guardWaits,
   heeds,
   relevel,
   restart,
@@ -39,6 +40,7 @@ import {
   motion,
   object,
   play,
+  room,
   row,
   settings,
   start,
@@ -46,6 +48,15 @@ import {
 } from "./rules-level.js";
 
 const PILLS = Object.keys(motion.types).filter((t) => motion.types[t].lasts);
+
+// the Japanese disc's level words over the base's table
+const JAPANESE = {
+  ...TABLES,
+  motion: { ...motion, play: releases.find((r) => r.id === "jp").objects.motion.play },
+};
+
+/** A run of `l` restarted after an ending, under `tables`. */
+const restarted = (l, tables) => restart(startRun(l, index(l), tables, circuits()));
 
 test("a run opens as the level's start sets the words: the clock full, the pad dead, the keys counted", () => {
   const l = level(row(10, 18), [start(), { x: 17, y: 12, z: 17, kind: 0, on: [object(0, 31)] }]);
@@ -320,6 +331,41 @@ test("the guard a restart sets holds for 18 frames and clears on the 19th, and C
   assert.equal(held.words.guard, 0, "Cross up clears it as the pad is read");
   frame(held, PAD.cross);
   assert.equal(held.ball.state, HOP);
+});
+
+test("on the Japanese disc the guard a restart sets on an arcade level is not counted: it stands through the opening and the first read with Cross up clears it", () => {
+  assert.equal(JAPANESE.motion.play.start.counted, SIMON);
+  const live = restarted(level(row(10, 18), [start()]), JAPANESE);
+  assert.equal(guardWaits(live), true);
+  const seen = [];
+  while (!heeds(live)) {
+    frame(live, 0);
+    seen.push(live.words.guard);
+  }
+  assert.deepEqual(seen, Array(play.start.wait - 1).fill(1), "standing through the opening");
+  frame(live, 0);
+  assert.deepEqual([live.words.guard, guardWaits(live)], [0, false], "cleared by the first read");
+  assert.equal(guardWaits(restarted(level(row(10, 18), [start()]), TABLES)), false);
+});
+
+test("on the Japanese disc Cross held keeps a restart's guard standing and the ball still until it is let go, the next read clearing it and Cross then hopping the ball", () => {
+  const live = restarted(level(row(10, 18), [start()]), JAPANESE);
+  assert.deepEqual(steps(live, play.start.wait + play.start.guard, PAD.cross), []);
+  assert.deepEqual([live.words.guard, live.ball.state, guardWaits(live)], [1, REST, true]);
+  frame(live, 0);
+  assert.equal(live.words.guard, 0, "Cross let go, the read clears it");
+  frame(live, PAD.cross);
+  assert.equal(live.ball.state, HOP);
+});
+
+test("on the Japanese disc a Simon room counts the guard a restart sets as the US disc counts it, so it clears before the pad is read", () => {
+  const guards = (tables) => {
+    const live = restarted(room(), tables);
+    return Array.from({ length: play.start.wait - 1 }, () => (frame(live, 0), live.words.guard));
+  };
+  assert.deepEqual(guards(JAPANESE), guards(TABLES));
+  assert.ok(guards(JAPANESE).includes(0), "cleared by its count in the opening");
+  assert.equal(guardWaits(restarted(room(), JAPANESE)), false);
 });
 
 test("a wait holds the pad off and clears the ball's requests, and its ending becomes the result as it runs out", () => {

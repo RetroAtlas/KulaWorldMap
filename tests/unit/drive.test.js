@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { objects, mapData, annotations } from "./fixtures.js";
+import { objects, mapData, annotations, releases } from "./fixtures.js";
 import { state } from "../../public/js/viewer/state.js";
 import { cellKey } from "../../public/js/format/lattice.js";
 import { setObjects, setAnnotations, index } from "../../public/js/viewer/data.js";
@@ -32,6 +32,8 @@ import {
   pack,
   unpack,
 } from "../../public/js/play/drive.js";
+import { frame, restart, startRun } from "../../public/js/play/rules.js";
+import { TABLES as RUN, circuits, level, play, start } from "./rules-level.js";
 
 setObjects(objects);
 setAnnotations(annotations);
@@ -428,6 +430,37 @@ test("a course driver turns before a jump as before a roll, and jumps on the fra
     [PAD.up | PAD.cross, 1],
     [0, down - QUARTER + 1],
   ]);
+});
+
+test("a course opening on a jump leaves its station after a restart under the Japanese disc's table, giving nothing in place of Up and Cross for the read that clears the guard, and under the US disc's table jumps on the frame a fresh start jumps on", () => {
+  const l = level([A.cell, D.cell], [start()]);
+  const course = { stations: [A, D], steps: [{ k: SOUTH, o: JUMP, d: 0 }], marks: new Set([0, 1]) };
+  const JAPANESE = {
+    ...RUN,
+    motion: { ...RUN.motion, play: releases.find((r) => r.id === "jp").objects.motion.play },
+  };
+  /** The course driven through the rules, restarted where `again`: the frame it leaves on and the
+      words given. */
+  const driven = (tables, again) => {
+    const fresh = startRun(l, index(l), tables, circuits());
+    const live = again ? restart(fresh) : fresh;
+    const driver = recorder(courseDriver(course));
+    for (let f = 0; f < 3 * play.start.wait; f++) {
+      frame(live, driver.pad(live));
+      if (aloft(live.ball)) return { off: f, pads: driver.pads };
+    }
+    return { off: null, pads: driver.pads };
+  };
+  const us = driven(RUN, true);
+  assert.deepEqual(us, driven(RUN, false), "the US disc's timing kept");
+  assert.equal(us.off, play.start.wait - 1, "off on the first frame that reads the pad");
+  const jp = driven(JAPANESE, true);
+  assert.ok(jp.off > driven(JAPANESE, false).off, `left on frame ${jp.off}`);
+  assert.deepEqual(
+    [jp.pads[jp.off - 1], jp.pads[jp.off]],
+    [0, PAD.up | PAD.cross],
+    "nothing for the read that clears the guard, then the jump",
+  );
 });
 
 test("a jump the lattice no longer allows is a leap, as the planner draws it: the landing gone, with a block below it or none, or a block come into the arc, the ball still at rest on its station and asked nothing", () => {
