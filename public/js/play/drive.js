@@ -3,7 +3,8 @@
 // once a game frame; done answers false while the driver drives, and a driver that can end in
 // more than one way answers why it ended.
 import { PAD, REST, ROLLING, WRAPPING, aloft, blockUnder, faceUnder } from "./ball.js";
-import { JUMP, headingOn, jumpAt, outcomeAt } from "../viewer/walk.js";
+import { FACE_NORMAL } from "../format/lattice.js";
+import { JUMP, headingOn, jumpAt, outcomeAt, tangent } from "../viewer/walk.js";
 import { probeOf } from "./world.js";
 import { guardWaits } from "./rules.js";
 
@@ -11,7 +12,9 @@ const VERSION = 1;
 const UP_AND_CROSS = PAD.up | PAD.cross;
 
 const neg = (v) => v.map((x) => -x || 0);
-const same = (a, b) => a.face === b.face && a.cell.every((v, i) => v === b.cell[i]);
+const add = (p, v, k = 1) => p.map((c, i) => c + v[i] * k);
+const sameCell = (a, b) => a.every((v, i) => v === b[i]);
+const same = (a, b) => a.face === b.face && sameCell(a.cell, b.cell);
 /** At rest with no turn asked, waiting or ramping. */
 const settled = (b) => b.state === REST && !b.ramp && !b.turn && !b.waiting;
 const rolling = (b) => b.state === ROLLING || b.state === WRAPPING;
@@ -61,6 +64,14 @@ export function keyPad() {
   };
 }
 
+/** `probe` as a jump along `k` from `here` meets it, past the blocks a platform's leave spares. */
+function spared(probe, b, { cell, face }, k) {
+  if (!b.left) return probe;
+  const high = add(cell, FACE_NORMAL[face], 2);
+  const passed = [high, add(high, tangent(face, k))];
+  return { ...probe, solid: (c) => !passed.some((p) => sameCell(p, c)) && probe.solid(c) };
+}
+
 /** A driver that moves the ball along `course` from its station `i`: at rest on a station it
     asks the turn the next step wants, by the shorter way, a step behind the ball as Left and,
     once that quarter has run and the ball has settled, Left again, two quarter turns pressed one
@@ -72,8 +83,9 @@ export function keyPad() {
     it, after which it gives nothing and judges nothing while the ball is in the air, the block
     under a flying ball being none of the course's stations, and reads the landing as it reads
     any station; done at the course's end, at a leap, which no roll or jump follows, a roll or a
-    jump the lattice as it stands no longer allows counting as one, or where the ball stands on
-    none of the course's stations, strayed. */
+    jump the lattice as it stands no longer allows counting as one, the jump judged as play makes
+    it, past the blocks a platform's leave spares, or where the ball stands on none of the
+    course's stations, strayed. */
 export function courseDriver(course, i = 0) {
   const { stations, steps } = course;
   let why = false;
@@ -94,7 +106,7 @@ export function courseDriver(course, i = 0) {
     const holds =
       !!step &&
       (jumps
-        ? jumpAt(probeOf(live), here, step.k) === step.d
+        ? jumpAt(spared(probeOf(live), b, here, step.k), here, step.k) === step.d
         : outcomeAt(probeOf(live), here, step.k) === step.o);
     const facing = holds && step.k === headingOn(here.face, b.h);
     if (!settled(b)) return facing && !jumps && rolling(b) ? PAD.up : 0;

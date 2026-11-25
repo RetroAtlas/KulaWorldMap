@@ -538,6 +538,45 @@ test("the planner's jump is the stepper's jump: over a plate, with the landing g
     assert.equal(agree([...plate, c], `a block ${label}`), 0);
 });
 
+test("after a platform's leave the course driver judges a jump as the stepper makes it: over a plate, a block over the ball or high ahead, which the leave's mark spares, is jumped to the landing, a block ahead, over the landing or high over it is a leap, and an unmarked ball leaps at all five, which the planner draws broken", () => {
+  const C = A.cell;
+  const at = (up, on, side = 0) => [C[0] + side, C[1] - on, C[2] - up];
+  const plate = [-1, 0, 1].flatMap((side) => [0, 1, 2, 3].map((on) => at(0, on, side)));
+  const course = { stations: [A, D], steps: [{ k: SOUTH, o: JUMP, d: 0 }], marks: new Set([0, 1]) };
+  const over = (c, left) => {
+    const run = runOver(...plate, c);
+    run.ball = ballAt(RULES, C, TOP, MINUS_Y);
+    run.ball.left = left;
+    return run;
+  };
+  const rests = (c, left) => {
+    const run = over(c, left);
+    const b = run.ball;
+    const probe = probeOf(run);
+    b.pad = PAD.up | PAD.cross;
+    step(b, probe);
+    b.pad = 0;
+    for (let f = 1; f < 400 && b.state !== REST; f++) step(b, probe);
+    return stationOf(b);
+  };
+  const passed = [];
+  for (const [label, c] of [
+    ["ahead", at(1, 1)],
+    ["over the landing", at(1, 2)],
+    ["over the ball", at(2, 0)],
+    ["high ahead", at(2, 1)],
+    ["high over the landing", at(2, 2)],
+  ]) {
+    assert.equal(jumpAt(over(c, true).planned, A, SOUTH), null, `${label}: drawn broken`);
+    const lands = same(rests(c, true), D);
+    if (lands) passed.push(label);
+    assert.equal(driven(courseDriver(course), over(c, true)).why, lands ? "end" : "leap", label);
+    assert.ok(!same(rests(c, false), D), `${label}: unmarked, the jump comes down elsewhere`);
+    assert.equal(driven(courseDriver(course), over(c, false)).why, "leap", `${label}: unmarked`);
+  }
+  assert.deepEqual(passed, ["over the ball", "high ahead"]);
+});
+
 test("the keys read a tap down on the frame that reads it and up after, and a held key down on every frame until it is let go, another key's tap beside it", () => {
   const keys = keyPad();
   assert.equal(keys.busy(), false);

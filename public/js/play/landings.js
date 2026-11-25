@@ -112,8 +112,10 @@ export function alight(b) {
   b.travel = null;
 }
 
-// The forward jump and the hop alone take the ball off its platform.
+// The forward jump and the hop alone take the ball off its platform, marking that it has left one.
 export function leaving(b, out) {
-  if (b.riding) out.push({ alit: { key: b.riding.key } });
+  if (!b.riding) return;
+  out.push({ alit: { key: b.riding.key } });
+  b.left = true;
   alight(b);
 }

@@ -343,6 +343,10 @@ The viewer turns the ball's body as the game does:
 
 The viewer throws the ball back off a wall met in the air and drops it under a block above as the game does: the frame that meets the wall sets the centre back by twice its advance along the heading, with the speed at that advance reversed, and the frame that meets the block sets it back by twice its rise along the normal, with the speed at nothing, for the jump and for the hop alike, and either puts the spin's speed at nothing, so the ball ends the frame as far back as it would have come on, or as far below as it would have risen, and falls from there, the body standing until Up is held.
 
+The viewer spares a jump that drop as the game's word at 488 does: the forward jump and the hop that leave a platform mark the ball, the jump's test for a block above runs only while no mark stands, the hop's test, the wall, the landings and the fall standing as they are, and the mark stands until a jump's end lands the ball on a block, so the ball rises into a block above, drawn inside it as the game draws it, and lands two on.
+
+A teleporter's send keeps the mark, as nothing in the game's send writes the word, and the ball put down afresh, by a run's start, a restart, Forgive or on a station, carries none, as the level's start clears it.
+
 The viewer launches the ball off the boost button as the game does:
 
 - On the ground on a button the hazards write the self-roll's count from 151 of progress, and the frame takes one off it before the pad, asks the roll and drops the turn and the jump, so the ball rolls on by itself.
@@ -673,7 +677,7 @@ Where the body landing finds nothing the end landing takes the platform whose bo
 
 The travel is taken afresh each frame from the platform's position less its home as the hazards end, once the walkers have stepped, so the beam is read at the cell the last frame's travel gave, and the view's target, the drawn ball and its dust add it to the position, while the level's lattice is read at the true cell for a lit beam alone and the captivators' hit test takes the position words as they stand ("What harms the ball" above).
 
-The forward jump and the hop alone leave the platform, the position relative to the level again and the travel nothing, and the hop comes down by the lattice as it stands, on the body as on stone where it is still under, which the platform moving on drops.
+The forward jump and the hop alone leave the platform, the position relative to the level again, the travel nothing and the leave marked ("The ball's roll" above), and the hop comes down by the lattice as it stands, on the body as on stone where it is still under, which the platform moving on drops.
 
 Where the map still differs:
 
@@ -681,7 +685,6 @@ Where the map still differs:
 - The word for what the ball stands on is the platform's own word while it rides, what the game's read of the platform's lattice writes being unread.
 - The ball keeps its shadow on the platform, which the game's ball loses.
 - A forgiven rider is set down in the level where it last rested rather than put back riding.
-- A jump after the leave is dropped under a block above, which the game's word at 488 spares it ("The ball's roll" above).
 
 The laser's blocks are read as the game's lattice holds them: a beam's two ends as bare blocks, the loader laying one at each ([level-format.md](level-format.md)), and a lit beam's cell under the ball's cell leaves the word for what the ball stands on as it was, as the game's read does.
 

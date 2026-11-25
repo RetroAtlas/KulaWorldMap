@@ -45,6 +45,7 @@ import {
   settings,
   start,
   steps,
+  until,
 } from "./rules-level.js";
 
 const PILLS = Object.keys(motion.types).filter((t) => motion.types[t].lasts);
@@ -544,6 +545,25 @@ test("a lost ball ends the run with the lattice's code, and revive puts it back 
   assert.equal(live.words.frame, before, "the frame count runs on");
   frame(live, 0);
   assert.equal(live.words.frame, before + 1);
+});
+
+test("a fresh run, a restart, stand and revive, as Forgive asks it, lay the ball with no platform's leave marked, so a jump under a block above is dropped again", () => {
+  const l = level([...row(10, 18), [17, 17, 15]], [start()]);
+  const live = begin(l);
+  assert.equal(live.ball.left, false, "a fresh run");
+  live.ball.left = true;
+  assert.equal(restart(live).ball.left, false, "a restart");
+  stand(live, { cell: [17, 16, 17], face: TOP, h: UP });
+  assert.equal(live.ball.left, false, "stand");
+  live.ball.left = true;
+  revive(live, { cell: [17, 18, 17], face: TOP, h: UP });
+  assert.equal(live.ball.left, false, "revive");
+  const met = [];
+  until(live, PAD.up | PAD.cross, (_, events) => {
+    met.push(...events.filter((e) => e.met));
+    return live.ball.state === FALL;
+  });
+  assert.deepEqual(met, [{ met: "ceiling" }]);
 });
 
 test("a run ends once, by the first code that reaches it", () => {

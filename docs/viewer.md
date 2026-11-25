@@ -552,6 +552,8 @@ A stop is joined to the last by the shortest way the ball could roll there by th
 
 With Shift held a click adds a jump from the last stop instead, two blocks on along the face it leaves, over a gap or down onto a lower block, drawn as a solid golden arc, and is refused where the blocks let no jump come down on the face clicked.
 
+The planner knows nothing of a platform's leave, after which the game's jumps rise into a block above until one ends on a block, so it refuses such a jump under a block above and draws one the ball made as a dashed leap, as it does every jump with a block in its arc.
+
 The route knows the blocks and nothing of what stands on them or of ice, so it runs through a laser's beam and over spikes as readily as over a coin, and what it says is where the blocks let the ball go, not whether the ball would live or how long it would take.
 
 A face that looks into another block, or a moving platform's block, takes no stop, and though the shortest way may run over a platform at rest, the route is not drawn across it.
@@ -605,6 +607,8 @@ The ball leaves golden dust behind it, which comes from the map and not from the
 Keep on the strip hands the way the ball has come to the planner as the level's route, a jump the ball made kept as a jump, and goes on handing it over as the ball goes on, so the route grows under the ball until it is pressed again.
 
 While a route stands, Follow rolls the ball along it as a player would, coming to rest only where the route turns or jumps, and stops at the route's end or at a leap, which no roll or jump follows; an arrow, Space, the pad or the button again takes the ball back.
+
+Follow takes a jump under a block above that the planner draws as a leap where the game would take it, the ball having come off a platform since a jump last ended on a block, and stops there otherwise, as it does after putting the ball on the route's first stop.
 
 ### Round an edge and up a wall
 
@@ -667,6 +671,7 @@ What is under the ball acts as it does in the game:
 - A crumbling block breaks the moment the ball stands on it and is gone a third of a second later, dropping a ball still on it.
 - A vanishing block carries the ball while it is there and drops it as it goes.
 - A moving platform carries a ball that comes down on it from a jump or a fall, and a jump or a hop is the only way off.
+- A jump off a platform, and every jump after it until one ends on a block, rises into a block above rather than dropping under it, as the game's does, the ball drawn inside the block as the game draws it and showing through it faintly, as through any block that covers it.
 - A boost button launches the ball three blocks on, with the game's sound and without the pad's shudder.
 
 A block that has gone is gone from the map, with a burst of dust where it stood, which is the map's own.
@@ -1075,6 +1080,8 @@ The frame run holds a rolling ball on a block its last read found brittle short 
 
 The frame run comes down on a platform's body before a block where the probe names one a block under its centre, riding it, its position kept relative to the platform and the platform's own blocks all the probe calls solid while it rides, so that it never drops off one, and leaves the platform by the forward jump or the hop alone, its position in the level again and the hop's end standing it by the lattice as it stands.
 
+The frame run marks the ball as the forward jump or the hop leaves a platform and drops no jump under a block above while the mark stands, the hop's test for one, the wall, the landings and the fall as they were, until a jump's end lands the ball on a block, which clears it, a landing on a platform there leaving it standing.
+
 The frame run throws a jump back as off a wall from the wall's progress where a way a caller set differs from its heading and clears the way where it lies along.
 
 The frame run reads a skip the table has none of as no skip, the arc's count falling to nothing by one, and a hop's fall start the table has none of as the last frame's change along the normal, the height of the row the hop reached less the row before it, as the game reads their absence.
@@ -1085,7 +1092,9 @@ The frame run tells the probe the ball between its state and its move step, wher
 
 A caller may place the ball at rest on any face, its ramp and its look gone, and it keeps the body's turn as a rotation of its own in the world, turned about the side by the spin and straightened each frame, which a turn in place, a wall and an edge leave where it stands while the frame turns under it, the edge's arc turning it a frame behind, and which placing lays aligned again.
 
-`js/play/landings.js` is the ball's landings and its ride, pure too: the landing on a platform, on its body or against its end, and else on a block, the drop under a block above, the ride a landing on a platform starts, and its end, by the forward jump or the hop or as a caller asks.
+Placing the ball clears the mark of a platform's leave, and placing it with the body kept, as a teleporter's send does, keeps the mark as it stood.
+
+`js/play/landings.js` is the ball's landings and its ride, pure too: the landing on a platform, on its body or against its end, and else on a block, the drop under a block above, the ride a landing on a platform starts, and its end, by the forward jump or the hop, which mark the ball as having left, or as a caller asks.
 
 `js/play/measure.js` is what the ball's motion and its landings both read, pure too: the ball's states, the cell a point of the ball lies in, its centre in the level, with the platform's travel added while it rides one, how far into its cell the centre has come along its heading, its side and its normal, and the vector arithmetic they rest on.
 
@@ -1169,6 +1178,7 @@ The screen's shake is among its words too, which a break and the thud landing st
 - The keys as they are pressed, each press down on a frame of its own and read up for a frame first where the frame before had its key down, so that no two presses read as one key held on, a key down as a frame that does not read the pad runs sampled by that frame as the game's loop samples the pad on every frame, so that it is no press when the pad is read again, and a key tapped over such frames, which the game never sees, kept for the first that reads the pad, one a key.
 - A planned route followed, which reads the ball's block, face and heading off the ball each frame and, with the ball at rest and no turn asked or running, asks the turn the route's next step wants, by the shorter way, or the roll, which it holds while the ball rolls and the step on from the station it has come to is a roll the way it heads, so the ball rests only where the route turns, jumps, leaps or ends, and is done at the route's end, at a leap, which no roll or jump follows, a roll or a jump the lattice as it stands no longer allows counting as one, as the planner draws it, read through the probe the rules ask of the level, or where the ball stands on none of the route's stations.
 - A jump the route makes, Up and Cross together for the one frame that takes the ball off its station from rest, with nothing in their place on the frame after they did not take while the guard waits on a read of the pad, so that the read clears it and the frame after asks the jump again.
+- A jump the route makes judged as play makes it, the blocks over the ball's cell and over the cell ahead read as empty where a platform's leave has marked the ball, since from a station's middle no test of the jump meets them but the drop under a block above the mark spares, so it takes a jump the planner's search, which knows nothing of the mark, draws as a leap.
 - A recording replayed.
 - The recorder that keeps a recording, run-length coded.
 

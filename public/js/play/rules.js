@@ -531,7 +531,8 @@ export function revive(live, at = live.ball.rest) {
   stand(live, at);
 }
 
-/** Stand the ball at rest on `at`, a station of the level, the words running on. */
+/** Stand the ball at rest on `at`, a station of the level, laid afresh as the level's start lays
+    it, the words running on. */
 export function stand(live, { cell, face, h }) {
   place(live.ball, cell, face, h);
   readCells(live);

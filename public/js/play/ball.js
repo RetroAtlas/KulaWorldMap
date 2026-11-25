@@ -93,6 +93,7 @@ export function ballAt(rules, cell, face, h) {
     frame: frameOf(h, n),
     riding: null,
     travel: null,
+    left: false,
   };
 }
 
@@ -390,7 +391,10 @@ function jumping(b, probe, out) {
   countDown(b);
   if (b.count <= 0) {
     b.pos = add(b.saved, b.h, b.long >= j.long ? j.far : j.snap);
-    if (land(b, probe, out)) return;
+    if (land(b, probe, out)) {
+      if (!b.riding) b.left = false;
+      return;
+    }
     b.state = FALL;
     b.speed = 0;
     b.v = -Math.abs(rowOf(b, b.row - 1)[0] - rowOf(b, b.row - 2)[0]);
@@ -426,7 +430,7 @@ function jumping(b, probe, out) {
     }
     b.way = null;
   }
-  ceiling(b, probe, rise, out);
+  if (!b.left) ceiling(b, probe, rise, out);
 }
 
 function hopping(b, probe, out) {
@@ -594,7 +598,9 @@ function spinning(b) {
     which is where the game reads the cells about it. A landing on a block says the speed the
     ball came down at along the normal as `down`; a landing on a platform, on its body or
     against its end, rides it, said as `rode`, and the jump and the hop leave it, said as `alit`,
-    while a ball that rides never drops. A hop's end on a block is said as `hopped`, and the
+    while a ball that rides never drops. The leave marks the ball `left`, which spares the jump's
+    rows the drop under a block above until a jump's end lands the ball on a block, a landing on
+    a platform there leaving the mark standing. A hop's end on a block is said as `hopped`, and the
     jump's throw back off a wall or the way, and the drop under a block above, as what the ball
     `met`, a `wall` or the `ceiling`. A lost ball says so and stays where it is. */
 export function run(b, probe, out) {
@@ -643,13 +649,13 @@ function bodyLaid(b, within) {
 }
 
 /** Stand the ball at rest on `face` of the block at `cell`, heading `h`, laid as `ballAt` lays
-    it, a ramp or a look it had gone and its frame cut to the new footing, with the body aligned
-    with the frame, or, where `kept`, carried onto the new footing as it stood within the old
-    frame. */
+    it, a ramp or a look it had gone, its frame cut to the new footing and no leave marked, with
+    the body aligned with the frame, or, where `kept`, the body carried onto the new footing as it
+    stood within the old frame and the leave's mark kept as it stood. */
 export function place(b, cell, face, h, { kept = false } = {}) {
-  const body = kept ? bodyWithin(b) : null;
+  const was = kept ? { body: bodyWithin(b), left: b.left } : null;
   Object.assign(b, ballAt(b.rules, cell, face, h));
-  if (body) b.body = bodyLaid(b, body);
+  if (was) Object.assign(b, { body: bodyLaid(b, was.body), left: was.left });
 }
 
 /** One game frame, with `b.pad` the pad as held, for a caller with no rules over the ball: what

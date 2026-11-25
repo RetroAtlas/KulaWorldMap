@@ -417,6 +417,17 @@ test("a ball sent without having rolled is laid with its body aligned with its n
   assert.deepEqual(again.ball.body, aligned(again.ball), "and a restart lays it aligned again");
 });
 
+test("the send keeps the mark of a platform's leave as it stood, a ball sent marked arriving marked and one sent unmarked arriving unmarked", () => {
+  for (const left of [true, false]) {
+    const live = standing(walled(), { cell: [17, 15, 17], face: TOP, h: UP });
+    live.ball.left = left;
+    const sent = trace(live, 40, 0, (l) => l.words.marker === TELEPORTER);
+    assert.ok(has(sent.at(-1), "sent"), `${left}: sent`);
+    assert.deepEqual([blockUnder(live.ball), faceUnder(live.ball)], [[20, 12, 17], 1]);
+    assert.equal(live.ball.left, left);
+  }
+});
+
 test("a lit beam in the ball's own cell kills it in four frames, on the ground or in the air, its speeds dropped and its heat set but the ball not frozen, and a dark beam does nothing", () => {
   const ends = (z) => [
     [15, 15, z],
