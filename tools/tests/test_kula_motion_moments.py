@@ -11,11 +11,11 @@ from kula_disc import EXE_BASE, RELEASES  # noqa: E402
 from kula_motion_code import Code, Map, Readings  # noqa: E402
 from kula_motion_light import spike_cycle  # noqa: E402
 from kula_motion_moments import (ALONE_IMMEDIATES, ALONE_MOMENTS, CLOCK_READ, CLOCK_TICKED, FAILED,  # noqa: E402
-                                 FALL, FALL_CALL, FIRST_CUT, FIRST_GATE, HEARD_AT, KEPT, LAID, OUTCOME_READ, OVER_LAID,
-                                 START_CALL, TURN_AT, VIEW_BUILT, VIEW_INDEX, VIEW_TURNED, alone, clock_words, handed,
-                                 laid, moments, over_laid, still, turn, view, view_index)
-from motion_fixture import (AT, GAME, GAME_EU, GAME_JP, SIZE, addiu, finished, jal, lui, lw, sb, sh,  # noqa: E402
-                            sw)
+                                 FALL, FALL_CALL, FIRST_CUT, FIRST_GATE, HEARD_AT, KEPT, LAID, LOAD_FROM, OUTCOME_READ,
+                                 OVER_LAID, START_CALL, TURN_AT, VIEW_BUILT, VIEW_INDEX, VIEW_TURNED, alone, clock_words,
+                                 handed, laid, loaded, moments, over_laid, still, turn, view, view_index)
+from motion_fixture import (AT, GAME, GAME_EU, GAME_JP, SIZE, addiu, finished, jal, lhu, lui, lw, sb,  # noqa: E402
+                            sh, sw)
 
 VECTOR = 0x800a335c       # the vector the takes' calls are handed on the US
 INDEX, VIEW = 0x800a33d0, 0x800a5964        # the word that picks the spikes' view on the US, and that view
@@ -85,6 +85,12 @@ def laying(off=None):
             words.update({hi: lui("a2", at >> 16 & 0x7FFF), lo: addiu("a2", "a2", at & 0xFFFF)})
             words.update({store: sh("v0", "gp", at + 2 * (axis + (store == off)) - gp) for axis, store in enumerate(stores)})
     return executable(words)
+
+
+def loading(x=1044, y=1046, z=1048):
+    """An executable whose platforms' load reads the halfwords it hands their routine off gp at the offsets given, x, y
+    and z."""
+    return executable({at: lhu(reg, "gp", offset) for (at, reg), offset in zip(LOAD_FROM, (x, y, z))})
 
 
 def ticking(ticked=CLOCK, store=None):
@@ -203,7 +209,23 @@ class Movers(unittest.TestCase):
     def test_a_platform_hums_followed_from_the_last_frame_of_its_dwell_under_a_tag_a_record_apart(self):
         self.assertEqual(moments(GAME)["kinds"]["5"], {"hum": {"number": 107, "volume": 8000, "from": "ball", "tag": 1,
                                                                "per": {"record": 128}, "follows": True, "dwell": 1,
-                                                               "laid": 0}})
+                                                               "laid": 0, "loader": [0, 0, 0]}})
+
+    def test_the_load_hands_the_platforms_routine_the_vector_a_landing_on_a_platform_is_handed(self):
+        for game in (GAME, GAME_EU, GAME_JP):
+            with self.subTest(vectors=len(game["heard.at"])):
+                hum = moments(Readings(game))["kinds"]["5"]["hum"]
+                self.assertEqual(hum["loader"], game["heard.at"][game["hum.loaded"]])
+        with self.assertRaises(SystemExit):
+            moments(Readings({**GAME, "hum.loaded": 0x800a3350}))
+
+    def test_the_load_s_vector_is_read_off_gp_a_halfword_at_a_time(self):
+        self.assertEqual(loaded(loading()), Code(b"").gp + 1044)
+        self.assertEqual(loaded(loading()), GAME["hum.loaded"])
+        for change in ({"y": 1050}, {"z": 1046}):
+            with self.subTest(change):
+                with self.assertRaises(SystemExit):
+                    loaded(loading(**change))
 
     def test_the_japanese_load_lays_a_dwell_the_first_frame_steps_to_the_hum_s_count(self):
         hum = moments(Readings(GAME_JP))["kinds"]["5"]["hum"]
@@ -224,8 +246,7 @@ class Movers(unittest.TestCase):
         self.assertEqual(moments(GAME)["from"], {"ball": {"axes": "world"}, "eye": {"axes": "view", "shift": 9}})
 
     def test_a_mover_s_figures_otherwise_stop_the_moments(self):
-        for change in ({"eye.shift": 8}, {"eye.shift.retract": 10}, {"hum.at": 0}, {"hum.at": 48}, {"hum.laid": 48},
-                       {"hum.laid": -1}, {"hum.per": 64},
+        for change in ({"eye.shift": 8}, {"eye.shift.retract": 10}, {"hum.at": 0}, {"hum.at": 48}, {"hum.per": 64},
                        {"hum.cut.tag": 2}, {"sway.at": 1000}, {"sway.at.back": 2048}, {"sway.per": 2},
                        {"sway.follow.tag": 667}, {"heard.dash": 120}):
             with self.subTest(change):

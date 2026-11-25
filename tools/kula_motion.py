@@ -40,7 +40,8 @@ import kula_motion_sound
 import kula_motion_take
 import kula_motion_things
 from kula_disc import BASE, RELEASES, open_release
-from kula_motion_blocks import CRUMBLING, ORIGIN_STORES, blocks, platform, standing
+from kula_motion_blocks import (AHEAD, CRUMBLING, DWELL_LAID, LOAD_WALK, ORIGIN_STORES, blocks, platform, runs,
+                                standing)
 from kula_motion_code import BLOCK, GP_INIT, PHASES, RECORD_INIT, TURN, Code, Map, Readings, dispatch
 from kula_motion_effects import (EFFECT_HUD, EFFECT_TABLE, effect_places, effect_setup, effect_sine, effect_tables,
                                  effects)
@@ -51,9 +52,9 @@ from kula_motion_light import (GLINT_RECORDS, GLINT_STATE, GLINT_TIMES, LIGHT_RO
 from kula_motion_roll import body, moves, roll
 from kula_motion_run import GAME_MODE_READ, LEVEL_MODE_READ, NEXT_ROUND, WORDS_TABLE, gated, play, words
 from kula_motion_simon import SIMON_FILL, SIMON_STORE
-from kula_motion_moments import (DWELL_LAID, FAILED_CALL, FIRE_STORES, HEARD_AT, KEPT, LAID, LOAD_WALK, OVER_LAID,
-                                 TURN_AT, VIEW_INDEX, VIEW_TURNED, alone, alone_calls, clock_words, fire_count, handed,
-                                 laid, moments, over_laid, still, turn, view, view_index)
+from kula_motion_moments import (FAILED_CALL, FIRE_STORES, HEARD_AT, KEPT, LAID, LOAD_FROM, OVER_LAID, TURN_AT,
+                                 VIEW_INDEX, VIEW_TURNED, alone, alone_calls, clock_words, fire_count, handed, laid,
+                                 loaded, moments, over_laid, still, turn, view, view_index)
 from kula_motion_sound import (ENVELOPE_AT, NOTE_CALL, SOUND_REVERB, SOUND_TABLE, SWAP_READ, envelope, hall,
                                note_routine, pitches, root_routine, sound, table_of)
 from kula_motion_take import devices, end_cases, exits, take
@@ -245,7 +246,8 @@ def readings(code):
     out["heard.at"], out["heard.writes"] = still(code)
     out["fire.count"] = fire_count(code)
     out["eye.index"], out["eye.view"], out["eye.turn"] = view_index(code), view(code), turn(code)
-    out["heard.laid"], out["hum.laid"] = laid(code), code.stored(DWELL_LAID, LOAD_WALK)
+    out["heard.laid"], out["hum.loaded"] = laid(code), loaded(code)
+    out["platform.laid"], out["platform.ahead"] = code.stored(DWELL_LAID, LOAD_WALK), runs(code)
     out["clock.word"], out["clock.kept"] = clock_words(code)
     out["over.laid"] = over_laid(code)
     out.update(gated(code))
@@ -520,7 +522,12 @@ def show_readings(code, hz):
                  f"0x{run['eye.view']:08x}"))
     rows.append(("what moves", "the library turns the cell by this command, the rotation alone", code.at(TURN_AT),
                  f"0x{run['eye.turn']:08x}"))
-    rows.append(("what moves", "the platforms' load lays every dwell at this count", code.at(DWELL_LAID), run["hum.laid"]))
+    rows.append(("moving platform", "the platforms' load lays every dwell at this count", code.at(DWELL_LAID),
+                 run["platform.laid"]))
+    rows.append(("moving platform", "their routine runs this many times before a level's first frame, the load's run "
+                 "and the start's", code.at(AHEAD[0]), run["platform.ahead"]))
+    rows.append(("what moves", "the vector the platforms' load hands their routine in the ball's position's place",
+                 code.at(LOAD_FROM[0][0]), f"0x{run['hum.loaded']:08x}"))
     for at, names in run["heard.laid"].items():
         rows.append(("what moves", f"the vector laid before each call of {', '.join(names)}, less the ball's position",
                      code.at(LAID[names[0]][0][0][0]), f"0x{at:08x}"))

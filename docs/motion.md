@@ -1240,9 +1240,19 @@ The routine at `0x80032af4` takes one off the dwell where it is not nothing, pla
 
 The PAL loader zeroes the dwell and writes the speed back as the disc holds it (`SCES_010.00`, `0x800332e4` to `0x800332ec`), 30 a frame at fifty frames a second, the same 1500 units a second, and its routine sets the dwell to 40 at each end (`0x800336d8`), so the platform stands for the 39 frames after the one it arrives on, the same 0.78 s, and moves on the 40th; the Japanese loader scales the speed by 50/60 as this disc's does (`SCPS_100.64`, `0x80032f10` to `0x80032f54`).
 
-The Japanese loader lays every dwell at 2 rather than nothing, a 2 kept in a register from before its loop over the records (`SCPS_100.64`, `0x80032cf8`, `0x80032f3c`), so on that disc the routine's first frame takes the dwell to 1, plays sound 107 and moves nothing, and every platform moves from the frame after, a frame behind this disc's.
+**The routine runs twice before a level's first frame.** The platforms' load runs it once as it ends (`0x80032ad4`), handed the vector of nothing at `0x800a334c` in the ball's position's place, and the level's start runs it again straight after its call of the load (`0x80035d9c`, `0x80035dd0`), handed the ball's position words at 60 as they stand before the start lays them (`0x80036230` to `0x8003624c`); from there the ball's routine runs it once a frame (`0x800366bc`), and no other instruction calls it.
 
-The table ships the count each disc's load lays as kind 5's hum's `laid` under `sound` ([sound.md](sound.md)); the viewer starts every platform's dwell at nothing, so its Japanese platforms move a frame ahead of the game's.
+So by the level's first frame every platform on this disc has moved twice, 50 units along its run, and it moves for the third time on that frame, the first frame's draw showing it three steps on and the game never drawing it at home.
+
+A restart and the next level of a run load the level again through the same start (`0x800405bc`, `0x800405c4`), so each opens with the same two runs.
+
+The PAL disc runs the routine at the same three places, the load's run, the start's after its call of the load and the ball's routine's (`SCES_010.00`, `0x80033330`, `0x800365f8`, `0x8003662c`, `0x80036f14`), handing the load's run its vector of nothing at `0x800a2de4`, so its platforms have moved twice by the first frame too, 60 units.
+
+The Japanese loader lays every dwell at 2 rather than nothing, a 2 kept in a register from before its loop over the records (`SCPS_100.64`, `0x80032cf8`, `0x80032f3c`), so on that disc the load's run (`0x80032f98`) takes the dwell to 1, plays sound 107 and moves nothing, and the start's run (`0x80036188`, `0x800361ac`) takes it to nothing and moves the platform once, so every platform there stands a step behind this disc's from the first frame on and does everything a frame later.
+
+The table ships the count each disc's load lays as kind 5's `laid`, which kind 5's hum carries under `sound` too ([sound.md](sound.md)), and the routine's runs before a level's first frame as its `ahead`.
+
+The viewer lays every platform at home with its dwell at nothing and runs the routine from the level's first frame alone, so its platforms trail the game's by the two runs on this disc and the PAL, and by the start's one on the Japanese disc.
 
 The record's faces are drawn at that position, one block after another the positive way along `f2`'s axis, by `0x8002b26c`, and the map lays the blocks so with the Motion switch on or off.
 

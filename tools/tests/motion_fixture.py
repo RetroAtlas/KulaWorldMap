@@ -38,6 +38,10 @@ def lh(rt, rs, imm):
     return (0x21 << 26) | (R[rs] << 21) | (R[rt] << 16) | (imm & 0xFFFF)
 
 
+def lhu(rt, rs, imm):
+    return (0x25 << 26) | (R[rs] << 21) | (R[rt] << 16) | (imm & 0xFFFF)
+
+
 def lw(rt, rs, imm):
     return (0x23 << 26) | (R[rs] << 21) | (R[rt] << 16) | (imm & 0xFFFF)
 
@@ -330,7 +334,7 @@ GAME = {
     "crumble.code.input": 96, "crumble.edge.hold": 301, "crumble.edge.back": 401,
     "crumble.edge.push": 40, "ride.kind": 5, "ride.body.off": 101, "ride.bias": 512, "ride.bias.back": -512,
     "ride.bias.travel": -512, "ride.bias.leave": -512, "ride.rumble": 70, "ride.beam": -2,
-    "platform.scale": 50, "platform.over": 60, "platform.dwell": 48,
+    "platform.scale": 50, "platform.over": 60, "platform.dwell": 48, "platform.laid": 0, "platform.ahead": 2,
     "ride.face.x": 1, "ride.face.x.back": 4, "ride.face.y": 2, "ride.face.y.back": 3, "ride.face.z": 5,
     "ride.along.x": 1, "ride.along.x.back": 4, "ride.along.face.x.back": 4, "ride.along.y.from": -2, "ride.along.y.span": 2,
     "ride.along.face.y.from": -2, "ride.along.face.y.span": 2, "ride.along.z.back": 5, "ride.along.face.z.back": 5,
@@ -408,7 +412,7 @@ GAME = {
     "hum.at": 1, "heard.hum": 107, "hum.tag": 1, "heard.hum.volume": 8000, "hum.follow.tag": 1, "hum.cut.tag": 1,
     "hum.per": 128, "sway.at": 1024, "sway.at.back": 3072, "heard.sway": 22, "sway.tag": 666, "heard.sway.volume": 2000,
     "sway.follow.tag": 666, "sway.per": 1, "heard.bounce": 24, "heard.bounce.volume": 7000, "heard.dash": 23,
-    "heard.dash.volume": 7000, "hum.laid": 0,
+    "heard.dash.volume": 7000, "hum.loaded": 0x800a334c,
     "clock.below": 1200, "clock.past": 26, "clock.before": 25, "heard.clock": 112, "clock.low": 60, "clock.tag": 37000,
     "heard.clock.volume": 8000, "clock.mark": -300, "clock.every": 60, "clock.every.before": 60, "clock.of": 100,
     "clock.louder": 10, "clock.every.by": 60, "clock.word": 0x800a573c, "clock.kept": 0x800a33f8,
@@ -484,6 +488,7 @@ EU = {
                     9178, 9716, 10282, 10886, 11522, 12196, 12910, 13666, 14466, 15314] + [16383] * 24 + [0] * 44,
     "heard.at": {0x800a2df4: [0, 0, 0], 0x800a2dd8: [0, 0, 0], 0x800a2de4: [0, 0, 0], 0x800a2dd0: [0, 0, 0],
                  0x800a2f04: [0, 0, 0], 0x800a2ab4: [0, 0, 0]},
+    "hum.loaded": 0x800a2de4,
     "fire.count": 0x800a47b4,
     "eye.index": 0x800a2e68, "eye.view": 0x800a547c,
     "heard.laid": {0x800a43a0: ["hum"], 0x800a47e8: ["sway", "bounce", "dash"]},
@@ -526,7 +531,7 @@ JP = {
     "heard.at": {0x8009f468: [0, 0, 0], 0x8009f450: [0, 0, 0], 0x8009f458: [0, 0, 0], 0x8009f568: [0, 0, 0],
                  0x8009f144: [0, 0, 0]},
     "fire.count": 0x800a1ce2,
-    "eye.index": 0x8009f4d0, "eye.view": 0x800a1ae8, "hum.laid": 2,
+    "eye.index": 0x8009f4d0, "eye.view": 0x800a1ae8, "platform.laid": 2, "hum.loaded": 0x8009f458,
     "heard.laid": {0x800a18e8: ["hum"], 0x800a1d38: ["sway", "bounce", "dash"]},
     "clock.word": 0x800a12ec, "clock.kept": 0x8009f4f8,
     "ending.word.kept": 11940, "ending.outcome": 11956, "ending.trial": 2, "ending.word": 11940,

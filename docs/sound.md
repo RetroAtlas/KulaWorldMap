@@ -348,15 +348,19 @@ Where it stands is its record's position before that frame's move, which the rou
 
 The table takes 107 to sample 12, a loop.
 
-The level's load lays every dwell at nothing (`0x80032a78`), so a platform's first leg is silent: it moves from the first frame with no call made, the follows finding no voice under its tag, and first hums as it leaves the end it first reaches.
+The level's load lays every dwell at nothing (`0x80032a78`), so a platform's first leg is silent: it moves from the routine's first run, the load's, before the level's first frame ([motion.md](motion.md)), with no call made, the follows finding no voice under its tag, and first hums as it leaves the end it first reaches.
+
+The load's run hands the routine the vector of nothing the landings on a platform are handed, `0x800a334c` ("The moments heard at the ball" above), in the ball's centre's place, so a call it makes is heard from the platform's own place in the lattice, at least 10,617 units off its corner on every level of the three discs, HIDDEN 6's platform the nearest, where both sides come out at nothing.
+
+The start's run hands the routine the ball's position words before the start lays them, so a follow it makes is heard from wherever the ball last stood.
 
 The most records a level of the three discs holds is 76 and no platform stands past the 41st, so no tag passes the 32768 past which the call would play a platform's hum a semitone low ("The sound call" above).
 
-The table ships the hum as kind 5's `hum`, with its tag, its step of 128 a record as its `per`, that its voice is followed, the dwell's count it hums at as its `dwell` and the count the load lays as its `laid`.
+The table ships the hum as kind 5's `hum`, with its tag, its step of 128 a record as its `per`, that its voice is followed, the dwell's count it hums at as its `dwell`, the count the load lays as its `laid` and the halfwords of the vector the load's run hands the routine as its `loader`.
 
 On the PAL disc the dwell is 40 frames (`SCES_010.00`, `0x800336d8`), which kind 5's own `dwell` ships, and the hum is the US one.
 
-The Japanese load lays every dwell at 2, kept in a register from before its loop over the records where the other two discs lay nothing (`SCPS_100.64`, `0x80032cf8`, `0x80032f3c`), so there the first frame takes the count to 1 and every platform hums from the level's first frame and moves a frame later than on the other two ([motion.md](motion.md)).
+The Japanese load lays every dwell at 2, kept in a register from before its loop over the records where the other two discs lay nothing (`SCPS_100.64`, `0x80032cf8`, `0x80032f3c`), so there the load's run takes the count to 1 and every platform hums from it, silent from the vector of nothing at `0x8009f458` yet taking a voice, the start's run follows the voice from wherever the ball last stood as it moves the platform, and the first frame follows it from the ball's centre, the platform moving a frame later than on the other two ([motion.md](motion.md)).
 
 ### The captivators
 
@@ -520,7 +524,7 @@ Each call's two sides are the sound call's, from its position in whole units: it
 
 A call whose sides come out at nothing takes its voice all the same, so a level of many moving spikes runs out of voices as the game's does.
 
-On the Japanese disc the map's platforms move a frame ahead of the game's, the walkers laying every dwell at nothing as on the other two discs, so a platform's first hum is called on the level's first frame as the game calls it, while the map's platform already moves, and each hum after it is called, followed and cut a frame early.
+The map's platforms trail the game's by the routine's runs before the level's first frame, which the walkers do not run, laying every dwell at nothing ([motion.md](motion.md)), so play calls, follows and cuts each hum two frames late on the US and PAL discs and a frame late on the Japanese disc, where it calls a platform's first hum on the level's first frame, which the game calls in the load's run.
 
 Play sounds the clock's last seconds as the level's loop does, after the moving spikes' calls and ahead of the cut on the outcome's first frame, the Japanese disc's endings and the game's end, by the figures of the disc shown: on a frame the run's clock, in the ticks the table's `play.clock` counts, stands under `below` and above nothing, its remainder by `every` at `past` or more where the clock the frame before had one under `before`, so each time it crosses a multiple of `every` as the HUD's count drops, and never once an outcome stands.
 

@@ -223,7 +223,9 @@ CHECKS = [
     (0x80036680, "addu $a3, $a3, $v0", "added"),
     (0x80036694, "sh $a3, 7060($gp)", "keeping the sum"),
     (0x800366d8, "lhu $v0, 7060($gp)", "which the captivators are handed"),
-    (0x80032a78, "sh $zero, 38($a0)", "the platforms' load lays every dwell"),
+    (0x80032ab8, "lhu $v0, 1044($gp)", "the platforms' load hands their routine the halfwords off gp"),
+    (0x80032ac0, "lhu $a0, 1046($gp)", ""),
+    (0x80032abc, "lhu $v1, 1048($gp)", "in the ball's position's place as it runs it"),
     (0x80032b5c, "sh $v0, 38($a0)", "a platform counts its dwell down"),
     (0x80032b74, "lh $v0, 38($a2)", "and where the count"),
     (0x80032b7c, "bne $v0, $s0, 0x80032bcc", "stands at the 1 kept"),
@@ -597,8 +599,7 @@ VIEW_TURNED = (0x8002bc7c, 0x8002bc80)      # that view
 VIEW_BUILT = (0x80034e58, 0x80034e60)       # and the view the view in play builds
 TURN_AT = 0x800606ec      # the library's command that turns the cell
 TURN_ONLY = {"sf": 1, "mx": 0, "v": 0, "cv": 3}     # products down by 12, the rotation, the first vector, nothing added
-DWELL_LAID = 0x80032a78   # the platforms' load's store of every dwell
-LOAD_WALK = 160           # instructions back from that store past the load's loop, where a register it stores is set
+LOAD_FROM = ((0x80032ab8, "v0"), (0x80032ac0, "a0"), (0x80032abc, "v1"))    # the load's reads off gp, x, y and z
 # A moving moment's calls, each to the lui and the addiu building the vector it is handed and the stores laying it.
 LAID = {
     "hum": (((0x80032bb4, 0x80032bb8), (0x80032b94, 0x80032ba8, 0x80032bc0)),
@@ -648,7 +649,7 @@ KIND_MOMENTS = {FIRE: BURN, ICE: SLIDE,
                 PLATFORM: {"hum": (("heard.hum",), ("heard.hum.volume",),
                                    {"from": BALL, "tag": ("hum.tag", "hum.follow.tag", "hum.cut.tag"),
                                     "per": lambda r: {"record": r["hum.per"]}, "follows": True, "dwell": ("hum.at",),
-                                    "laid": ("hum.laid",)})},
+                                    "laid": ("platform.laid",), "loader": lambda r: r["heard.at"][r["hum.loaded"]]})},
                 CRUMBLING: {"break": (("heard.crumble",), ("heard.crumble.volume",))}}
 OWN_MOMENTS = {
     "land": (("heard.land", "heard.hop", "heard.wall", "heard.wall.above", "heard.wall.floor", "heard.wall.arrow",
@@ -751,6 +752,15 @@ def laid(code):
     return out
 
 
+def loaded(code):
+    """The vector the platforms' load hands their routine in the ball's position's place as it runs it, the halfwords
+    its reads take off gp one after another."""
+    x, y, z = (code.immediate(at, f"lhu ${reg}, {{}}($gp)") for at, reg in LOAD_FROM)
+    if (y - x, z - x) != (2, 2 * (HALVES - 1)):
+        sys.exit(f"the platforms' load hands their routine the halfwords {x}, {y} and {z} past gp, not one vector's")
+    return code.gp + x
+
+
 def clock_words(code):
     """The clock the level's loop sounds the last seconds of, the one the clock's routine ticks, and the word it keeps
     the clock in for the pass after, which that store alone writes and the executable loads as nothing."""
@@ -848,7 +858,8 @@ def moments(r):
     table takes to a sample, every vector a still call is handed nothing in every halfword and written by no store,
     the switch thrown off where its own f4 is the one an exit opens with, a tag one the cuts of the tagged voices take,
     the fire's count falling by one a frame, the spikes' cell shifted to its block's centre, a platform humming within
-    its dwell under a tag that steps a record at a time, the fast star sounding at its sway's two ends under one that
+    its dwell under a tag that steps a record at a time, from the vector of a still call where the load runs its
+    routine, the fast star sounding at its sway's two ends under one that
     steps an entry at a time, the clock's last seconds sounding as the clock crosses a count under their bound, by one
     reciprocal and one multiple, under a tag that lowers the note, a level's start called nowhere at the word the
     game's end tells the game's loop, the game's end sounding as the end screen's fade, full at the value it is held at
@@ -877,9 +888,11 @@ def moments(r):
         sys.exit("the fire's count does not fall by one a frame off fire")
     if 1 << r["eye.shift"] != BLOCK or r["eye.shift.retract"] != r["eye.shift"]:
         sys.exit("the moving spikes' cell is not shifted to its block's centre in units as they rise and retract")
-    if not 0 < r["hum.at"] < r["platform.dwell"] or not 0 <= r["hum.laid"] < r["platform.dwell"]:
-        sys.exit(f"a platform hums as its dwell's count stands at {r['hum.at']}, or the load lays it at "
-                 f"{r['hum.laid']}, outside its dwell")
+    if not 0 < r["hum.at"] < r["platform.dwell"]:
+        sys.exit(f"a platform hums as its dwell's count stands at {r['hum.at']}, outside its dwell")
+    if r["hum.loaded"] not in r["heard.at"]:
+        sys.exit(f"the platforms' load hands their routine the vector at 0x{r['hum.loaded']:08x}, which no still call "
+                 "is handed")
     if 2 * r["hum.per"] != RECORD:
         sys.exit(f"the platforms' routine steps {r['hum.per']} halfwords a record, not a record's {RECORD // 2}")
     if (r["sway.at"], r["sway.at.back"]) != (TURN // 4, 3 * TURN // 4) or r["sway.per"] != 1:

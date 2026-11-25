@@ -6,7 +6,9 @@ and its neighbours' and shaking the screen, shrinks once broken and holds a
 rolling ball short of its free edge, the shake's start and its step by the
 game's dice and the display's origin the step offsets, as the game lays it,
 the moving platform that carries the ball in a lattice of its own, its
-dwell, the scaling of its speed and the step it takes each frame, the
+dwell, the count its load lays the dwell at, the runs of its routine
+before a level's first frame, the load's as it ends and the start's, the
+scaling of its speed and the step it takes each frame, the
 leave that lays the ball back in the level by the position this frame's
 move left, and the landings onto it, guarded by the ride alone, the body
 landing across the run and the end landing against an end face, their tests
@@ -24,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kula_level import FACE, FIRST_RECORD, STYLES
 from kula_motion_code import ACID, BLOCK, CRUMBLING_UNDER, FIRE, ICE, INVISIBLE, LIT
+from kula_motion_sound import calls_of, within
 from kula_motion_things import SPUN_AT
 
 CHECKS = [
@@ -145,6 +148,11 @@ CHECKS = [
     (0x80033908, "sh $v0, 62($a2)", "into the centre"),
     (0x8003392c, "sh $v1, 64($a2)", "each less the bias"),
     (0x80033090, "lh $v0, 486($s0)", "the platform landing asks the ride at 486 and nothing else before its probes"),
+    # The platforms' load and the runs of their routine before a level's first frame.
+    (0x80032a78, "sh $zero, 38($a0)", "the platforms' load lays every dwell"),
+    (0x80035d9c, "jal 0x8003278c", "the level's start loads the platforms"),
+    (0x80032ad4, "jal 0x80032aec", "the load runs their routine as it ends"),
+    (0x80035dd0, "jal 0x80032aec", "and the start runs it again after the load"),
     # The platform's step this frame.
     (0x80032b44, "sh $zero, 42($a0)", "the platform's routine puts its step at 42 at nothing every frame"),
     (0x80032b48, "sh $zero, 44($a0)", "and at 44"),
@@ -464,13 +472,40 @@ ORIGIN_STORES = (0x80040024, 0x8004002c)   # the display's origin laid across an
 VANISHING = 7
 ARROW = 28
 CRUMBLING = 6
+DWELL_LAID = 0x80032a78   # the platforms' load's store of every dwell
+LOAD_WALK = 160           # instructions back from that store past the load's loop, where a register it stores is set
+LOAD_CALL = 0x80035d9c    # the level's start's call of the platforms' load
+AHEAD = (0x80032ad4, 0x80035dd0)    # the runs of the platforms' routine before a level's first frame, the load's and the start's
+EVERY = 0x800366bc        # and the ball's routine's call of it, on every frame
+
+
+def runs(code):
+    """How many times the platforms' routine runs before a level's first frame: every call of it the executable makes,
+    held to be the one the load makes as it ends, which the level's start calls, the start's own after that call, with
+    no return between, and the ball's routine's, which runs it every frame."""
+    own = code.own()
+    routine, load = code.immediate(EVERY, "jal {}"), code.immediate(LOAD_CALL, "jal {}")
+    calls = sorted(code.at(a) for a in (*AHEAD, EVERY))
+    if sorted(calls_of(own, routine)) != calls:
+        sys.exit(f"the platforms' routine at 0x{routine:08x} is called at "
+                 f"{', '.join(f'0x{a:08x}' for a in sorted(calls_of(own, routine)))}, not by the load, the start and the "
+                 "ball's routine alone")
+    loaded, started = (code.at(a) for a in AHEAD)
+    if not within(own, load, loaded) or not within(own, code.at(LOAD_CALL), started):
+        sys.exit("the platforms' routine is not run by the load the level's start calls and by the start after that call")
+    return len(AHEAD)
 
 
 def platform(r, speed):
     """The moving platform's entry: the speed the level data holds, scaled
-    as the loader scales it where it does, and the dwell at each end."""
+    as the loader scales it where it does, the dwell at each end, the count
+    the load lays every dwell at, within the dwell, and how many times the
+    routine runs before a level's first frame."""
     scale, over = r.get("platform.scale"), r.get("platform.over")
-    return {"speed": speed if None in (scale, over) else speed * scale // over, "dwell": r["platform.dwell"]}
+    if not 0 <= r["platform.laid"] < r["platform.dwell"]:
+        sys.exit(f"the platforms' load lays the dwell at {r['platform.laid']}, outside the dwell of {r['platform.dwell']}")
+    return {"speed": speed if None in (scale, over) else speed * scale // over, "dwell": r["platform.dwell"],
+            "laid": r["platform.laid"], "ahead": r["platform.ahead"]}
 
 
 def blocks(r):

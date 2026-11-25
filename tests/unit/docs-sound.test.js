@@ -8,6 +8,7 @@ import { DOWN, FULL, SAMPLE, responseOf } from "../../public/js/viewer/reverb.js
 import { clockFilled } from "../../public/js/viewer/release.js";
 import { secondsOf } from "../../public/js/play/phrases.js";
 import { firstHumOf, fullOf, overOf, tickOf } from "../../public/js/play/sounds.js";
+import { sidesOf } from "../../public/js/viewer/sounds.js";
 
 const sound = readFileSync(fileURLToPath(new URL("../../docs/sound.md", import.meta.url)), "utf8");
 const number = (s) => Number(s.replace(/,/g, "").replace("\u2212", "-"));
@@ -573,7 +574,7 @@ test("sound.md's platform hums on the last frame of its dwell under a tag a reco
   );
   assert.equal(palMotion.kinds[KIND.PLATFORM].dwell, palDwell);
   const [laid, count] = line(
-    /^The Japanese load lays every dwell at (\d+), .*?, so there the first frame takes the count to (\d+) and every platform hums from the level's first frame/m,
+    /^The Japanese load lays every dwell at (\d+), .*?, so there the load's run takes the count to (\d+) and every platform hums from it/m,
     "the Japanese dwell",
   ).map(number);
   assert.deepEqual(
@@ -581,7 +582,35 @@ test("sound.md's platform hums on the last frame of its dwell under a tag a reco
     [0, 0, laid],
   );
   assert.equal(count, platform.dwell);
+  line(
+    /^The map's platforms trail the game's .*?, where it calls a platform's first hum on the level's first frame/m,
+    "the map's first hum",
+  );
   assert.equal(firstHumOf(japanese.kinds[KIND.PLATFORM].hum), 0);
+});
+
+test("sound.md's load's run is heard from the vector of nothing the hum ships, every platform of the three discs far enough off the lattice's corner for both sides to come out at nothing", () => {
+  const [far, nearest] = line(
+    /at least ([\d,]+) units off its corner on every level of the three discs, (.+?)'s platform the nearest, where both sides come out at nothing/m,
+    "the load's vector",
+  );
+  line(/the vector the load's run hands the routine as its `loader`\.$/m, "the hum's vector");
+  for (const table of [base, pal, japanese])
+    assert.deepEqual(table.kinds[KIND.PLATFORM].hum.loader, [0, 0, 0]);
+  const hum = kinds[KIND.PLATFORM].hum;
+  const levels = [...mapData.levels, ...releases.flatMap((r) => Object.values(r.levels ?? {}))];
+  const heard = levels.flatMap((l) =>
+    l.records
+      .filter((r) => r.kind === KIND.PLATFORM)
+      .map((r) => ({
+        name: l.name,
+        at: [r.x, r.y, r.z].map((v, i) => v * objects.block - hum.loader[i]),
+      })),
+  );
+  const nearer = (a, b) => (Math.hypot(...b.at) < Math.hypot(...a.at) ? b : a);
+  const closest = heard.reduce(nearer);
+  assert.deepEqual([Math.round(Math.hypot(...closest.at)), closest.name], [number(far), nearest]);
+  for (const { at } of heard) assert.deepEqual(sidesOf(hum, at, base), [0, 0]);
 });
 
 test("sound.md's levels hold no platform whose tag passes the one past which the call plays a semitone low", () => {

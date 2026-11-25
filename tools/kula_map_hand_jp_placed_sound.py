@@ -119,6 +119,10 @@ PLACED = {
     0x80036680: (0x80036970, "and the two added"),
     0x80036694: (0x80036974, "the sum kept through gp"),
     0x800366d8: (0x800369d0, "and read back for the captivators' call"),
+    0x80032ab8: (0x80032f84, "the x halfword the platforms' load hands their routine, read third into v0 on this disc, "
+                             "after the y halfword and the fourth, where the US reads it first"),
+    0x80032ac0: (0x80032f7c, "the y halfword, read first into a0"),
+    0x80032abc: (0x80032f88, "and the z halfword, read last into v1"),
     0x8003c190: (0x8003c658, "the fast star's angle stored at 174 off its entry in a3, where the US stores it at its own "
                              "address off at"),
     0x8003c19c: (0x8003c65c, "its position read at 24 off the entry"),

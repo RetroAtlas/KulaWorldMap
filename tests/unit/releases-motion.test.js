@@ -101,7 +101,7 @@ test("the PAL table and the PAL rules agree where both readers read the same ins
 
 test("the Japanese table runs sixty frames a second as the base's does, its clock filling 60 ticks a second, the breath measured against 7200 and a fiftieth, the hourglass turning the clock from 7199 with no seconds and no points, and the ending's view stepping -5, 2 and 7", () => {
   const m = jp.objects.motion;
-  assert.deepEqual(Object.keys(m).sort(), ["play", "sound", "types"]);
+  assert.deepEqual(Object.keys(m).sort(), ["kinds", "play", "sound", "types"]);
   assert.deepEqual(Object.keys(m.types).sort(), ["30", "35", "52"]);
   assert.equal(m.play.clock.second, 60);
   assert.equal(motion.play.clock.second, 50);
@@ -113,6 +113,18 @@ test("the Japanese table runs sixty frames a second as the base's does, its cloc
   assert.deepEqual([take.clock.from, take.clock.second, take.points], [7199, null, null]);
   assert.deepEqual(m.play.view.angles, [-5, 2, 7]);
   assert.deepEqual(motion.play.view.angles, [-8, 3, 10]);
+});
+
+test("the Japanese load lays every platform's dwell at 2 where the base's and the PAL's lay nothing, the platform's entry otherwise the base's, and every disc runs the platforms' routine twice before a level's first frame", () => {
+  const m = jp.objects.motion;
+  assert.deepEqual(Object.keys(m.kinds), ["5"]);
+  assert.deepEqual(
+    [motion.kinds["5"].laid, eu.objects.motion.kinds["5"].laid, m.kinds["5"].laid],
+    [0, 0, 2],
+  );
+  assert.deepEqual({ ...m.kinds["5"], laid: motion.kinds["5"].laid }, motion.kinds["5"]);
+  for (const kinds of [motion.kinds, eu.objects.motion.kinds, m.kinds])
+    assert.equal(kinds["5"].ahead, 2);
 });
 
 test("the fast star's face scores nothing on the Japanese disc, whose entry for it is whole, and a Simon match there is won past two points rather than five", () => {
@@ -214,7 +226,7 @@ test("under the PAL release the viewer's tables are the base's with the PAL file
   assert.equal(s.shade, skins.shade);
 });
 
-test("under the Japanese release the viewer's tables are the base's with the Japanese file's keys written over, its play, its sound, its three types and its cycles the file's own objects and the rest the base's", (t) => {
+test("under the Japanese release the viewer's tables are the base's with the Japanese file's keys written over, its play, its sound, its three types, its platform's kind and its cycles the file's own objects and the rest the base's", (t) => {
   setCurrent("jp");
   t.after(() => setCurrent(BASE));
   const m = motionTable();
@@ -227,9 +239,10 @@ test("under the Japanese release the viewer's tables are the base's with the Jap
   for (const type of ["30", "35", "52"])
     assert.equal(m.types[type], jp.objects.motion.types[type], type);
   assert.equal(m.types["9"], motion.types["9"]);
-  assert.equal(m.kinds, motion.kinds);
+  assert.equal(m.kinds["5"], jp.objects.motion.kinds["5"]);
+  assert.equal(m.kinds["1"], motion.kinds["1"]);
   assert.equal(motionOf({ face: 0, type: 35 }), jp.objects.motion.types["35"]);
-  assert.equal(kindMotion(5), motion.kinds["5"]);
+  assert.equal(kindMotion(5), jp.objects.motion.kinds["5"]);
   const s = skinsTable();
   assert.equal(skinsTable(), s);
   assert.notEqual(s, skins);
