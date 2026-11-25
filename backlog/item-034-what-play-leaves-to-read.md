@@ -12,7 +12,6 @@ The free camera: the camera The Cutting Room Floor says the Japanese release giv
 
 The ball on a moving platform, past what motion.md's "The blocks under the ball" reads:
 
-- What a hop in place does over a platform: the landings' hop branch tries the platform landing alone while the count is under 12 (`0x8003078c` to `0x800307a8`), where the map's hop tests for a block above alone, so whether such a hop boards, and on which frame, is unread.
 - What the riding read of the platform's lattice (`0x80033978` onward) writes at 356, for which the map stands the platform's own word in.
 - Whether a ball riding a platform can roll off its end onto a block the platform docks against, since the platform's lattice holds no block of the level, is for the emulator.
 

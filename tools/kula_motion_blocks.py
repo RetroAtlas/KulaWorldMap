@@ -6,7 +6,9 @@ and its neighbours' and shaking the screen, shrinks once broken and holds a
 rolling ball short of its free edge, the shake's start and its step by the
 game's dice and the display's origin the step offsets, as the game lays it,
 the moving platform that carries the ball in a lattice of its own, its
-dwell and the scaling of its speed, and the landings onto it, the body
+dwell, the scaling of its speed and the step it takes each frame, the
+leave that lays the ball back in the level by the position this frame's
+move left, and the landings onto it, guarded by the ride alone, the body
 landing across the run and the end landing against an end face, their tests
 held to the record's slot order, the bias, the rumble, the heights and the
 slack, the run the loader fills with the record's word in the level's
@@ -137,6 +139,23 @@ CHECKS = [
     (0x80033828, "sh $zero, 486($a2)", "unmarking the ride"),
     (0x800338e8, "sh $v1, 60($a2)", "with the centre no longer relative to the platform"),
     (0x8003391c, "sh $zero, 84($a2)", "and no travel"),
+    (0x800338d4, "lhu $v1, 238($v1)", "the leave takes the platform's position words as this frame's move left them"),
+    (0x800338fc, "lhu $v0, 240($v0)", "along y"),
+    (0x80033910, "lhu $v1, 242($v1)", "and z"),
+    (0x80033908, "sh $v0, 62($a2)", "into the centre"),
+    (0x8003392c, "sh $v1, 64($a2)", "each less the bias"),
+    (0x80033090, "lh $v0, 486($s0)", "the platform landing asks the ride at 486 and nothing else before its probes"),
+    # The platform's step this frame.
+    (0x80032b44, "sh $zero, 42($a0)", "the platform's routine puts its step at 42 at nothing every frame"),
+    (0x80032b48, "sh $zero, 44($a0)", "and at 44"),
+    (0x80032b4c, "sh $zero, 46($a0)", "and at 46"),
+    (0x80032c90, "lhu $a0, 36($a1)", "and moving takes its speed"),
+    (0x80032ca8, "sh $v1, 42($a1)", "back along x the speed turned round as the step"),
+    (0x80032d08, "sh $a0, 42($a1)", "on along x the speed"),
+    (0x80032d44, "sh $v1, 44($a1)", "back along y turned round"),
+    (0x80032da0, "sh $a0, 44($a1)", "on along y"),
+    (0x80032ddc, "sh $v1, 46($a1)", "back along z turned round"),
+    (0x80032e3c, "sh $a0, 46($a1)", "and on along z"),
     # The platform landings' direction and body tests.
     (0x800335dc, "jal 0x80037f98", "the body landing takes the face of the ball's normal"),
     (0x80037fa4, "bne $v0, $v1, 0x80037fb4", "which the face routine numbers as the record's slots are numbered"),
@@ -360,6 +379,8 @@ IMMEDIATES = [
      "addiu $v0, $v0, {}"),
     ("the blocks under the ball", "ride.bias.travel", "as the hazards take it each frame", 0x8003b40c,
      "addiu $v0, $v0, {}"),
+    ("the blocks under the ball", "ride.bias.leave", "and the leave lays the centre in the level by the position plus this",
+     0x800338d8, "addiu $v0, $v0, {}"),
     ("the blocks under the ball", "ride.beam", "the level's lattice read at the true cell for this alone", 0x80033be4,
      "addiu $v0, $zero, {}"),
     ("the blocks under the ball", "ride.rumble", "and the pad shaken by this while the platform moves", 0x80033c2c,
@@ -484,7 +505,7 @@ def blocks(r):
         sys.exit("the break's shake has no magnitude, no frames or no axis")
     if not r["move.middle"] < r["crumble.edge.hold"] < r["crumble.edge.back"] < BLOCK:
         sys.exit("the crumbling block's edge rule does not hold the ball past the middle and set it back short of the edge")
-    if len({r["ride.bias"], -r["ride.bias.back"], -r["ride.bias.travel"], BLOCK}) != 1:
+    if len({r["ride.bias"], -r["ride.bias.back"], -r["ride.bias.travel"], -r["ride.bias.leave"], BLOCK}) != 1:
         sys.exit("a platform's position is not biased by a block wherever it is taken")
     if r["ride.body.off"] != r["ball.rest"] + 1 or r["ride.beam"] != LIT:
         sys.exit("a platform lands the ball otherwise than at its rest, or reads the level's lattice for more than a lit beam")

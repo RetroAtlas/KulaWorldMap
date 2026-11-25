@@ -3,10 +3,12 @@ last rows over nothing grow, which pitches the view further down, the
 fly-in, the curve the level's start lays and the view flies along for 68
 frames with the ball's wait held at 2000, and the jump, the hop, the mark
 a platform's leave sets, which spares a jump the block above until a
-jump's end lands on a block, and the boost button's launch, which rolls
-the ball on and launches it as the long jump: "The ball's roll" and "The
-level's clock and its end" in docs/motion.md, and "The view in play" and
-"The fly-in" in docs/camera.md.
+jump's end lands on a block, the mark a hop off a platform sets, which
+carries it by the platform's step and lets its last rows try a platform
+alone, and the boost button's launch, which rolls the ball on and
+launches it as the long jump: "The ball's roll" and "The level's clock
+and its end" in docs/motion.md, and "The view in play" and "The fly-in"
+in docs/camera.md.
 """
 import sys
 from pathlib import Path
@@ -196,6 +198,28 @@ CHECKS = [
     (0x800306d0, "lh $v0, 488($s0)", "the landings read the mark where the jump meets a wall"),
     (0x800306f4, "lh $v0, 488($s0)", "and where it meets none"),
     (0x800306fc, "beq $v0, $zero, 0x800307c0", "trying a block above only while the mark is nothing"),
+    (0x8002f704, "beq $v0, $zero, 0x8002f71c", "the hop, where the ball rode a platform"),
+    (0x8002f714, "addiu $v0, $zero, 1", "leaves it and marks the hop carried"),
+    (0x8002f718, "sw $v0, 532($s0)", "at 532"),
+    (0x8002f618, "sw $zero, 532($s0)", "which the jump's start clears"),
+    (0x800301c0, "sw $zero, 532($s0)", "as the hop's end does"),
+    (0x80030acc, "sw $zero, 532($s0)", "and the drop under a block above"),
+    (0x80035e94, "sw $zero, -23768($at)", "and the level's start"),
+    (0x8003013c, "lw $a0, 532($s0)", "each row of the hop reads the mark"),
+    (0x80030144, "beq $a0, $zero, 0x80030228", "and while it stands"),
+    (0x8003014c, "lw $v0, 528($s0)", "takes the record of the platform the ball left"),
+    (0x80030164, "lhu $a0, 42($v0)", "and adds its step this frame along x"),
+    (0x80030178, "sh $v1, 60($s0)", "to the centre"),
+    (0x80030180, "lhu $v0, 44($v0)", "along y"),
+    (0x80030198, "sh $v1, 62($s0)", "to the centre"),
+    (0x8003019c, "lhu $v1, 46($a0)", "and along z"),
+    (0x800301ac, "sh $v0, 64($s0)", "to the centre"),
+    (0x8003078c, "lw $v0, 404($s0)", "the landings, hopping, read the count"),
+    (0x80030798, "beq $v0, $zero, 0x800307b0", "and while it is under the jump's gate"),
+    (0x800307a0, "jal 0x80033078", "try a platform alone"),
+    (0x800307a8, "bne $v0, $zero, 0x800307c8", "which taking the ball ends them"),
+    (0x800307b0, "lw $v0, 404($s0)", "and with any count left"),
+    (0x800307b8, "blez $v0, 0x800307c8", "a block above, whatever the mark at 488"),
     (0x8003b22c, "bne $v1, $v0, 0x8003b2c0", "a boost button under the ball"),
     (0x8003b248, "sh $v0, 372($s0)", "writes the count at 372 from the roll's gate"),
     (0x8003b268, "beq $v0, $zero, 0x8003b280", "and from the launch's gate"),
@@ -235,6 +259,8 @@ IMMEDIATES = [
     ("the ball's jump", "jump.long", "the long jump lands three blocks on from this count of rows", 0x8002fe1c,
      "slti $v0, $v0, {}"),
     ("the ball's jump", "jump.catch", "the landing is tried while the count is under this", 0x80030684, "slti $v0, $v0, {}"),
+    ("the ball's jump", "hop.catch", "and a hop's landing on a platform alone while its count is under this", 0x80030794,
+     "slti $v0, $v0, {}"),
     ("the ball's jump", "jump.wall", "a wall is met from this progress", 0x800307f4, "slti $v0, $v0, {}"),
     ("the ball's jump", "jump.wall.high", "a block ahead and above from this measure into its cell along the normal",
      0x80030828, "slti $v0, $v1, {}"),
@@ -319,7 +345,9 @@ def jump(r):
     """The jump, the hop and the boost button's launch, each number against
     the others: the jump at the roll's top speed, the rows past a count and
     three pads, the landings two and three blocks on, a wall met in the air
-    where one takes a roll, and the centre drawn across as a roll's centre is."""
+    where one takes a roll, the centre drawn across as a roll's centre is,
+    and the hop's rows that try a platform the jump's rows that try a
+    landing."""
     if r["jump.speed"] != r["roll.top"]:
         sys.exit("the jump does not start at the roll's top speed")
     if r["jump.rows"] != 4 * r["jump.row"] or r["jump.step"] != -1:
@@ -340,6 +368,8 @@ def jump(r):
         sys.exit("the hop does not run the jump's rows by the jump's count")
     if r["hop.row"] != r["jump.row"] or r["hop.ahead"] != 3 * r["hop.row"]:
         sys.exit("the hop does not take the next row's height, a row of three halfwords on")
+    if r["hop.catch"] != r["jump.catch"]:
+        sys.exit("the hop tries a platform over other rows than the jump's landings")
     return {"speed": r["jump.speed"], "skip": r.get("jump.skip"), "snap": r["jump.snap"], "far": r["jump.far"],
             "long": r["jump.long"], "scale": LONG, "arm": r["jump.arm"], "keep": r["jump.keep"],
             "recentre": r["jump.recentre"], "catch": r["jump.catch"],

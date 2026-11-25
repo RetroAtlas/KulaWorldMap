@@ -39,7 +39,8 @@ class Jump(unittest.TestCase):
                 jump({**GAME, **change})
 
     def test_a_hop_on_other_rows_or_reading_another_row_than_the_next_stops_the_reading(self):
-        for change in ({"hop.rows": 6}, {"hop.skip": 1}, {"hop.step": -2}, {"hop.row": 4}, {"hop.ahead": 4}):
+        for change in ({"hop.rows": 6}, {"hop.skip": 1}, {"hop.step": -2}, {"hop.row": 4}, {"hop.ahead": 4},
+                       {"hop.catch": 11}):
             with self.assertRaises(SystemExit):
                 jump({**GAME, **change})
 

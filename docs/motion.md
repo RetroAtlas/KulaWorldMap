@@ -266,6 +266,8 @@ A jump from a roll saves the centre wherever the roll had it, and lands at the s
 
 On each frame of its rows the hop puts the spin's speed at nothing (`0x800300b0`) and moves the centre by the next row's height less this row's height, along the normal and by nothing else, from where it is (`0x800300b4` to `0x800300c4`, `0x80030124` to `0x80030148`), so on its k-th frame it stands at the k-th row's height, a row ahead of the jump, 458 up on the 14th and 15th and 14 below where it began on the 30th, and does not turn, not even after a jump.
 
+A hop from a ball that rides a platform leaves it and marks the hop carried, a 1 at 532 (`0x8002f704` to `0x8002f718`), and while the mark stands each row adds the platform's step this frame to the centre as well, the halfwords at 42, 44 and 46 of the record the leave kept (`0x8003013c` to `0x800301ac`, and "The blocks under the ball" below); the hop's end, the drop under a block above, the jump's start and the level's start put the mark at nothing (`0x800301c0`, `0x80030acc`, `0x8002f618`, `0x80035e94`), and a landing on a platform leaves it, which harms nothing, no row reading it but a hop's.
+
 As the count runs out it asks after the block under the cell the centre stands in, as the last frame's cells left it (`0x800301b0`, `0x800301c8`): with one there the ball is at rest (`0x800301cc`) and the squash restarts as a landing's squash does (`0x8003020c` to `0x80030224`), and with none it falls at −30 with no speed along the heading (`0x800301d4`, `0x800301e0`, `0x800301e8`).
 
 The rest state's lay takes the 14 back on the first frame without Cross; but Cross held is the jump asked on every frame (`0x80036e38` to `0x80036e48`), and the intents, which run before the state and take the requests at rest alone (`0x8002f4a8`, `0x8002f4b0`, `0x8002f4c0`, `0x8002f538`, `0x8002f540`), start the next hop on the frame after the end, so the lay never comes between held hops and the 14 adds up, 14 a hop.
@@ -278,7 +280,9 @@ On the PAL disc the hop's count falls to nothing the same way (`SCES_010.00`, `0
 
 **A block met in the air bounces the ball back, and one above drops it.** Jumping, the landings try a platform and then a block only while the count is under 12, the arc's last nine rows (`0x80030648`, `0x80030684` to `0x800306a0`), and then a wall (`0x800306c0`): from a progress of 412, with a block ahead at the ball's level, or ahead and above where the centre is 412 or more into its cell along the normal, within its radius of the cell over its own, or in the floor ahead, the cell ahead one below the ball's own cell, where it is under 100 (`0x800307f4`, `0x80030810`, `0x80030828` to `0x80030858`), the ball is moved back twice the frame's advance and falls at that advance reversed, starting down at −10 where it was rising, with the spin's speed at nothing (`0x80030934`, `0x80030968`, `0x800309a4`, `0x800309b4`, `0x800309c4`).
 
-A block over the ball's own cell, or ahead and above from a progress of 412, or behind and above under 101, met while rising with the centre 412 or more into its cell along the normal, drops the ball at its rise reversed, the centre set back by twice that rise along the normal and the speed and the spin's speed at nothing (`0x800307c0`, `0x800309f8`, `0x80030a00` to `0x80030a4c`, `0x80030aa4`, `0x80030ac4` to `0x80030ad4`, `0x80030b04`, `0x80030b10`), and the hop tests for that alone.
+A block over the ball's own cell, or ahead and above from a progress of 412, or behind and above under 101, met while rising with the centre 412 or more into its cell along the normal, drops the ball at its rise reversed, the centre set back by twice that rise along the normal and the speed and the spin's speed at nothing (`0x800307c0`, `0x800309f8`, `0x80030a00` to `0x80030a4c`, `0x80030aa4`, `0x80030ac4` to `0x80030ad4`, `0x80030b04`, `0x80030b10`).
+
+Hopping, the landings try a platform alone while the count is under the jump's 12, never a block (`0x8003078c` to `0x800307a8`), and then that test for a block above on every row the count leaves (`0x800307b0` to `0x800307c0`), the mark at 488 asked nowhere on the way, so a hop off a platform is dropped under a block above as a hop from a block is ("The blocks under the ball" below).
 
 The test asks first after a platform overhead, which drops the ball as a block above does where the ball lies along the platform's body ("The blocks under the ball" below, `0x80030a1c`).
 
@@ -658,7 +662,19 @@ The platform's routine moves the position words the travel is taken from (`0x800
 
 The ball leaves a platform by the forward jump or the hop alone (`0x8002f610`, `0x8002f70c`), which mark the leave at 488, the word that spares the jumps after it the block above ("The ball's roll" above), put the position back into the level's lattice and the travel to nothing (`0x80033818` to `0x8003391c`); at the run's ends the platform reverses under the ball, which rides on.
 
-The table ships the bias and the rumble as kind 5's `ride`.
+The leave lays the centre back in the level from the platform's position words as this frame's move left them, the platforms running before the ball's state (`0x800338d4` to `0x8003392c`, `0x800366bc`, `0x80036838`), and the platform's routine puts the record's step at 42, 44 and 46 at nothing on every frame and writes into it, on a frame it moves, its speed along the axis, turned round where it moves back (`0x80032b44` to `0x80032b4c`, `0x80032c90` to `0x80032e3c`).
+
+**A hop off a platform is carried along with it and boards it again.** Each row of the hop the leave marks adds the platform's step ("The ball's roll" above), the first on the leave's own frame adding again the step the leave's position took already, so the ball keeps one step ahead of where it left, 25, or nothing while the platform dwells.
+
+The landings' hop branch tries the platform's landing alone from a count under 12 (`0x8003078c` to `0x800307a8`), a landing that asks the ride at 486 and nothing else before its probes (`0x80033090`, `0x80033098`), and the body landing takes the ball at most 100 off the face, so from the rest height the 30th row alone, 14 under where the hop began, comes within it: the ball boards on the hop's 30th frame with the landing's sound and squash (`0x800330d0`, `0x800334b0`) and rides on at rest, the hop's end never reached.
+
+The body landing leaves the height as it stands (`0x800331c0` to `0x800331f8`), and a held Cross starts the next hop before the rest state lays the ball again, so held hops board with the hop's sink carried: the fourth starts 42 under the rest and its 29th row, 41 up, brings it to 99, so every fourth held hop boards on its 29th frame; and each boards a step on from the last, so held hops creep along the run a step a hop until the body test refuses the centre past an end face and the hop runs out over the run.
+
+A block over the run drops a carried hop as a block above drops any hop, and the drop putting the mark at nothing, the ball falls uncarried (`0x80030acc`).
+
+On the PAL disc the step is 30, the hop's 27th row stands at the face's level, and every hop boards on its 27th frame (`SCES_010.00`, `0x8002ff60`, `0x80030960`, `0x80030fb8`); the Japanese disc carries the hop and boards it as this disc does (`SCPS_100.64`, `0x80032794`, `0x80030284`, `0x800308d0`).
+
+The table ships the bias and the rumble as kind 5's `ride`, and the hop tries a platform under the jump's `catch`, the same 12.
 
 **The body landing takes a ball on a face across the run and measures its centre along the run alone, and the end landing takes one on a face along the run and lays it against the end.** Once the cell a block under the centre names a platform's record, the body landing takes the face of the ball's normal, the slot number of the face the normal points out of, +x 1, +y 2, −y 3, −x 4, the underside 5 and the top 0 (`0x800335c0` to `0x800335e0`, `0x80037f98` to `0x80038000`), and the record's first field, the axis of the run ([level-format.md](level-format.md), `0x800335e4` to `0x800335f8`), and asks whether the face lies along the axis (`0x800335fc`, through `0x80033c54`): 1 and 4 are x, 2 and 3 y and 0 and 5 z, for the axis word and the face alike, and the face lies along the run where the two fall in one pair (`0x80033c54` to `0x80033cb0`).
 
@@ -710,11 +726,13 @@ The viewer drops the ball under a platform overhead as the game does: the test f
 
 The travel is taken afresh each frame from the platform's position less its home as the hazards end, once the walkers have stepped, so the beam is read at the cell the last frame's travel gave, and the view's target, the drawn ball and its dust add it to the position, while the level's lattice is read at the true cell for a lit beam alone and the captivators' hit test takes the position words as they stand ("What harms the ball" above).
 
-The forward jump and the hop alone leave the platform, the position relative to the level again, the travel nothing and the leave marked ("The ball's roll" above), and the hop comes down by the lattice as it stands, on the body as on stone where it is still under, which the platform moving on drops.
+The forward jump and the hop alone leave the platform, the position relative to the level again, the travel nothing and the leave marked ("The ball's roll" above).
 
 Where the map still differs:
 
 - The word for what the ball stands on is the platform's own word while it rides, what the game's read of the platform's lattice writes being unread.
+- The hop off a platform is not carried: its rows add none of the platform's step and try no platform, and it comes down by the lattice as it stands, on the body as on stone where the body is still under, which the platform moving on drops, where the game's hop runs a step ahead of where it left and boards the platform again.
+- The leave lays the ball in the level by the travel the hazards last took, which they leave untaken while the start's guard stands, where the game's takes the platform's position as this frame's move left it.
 - The ball keeps its shadow on the platform, which the game's ball loses.
 - A forgiven rider is set down in the level where it last rested rather than put back riding.
 - The probe calls a platform's body solid where it stands now to a ball that does not ride it, in every cell about the ball but those over it that the test for a block above asks, where the game's read keeps a platform's word only over the ball and ahead of it, where the body test passes, so a ball left standing on a body, as a hop off it leaves one, stands there until the body moves off, where the game's is dropped on the frame after and boarded.

@@ -921,6 +921,13 @@ PLACED = {
                              "the dwell's 2 too on this disc, where the US lays it in v0 in the delay slot of the kind's test"),
     0x8003767c: (0x80037e28, "the lattice the cells about the ball are read from, loaded as on the US, whose window stands once "
                              "more in the lattice's lookup"),
+    # The hop a platform carries.
+    0x8002f618: (0x800326a0, "the jump's start putting the carried hop's mark at 532 at nothing, off the record copied into a0 "
+                             "in the delay slot before on this disc where the US stores off s0"),
+    0x80035e94: (0x8003621c, "and the level's start putting it at nothing off s0, among that start's other stores off the "
+                             "record, where the US stores at the word's absolute address"),
+    0x80032c90: (0x80033154, "the platform's speed, loaded once ahead of the position's on this disc and copied for the step, "
+                             "where the US loads it twice after"),
     # The platform landing.
     0x800330f0: (0x80033500, "the body landing's rest state stored off the record in s1 on this disc where the US keeps it in "
                              "s0, in the landing laid out as the US's, which this disc lays before the question after a "
