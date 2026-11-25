@@ -361,6 +361,18 @@ export const table = (page) =>
     (await import(new URL("js/viewer/data.js", location.href).href)).motionTable(),
   );
 
+/** The frames the map draws a run at ahead of the run's own outside a Simon room, those the game's
+    first read of the pad comes after play's, as the page's table gives them. */
+export const ahead = (page) =>
+  page.evaluate(async () => {
+    const at = (p) => import(new URL(`js/${p}`, location.href).href);
+    const [{ openingOf }, { motionTable }] = await Promise.all([
+      at("play/rules.js"),
+      at("viewer/data.js"),
+    ]);
+    return openingOf(motionTable().play).behind;
+  });
+
 /** The rules of the release shown, as the page reads them. */
 export const rules = (page) =>
   page.evaluate(async () => {

@@ -12,6 +12,7 @@ import {
 } from "./helpers.js";
 import {
   IDENTITY,
+  ahead,
   arcadeDraft,
   ballOver,
   clockOf,
@@ -471,7 +472,7 @@ test("a crumbling block breaking as the clock runs out goes on shrinking through
   await frozen(page);
   const clock = await clockOf(page, play);
   // pressed with a quarter of a second left, the roll breaks the block a few frames before the end
-  await stepUntil(page, { frame: clock - 15 }, clock);
+  await stepUntil(page, { frame: clock - 15 + (await ahead(page)) }, clock);
   await page.keyboard.press("ArrowUp");
   const ended = await stepUntil(page, { status: "^TIME OUT" }, 60);
   expect(ended.at(-1).status).toMatch(/^TIME OUT! 50 points/);

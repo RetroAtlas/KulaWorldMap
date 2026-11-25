@@ -123,6 +123,8 @@ The viewer leaves the fly-in out, its flight undrawn and the pad's long wait wit
 
 Play keeps the flight's hold of the platforms, the captivators' moves and the hazards in its shorter opening, standing them from its second frame to short of its 19th, so that by its first read of the pad they have run as often as the game's by its own, and starts the level's clock where the game's stands at its first read ([motion.md](motion.md)).
 
+Play steps what the game's draw steps through the flight, the moving spikes, the vanishing blocks, the turns, the lights and the glints, on the game's frames rather than its own, and poses the corkscrew's bounce, which the flight holds with the captivators' moves, by those moves, so that at its first read all of them stand where the game's stand at its own ([motion.md](motion.md)).
+
 The view through the game's eye, Perspective on, has an eye that could fly the curve, and drawing the flight there, with its hold, is an open question ([backlog item 40](../backlog/item-040-the-fly-in-through-the-games-eye.md)).
 
 A level opens in the viewer by the start's own words, the pad dead for 19 frames and read from the 20th and the platforms where the level's start leaves them, as the Simon rooms open in the game ([motion.md](motion.md)), and in the flight's place the view eases from where it stood to the ball's view over 600 ms with Motion on, and cuts to it without, as play enters a level, as a level starts again and as a run goes on to the next level.

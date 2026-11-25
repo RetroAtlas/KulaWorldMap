@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { objects, mapData } from "./fixtures.js";
-import { FACE_NORMAL } from "../../public/js/format/lattice.js";
+import { FACE_NORMAL, TYPE } from "../../public/js/format/lattice.js";
 import { state, screen, camera } from "../../public/js/viewer/state.js";
 import {
   setObjects,
@@ -11,7 +11,7 @@ import {
   modelUnit,
   TANGENT,
 } from "../../public/js/viewer/data.js";
-import { spin, times, faceAxes, pose } from "../../public/js/viewer/motion.js";
+import { apart, spin, times, faceAxes, pose } from "../../public/js/viewer/motion.js";
 import {
   thingDisc,
   ballsFor,
@@ -238,6 +238,35 @@ function drawnBall(going, frame = 1) {
   }
   return { polys, sprites };
 }
+
+/** LESSON's first boost button drawn at each of `frames` handed `since`, a ball hovered in reach:
+    the last draw's polygons. */
+function pressedButton(frames, since) {
+  const l = mapData.levels.find((x) => x.pack === "/HIRO/HIRO.PAK" && x.index === 19);
+  const r = l.records.find((x) => x.on?.some((o) => o.type === TYPE.BOOST_BUTTON));
+  const m = r.on.find((o) => o.type === TYPE.BOOST_BUTTON);
+  const { ctx, polys } = recorder();
+  const { hover, show } = state;
+  Object.assign(state, { hover: r, show: { ...show, motion: true, models: true } });
+  try {
+    return apart(() =>
+      frames.map((f) => {
+        polys.length = 0;
+        drawThing(ctx, m, r, l, f, r, null, since);
+        return structuredClone(polys);
+      }),
+    ).at(-1);
+  } finally {
+    Object.assign(state, { hover, show });
+  }
+}
+
+test("a boost button first drawn at a frame counts its press from the frame the draw is handed as `since`, as one drawn from that frame on stands, and from the frame it is first drawn at where none is handed", () => {
+  const stepped = pressedButton([0, 50]);
+  assert.ok(stepped.length > 0);
+  assert.deepEqual(pressedButton([50], 0), stepped, "counted from the frame handed");
+  assert.notDeepEqual(pressedButton([50]), stepped, "full on the frame first drawn, unhanded");
+});
 
 test("a traveller's body is drawn in place of the thing's spin, after the squash, and the shadow is laid as before", () => {
   const same = (a, b) => {

@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { drafted, drawn, frozen, onward, trackErrors } from "./helpers.js";
 import {
   TAKEN,
+  ahead,
   at,
   clockOf,
   frameAt,
@@ -159,10 +160,9 @@ test("with Motion off a tap of Space runs the level a frame, which takes the coi
   await onward(page, 1);
   await expect(page.locator("#playPoints")).toHaveText("250 points");
   await expect(say(page)).toHaveText("Coin (bronze) taken, 250 points.");
-  // a frame more, and the frame the map draws at is play's: after one frame it stands at nought,
-  // where the map's own stands with Motion off
+  // a frame more, and the map draws at play's frame as the game's draw stands at it
   await onward(page, 1);
-  expect(await frameAt(page)).toBe(1);
+  expect(await frameAt(page)).toBe(1 + (await ahead(page)));
   const over = await top(page, coin);
   await page.mouse.move(over.x, over.y);
   await expect(page.locator("#tip")).toContainText(TAKEN);

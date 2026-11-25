@@ -82,7 +82,8 @@ function built(kinds, hides, cell, kind) {
     crumbling blocks, the platforms, the platform each cell of a run names, the later record's
     where two runs cross as the loader fills them, the blocks a level with no key counts, the
     starts with the marker each leaves while the ball is on the level, what travels and the dice,
-    the live sets, the blocks breaking up with the size of each and the index the frame draws. */
+    the frames the captivators' moves have run, the live sets, the blocks breaking up with the
+    size of each and the index the frame draws. */
 export function worldOf(l, given, tables, circuits, frame = 0, fruit = null) {
   const { motion, unit, first, styles, skins } = tables;
   const idx = placed(given, motion, fruit);
@@ -208,6 +209,7 @@ export function worldOf(l, given, tables, circuits, frame = 0, fruit = null) {
     walkers: walkers(l, idx, motion, frame),
     probe: emptied(probe(l, circuits.lit), gone),
     roll: dice(motion.dice),
+    moved: 0,
     taken: new Set(),
     gone,
     marked: new Map(),
@@ -227,9 +229,14 @@ function emptied(lattice, gone) {
 }
 
 const kindAt = (world, cell) => world.kinds.get(cellKey(...cell));
+/** The frame of the game's draw the run's frame `n` stands at: the run's frame and the frames the
+    game's first read of the pad comes after play's, which its draw steps its cycles through. */
+export const drawnAt = (live, n = live.words.frame) => n + (live.opening?.behind ?? 0);
+
 /** The frame the level stands at between the game's frames: the last one run, which the frame draws
-    and the next frame's read of the cells about the ball sees, and the first before any has run. */
-export const frameShown = (live) => Math.max(0, (live.words.frame ?? 0) - 1);
+    and the next frame's read of the cells about the ball sees, and the first before any has run, as
+    the game's draw has stepped it. */
+export const frameShown = (live) => drawnAt(live, Math.max(0, (live.words.frame ?? 0) - 1));
 const sameCell = (a, b) => a.every((v, i) => v === b[i]);
 
 /** Where the platform at `key` stands less its home, in the game's units. */

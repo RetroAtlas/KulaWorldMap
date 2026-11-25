@@ -118,7 +118,7 @@ const pressedAt = (motion, m, home, l) =>
   ballsFor(l, m.face).some((b) => inReach(motion, b, point(home, m.face, 0.5 / modelUnit())));
 
 /** Returns whether the thing moves by the next frame. */
-export function drawThing(ctx, m, c, l, frame, home = c, going = null) {
+export function drawThing(ctx, m, c, l, frame, home = c, going = null, since = frame) {
   if (state.hiddenKinds.has(m.id)) return false;
   const motion = state.show.models ? motionOf(m) : null;
   // the game starts a pickup's angles at random and an entry's angles at zero,
@@ -129,7 +129,14 @@ export function drawThing(ctx, m, c, l, frame, home = c, going = null) {
       ? [0, 0, 0]
       : phasesOf(motionTable(), home.x, home.y, home.z, m.face);
   const round = motion?.orbit
-    ? orbit(motionTable(), motion, `${cellKey(home.x, home.y, home.z)}/${m.face}`, frame, phase)
+    ? orbit(
+        motionTable(),
+        motion,
+        `${cellKey(home.x, home.y, home.z)}/${m.face}`,
+        frame,
+        phase,
+        since,
+      )
     : null;
   const model = state.show.models ? markerModel(m, l, round?.form ?? exitForm(m)) : null;
   const where = going
@@ -145,6 +152,7 @@ export function drawThing(ctx, m, c, l, frame, home = c, going = null) {
         `${l.pack}#${l.index}/${cellKey(home.x, home.y, home.z)}/${m.face}`,
         effectFrame(frame),
         pressedAt(motion, m, home, l),
+        effectFrame(since),
       )
     : null;
   const light = lightOf(m, l, effectFrame(frame));

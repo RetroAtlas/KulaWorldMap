@@ -8,6 +8,7 @@ import { pointOf } from "./hazards.js";
 import { blanksOf } from "./passes.js";
 import { FORM, MODE, perfectOf } from "./game.js";
 import { holds } from "./rules.js";
+import { drawnAt } from "./world.js";
 
 const of = (s, type) => s.sound.types[String(type)];
 const kindOf = (s, kind) => s.sound.kinds[String(kind)];
@@ -219,9 +220,10 @@ function loaded(s, live) {
         call(s, hum, humTag(s, live, w), fromBall(hum.loader, w.early[run].from));
 }
 
-// The captivators in the order the loader laid them, the fast star heard where it stood as the frame began and the corkscrew where the frame before left it.
+// The captivators in the order the loader laid them, on a frame they move, the fast star heard
+// where it stood as the frame began and the corkscrew where its last move left it.
 function captivated(s, live, n) {
-  const { walkers, captivators } = live.world;
+  const { walkers, captivators, moved } = live.world;
   const { none } = s.sound.tag;
   captivators.forEach((c, entry) => {
     const w = walkers.get(c.slot);
@@ -230,9 +232,9 @@ function captivated(s, live, n) {
       const tag = tagOf(sway, entry);
       if (sway.angles.includes(w.theta)) call(s, sway, tag, fromBall(s.centre, stood(s, w)));
       else follow(s, tag, fromBall(s.centre, stood(s, w)));
-    } else if (c.m.type === TYPE.CAPTIVATOR_BOUNCING && lands(c.entry, c.m, n))
-      call(s, of(s, c.m.type).bounce, none, fromBall(s.centre, pointOf(live, c, n - 1)));
-    else if (c.m.type === TYPE.CAPTIVATOR_WANDERING && w.dashed === n)
+    } else if (c.m.type === TYPE.CAPTIVATOR_BOUNCING && lands(c.entry, c.m, moved))
+      call(s, of(s, c.m.type).bounce, none, fromBall(s.centre, pointOf(live, c, moved - 1)));
+    else if (c.m.type === TYPE.CAPTIVATOR_WANDERING && w.dashed === drawnAt(live, n))
       call(s, of(s, c.m.type).dash, none, fromBall(s.centre, w.pos));
   });
 }
@@ -265,7 +267,7 @@ export function spikeMomentOf(motion, phase, n) {
 function spikesMoved(s, live, eye, n) {
   let view = null;
   for (const { cell, phase } of spikesOf(s, live)) {
-    const moment = spikeMomentOf(live.tables.motion, phase, n);
+    const moment = spikeMomentOf(live.tables.motion, phase, drawnAt(live, n));
     if (!moment) continue;
     view ??= eye();
     call(s, moment, s.sound.tag.none, fromEye(view, cell, s.sound));

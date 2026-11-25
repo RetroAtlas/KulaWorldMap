@@ -5,22 +5,23 @@ import { LAST_KEY, layHeading, TANGENT } from "../viewer/data.js";
 import { faceAxes, orbit, pose } from "../viewer/motion.js";
 import { cellOf } from "./ball.js";
 import { die } from "./hazards.js";
-import { took } from "./world.js";
+import { drawnAt, took } from "./world.js";
 
 const add = (p, v, k = 1) => p.map((c, i) => c + v[i] * k);
 const squared = (a, b) => a.reduce((sum, c, i) => sum + (c - b[i]) ** 2, 0);
 
-/** Where the thing stands this frame, bobbing or circling as drawn, and the form it shows. */
+/** Where the thing stands this frame, bobbing or circling as the game's draw steps it, and the form
+    it shows. */
 function placeOf(live, p) {
   const { motion } = live.tables;
   const entry = motion.types[String(p.m.type)];
   const n = FACE_NORMAL[p.m.face];
-  const frame = live.words.frame;
+  const frame = drawnAt(live);
   let at = p.at;
   let form = null;
   if (entry.bob) at = add(at, n, pose(motion, entry, p.m, frame, p.phase).bob);
   if (entry.orbit) {
-    const round = orbit(motion, entry, p.slot, frame, p.phase);
+    const round = orbit(motion, entry, p.slot, frame, p.phase, 0);
     const axes = faceAxes(n, layHeading(p.m) ?? TANGENT[p.m.face]);
     at = at.map((c, i) => c + axes[i][0] * round.offset[0] + axes[i][1] * round.offset[1]);
     form = round.form;
@@ -57,7 +58,7 @@ function take(live, p, at, out) {
     w.keys -= 1;
     out.push({ keys: { left: w.keys } });
     if (w.keys === 0) {
-      live.circuits.flip(LAST_KEY, w.frame);
+      live.circuits.flip(LAST_KEY, drawnAt(live));
       out.push({ opened: {} });
     }
   }

@@ -16,8 +16,9 @@ import {
   faceUnder,
   progressOf,
 } from "../../public/js/play/ball.js";
-import { frame, heeds, restart, revive, stand } from "../../public/js/play/rules.js";
-import { frameShown } from "../../public/js/play/world.js";
+import { frame, heeds, holds, restart, revive, stand } from "../../public/js/play/rules.js";
+import { pointOf } from "../../public/js/play/hazards.js";
+import { drawnAt, frameShown } from "../../public/js/play/world.js";
 import { faceAxes, glowing } from "../../public/js/viewer/motion.js";
 import {
   BEAM,
@@ -137,8 +138,8 @@ test("a switch is thrown as the progress word the hazards read enters the band, 
   );
   assert.deepEqual(
     live.circuits.presses.get(2),
-    [at.frame - 1],
-    "flipped once, stamped with the frame",
+    [drawnAt(live, at.frame - 1)],
+    "flipped once, stamped with the frame of the game's draw",
   );
   assert.equal(live.circuits.on(sw), false);
   assert.equal(at.marker, SWITCH, "the marker is the switch's type");
@@ -162,12 +163,12 @@ test("a switch is thrown as the progress word the hazards read enters the band, 
   assert.equal(live.circuits.on(sw), true);
 });
 
-test("a switch thrown on the run's frame n is stamped n, and the frame the map draws at after that frame is n, so the flip shows as the game's draw of frame n shows it: the device it turns on has moved nothing yet and its light counts from there, dark through the eighteenth frame drawn after and lit on the nineteenth, and the one it turns off keeps its light for that frame alone", () => {
+test("a switch thrown on the run's frame is stamped n, the frame of the game's draw that frame stands at, and the frame the map draws at after that frame is n, so the flip shows as the game's draw of frame n shows it: the device it turns on has moved nothing yet and its light counts from there, dark through the eighteenth frame drawn after and lit on the nineteenth, and the one it turns off keeps its light for that frame alone", () => {
   const live = begin(level(row(10, 18), [start(), on(15, SWITCH, { colour: 2 })]));
   const frames = trace(live, 200, PAD.up, (l) => l.circuits.presses.has(2));
   const [stamp] = live.circuits.presses.get(2);
-  const n = frames.at(-1).frame - 1;
-  assert.equal(stamp, n, "stamped with the frame the hazards ran in");
+  const n = drawnAt(live, frames.at(-1).frame - 1);
+  assert.equal(stamp, n, "stamped with the draw's frame the hazards ran in");
   assert.equal(frameShown(live), n, "which is the frame the map draws at after it");
   const { every } = motion.glow;
   assert.equal(framesOn(false, [stamp], frameShown(live)), 0, "turned on, moved nothing yet");
@@ -622,22 +623,19 @@ test("spikes under the ball kill it at once, frozen and marked dying for the spi
   assert.equal(live.words.outcome, play.ending.spikes);
 });
 
-test("the moving spikes kill while the table's list says their flag held the deadly value on the frame before, which the hazards read, with the standing wait, are harmless outside it, and after a landing on them take the spikes' own wait, and the map's picture has them flat on the frame a phase that opens down kills and off the ground on the frame after", () => {
+test("the moving spikes kill while the table's list says their flag held the deadly value on the frame of the game's draw before, which the hazards read, with the standing wait, are harmless outside it, and after a landing on them take the spikes' own wait, and the map's picture, drawn at that frame, has them flat on the frame they kill as they rise and off the ground on the frame after", () => {
   const { harm, cycle } = motion.types[String(MOVING_SPIKES)];
   for (const phase of [0, 1, 2, 3]) {
     const deadly = DEADLY[phase];
+    const read = (d) => deadly[(d + deadly.length - 1) % deadly.length];
+    const shown = (d) => cycle[phase][d % cycle[phase].length];
     const l = level(row(10, 18), [start(), on(15, MOVING_SPIKES, { colour: phase })]);
     const live = standing(l, { cell: [17, 15, 17], face: TOP, h: UP });
     const frames = trace(live, 200, 0, dying);
-    const before = frames.length - 1;
-    assert.equal(
-      before,
-      deadly.at(-1) ? 0 : deadly.indexOf(true) + 1,
-      `phase ${phase}: killed on the frame after the list's first deadly frame`,
-    );
-    assert.ok(deadly[(before + deadly.length - 1) % deadly.length]);
+    const kill = drawnAt(live, frames.length - 1);
+    assert.ok(read(kill), `phase ${phase}: killed while the list says deadly on the frame before`);
     assert.ok(
-      frames.slice(0, -1).every((f, k) => !deadly[(k + deadly.length - 1) % deadly.length]),
+      frames.slice(0, -1).every((f, k) => !read(drawnAt(live, k))),
       "harmless on every frame before",
     );
     assert.deepEqual(
@@ -645,14 +643,11 @@ test("the moving spikes kill while the table's list says their flag held the dea
       [{ dying: { cause: "spikes", wait: harm.standing, type: MOVING_SPIKES } }],
     );
     assert.deepEqual([live.words.frozen, live.words.dying], [1, 1]);
-    const shown = cycle[phase][frameShown(live) % cycle[phase].length];
-    if (deadly.at(-1)) assert.ok(shown > 0, `phase ${phase}: up on the frame they kill`);
+    assert.equal(frameShown(live), kill, "the map drawing the frame the hazards read by");
+    if (read(kill - 1)) assert.ok(shown(kill) > 0, `phase ${phase}: up on the frame they kill`);
     else {
-      assert.equal(shown, 0, `phase ${phase}: flat on the frame they kill`);
-      assert.ok(
-        cycle[phase][frameShown(live) + 1] > 0,
-        `phase ${phase}: off the ground on the frame after`,
-      );
+      assert.equal(shown(kill), 0, `phase ${phase}: flat on the frame they kill`);
+      assert.ok(shown(kill + 1) > 0, `phase ${phase}: off the ground on the frame after`);
     }
     const frozen = trace(live, 20, 0, over);
     assert.equal(frozen.length, harm.standing - 1);
@@ -661,14 +656,17 @@ test("the moving spikes kill while the table's list says their flag held the dea
   const l = level(row(10, 18), [start(), on(15, MOVING_SPIKES)]);
   const late = standing(l, { cell: [17, 17, 17], face: TOP, h: UP });
   const retracted = deadly.lastIndexOf(true) + 2;
-  trace(late, retracted, 0);
+  trace(late, deadly.length, 0, (x) => drawnAt(x) % deadly.length === retracted);
+  const stood = drawnAt(late);
   stand(late, { cell: [17, 15, 17], face: TOP, h: UP });
   const frames = trace(late, 300, 0, dying);
+  const killed = drawnAt(late, late.words.frame - 1);
   assert.equal(
-    late.words.frame - 1,
-    deadly.length + deadly.indexOf(true) + 1,
+    killed % deadly.length,
+    deadly.indexOf(true) + 1,
     "harmless once retracted until the next cycle's deadly frame",
   );
+  assert.ok(killed - stood < deadly.length, "in the cycle after");
   assert.ok(frames.length > 1);
 
   const landing = standing(level(row(10, 18), [start(), on(15, MOVING_SPIKES, { colour: 2 })]), {
@@ -676,13 +674,18 @@ test("the moving spikes kill while the table's list says their flag held the dea
     face: TOP,
     h: UP,
   });
+  const { length } = DEADLY[2];
+  trace(landing, length, 0, (l) => drawnAt(l) % length === 0);
   frame(landing, PAD.up | PAD.cross);
   assert.equal(landing.ball.state, JUMP);
   const flight = trace(landing, 60, 0, (l) => l.ball.landed);
   assert.deepEqual(blockUnder(landing.ball), [17, 15, 17]);
   assert.ok(!has(flight.at(-1), "dying"), "the landing's frame itself reads the air");
   const [after] = trace(landing, 1, 0);
-  assert.ok(DEADLY[2][landing.words.frame - 2], "while the list says deadly");
+  assert.ok(
+    DEADLY[2][drawnAt(landing, landing.words.frame - 2) % length],
+    "while the list says deadly",
+  );
   assert.deepEqual(
     after.events.filter((e) => e.dying),
     [{ dying: { cause: "spikes", wait: play.wait.spikes, type: MOVING_SPIKES } }],
@@ -774,7 +777,7 @@ test("a captivator catches the ball within its reach of its position as the rule
   );
 });
 
-test("the corkscrew catches from where it bounces: a ball under it is caught at a landing on the first frame the hit test runs and under a risen one only from the first frame the rise has come down within reach, and a jump over its block is caught while it is up and clears it about a landing", () => {
+test("the corkscrew catches from where its bounce stands once the frame's move has run, which the draw then shows: a ball under it is caught near a landing on the first frame the hit test runs and under a risen one only from the first move that brings the rise down within reach, and a jump over its block is caught while it is up and clears it about a landing", () => {
   const { bounce, phases } = BOUNCE;
   const square = BOUNCE.catch.square;
   const reach = Math.sqrt(square);
@@ -799,14 +802,14 @@ test("the corkscrew catches from where it bounces: a ball under it is caught at 
     first.events.filter((e) => e.dying),
     caught,
   );
-  assert.equal(frameShown(landed), 0, "caught on the frame the draw then shows, the first");
+  assert.equal(landed.world.moved, 1, "caught at the first move, which the draw then shows");
 
   const risen = under(RISEN, [17, 15, 17]);
   let down = 0;
   while (gap + rise(RISEN, down) > reach) down++;
   assert.ok(down > 1 && gap + rise(RISEN, down - 1) > reach, String(down));
   const stood = trace(risen, down + 10, 0, dying);
-  assert.equal(stood.length, down + 1, "caught on the frame the rise comes within reach");
+  assert.equal(stood.length, down, "caught on the frame whose move brings the rise within reach");
   assert.ok(
     stood.slice(0, -1).every((f) => !has(f, "dying")),
     "and not before",
@@ -819,16 +822,16 @@ test("the corkscrew catches from where it bounces: a ball under it is caught at 
     stood.at(-1).events.filter((e) => e.dying),
     caught,
   );
-  assert.equal(frameShown(risen), down);
+  assert.equal(risen.world.moved, down);
 
   // Up with Space from the block before leaps over the corkscrew's block, the centre at the
   // jump's apex row over it; the idle frames before the press put the corkscrew at a landing, or
-  // at its top, as the ball reaches that row
+  // at its top, as the ball reaches that row, each frame's move counted by the frames run
   const rows = TABLES.jump.rows;
   const apex = Math.max(...rows.map((r) => r[0]));
   const apexRow = rows.findIndex((r) => r[0] === apex);
   const needed = landed.ball.radius + apex - BOUNCE.catch.stand - reach;
-  const atLanding = Math.round((bounce.wrap - phases[RISEN]) / bounce.rate) - apexRow;
+  const atLanding = Math.round((bounce.wrap - phases[RISEN]) / bounce.rate) - apexRow - 1;
   const atTop = atLanding + Math.round(bounce.wrap / 2 / bounce.rate);
   const leap = (idle) => {
     const live = under(RISEN, [17, 16, 17]);
@@ -841,12 +844,12 @@ test("the corkscrew catches from where it bounces: a ball under it is caught at 
     return { live, flight, over };
   };
   const clear = leap(atLanding);
-  assert.ok(rise(RISEN, atLanding + apexRow) < needed, "near a landing at the apex");
+  assert.ok(rise(RISEN, atLanding + apexRow + 1) < needed, "near a landing at the apex");
   assert.ok(!dying(clear.live), "not caught");
-  assert.ok(clear.over.every((f) => rise(RISEN, f.frame - 1) < needed));
+  assert.ok(clear.over.every((f) => rise(RISEN, f.frame) < needed));
   assert.deepEqual(blockUnder(clear.live.ball), [17, 14, 17], "down two blocks on");
   const up = leap(atTop);
-  assert.ok(rise(RISEN, atTop + apexRow) >= needed, "risen at the apex");
+  assert.ok(rise(RISEN, atTop + apexRow + 1) >= needed, "risen at the apex");
   const hit = up.flight.at(-1);
   assert.deepEqual(
     hit.events.filter((e) => e.dying),
@@ -854,10 +857,31 @@ test("the corkscrew catches from where it bounces: a ball under it is caught at 
   );
   assert.equal(hit.state, JUMP, "caught in the air");
   assert.deepEqual(hit.cell.slice(0, 2), [17, 15], "over the corkscrew's block");
-  const lift = rise(RISEN, hit.frame - 1);
+  const lift = rise(RISEN, hit.frame);
   assert.ok(lift >= needed, String(lift));
   assert.ok(squared(hit.pos, c.at) > square, "out of reach of the home");
   assert.ok(squared(hit.pos, [c.at[0], c.at[1], c.at[2] - lift]) <= square, "within the point's");
+});
+
+test("the corkscrew's bounce takes a move on each frame the captivators move, so it stands where the opening holds them and while a catch's ending stands, the point its catch reads standing with it", () => {
+  const l = level(row(10, 18), [start(), on(15, CORKSCREW, { colour: RISEN })]);
+  const live = begin(l, { cell: [17, 15, 17], face: TOP, h: UP });
+  const [c] = live.world.captivators;
+  const point = () => [...pointOf(live, c, live.world.moved)];
+  const held = [];
+  while (!dying(live) && live.words.frame < 400) {
+    const [was, at, holding] = [live.world.moved, point(), holds(live)];
+    frame(live, 0);
+    if (holding) held.push(live.words.frame - 1);
+    assert.equal(live.world.moved, was + (holding ? 0 : 1), `frame ${live.words.frame - 1}`);
+    if (holding) assert.deepEqual(point(), at, "standing while the opening holds it");
+    else assert.notDeepEqual(point(), at, "a step of its bounce");
+  }
+  assert.ok(held.length > 0 && held[0] > 0, "held from a frame after the first");
+  assert.ok(dying(live), "caught once the bounce comes down");
+  const [moved, at] = [live.world.moved, point()];
+  trace(live, play.wait.captivator - 1, 0);
+  assert.deepEqual([live.world.moved, point()], [moved, at], "standing through the catch");
 });
 
 test("the invincibility pill refuses the beam, fire's heat, acid, the spikes, the moving spikes and a catch, and not the clock", () => {

@@ -16,7 +16,7 @@ import {
 } from "../../public/js/play/ball.js";
 import { frame, relevel, restart } from "../../public/js/play/rules.js";
 import { seeing } from "../../public/js/play/passes.js";
-import { probeOf, shiftOf, standingOf, viewOf } from "../../public/js/play/world.js";
+import { drawnAt, probeOf, shiftOf, standingOf, viewOf } from "../../public/js/play/world.js";
 import { blockPhase } from "../../public/js/viewer/motion.js";
 import {
   BOUNCY,
@@ -200,7 +200,7 @@ test("a level with no key marks the block under the ball once, skips the invisib
   assert.ok(!marked.some((e) => e.marked.key === cellKey(17, 14, 17)));
   assert.deepEqual(
     marked.map((e) => live.world.marked.get(e.marked.key)),
-    marked.map((e) => e.at - 1),
+    marked.map((e) => drawnAt(live, e.at - 1)),
     "each mark stamped with the frame the draw shows after the frame that made it",
   );
   assert.deepEqual([...viewOf(live).marked], [...live.world.marked]);
@@ -411,19 +411,19 @@ test("relevel carries what was taken where the level still holds it, and counts 
   assert.equal(bonus.words.unmarked, 5 - marked.length);
 });
 
-test("a vanishing block drops the ball at rest on it two frames after the first its cycle has it absent: the read of the frame after finds the cell empty, as the game's read sees the step before, the map having drawn it absent the frame before, and the rest state of the frame after that reads that word, the word under the ball reading nothing from the read on", () => {
+test("a vanishing block drops the ball at rest on it two frames of the game's draw after the first its cycle has it absent: the read of the frame after finds the cell empty, as the game's read sees the step before, the map having drawn it absent the frame before, and the rest state of the frame after that reads that word, the word under the ball reading nothing from the read on", () => {
   const l = level([...row(10, 18), [17, 15, 19]], [start(), vanishing(15, 2)]);
   const live = begin(l, { cell: [17, 15, 17], face: TOP, h: UP });
   live.words.wait = 0;
   const entry = motion.kinds[String(VANISHING)];
   const r = l.records.find((r) => r.kind === VANISHING);
   const absent = entry.cycle[2].indexOf(0);
-  assert.ok(absent > 30, "solid as the level opens");
+  assert.ok(absent > drawnAt(live, 0), "solid as the run opens");
   assert.equal(live.words.standing, entry.standing);
   let dropped = null;
   while (dropped === null && live.words.frame < 400) {
     frame(live, 0);
-    if (live.ball.state === FALL) dropped = live.words.frame - 1;
+    if (live.ball.state === FALL) dropped = drawnAt(live, live.words.frame - 1);
   }
   assert.equal(dropped, absent + 2, "the frame after the one whose read finds the cell empty");
   assert.equal(
@@ -438,7 +438,7 @@ test("a vanishing block drops the ball at rest on it two frames after the first 
   assert.equal(live.ball.state, REST);
   assert.deepEqual(blockUnder(live.ball), [17, 15, 19], "down on the block below");
   const back = entry.cycle[2].findIndex((s, i) => i > absent && s !== 0);
-  while (live.words.frame < back) frame(live, 0);
+  while (drawnAt(live) < back) frame(live, 0);
   assert.equal(probeOf(live).solid([17, 15, 17]), false, "absent to the frame drawn absent last");
   frame(live, 0);
   assert.equal(probeOf(live).solid([17, 15, 17]), true, "in the lattice again as it fades in");
@@ -451,18 +451,19 @@ test("nothing refuses a roll onto a vanishing block about to go: the ball rolls 
   const cycle = motion.kinds[String(VANISHING)].cycle[2];
   const absent = cycle.indexOf(0);
   // a roll from rest enters the next cell on its eleventh frame
-  while (live.words.frame < absent - 12) frame(live, 0);
+  while (drawnAt(live) < absent - 12) frame(live, 0);
   let entered = null;
   const events = [];
-  while (live.ball.state !== FALL && live.words.frame < absent + 40) {
+  while (live.ball.state !== FALL && drawnAt(live) < absent + 40) {
     events.push(...frame(live, PAD.up));
-    if (entered === null && blockUnder(live.ball)[1] === 14) entered = live.words.frame - 1;
+    if (entered === null && blockUnder(live.ball)[1] === 14)
+      entered = drawnAt(live, live.words.frame - 1);
   }
   assert.ok(entered !== null, "the ball rolled onto the block");
   assert.equal(cycle[entered], 5, "flashing out as the ball came onto it");
   assert.ok(!events.some((e) => e.refused || e.face));
   assert.equal(live.ball.state, FALL);
-  const dropped = live.words.frame - 1;
+  const dropped = drawnAt(live, live.words.frame - 1);
   assert.equal(
     cycle[dropped - 2],
     0,

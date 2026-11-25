@@ -17,6 +17,7 @@ import {
   turning,
 } from "./ball.js";
 import {
+  drawnAt,
   fell,
   frameShown,
   keysOf,
@@ -142,9 +143,10 @@ export function startRun(l, idx, tables, circuits, at = null, game = null, match
   const { play, types } = tables.motion;
   const where = at ?? startOf(l);
   if (!where) throw new Error("the level has no start to stand the ball on");
-  const world = worldOf(l, idx, tables, circuits, 0, game?.fruit ?? null);
-  const keys = keysOf(world);
   const mode = modeOf(l, tables);
+  const opening = mode === SIMON ? { from: 0, to: 0, behind: 0 } : openingOf(play);
+  const world = worldOf(l, idx, tables, circuits, opening.behind, game?.fruit ?? null);
+  const keys = keysOf(world);
   let kept = null;
   if (mode === SIMON) {
     const { simon } = play;
@@ -157,7 +159,6 @@ export function startRun(l, idx, tables, circuits, at = null, game = null, match
       kept = startMatch(simon, game ? game.starter : 0);
     }
   }
-  const opening = openingOf(play);
   const live = {
     level: l,
     idx,
@@ -166,7 +167,7 @@ export function startRun(l, idx, tables, circuits, at = null, game = null, match
     at,
     game,
     match: kept,
-    opening: mode === SIMON ? { from: 0, to: 0 } : { from: opening.from, to: opening.to },
+    opening,
     world,
     ball: ballAt(rulesOf(tables), where.cell, where.face, where.h),
     words: {
@@ -306,14 +307,18 @@ function rolled(live) {
   b.turn = 0;
 }
 
-// The walkers take a frame, the captivators standing while the ball is caught and all of them while the opening holds them.
+// The walkers take a frame of the game's draw, the captivators standing while the ball is caught
+// and all of them while the opening holds them, and the captivators' moves are counted as they run.
 function movers(live) {
-  const { walkers, probe, roll } = live.world;
+  const { world } = live;
   const { ending } = live.tables.motion.play;
-  const to = live.words.frame + 1;
-  const all = [...walkers.values()];
+  const to = drawnAt(live) + 1;
+  const all = [...world.walkers.values()];
   const caught = live.words.ending === ending.captivator;
-  if (!holds(live)) advance(caught ? all.filter((w) => w.type === null) : all, probe, to, roll);
+  if (!holds(live)) {
+    advance(caught ? all.filter((w) => w.type === null) : all, world.probe, to, world.roll);
+    if (!caught) world.moved += 1;
+  }
   for (const w of all) w.at = to;
 }
 
@@ -334,7 +339,7 @@ function mark(live, cell, out) {
   const key = cellKey(...cell);
   if (!world.cells.has(key) || world.marked.has(key) || world.kinds.get(key) === bonus.skips)
     return;
-  marked(world, key, w.frame);
+  marked(world, key, drawnAt(live));
   w.unmarked -= 1;
   w.score += bonus.block;
   out.push({ marked: { key, left: w.unmarked } });
@@ -571,15 +576,16 @@ export function stand(live, { cell, face, h }) {
 }
 
 /** The level edited under the run: the world laid anew from it, the walkers at the run's frame as
-    the level's start lays them, what was taken, marked, broken and gone carried where it still
-    names the same thing, the ball set down off a platform the level no longer holds and a hop's
-    carry by one dropped, and the keys and the blocks left counted again. */
+    the level's start lays them and the captivators' moves counted afresh, what was taken, marked,
+    broken and gone carried where it still names the same thing, the ball set down off a platform
+    the level no longer holds and a hop's carry by one dropped, and the keys and the blocks left
+    counted again. */
 export function relevel(live, l, idx) {
   const was = live.world;
   live.level = l;
   live.idx = idx;
   const fruit = live.game?.fruit ?? null;
-  const world = worldOf(l, idx, live.tables, live.circuits, live.words.frame, fruit);
+  const world = worldOf(l, idx, live.tables, live.circuits, drawnAt(live), fruit);
   for (const slot of was.taken)
     if (world.pickups.get(slot)?.m.type === was.pickups.get(slot).m.type) took(world, slot);
   for (const [key, at] of was.marked) if (world.cells.has(key)) marked(world, key, at);

@@ -192,6 +192,8 @@ A browser test of play whose subject is not the view, and which reads the flat v
 
 With the page's clock running, a key tapped to move the ball while a level's opening holds the pad dead is pressed through `betweenFrames` in `playhelpers.js`, which holds the clock over the press: Playwright sends a key's down and its up as two events, and a frame of the opening that runs between them takes the key as held, so the tap is not kept for the frame that reads the pad.
 
+A browser test of play that reads the frame the map draws at, through `frameAt` in `playhelpers.js` or a `frame` of `stepUntil`, counts on from the run's own frame by `ahead` in `playhelpers.js`, since the map draws a run at the game's frames, the frames play's opening leaves out ahead of it.
+
 Where a test compares two reads of the frame after the ball has taken a thing, it takes them again until they agree on what stands under both, since the take's burst joins the frame only once its sheet has landed, which can be between the two.
 
 A tile's picture is painted from an intersection observer's callback, which the browser runs on a frame of its own once the tile has come within a screen of showing, so a browser test of the tiles awaits the paint with a poll rather than reading it after the step that scrolled the tile in, and reads a repaint an update or a change of density gives a tile in view in the same step, since that paint is synchronous.
@@ -205,6 +207,8 @@ A tile of the list is not painted while the card stands in the list's place, so 
 A unit test of the simulation builds its level from the builders beside its file, `rules-level.js`, `ball-lattice.js`, `hazards-level.js` or `project-doc.js`, which also set the viewer's state from the fixtures.
 
 A unit test that steps a run and is not about its opening puts the run past it through `opened` in `rules-level.js` or `standing` in `hazards-level.js`, its wait out and its hold over, since the hold stands the walkers and the hazards through most of the opening's frames.
+
+A unit test that measures a run against a cycle the game's draw steps, a moving spike's, a vanishing block's or the frame a mark or a flip is stamped with, reads the run's frame as the game's through `drawnAt` in `public/js/play/world.js`, which neither helper puts back, and one that measures the corkscrew reads the captivators' moves the run's world counts.
 
 A feature commit adds a unit test where the change is arithmetic, one assertion to the browser test of the same behaviour where it is wiring, and a new browser test only for a new behaviour the browser alone shows; its body names the unit test, by file and title, that holds what the change computes.
 

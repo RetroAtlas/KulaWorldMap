@@ -514,9 +514,11 @@ Play sounds what moves as the game does, read off what travels as the rules step
 
 The captivators stand while a catch's ending stands, and nothing of what moves sounds once the outcome stands, as the game's ball routine moves none of it then.
 
-Play hears a platform and a captivator from the ball, at its position less the ball's centre as the frame began, along the level's axes: a platform and the fast star where each stood as the frame began, before the rules stepped it, as the game's routines read them before their step, the corkscrew from where the frame before left it, and the wandering ball from its home, where its dash stands it.
+Play hears a platform and a captivator from the ball, at its position less the ball's centre as the frame began, along the level's axes: a platform and the fast star where each stood as the frame began, before the rules stepped it, as the game's routines read them before their step, the corkscrew from where its move before left it, and the wandering ball from its home, where its dash stands it.
 
 Play hears the moving spikes' rise and retraction from the game's eye, on the frames of their cycle the table gives their phase, after the calls of the ball's routine and ahead of the clock's last seconds, as the game's draw steps them: their block's centre turned and moved by the game's view in play as the frame left it, which play builds from the run alone, the ball's frame with the look's pitch and depths, the fall's word and the pill's roll, whatever the page draws and however a drag has turned its view, and only on a frame they sound.
+
+Play counts the moving spikes' cycle on the game's frames, the run's frame with the frames its opening leaves out added ([motion.md](motion.md)), so they rise and retract as the game's do through the opening's hold as well, as the game's draw sounds them through its flight, heard there from the ball's view rather than the flight's eye.
 
 While an ending's view turns play makes no call for the moving spikes, since the game hears them then through the ending's view, which is unread ([backlog item 34](../backlog/item-034-what-play-leaves-to-read.md)).
 
@@ -528,7 +530,7 @@ Play's walkers lay every dwell at the disc's count and take the routine's runs b
 
 On the Japanese disc play calls a platform's first hum as its run starts, from where the platform stands less the load's vector, both sides at nothing and a voice taken, ahead of the level's start, as the game's load's run calls it, and follows it from the first frame, leaving out the start's run's follow, which is heard from wherever the ball last stood.
 
-While play's opening holds the platforms and the captivators' moves, nothing of what moves sounds, the corkscrew's landings among them, as the game's ball routine moves none of it through its fly-in ([motion.md](motion.md)).
+While play's opening holds the platforms and the captivators' moves, nothing of what moves sounds, the corkscrew's landings among them, its bounce standing with the moves, as the game's ball routine moves none of it through its fly-in ([motion.md](motion.md)).
 
 Play sounds the clock's last seconds as the level's loop does, after the moving spikes' calls and ahead of the cut on the outcome's first frame, the Japanese disc's endings and the game's end, by the figures of the disc shown: on a frame the run's clock, in the ticks the table's `play.clock` counts, stands under `below` and above nothing, its remainder by `every` at `past` or more where the clock the frame before had one under `before`, so each time it crosses a multiple of `every` as the HUD's count drops, and never once an outcome stands.
 

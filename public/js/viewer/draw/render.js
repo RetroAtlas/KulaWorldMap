@@ -179,7 +179,9 @@ function same(a, b) {
 // holds, and may carry the blocks it has marked with the frame of each mark
 // and the blocks breaking up with the size of each in the game's units, each
 // drawn as a cube of that side about its middle. A handed run may shift the
-// scene by a vector of canvas pixels, which the pick follows.
+// scene by a vector of canvas pixels, which the pick follows, may give the
+// frame a bouncing thing is posed at in place of the clock's, and may give the
+// frame what a draw steps counts from where it is first drawn later.
 let source = null;
 export const runWith = (fn) => {
   source = fn;
@@ -279,6 +281,8 @@ export function draw() {
     atlas,
     look,
     frame,
+    bounced: given?.moved ?? frame,
+    since: given?.since,
     effect,
     edges,
     lights: lights?.lit,

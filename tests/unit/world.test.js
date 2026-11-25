@@ -15,12 +15,14 @@ import {
   took,
   fell,
   marked,
+  drawnAt,
   frameShown,
   keysOf,
   shiftOf,
   platformAt,
 } from "../../public/js/play/world.js";
 import { advance } from "../../public/js/viewer/travel.js";
+import { openingOf } from "../../public/js/play/rules.js";
 
 setObjects(objects);
 setAnnotations(annotations);
@@ -676,6 +678,37 @@ test("the probe answers the lattice as the last frame's step left it, the cycle'
   assert.equal(w.probe.value([11, 10, 17], absent), -1, "and the walkers read the same lattice");
   delete live.words.frame;
   assert.equal(p.solid([11, 10, 17]), true, "the level's first frame where the run has none");
+});
+
+test("a run whose opening puts the game's first read behind its own stands at the game's frames, its frame and that many on, and the probe and the frame drawn read the cycle there, so a vanishing block goes at the run's frame the game's draw has it absent", () => {
+  const vanishing = { ...own(11, 10, 17, 7, 0), f: [2, ...Array(10).fill(0)] };
+  const l = level(row(10, 12, 10, 17), [vanishing]);
+  const idx = index(l);
+  const cycle = motion.kinds["7"].cycle[2];
+  const absent = cycle.indexOf(0);
+  const { behind } = openingOf(motion.play);
+  assert.ok(behind > 0 && behind < absent, String(behind));
+  const live = {
+    ball: ballAt(RULES, [11, 10, 17], TOP, UP),
+    world: worldOf(l, idx, TABLES, CIRCUITS),
+    idx,
+    words: { frame: 0 },
+    opening: { from: 0, to: 0, behind },
+  };
+  const p = probeOf(live);
+  assert.deepEqual([drawnAt(live), frameShown(live)], [behind, behind], "the first frame's own");
+  live.words.frame = 1;
+  assert.deepEqual(
+    [drawnAt(live), drawnAt(live, 0), frameShown(live)],
+    [behind + 1, behind, behind],
+  );
+  const gone = [...Array(cycle.length).keys()].find((n) => {
+    live.words.frame = n;
+    return !p.solid([11, 10, 17]);
+  });
+  assert.equal(frameShown(live), absent, "the read sees the cycle's first absent entry");
+  assert.ok(gone < absent, "on a run's frame short of the game's");
+  assert.equal(drawnAt({ ...live, opening: undefined }, gone), gone, "a run with none at its own");
 });
 
 test("the probe follows a platform's body: solid where the body stands now and empty at its home cell while it is away, the platform named at every cell of its run, wherever the body stands, with its shift, the axis of its run, its first block's centre and its count, and by its key with the step it took this frame, the run's empty cells neither filled nor solid, and to a riding ball the platform's own blocks at home alone, the word under it the platform's word", () => {

@@ -11,9 +11,10 @@ import {
   markerCircuit,
   LAST_KEY,
 } from "../../public/js/viewer/data.js";
+import { apart, orbit } from "../../public/js/viewer/motion.js";
 import { PAD, REST, blockUnder } from "../../public/js/play/ball.js";
 import { startRun, frame, openingOf } from "../../public/js/play/rules.js";
-import { viewOf } from "../../public/js/play/world.js";
+import { drawnAt, viewOf } from "../../public/js/play/world.js";
 import { contact } from "../../public/js/play/contact.js";
 
 setObjects(objects);
@@ -201,8 +202,8 @@ test("a key takes one off the keys left, and the last flips the exits' circuit e
   assert.deepEqual(opened, [keys[1][0]], "the exits open with the last key alone");
   assert.deepEqual(
     live.circuits.presses.get(LAST_KEY),
-    [keys[1][0] - 1],
-    "flipped once, stamped with the frame",
+    [drawnAt(live, keys[1][0] - 1)],
+    "flipped once, stamped with the frame of the game's draw",
   );
   assert.equal(live.words.keys, 0);
   assert.equal(live.words.score, 2 * take(KEY).points);
@@ -363,4 +364,19 @@ test("the hedgehog is taken in its green form, where it circles, and in its brow
     "refused while the invincibility pill stands",
   );
   assert.equal(taken(guarded), 0);
+});
+
+test("the hedgehog circles from the level's first frame, so on a run's first frame the contact walk finds it where its orbit has stepped through the frames play's opening leaves out, not at the angle it starts from", () => {
+  const l = level(row(10, 18), [start(), on(16, HEDGEHOG)]);
+  const entry = motion.types[String(HEDGEHOG)];
+  const live = begin(l, { cell: [17, 16, 17], face: TOP, h: UP });
+  const p = live.world.pickups.get(slot(16));
+  const first = drawnAt(live, 0);
+  assert.ok(first > 0);
+  apart(() => {
+    trace(live, 1, 0);
+    const found = orbit(motion, entry, p.slot, first, p.phase).offset;
+    assert.deepEqual(found, orbit(motion, entry, "counted", first, p.phase, 0).offset);
+    assert.notDeepEqual(found, orbit(motion, entry, "asked", first, p.phase).offset);
+  });
 });

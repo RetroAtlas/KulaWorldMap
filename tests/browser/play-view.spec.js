@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { drafted, drawn, frozen, onward, stepUntil, trackErrors } from "./helpers.js";
 import {
   IDENTITY,
+  ahead,
   anchor,
   clockLine,
   flatView,
@@ -115,7 +116,7 @@ test("with Motion off a step snaps and nothing draws once the ball rests, the le
   await startPlay(page);
   expect((await probe(page)).frame).toEqual(IDENTITY);
   await expect(clockLine(page)).toHaveText("Time 82");
-  expect(await frameAt(page)).toBe(0);
+  expect(await frameAt(page)).toBe(await ahead(page));
   expect(await drawn(page, 6, 100)).toBe(0);
   await frozen(page);
   // Up held over a whole second of the game's frames rolls the ball on, every frame of it run

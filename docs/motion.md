@@ -608,7 +608,7 @@ The captivators' hit test follows the hazards every frame the pill's word is neg
 
 The swell and the melt grow in the wait's slot, and a death is not set once the level's outcome stands, which the game's frame, run to its end, would set again to no effect.
 
-The corkscrew's point rises with the bounce as drawn, posed at the frame the rules run, which is the frame the draw then shows, so a ball rolls under a risen corkscrew and a jump over it is caught while it is up, as above.
+The corkscrew's point rises with the bounce as drawn, posed by the captivators' moves once the frame's own has run, as the game's hit test follows the mover in the frame, which is the pose the draw then shows, so a ball rolls under a risen corkscrew and a jump over it is caught while it is up, as above.
 
 The mode flashes the marked ball and tints its light by the heat, the melt and the cold as the ball's draw does, and does not draw the burning ball's swell; the invincible ball's light it colours from the counter above, kept for the page's life and never put back, so a later pill carries on from where the pill before left it, and stepped on each frame the ball is drawn with the pill's word not negative, the ball not drawn once the level's outcome stands, each channel raised after those tints by the gain times the sine of the counter less its start while that lies within a turn, the start included, though the listing opens the green's and the blue's windows one on from their starts, where the sine is nothing, the dying flash writing over all three, a channel below nothing held at nothing and a channel past full left to the shading as it stands, since what the game's renderer makes of either is not read.
 
@@ -894,9 +894,17 @@ The frames held come from the flight's table and the start's wait, through `open
 
 Play's clock starts where the game's stands at its first read, the frames the game's first read comes after play's ticked off the level's full clock as the run starts, 50 on this disc and the Japanese and 51 on the PAL, unless the ball stands on a clock face or the level is a Simon room, where the clock stands, and short of running out, a tick left of a clock the flight would run out.
 
-The corkscrew, whose bounce the map poses by the run's frame rather than stepping it, bounces on through the hold, as it does through a catch's ending, where the game's stands, its landings unheard there, since nothing of what moves sounds while the hold stands ([sound.md](sound.md)).
+The game's draw runs on every pass of the loop, the flight's among them (`0x8004101c`), and steps on each what it animates: the vanishing blocks, whose step writes the lattice's word as their state turns (`0x8002a484`), the moving spikes, whose one step writes both the flag the hazards read and the frame drawn (`0x8002a48c`), and the walk over what stands on the blocks (`0x8002a614`), which turns the captivators by their own angles (`0x80036960`, `0x8003d680`) and then the things, the pickups' and the exits' turns, the hedgehog's form and orbit, the boost button's press and the devices' lights among them (`0x800369b4`), the gem's glints coming at the draw's end (`0x8002a6b8`).
 
-What the game's draw steps, the moving spikes, the vanishing blocks and the turns of what stands on a block, runs through the hold on the run's own frames, as the game's runs through its flight, so at play's first read it stands where the game's stood 50 frames before the game's first read, 51 on the PAL disc.
+The PAL and Japanese draws make the same calls in the same order (`SCES_010.00`, `0x8002ad4c`, `0x8002ad54`, `0x8002aedc`, `0x800371b8`, `0x8002af80`; `SCPS_100.64`, `0x8002aa1c`, `0x8002aa24`, `0x8002ab70`, `0x80036c10`, `0x8002ac40`).
+
+The flight's skip in the ball's routine passes over the captivators' moves with the platforms and the hazards (`0x80036654`, `0x800366f4`; `SCES_010.00`, `0x80036eac`, `0x80036f4c`; `SCPS_100.64`, `0x80036950`, `0x800369e8`), and the corkscrew's bounce is stepped there ("What harms the ball" above), so through the flight the corkscrew stands where its first frame's move left it while the draw spins it in place, the spin's step taken from the angle that stands (`0x8003e4bc`).
+
+Play draws its run's frame n at the game's frame n + 50, n + 51 on the PAL disc, the frames the game's first read comes after play's, which `drawnAt` in `public/js/play/world.js` adds as `openingOf` gives them, so what the game's draw steps runs through the hold on the game's frames and stands at play's first read where the game's stands at its own.
+
+The ball's reads of the cells about it, the hazards and the contact walk read what the draw steps at that frame too, and a mark, a switch's flip and the last key's flip are stamped with it, the frame the draw reads them by.
+
+Play poses the corkscrew's bounce by the captivators' moves, which the run counts in its world as they run and hands the draw, rather than by the frame, so it stands through the hold and through a catch's ending as the game's stands, and its catch, its landing's sound and its picture take the one count; its spin, which the map takes from the bounce's angle, stands with it, where the game's turns on in place by the step the held angle gives.
 
 **An ending turns the camera round the level, and a death costs points.** While the loop runs the ending's routine, the view it builds marks the ball not live and turns about the lattice's middle by three angles stepping −8, 3 and 10 a frame (`0x800347c4` to `0x8003483c`), and stands the eye by the level's mode word at `0x800a53d4` ([level-format.md](level-format.md) has its values), which it reads four times (`0x80034834`, `0x80034874`, `0x80034954`, `0x800349cc`), in three cases.
 
@@ -1087,9 +1095,9 @@ Each frame the ball's routine, the hazards in it, runs before the moving blocks 
 
 The table ships the frame shown as type 11's `cycle` and whether `f4` holds the deadly value on each frame as its `deadly`, a list per phase beside it.
 
-The viewer kills the ball on the moving spikes by that list, read where the game's hazards read it: with the ball on the ground on them, the hazards' slot of the run's frame n, counted from 0 as the level opens, asks whether `f4` held the deadly value at the list's entry n − 1, counted from 0 as well, what the last frame's step left, so a phase that opens deadly kills on the first frame the start's wait lets a death through and a phase that opens down kills on the frame after the list's first deadly entry, and the countdown is the standing one unless the ball has just landed on them.
+The viewer kills the ball on the moving spikes by that list, read where the game's hazards read it: with the ball on the ground on them, the hazards' slot of the game's frame n, counted from 0 as the level opens, which in play is the run's frame with the frames its opening leaves out added ("The level's clock and its end" above), asks whether `f4` held the deadly value at the list's entry n − 1, counted from 0 as well, what the last frame's step left, so the spikes kill on the frame after an entry the list has deadly once the start's wait lets a death through, and the countdown is the standing one unless the ball has just landed on them.
 
-The map's picture of the cycle keeps the game's frame: the frame drawn after the run's frame n shows the list's entry n, as the game's frame n does, so the map's spikes are flat on the frame they kill, as the game's spikes are, and leave the ground on the frame after.
+The map's picture of the cycle keeps the game's frame: the frame drawn after the game's frame n shows the list's entry n, as the game's frame n does, so the map's spikes are flat on the frame they kill as they rise, as the game's spikes are, and leave the ground on the frame after.
 
 ## The vanishing block
 
@@ -1113,6 +1121,8 @@ The PAL ramps run by other arithmetic: the fade in takes the count's rise times 
 What the disc holds in the record's `type` word is overwritten at load with the lattice's own value for the cell, which is what the routine writes back when the block returns.
 
 The map runs the cycle from the record's phase, solid and lit as the game lights it while the block is there and faint while it is gone, and the ball's reads see the cycle as the frame drawn before them showed it, as the game's read of the cells about the ball sees the lattice the last frame's step left, so the block is there for it on the frame after each it is drawn there ("The blocks under the ball" above).
+
+Play runs the cycle on the game's frames, the run's frame with the frames its opening leaves out added ("The level's clock and its end" above), so the block the ball stands on at play's first read is in the state the game's is in at its own.
 
 ## The invisible block
 

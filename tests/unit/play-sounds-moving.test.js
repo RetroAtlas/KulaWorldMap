@@ -5,6 +5,7 @@ import { releases } from "./fixtures.js";
 import { positionOf } from "../../public/js/play/ball.js";
 import { frame, stand } from "../../public/js/play/rules.js";
 import { pointOf } from "../../public/js/play/hazards.js";
+import { drawnAt } from "../../public/js/play/world.js";
 import { gameView } from "../../public/js/play/eye.js";
 import {
   fromBall,
@@ -195,19 +196,23 @@ test("the fast star sounds under its entry's tag on the frames its sway's angle 
   assert.deepEqual(sides(after.voice), followedOf(sway, after.from));
 });
 
-test("the corkscrew sounds its landing untagged on the frames it lands, at the sides it is heard at from where it stood as the frame began less the ball's centre", () => {
+test("the corkscrew sounds its landing untagged on the frames its move lands it, at the sides it is heard at from where it stood as the frame began less the ball's centre", () => {
   const live = beside(on(15, CORKSCREW, { colour: 3 }), []);
   const s = soundsOf(live);
   const { bounce } = types[CORKSCREW];
   const [c] = live.world.captivators;
   const calls = [];
+  const landings = [];
   for (let n = 0; n < 400; n++) {
     const centre = positionOf(live.ball);
     sounded(s, live, frame(live, 0), eyeOf(live));
+    const { moved } = live.world;
+    if (lands(c.entry, c.m, moved)) landings.push(n);
     for (const v of s.voices.filter((v) => v?.start === s.time && v.number === bounce.number))
-      calls.push({ n, v, at: fromBall(centre, pointOf(live, c, n - 1)) });
+      calls.push({ n, v, at: fromBall(centre, pointOf(live, c, moved - 1)) });
   }
-  const landings = [...Array(400).keys()].filter((n) => lands(c.entry, c.m, n));
+  assert.equal(live.world.moved, 400, "moved on every frame");
+  assert.ok(landings.length > 1, String(landings.length));
   assert.deepEqual(
     calls.map((f) => f.n),
     landings,
@@ -233,7 +238,7 @@ test("the wandering ball sounds its dash untagged on the frame its shake ends, a
   const { dash } = types[TYPE.CAPTIVATOR_WANDERING];
   const w = live.world.walkers.get(live.world.captivators[0].slot);
   const frames = moved(live, soundsOf(live), 260, SOUND.tag.none, w);
-  const dashes = frames.filter((f) => f.mover.dashed === f.frame);
+  const dashes = frames.filter((f) => f.mover.dashed === drawnAt(live, f.frame));
   assert.ok(dashes.length >= 2, `${dashes.length} dashes`);
   const calls = frames.filter((f) => f.call?.number === dash.number);
   assert.deepEqual(
@@ -274,7 +279,7 @@ test("the captivators stand while a catch's ending stands, so a fast star caught
   assert.equal(swaying(s), 1, "and not called again");
 });
 
-test("the moving spikes sound their rise and their retraction untagged on the frames of their cycle the table ships for their phase, heard from the game's eye at their block's centre, louder on the side of the screen they stand on", () => {
+test("the moving spikes sound their rise and their retraction untagged on the frames of their cycle the table ships for their phase, counted by the game's draw, heard from the game's eye at their block's centre, louder on the side of the screen they stand on", () => {
   const spike = (x, f3) => ({
     x,
     y: 17,
@@ -293,7 +298,7 @@ test("the moving spikes sound their rise and their retraction untagged on the fr
     sounded(s, live, frame(live, 0), () => (view = gameView(live)));
     const calls = s.voices.filter((v) => v?.start === s.time && v.tag === SOUND.tag.none);
     const due = spikes.flatMap((r) => {
-      const moment = spikeMomentOf(motion, phaseField(r.on[0]), n);
+      const moment = spikeMomentOf(motion, phaseField(r.on[0]), drawnAt(live, n));
       if (!moment) return [];
       const at = fromEye(view, [r.x, r.y, r.z], SOUND);
       return [{ call: { ...called(moment), sides: sidesOf(moment, at) }, left: r.x < 17 }];
@@ -343,7 +348,11 @@ test("a silent call takes a voice as a heard one does, so a level with more movi
   const live = standing(l, { cell: [17, 18, 17], face: TOP, h: UP });
   const s = soundsOf(live);
   const { rise } = types[TYPE.MOVING_SPIKES];
-  stepped(live, s, rise.frames[0] + 1);
+  const { length } = motion.types[TYPE.MOVING_SPIKES].cycle[0];
+  const risen = [...Array(length).keys()].find(
+    (n) => spikeMomentOf(motion, 0, drawnAt(live, n)) === rise,
+  );
+  stepped(live, s, risen + 1);
   const rising = s.voices.filter((v) => v?.number === rise.number);
   assert.ok(s.voices.every(Boolean), "every voice taken");
   assert.ok(rising.length < spikes.length, `${rising.length} of ${spikes.length} spikes heard`);

@@ -344,8 +344,10 @@ async function playCapture(page, c, keep) {
       const R = await window.__module("render.js");
       const N = await window.__module("navigate.js");
       const { probeOf } = await window.__module("walk.js");
-      const { motionTable } = await window.__module("data.js");
+      const { motionTable, skinsTable } = await window.__module("data.js");
       const P = await import(new URL("js/play/play.js", location.href).href);
+      const { openingOf } = await import(new URL("js/play/rules.js", location.href).href);
+      const { modeOf, SIMON } = await import(new URL("js/play/game.js", location.href).href);
       const li = state.data.levels.findIndex(
         (l) => l.pack.endsWith("/" + c.level[0]) && l.index === c.level[1],
       );
@@ -440,13 +442,16 @@ async function playCapture(page, c, keep) {
       } else P.togglePlay();
       if (!P.playing()) throw new Error(`play did not start on ${c.id}`);
       await settled();
+      // the frames a run is drawn on from its own, as its start takes them by the level's mode
+      const simon = modeOf(state.lvl, { skins: skinsTable() }) === SIMON;
+      const behind = simon ? 0 : openingOf(motionTable().play).behind;
       const shots = [];
       let done = 0;
       for (const f of c.frames) {
         run(f - done);
         done = f;
-        // the frame drawn is the one before the frame the rules stand at
-        if (R.clock() !== Math.max(0, f - 1))
+        // the frame drawn is the one before the frame the rules stand at, counted as the game's
+        if (R.clock() !== behind + Math.max(0, f - 1))
           throw new Error(`the clock reads ${R.clock()} after ${f} frames on ${c.id}`);
         shots.push(await shot(f));
       }

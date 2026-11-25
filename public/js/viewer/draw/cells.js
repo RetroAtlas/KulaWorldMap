@@ -12,7 +12,7 @@ import {
   viewW,
 } from "../state.js";
 import { cellKey, FACE_NORMAL, KIND } from "../../format/lattice.js";
-import { platformCells } from "../data.js";
+import { motionOf, platformCells } from "../data.js";
 import { under } from "../travel.js";
 import { drawBeams } from "./beams.js";
 import { drawBlock, outline } from "./blocks.js";
@@ -167,7 +167,7 @@ export function paintCells(
     hoverKey = null,
   },
 ) {
-  const { l, idx, atlas, frame, effect } = scene;
+  const { l, idx, atlas, frame, effect, bounced = frame, since } = scene;
   let live = false;
   const through = [];
   const put = (...t) => {
@@ -175,13 +175,13 @@ export function paintCells(
     const [m, , , , home, going] = t;
     const covered =
       away(m.face, home) && (state.show.through || cellKey(home.x, home.y, home.z) === chosen);
-    if (going?.through) through.push([...t.slice(0, 5), { ...going, shadow: false }]);
+    if (going?.through) through.push([...t.slice(0, 5), { ...going, shadow: false }, since]);
     else if (covered) through.push(t);
   };
   const mark = (m, c, home, key) => {
     if (moving?.has(`${key}/${m.face}`)) return;
     if (state.show.models && quietAmongModels(m, !!atlas, key === chosen)) return;
-    put(m, c, l, frame, home);
+    put(m, c, l, motionOf(m)?.bounce ? bounced : frame, home, null, since);
   };
 
   for (const c of cells) {
@@ -197,7 +197,7 @@ export function paintCells(
       continue;
     }
     if (c.thing) {
-      if (state.show.objects && !ghost) put(c.thing.w.m, home, l, frame, home, c.thing);
+      if (state.show.objects && !ghost) put(c.thing.w.m, home, l, frame, home, c.thing, since);
       continue;
     }
     const key = cellKey(home.x, home.y, home.z);

@@ -10,6 +10,7 @@ import { clockFilled, setReleases } from "../../public/js/viewer/release.js";
 import { hudOf } from "../../public/js/play/phrases.js";
 import { frame, heeds, openingOf, startRun } from "../../public/js/play/rules.js";
 import { sounded, soundsOf } from "../../public/js/play/sounds.js";
+import { drawnAt, frameShown } from "../../public/js/play/world.js";
 
 const text = (path) =>
   readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), "utf8");
@@ -621,6 +622,31 @@ test("motion.md's game opening and play's held to it: by the game's first read t
     99 * composed[0].play.clock.second - ticked,
     "the clock at the read",
   );
+});
+
+test("motion.md's line on what play draws at gives the frames the game's draw is ahead of a run, and on every disc a run makes its first read of the pad on the game's frame of the game's first read, the frame drawn before it the game's frame before", () => {
+  const [read, palRead] = worded(
+    motion,
+    /^So by the first read of the pad, on the (\d+)th frame, .*?; on the PAL disc, .*? come on the (\d+)st\.$/m,
+    "the game's first read",
+  );
+  const [behind, palBehind] = worded(
+    motion,
+    /^Play draws its run's frame n at the game's frame n \+ (\d+), n \+ (\d+) on the PAL disc, /m,
+    "play's drawn frames",
+  );
+  assert.deepEqual(
+    composed.map((m) => openingOf(m.play).behind),
+    [behind, palBehind, behind],
+  );
+  const l = level(row(10, 18), [start()]);
+  const reads = composed.map((m, i) => {
+    const live = runOn(l, i);
+    while (!heeds(live)) frame(live, 0);
+    assert.equal(frameShown(live), drawnAt(live) - 1, `disc ${i}: the frame drawn before`);
+    return drawnAt(live) + 1;
+  });
+  assert.deepEqual(reads, [read, palRead, read], "the game's frames of its first read, from 1");
 });
 
 test("sound.md's line on the short level's ticks in play gives the calls play's opening makes on each disc's table, none on the US and PAL discs, whose flights cross the counts it names first, and the Japanese disc's silent one", () => {

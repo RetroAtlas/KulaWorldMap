@@ -5,7 +5,7 @@ import { cellKey, FACE_NORMAL, KIND, TYPE } from "../format/lattice.js";
 import { layHeading, markerCircuit, markerDestination, TANGENT } from "../viewer/data.js";
 import { phaseField, pose } from "../viewer/motion.js";
 import { startShake } from "./passes.js";
-import { fell } from "./world.js";
+import { drawnAt, fell } from "./world.js";
 
 // a crumbling block's type word
 const WHOLE = 1;
@@ -162,8 +162,8 @@ export function crumble(live, out) {
   }
 }
 
-/** The spikes under the ball on the ground, the moving ones by the table's flag on the frame
-    before this one, which is the frame the hazards read. */
+/** The spikes under the ball on the ground, the moving ones by the flag the game's draw left the
+    frame before. */
 export function spiked(live, out) {
   const w = live.words;
   const b = live.ball;
@@ -174,7 +174,7 @@ export function spiked(live, out) {
   const { cell, face } = station(b);
   const m = (live.idx.markers.get(cellKey(...cell)) ?? []).find((o) => o.face === face);
   const deadly = entry.deadly[phaseField(m)];
-  if (!deadly[(w.frame + deadly.length - 1) % deadly.length]) return;
+  if (!deadly[(drawnAt(live) + deadly.length - 1) % deadly.length]) return;
   const wait = b.landed ? null : entry.harm.standing;
   die(live, out, "spikes", { freeze: true, mark: true, wait, type: TYPE.MOVING_SPIKES });
 }
@@ -210,24 +210,23 @@ function wordsOf(live) {
   return b.pos.map((v, i) => v - home[i] + bias);
 }
 
-/** Where the captivator's point is at `frame`: a walker's position where one stands in its slot,
-    else its home lifted along its face's normal as the frame draws it. */
-export function pointOf(live, c, frame) {
+/** Where the captivator's point is once the captivators' moves have run `moved` times, a walker's
+    where one stands in its slot. */
+export function pointOf(live, c, moved) {
   const w = live.world.walkers.get(c.slot);
   if (w) return w.pos;
-  const { lift } = pose(live.tables.motion, c.entry, c.m, frame, c.phase);
+  const { lift } = pose(live.tables.motion, c.entry, c.m, moved, c.phase);
   return lift ? add(c.at, FACE_NORMAL[c.m.face], lift) : c.at;
 }
 
 /** The first captivator within its reach of the ball's position words as they stand, a walker
-    where it has stepped to and any other entry where its bounce has lifted it on this frame,
-    catches the ball, over any countdown but a catch's own countdown; the words of a ball riding
-    a platform are relative to it, which puts it out of every captivator's reach. */
+    where it has stepped to and any other entry where its bounce has lifted it as the captivators'
+    moves stand, catches the ball, over any countdown but a catch's own countdown; the words of a
+    ball riding a platform are relative to it, which puts it out of every captivator's reach. */
 export function catching(live, out) {
   const pos = wordsOf(live);
-  const { frame } = live.words;
   for (const c of live.world.captivators) {
-    if (squared(pos, pointOf(live, c, frame)) > c.square) continue;
+    if (squared(pos, pointOf(live, c, live.world.moved)) > c.square) continue;
     die(live, out, "captivator", { freeze: true, mark: true, overrides: true, type: c.m.type });
     return;
   }
@@ -241,7 +240,7 @@ function throwing(live, out, m, at) {
   if (!within(b.progress, band) || !within(acrossOf(b), band)) return;
   w.marker = m.type;
   const circuit = markerCircuit(m);
-  live.circuits.flip(circuit, w.frame);
+  live.circuits.flip(circuit, drawnAt(live));
   out.push({ threw: { key: at.key, face: at.face, circuit } });
 }
 

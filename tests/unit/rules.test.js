@@ -28,7 +28,7 @@ import {
   startRun,
 } from "../../public/js/play/rules.js";
 import { FORM } from "../../public/js/play/game.js";
-import { probeOf } from "../../public/js/play/world.js";
+import { drawnAt, probeOf } from "../../public/js/play/world.js";
 import { recorder, replayDriver } from "../../public/js/play/drive.js";
 import {
   LETHARGY,
@@ -234,7 +234,7 @@ test("the opening holds the walkers and the hazards from its second frame to sho
   const l = level(row(10, 18), [start(), { x: 17, y: 10, z: 17, kind: 0, on: [object(0, 50, 4)] }]);
   const live = begin(l);
   const { from, to } = openingOf(play);
-  assert.deepEqual(live.opening, { from, to });
+  assert.deepEqual(live.opening, openingOf(play));
   assert.ok(from > 0 && to > from && to < play.start.wait - 1, "run on the first and the last");
   const star = [...live.world.walkers.values()][0];
   live.words.pills[LETHARGY] = play.start.wait;
@@ -250,8 +250,13 @@ test("the opening holds the walkers and the hazards from its second frame to sho
     ran.map((_, n) => Array(2).fill(n < from || n >= to)),
     "the star and the hazards' pill standing on the frames held alone",
   );
-  assert.equal(star.at, live.words.frame, "the star's frames kept in step");
-  assert.deepEqual(begin(room()).opening, { from: 0, to: 0 });
+  assert.equal(star.at, drawnAt(live), "the star's frames kept in step with the game's draw");
+  assert.equal(
+    live.world.moved,
+    ran.filter(([moved]) => moved).length,
+    "the captivators' moves counted on the frames they run alone",
+  );
+  assert.deepEqual(begin(room()).opening, { from: 0, to: 0, behind: 0 });
 });
 
 test("a run's clock starts where the game's stands at its first read of the pad, ticked through the frames that comes after play's, but for a ball on a clock face, a Simon room and a clock the fly-in would run out, which a tick is left of", () => {
@@ -510,7 +515,7 @@ test("a frame leaves the words the game's order implies: the clock ticked, the w
   assert.equal(w.clock, started - play.clock.tick);
   assert.equal(w.wait, play.start.wait - 1);
   assert.equal(w.guard, 0);
-  assert.equal(star.at, 1);
+  assert.equal(star.at, drawnAt(live, 1), "at the frame of the game's draw after the first");
   assert.notDeepEqual(star.pos, home, "the star has taken its first step");
   assert.deepEqual(live.ball.pos, at, "the ball has not, the pad being dead");
   assert.equal(w.standing, 30);
@@ -540,7 +545,9 @@ test("restart puts every word back, the ball on the start, the walkers laid anew
   const walkers = (run) =>
     [...run.world.walkers.values()].map((w) => ({ at: w.at, pos: [...w.pos] }));
   assert.deepEqual(walkers(again), walkers(fresh));
-  assert.equal(walkers(again)[0].at, 0);
+  assert.equal(walkers(again)[0].at, drawnAt(again), "laid at the game's draw's frame");
+  assert.ok(live.world.moved > 0);
+  assert.equal(again.world.moved, 0, "the captivators' moves counted afresh");
   assert.equal(again.world.roll(4), dice(motion.dice)(4), "the first draw is a fresh seed's");
   assert.equal(again.level, l);
   assert.equal(again.idx, live.idx);
@@ -675,9 +682,10 @@ test("stand puts the ball on a station with the words running on, and relevel la
   relevel(live, walked, index(walked));
   assert.deepEqual(
     [...live.world.walkers.values()].map((w) => w.at),
-    [at],
-    "the walkers laid at the run's frame",
+    [drawnAt(live, at)],
+    "the walkers laid at the run's frame, as the game's draw stands at it",
   );
+  assert.equal(live.world.moved, 0, "the captivators' moves counted afresh");
 });
 
 test("a run recorded replays frame for frame from a fresh start", () => {

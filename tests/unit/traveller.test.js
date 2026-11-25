@@ -9,6 +9,7 @@ import { LEFT, PAD, REST, ROLLING } from "../../public/js/play/ball.js";
 import { frame } from "../../public/js/play/rules.js";
 import { glowOf, glowStep } from "../../public/js/play/passes.js";
 import { gameScreen } from "../../public/js/play/eye.js";
+import { frameShown } from "../../public/js/play/world.js";
 import {
   bodyOf,
   covered,
@@ -256,6 +257,23 @@ test("the ball's six markers take the start's type and fields, or the ball's own
     six({ type: 30, f: l.records[0].on[0].f, v: undefined, variant: null }),
   );
   assert.deepEqual(markersFor(null), six({ type: 30, f: [], v: undefined, variant: null }));
+});
+
+test("the frame is handed the frame the rules last ran as the game's draw stands at it, the captivators' moves a bouncing thing is posed at and the level's first frame what the draw steps counts from, the ending's view's frames added to the frame alone", () => {
+  const l = level(row(10, 18), [start()]);
+  const run = begin(l);
+  const live = { level: l, run, ended: null };
+  steps(run, 30, 0);
+  const handed = sourceOf(live, l);
+  assert.deepEqual(
+    [handed.frame, handed.moved, handed.since],
+    [frameShown(run), run.world.moved, 0],
+  );
+  assert.ok(handed.frame > run.words.frame, "ahead of the run's own by the opening's frames");
+  assert.ok(handed.moved < run.words.frame, "and the moves short of it by the hold's");
+  live.ended = { frame: 7 };
+  const ended = sourceOf(live, l);
+  assert.deepEqual([ended.frame, ended.moved], [frameShown(run) + 7, run.world.moved]);
 });
 
 test("the frame is handed the shake's shift in canvas pixels, the words' offset scaled from the game's screen by the lesser of the canvas's two ratios and rounded, and nothing with Motion off", () => {

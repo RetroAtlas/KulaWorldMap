@@ -122,13 +122,13 @@ export function lands(entry, m, frame) {
 
 // An orbit's rate changes with the thing's form, which runs on a clock of its
 // own, so the orbit's angle is the sum of every frame's step, kept between
-// draws.
+// draws, counted from `since` where it is first asked or the frame goes back.
 let orbits = new Map();
-export function orbit(table, entry, key, frame, phase) {
+export function orbit(table, entry, key, frame, phase, since = frame) {
   const form = (at) => ((phase[0] + entry.form.rate * at) % table.turn >= entry.form.past ? 1 : 0);
   let s = orbits.get(key);
   if (!s || s.at > frame) {
-    s = { at: Math.floor(frame), angle: phase[2] };
+    s = { at: Math.floor(since), angle: phase[2] };
     orbits.set(key, s);
   }
   for (const now = Math.floor(frame); s.at < now; s.at++) s.angle += entry.orbit.rate[form(s.at)];
@@ -238,15 +238,16 @@ export const inReach = (entry, ball, button) =>
 
 // A boost button's count steps down to flat while a ball is in reach and back
 // up after, and the button is drawn that count over full high. The count is
-// kept between draws, and a change in what presses it counts from the frame
-// it is found at, so a press after a still spell starts then.
+// kept between draws, counted from `since` where it is first asked or the
+// frame goes back, and a change in what presses it counts from the frame it is
+// found at, so a press after a still spell starts then.
 let presses = new Map();
-export function press(entry, key, frame, pressed) {
+export function press(entry, key, frame, pressed, since = frame) {
   const e = entry.press;
   const now = Math.floor(frame);
   let s = presses.get(key);
   if (!s || s.at > now) {
-    s = { at: now, count: e.start, height: 1, pressed };
+    s = { at: Math.floor(since), count: e.start, height: 1, pressed };
     presses.set(key, s);
   }
   if (s.pressed !== pressed) {
