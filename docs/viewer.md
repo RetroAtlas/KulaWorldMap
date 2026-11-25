@@ -671,6 +671,7 @@ What is under the ball acts as it does in the game:
 - A crumbling block breaks the moment the ball stands on it and is gone a third of a second later, dropping a ball still on it.
 - A vanishing block carries the ball while it is there and drops it as it goes.
 - A moving platform carries a ball that comes down on it from a jump or a fall, and a jump or a hop is the only way off.
+- A jump or a hop under a moving platform's run is stopped as under a block above where the ball lies along the platform, or a little past either end of it, wherever the platform is drawn at that moment, as the game's is.
 - A jump off a platform, and every jump after it until one ends on a block, rises into a block above rather than dropping under it, as the game's does, the ball drawn inside the block as the game draws it and showing through it faintly, as through any block that covers it.
 - A boost button launches the ball three blocks on, with the game's sound and without the pad's shudder.
 
@@ -785,7 +786,7 @@ A segment never changes what it means, and what a link carries grows at its tail
 The modules lie in layers, and a module imports only its own layer and those beneath it:
 
 - Under `js/viewer/`, what a plain visit loads, the root is the model, which touches neither the page nor a canvas, `ui/` the page's primitives, which know nothing of the map, `draw/` what paints the canvases and `chrome/` what stands beside the map and speaks for it.
-- `js/format/` reads and writes the level, the project, the pack, the disc image, the patch, the store, the link that carries a level and the community catalogue, judges whether a level is a copy of one of the game's levels or resembles one, touches no DOM and nothing of the viewer, and holds the lattice, its side, the key of a cell, the six faces in the game's order, the game's numbers for the kinds of block and the types of thing and the sets of them the layers share, which every layer imports.
+- `js/format/` reads and writes the level, the project, the pack, the disc image, the patch, the store, the link that carries a level and the community catalogue, judges whether a level is a copy of one of the game's levels or resembles one, touches no DOM and nothing of the viewer, and holds the lattice, its side, the key of a cell, the cells a span fills along its axis, the six faces in the game's order, the game's numbers for the kinds of block and the types of thing and the sets of them the layers share, which every layer imports.
 - `js/editor/` is what loads when a level of your own is wanted.
 - `js/play/` is what loads when the ball is wanted.
 - `js/community/` is what loads when a level comes by its link or the community levels are wanted, decoding the segment or reading the catalogue and standing the levels beside the map, and reaches nothing of the editor.
@@ -1084,6 +1085,8 @@ The frame run holds a rolling ball on a block its last read found brittle short 
 
 The frame run comes down on a platform's body before a block where the probe names one a block under its centre, riding it, its position kept relative to the platform and the platform's own blocks all the probe calls solid while it rides, so that it never drops off one, and leaves the platform by the forward jump or the hop alone, its position in the level again and the hop's end standing it by the lattice as it stands.
 
+The frame run drops a jump or a hop under a cell over the ball the probe names a platform at where the centre lies within the end landing's slack of the platform's body along its run, whatever the probe calls solid there, and under any other cell over the ball the probe calls solid.
+
 The frame run marks the ball as the forward jump or the hop leaves a platform and drops no jump under a block above while the mark stands, the hop's test for one, the wall, the landings and the fall as they were, until a jump's end lands the ball on a block, which clears it, a landing on a platform there leaving it standing.
 
 The frame run throws a jump back as off a wall from the wall's progress where a way a caller set differs from its heading and clears the way where it lies along.
@@ -1108,7 +1111,9 @@ Placing the ball clears the mark of a platform's leave, and placing it with the 
 
 `js/play/world.js` is the level as play holds it, pure as well, the lattice's words and kinds by cell, the faces' types, where each pickup stands with its points and the angles the draw gives it, the devices, the crumbling blocks, the platforms, the blocks a level with no key counts, what travels and the dice, laid once from the level and its index.
 
-`js/play/world.js` is the probe the ball's rules ask of it, which answers the lattice as the last frame's step left it, the one the frame drawn before showed, as the game's read of the cells about the ball does, a vanishing block there on the frame after each it is drawn there, a block that has gone never and a platform's body where the platform stands now, its home cell empty while it is away, and names the platform whose body fills a cell with how far it has carried it and what the ball stands on by the game's own word.
+`js/play/world.js` is the probe the ball's rules ask of it, which answers the lattice as the last frame's step left it, the one the frame drawn before showed, as the game's read of the cells about the ball does, a vanishing block there on the frame after each it is drawn there, a block that has gone never and a platform's body where the platform stands now, its home cell empty while it is away, and names a platform at every cell of its run, wherever its body stands, the later record's where a draft's runs cross, with how far it has carried it, and what the ball stands on by the game's own word.
+
+`js/play/world.js` lays a platform's run as the loader fills it, from the record's two ends and its count of blocks through `cellsAlong` in `js/format/lattice.js`, which the editor's checks lay a run by too, and the run names the platform to the landings and the test for a block above alone, an empty cell of it neither filled nor solid.
 
 `js/play/world.js` is what the ball has taken and marked, each mark with the frame it is first drawn on, the blocks breaking up with the size of each, and the blocks that have gone.
 

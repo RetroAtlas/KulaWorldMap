@@ -1,5 +1,5 @@
 // The editor's checks: what the game would make of a project, counted and judged as the loader would.
-import { FACE_NORMAL, SIDE, KIND, TYPE, COUNTED_KINDS, STARTS } from "./lattice.js";
+import { FACE_NORMAL, KIND, TYPE, COUNTED_KINDS, STARTS, cellsAlong } from "./lattice.js";
 import {
   BLOCK_KINDS,
   BONUS_UNDRAWN_KINDS,
@@ -185,14 +185,7 @@ const lengthOf = (b) => (inWord(b.length) ? b.length : DEFAULT_LENGTH);
 export function runOf(b) {
   const axis = spanAxis(b.cell, b.far);
   const [lower, upper] = b.cell[axis] < b.far[axis] ? [b.cell, b.far] : [b.far, b.cell];
-  const extra = b.kind === KIND.PLATFORM ? lengthOf(b) - 1 : 0;
-  const cells = [];
-  for (let t = Math.max(lower[axis], 0); t <= Math.min(upper[axis] + extra, SIDE - 1); t++) {
-    const c = [...lower];
-    c[axis] = t;
-    cells.push(c);
-  }
-  return cells;
+  return cellsAlong(lower, upper, axis, b.kind === KIND.PLATFORM ? lengthOf(b) - 1 : 0);
 }
 
 const spans = (blocks, kind) =>

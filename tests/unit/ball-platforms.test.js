@@ -81,10 +81,11 @@ const RAIL = [
 ];
 
 /** A ball let fall from 300 over its rest on the top of `RAIL`, carried `travel`, with its centre
-    at `x` along the run and `y` across it, until it rides, lands or has passed the body. */
-function letFall(x, travel, y = 15 * UNIT) {
+    at `x` along the run and `y` across it, until it rides, lands or has passed the body, the
+    platform named along the run `lane` where one is given. */
+function letFall(x, travel, y = 15 * UNIT, lane = null) {
   const bottom = 17 * UNIT + UNIT / 2 + table.rolling.resume;
-  const out = fallen(row(17, 18), TOP, UP, RAIL, travel, [x, y, 17 * UNIT - 356 - 300], 0);
+  const out = fallen(row(17, 18), TOP, UP, RAIL, travel, [x, y, 17 * UNIT - 356 - 300], 0, lane);
   for (let f = 0; f < 60 && out.b.state === FALL && out.b.pos[2] < bottom; f++)
     out.frames.push(run(out.b, out.probe, 1, 0));
   return out;
@@ -535,6 +536,62 @@ test("the body landing measures the centre along the run alone, against the plat
   assert.equal(onStone.b.state, REST);
   assert.deepEqual(blockUnder(onStone.b), [17, 17, 17]);
   assert.equal(heightOf(onStone.b), table.rolling.resume);
+});
+
+test("the body landing boards a ball over a cell of the platform's run the body as drawn has not reached, its centre within the body along the run, where a probe naming the drawn body's cells alone lets it fall past", () => {
+  const lane = Array.from({ length: 8 }, (_, i) => [15 + i, 15, 17]);
+  const travel = [200, 0, 0];
+  const x = 17 * UNIT + travel[0] + 2 * UNIT + RIDE.body.ends - 56;
+  const along = letFall(x, travel, 15 * UNIT, lane);
+  assert.deepEqual(
+    cellOf(along.b, [x, 15 * UNIT, 17 * UNIT]),
+    [20, 15, 17],
+    "56 short of the far end face",
+  );
+  assert.equal(along.probe.solid([20, 15, 17]), false, "a cell the body as drawn has not reached");
+  assert.deepEqual(along.frames.at(-1), RODE);
+  assert.deepEqual(along.b.riding, { key: "rail" });
+  assert.equal(positionOf(along.b)[0], x, "the centre keeps its place along the run");
+  const drawn = letFall(x, travel);
+  assert.equal(drawn.b.riding, null);
+  assert.ok(!drawn.frames.flat().some((e) => e.at || e.rode), "no landing of any kind");
+});
+
+test("a hop under a platform's run is dropped as under a block above where its centre lies within the end landing's slack of the body along the run, wherever the body is drawn, and rises on a unit beyond the slack, or where the body is drawn over it beyond the slack", () => {
+  const lane = Array.from({ length: 10 }, (_, i) => [12 + i, 17, 15]);
+  const body = [
+    [19, 17, 15],
+    [20, 17, 15],
+  ];
+  const reach = RIDE.body.ends + RIDE.end.tolerance;
+  const over = [17, 17, 15];
+  const hop = (at, across = 0) => {
+    const b = ballAt(RIDDEN, [17, 17, 17], TOP, UP);
+    b.pos[0] += across;
+    const probe = carried(
+      lattice([17, 17, 17]),
+      body,
+      () => [at - 19 * UNIT, 0, 0],
+      b,
+      "rail",
+      lane,
+    );
+    const events = run(b, probe, 1, PAD.cross);
+    for (let f = 0; f < 60 && b.state !== REST; f++) events.push(...run(b, probe, 1, 0));
+    return { events, drawnOver: probe.solid(over) };
+  };
+  const within = hop(17 * UNIT + reach);
+  assert.equal(within.drawnOver, false, "the body as drawn is not over the ball");
+  assert.deepEqual(within.events[0], { met: "ceiling" });
+  assert.ok(
+    within.events.some((e) => e.at === "landed"),
+    "and the ball falls back and lands",
+  );
+  const beyond = hop(17 * UNIT + reach + 1);
+  assert.deepEqual(beyond.events, [{ hopped: true }], "a unit beyond the slack, the hop runs out");
+  const behind = hop(17 * UNIT + 200 - reach - 1 - UNIT, 200);
+  assert.equal(behind.drawnOver, true, "the body's last block drawn over the ball, a unit beyond");
+  assert.deepEqual(behind.events, [{ hopped: true }]);
 });
 
 test("the end landing takes a ball coming down on the top of a platform that runs up and down, a face along the run the body landing refuses: within the table's slack past the end face it rides, laid the rest height off the face along the run, and a unit beyond the slack it falls on and rides on the frame after", () => {

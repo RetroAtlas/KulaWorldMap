@@ -66,9 +66,9 @@ export const RIDDEN = { ...RULES, ride: RIDE };
 /** `lattice` with a platform whose blocks stand on the `body` cells at home, laid along one axis
     from the first, and are carried `travel()` units from them: solid where the lattice is or
     where the body stands now, and to the ball `b` while it rides the body at home alone;
-    `platform` names the body's cells now, with the run's axis, the first block's centre as
-    carried and the count of blocks. */
-export function carried(lattice, body, travel, b, key = "rail") {
+    `platform` names the cells of the run `lane`, or the body's cells now where no run is given,
+    with the run's axis, the first block's centre as carried and the count of blocks. */
+export function carried(lattice, body, travel, b, key = "rail", lane = null) {
   const same = (a, c) => a.every((v, i) => v === c[i]);
   const axis = body.length > 1 ? body[1].findIndex((v, i) => v !== body[0][i]) : 0;
   const now = () => {
@@ -86,16 +86,17 @@ export function carried(lattice, body, travel, b, key = "rail") {
   return {
     ...lattice,
     solid: (cell) => (b.riding ? on(body, cell) : lattice.solid(cell) || on(now(), cell)),
-    platform: (cell) => (on(now(), cell) ? named() : null),
+    platform: (cell) => (on(lane ?? now(), cell) ? named() : null),
   };
 }
 
 /** A ball with its normal out of `face`, heading `h`, let fall from `pos` over `lattice` and the
-    platform whose blocks stand on `body` at home, carried `travel`: the ball, its probe and each
-    frame's events, run while it falls, for at most `n` frames. */
-export function fallen(lattice, face, h, body, travel, pos, n = 60) {
+    platform whose blocks stand on `body` at home, carried `travel`, named along the run `lane`
+    where one is given: the ball, its probe and each frame's events, run while it falls, for at
+    most `n` frames. */
+export function fallen(lattice, face, h, body, travel, pos, n = 60, lane = null) {
   const b = ballAt(RIDDEN, [17, 17, 17], face, h);
-  const probe = carried(lattice, body, () => travel, b);
+  const probe = carried(lattice, body, () => travel, b, "rail", lane);
   b.pos = pos;
   b.state = FALL;
   b.v = table.fall.start;

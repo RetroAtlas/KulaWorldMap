@@ -56,8 +56,8 @@ function dock(b, probe, out) {
 }
 
 /** Land on a platform first, by the body landing and, where it finds nothing, the end landing,
-    riding it, else where the point the radius under the centre lies in a block that is no
-    part of a platform: laid the radius off its face at rest, the speed the top where the roll is
+    riding it, else where the point the radius under the centre lies in a block at a cell the probe
+    names no platform at: laid the radius off its face at rest, the speed the top where the roll is
     asked, which a landing short of the middle's third with no jump asked asks itself, a request
     the pad's reading replaces on the frame after, and the speed as the air left it otherwise,
     for the roll asked next; the long jump's word is cleared, and the landing says the speed the
@@ -88,10 +88,14 @@ export function ceiling(b, probe, rise, out) {
   const cell = cellOf(b, b.pos);
   const p = progressOf(b);
   const over = add(cell, b.n);
+  const above = (c) => {
+    const platform = b.rules.ride && probe.platform?.(c);
+    return platform ? withinRun(b, platform, b.rules.ride.end.tolerance) : probe.solid(c);
+  };
   const hit =
-    probe.solid(over) ||
-    (p >= j.wall && probe.solid(add(over, b.h))) ||
-    (p <= b.radius && probe.solid(add(over, b.h, -1)));
+    above(over) ||
+    (p >= j.wall && above(add(over, b.h))) ||
+    (p <= b.radius && above(add(over, b.h, -1)));
   if (!hit) return false;
   b.pos = add(b.pos, b.n, -2 * rise);
   b.state = FALL;

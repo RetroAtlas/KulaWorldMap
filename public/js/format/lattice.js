@@ -1,6 +1,17 @@
 export const SIDE = 34;
 export const cellKey = (x, y, z) => (x * SIDE + y) * SIDE + z;
 
+/** The cells along `axis` from `lower` to `past` beyond `upper`, as the loaders fill a span. */
+export function cellsAlong(lower, upper, axis, past = 0) {
+  const cells = [];
+  for (let t = Math.max(lower[axis], 0); t <= Math.min(upper[axis] + past, SIDE - 1); t++) {
+    const c = [...lower];
+    c[axis] = t;
+    cells.push(c);
+  }
+  return cells;
+}
+
 // The six faces of a block, in the order the game numbers them.
 export const FACE_NORMAL = [
   [0, 0, -1],

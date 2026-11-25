@@ -678,7 +678,7 @@ test("the probe answers the lattice as the last frame's step left it, the cycle'
   assert.equal(p.solid([11, 10, 17]), true, "the level's first frame where the run has none");
 });
 
-test("the probe follows a platform's body: solid where the body stands now and empty at its home cell while it is away, the platform named with its shift, the axis of its run, its first block's centre and its count, and to a riding ball the platform's own blocks at home alone, the word under it the platform's word", () => {
+test("the probe follows a platform's body: solid where the body stands now and empty at its home cell while it is away, the platform named at every cell of its run, wherever the body stands, with its shift, the axis of its run, its first block's centre and its count, the run's empty cells neither filled nor solid, and to a riding ball the platform's own blocks at home alone, the word under it the platform's word", () => {
   const l = level([...row(10, 13, 10, 17), [20, 14, 17]], [platform(20, 14, 17)]);
   const live = standing(l, [10, 10, 17]);
   const p = probeOf(live);
@@ -724,9 +724,21 @@ test("the probe follows a platform's body: solid where the body stands now and e
   };
   assert.deepEqual(p.platform([20, 12, 17]), carried);
   assert.deepEqual(platformAt(live.world, [20, 13, 17]), carried);
-  assert.equal(p.platform([20, 14, 17]), null);
+  assert.deepEqual(p.platform([20, 14, 17]), carried, "the home cell names it, the run's own");
+  assert.equal(platformAt(live.world, [20, 14, 17]), null, "though the body is not there");
+  for (const c of [
+    [20, 10, 17],
+    [20, 15, 17],
+  ]) {
+    assert.deepEqual(p.platform(c), carried, `${c}: the run's end names it`);
+    assert.deepEqual([p.filled(c), p.solid(c)], [false, false], `${c}: an empty run cell`);
+  }
+  assert.equal(p.platform([20, 9, 17]), null, "short of the run's low end");
+  assert.equal(p.platform([20, 16, 17]), null, "past its high end and its blocks");
+  assert.equal(p.platform([21, 12, 17]), null, "beside the run");
   assert.equal(p.standable([20, 12, 17], TOP), true);
   assert.equal(p.standable([20, 14, 17], TOP), false);
+  assert.equal(p.standable([20, 10, 17], TOP), false);
   live.ball.riding = { key: rail };
   live.ball.travel = [0, -41 * speed, 0];
   assert.equal(p.solid([20, 14, 17]), true, "riding, the platform's blocks at home are solid");
@@ -740,6 +752,31 @@ test("the probe follows a platform's body: solid where the body stands now and e
   live.ball.travel = null;
   assert.equal(p.solid([10, 10, 17]), true);
   assert.equal(standingOf(live), -1);
+});
+
+test("where two platforms' runs cross, which only a draft lays, the probe names the later record's platform there, as the loader fills the runs in the records' order", () => {
+  const alongX = {
+    x: 22,
+    y: 12,
+    z: 17,
+    kind: 5,
+    type: 4,
+    f: [1, 1, 18, 12, 17, 22, 12, 17, -1, -1, -1],
+    length: 2,
+  };
+  const named = (records) => {
+    const homes = records.map((r) => [r.x, r.y, r.z]);
+    const p = probeOf(standing(level([...row(10, 13, 10, 17), ...homes], records), [10, 10, 17]));
+    return [
+      [20, 12, 17],
+      [20, 11, 17],
+      [19, 12, 17],
+    ].map((c) => p.platform(c)?.key);
+  };
+  const y = key([20, 14, 17]);
+  const x = key([22, 12, 17]);
+  assert.deepEqual(named([platform(20, 14, 17), alongX]), [x, y, x], "the one along x later");
+  assert.deepEqual(named([alongX, platform(20, 14, 17)]), [y, y, x], "the one along y later");
 });
 
 // The five fruit by their bits, as the loader checks them.
