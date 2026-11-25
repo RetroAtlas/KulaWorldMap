@@ -914,4 +914,25 @@ PLACED = {
     0x80016d08: (0x80017c50, "the lui of the screen's width in the end screen's routine, into a0 as on the US, between a pair into v0 and "
                              "one into v1 that read other words"),
     0x80016d0c: (0x80017c54, "and its load"),
+    # The platforms' runs in the level's lattice.
+    0x80032860: (0x80032d24, "the loader's test for a platform's kind as on the US, whose loose window stands once more at "
+                             "the laser loader's test for its kind"),
+    0x80032864: (0x80032cf8, "the 2 the axis word is tested against for y, kept in t4 from before the loop over the records, "
+                             "the dwell's 2 too on this disc, where the US lays it in v0 in the delay slot of the kind's test"),
+    0x8003767c: (0x80037e28, "the lattice the cells about the ball are read from, loaded as on the US, whose window stands once "
+                             "more in the lattice's lookup"),
+    # The platform landing.
+    0x800330f0: (0x80033500, "the body landing's rest state stored off the record in s1 on this disc where the US keeps it in "
+                             "s0, in the landing laid out as the US's, which this disc lays before the question after a "
+                             "platform overhead where the US lays it after, so the order of the routines pairs it no more"),
+    0x8003314c: (0x80033558, "the platform's blocks laid along x in its own lattice off a2, where the US lays them through at"),
+    0x8003316c: (0x80033574, "along y"),
+    0x80033188: (0x80033590, "and along z"),
+    0x80033270: (0x80033678, "the end landing's rest state, from s0 off the record in s1 where the US stores s1 off s0"),
+    0x80033368: (0x80033768, "the block the end landing biases the centre by"),
+    0x80033370: (0x80033770, "and the centre stored off the record in s1"),
+    0x800333a4: (0x800337a4, "the face of the normal tested against the six"),
+    0x800333b4: (0x800337b0, "the high half of the table by the face, into v0 on this disc where the US builds it in at"),
+    0x800333bc: (0x800337bc, "and the table read off v1, which this disc builds from the table's address and the face where "
+                             "the US reads it off at with the table's low half folded in"),
 }

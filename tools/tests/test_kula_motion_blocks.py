@@ -35,7 +35,10 @@ class Blocks(unittest.TestCase):
                        {"ride.along.yes": 0}, {"ride.body.axis.z": 0}, {"ride.body.count.less": 0},
                        {"ride.body.block": 256}, {"ride.body.ends": 128}, {"ride.body.ends.back": 256},
                        {"ride.end.kind": 6}, {"ride.end.kind.under": 8}, {"ride.end.bias": 256}, {"ride.end.block": 1024},
-                       {"ride.end.tolerance": 90}, {"ride.end.low": 256}, {"ride.end.high": 456}):
+                       {"ride.end.tolerance": 90}, {"ride.end.low": 256}, {"ride.end.high": 456},
+                       {"platform.run.kind": 6}, {"platform.run.x": 2}, {"platform.run.y": 1}, {"ride.read.kind": 6},
+                       {"ride.overhead.kind": 7}, {"ride.overhead.kind.over": 8}, {"ride.read.tolerance": 0},
+                       {"ride.overhead.tolerance": 90}):
             with self.assertRaises(SystemExit):
                 blocks({**GAME, **change})
 

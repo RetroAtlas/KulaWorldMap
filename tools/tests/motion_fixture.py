@@ -337,6 +337,8 @@ GAME = {
     "ride.along.yes": 1, "ride.body.count.less": -1, "ride.body.block": 512, "ride.body.axis.x": 1, "ride.body.axis.y": 2,
     "ride.body.axis.z": 5, "ride.body.ends": 256, "ride.body.ends.back": -256, "ride.end.kind": 5, "ride.end.kind.under": 5,
     "ride.end.tolerance": 100, "ride.end.bias": 512, "ride.end.block": 512, "ride.end.low": 156, "ride.end.high": 356,
+    "platform.run.kind": 5, "platform.run.y": 2, "platform.run.x": 1, "ride.read.kind": 5, "ride.read.tolerance": 100,
+    "ride.overhead.kind": 5, "ride.overhead.kind.over": 5, "ride.overhead.tolerance": 100,
     "standing.centre": 256, "standing.shift": 9, "standing.first": 5, "standing.kind.1": 1, "standing.kind.2": 2,
     "standing.kind.3": 3, "standing.kind.4": 4, "standing.kind.5": 5, "standing.kind.6": 6, "standing.kind.7": 7,
     "standing.word.3": 93, "standing.word.5": 95, "standing.word.6": 96, "standing.word.7": 97, "standing.style.1": 1,

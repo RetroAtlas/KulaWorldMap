@@ -9,9 +9,12 @@ the moving platform that carries the ball in a lattice of its own, its
 dwell and the scaling of its speed, and the landings onto it, the body
 landing across the run and the end landing against an end face, their tests
 held to the record's slot order, the bias, the rumble, the heights and the
-slack, and the word the ball keeps for what it stands on, by the kind of
-the block under its centre's cell: "The blocks under the ball",
-"The crumbling block" and "The moving platform" in docs/motion.md.
+slack, the run the loader fills with the record's word in the level's
+lattice, which the read of the cells about the ball keeps only over the
+ball and ahead of it and the test for a block above asks after first, and
+the word the ball keeps for what it stands on, by the kind of the block
+under its centre's cell: "The blocks under the ball", "The crumbling block"
+and "The moving platform" in docs/motion.md.
 """
 import sys
 from pathlib import Path
@@ -212,6 +215,55 @@ CHECKS = [
     (0x80033468, "sh $v0, 64($s0)", "into the centre's z"),
     (0x80033488, "addiu $v0, $v0, -512", "with the travel"),
     (0x800334a4, "sw $a0, 528($s0)", "and the record kept as the body landing keeps them"),
+    # The platform's run in the level's lattice, and the questions that find a platform along it.
+    (0x80032844, "lw $t2, 23152($t2)", "the loader takes the level's lattice"),
+    (0x80032858, "lh $a1, 0($a0)", "and each record's kind"),
+    (0x80032860, "bne $a1, $v0, 0x80032a94", "and for a platform's"),
+    (0x80032874, "lh $v1, 4($a0)", "reads the axis word"),
+    (0x80032884, "beq $v1, $v0, 0x80032940", "filling the run along y for one"),
+    (0x80032894, "beq $v1, $v0, 0x800328b4", "along x for another"),
+    (0x800328a4, "beq $v1, $a1, 0x800329cc", "and along z for the kind's own number"),
+    (0x8003289c, "j 0x80032a48", "and nothing for any other"),
+    (0x800328ac, "j 0x80032a48", "either way"),
+    (0x800328b8, "lh $v0, 8($a0)", "along x from the run's low end"),
+    (0x800328d0, "lh $v0, 14($a2)", "to its high end"),
+    (0x800328bc, "lh $v1, 34($a2)", "plus the count of blocks"),
+    (0x800328dc, "slt $v0, $a1, $v0", "less one"),
+    (0x80032908, "lhu $v1, 40($a2)", "the second slot's fifth word"),
+    (0x80032910, "sh $v1, 0($v0)", "into each cell"),
+    (0x80032944, "lh $v0, 10($a0)", "along y from the low end"),
+    (0x80032948, "lh $v1, 16($a2)", "to the high end"),
+    (0x8003294c, "lh $a0, 34($a2)", "plus the count"),
+    (0x80032968, "slt $v1, $a1, $v1", "less one"),
+    (0x80032994, "lhu $v1, 40($a2)", "the same word"),
+    (0x8003299c, "sh $v1, 0($v0)", "into each cell"),
+    (0x800329d8, "lh $v0, 12($a0)", "and along z from the low end"),
+    (0x800329dc, "lh $v1, 18($t0)", "to the high end"),
+    (0x800329e0, "lh $a0, 34($t0)", "plus the count"),
+    (0x80032a00, "slt $v1, $a2, $v1", "less one"),
+    (0x80032a18, "lhu $v1, 40($t0)", "the same word"),
+    (0x80032a20, "sh $v1, 0($v0)", "into each cell"),
+    (0x8003767c, "lw $v0, 23152($v0)", "the lattice the cells about the ball are read from"),
+    (0x800376c4, "addiu $v0, $zero, 2", "where a cell names a platform's record, the read keeps the word in the last of the three"),
+    (0x800376c8, "beq $t2, $v0, 0x800376d8", "layers, the one over the ball's own"),
+    (0x800376d0, "bne $t1, $v0, 0x80037734", "or rows, the row ahead"),
+    (0x800376d8, "addiu $a0, $s0, 60", "taking the centre"),
+    (0x800376e0, "sll $a1, $a1, 7", "and the record the word names"),
+    (0x800376e4, "jal 0x80032ec4", "into the body test"),
+    (0x800376ec, "bne $v0, $zero, 0x80037738", "where it passes"),
+    (0x80037730, "sw $s1, 0($v1)", "and reads it empty where it fails"),
+    (0x80037734, "sw $s1, 0($a0)", "or in any other layer and row"),
+    (0x80030a1c, "jal 0x80032fd0", "the test for a block above asks first after a platform overhead"),
+    (0x80030a24, "bne $v0, $zero, 0x80030a78", "and drops the ball where it answers"),
+    (0x80032fd8, "lw $v0, 156($a0)", "the question takes the word of the ball's own cell"),
+    (0x80032fec, "bltz $v0, 0x80033014", "where it names a record"),
+    (0x8003300c, "beq $v1, $v0, 0x80033058", "of a platform"),
+    (0x80033014, "lw $v0, 192($a0)", "else the word of the cell over it"),
+    (0x80033028, "bltz $v0, 0x80033050", "where that names a record"),
+    (0x80033048, "beq $v1, $v0, 0x8003305c", "of a platform"),
+    (0x80033054, "addu $v0, $zero, $zero", "answering no where neither does"),
+    (0x8003305c, "lw $a1, 6536($gp)", "and runs the record"),
+    (0x80033060, "jal 0x80032ec4", "through the body test"),
     # What the ball stands on.
     (0x800377a4, "lw $a0, 120($s0)", "the ball's word for what it stands on is read from the cell under the one its centre lies in, word 4 of the 27"),
     (0x800377b4, "sw $a0, 352($s0)", "kept at 352"),
@@ -266,6 +318,10 @@ IMMEDIATES = [
 
     ("moving platform", "platform.dwell", "the dwell laid at each end and counted down before the move test, frames",
      0x80032e7c, "addiu $v1, $zero, {}"),
+    ("moving platform", "platform.run.kind", "the loader fills the run of each record of this kind into the level's lattice",
+     0x8003285c, "addiu $v0, $zero, {}"),
+    ("moving platform", "platform.run.y", "along y where its axis word is this", 0x80032864, "addiu $v0, $zero, {}"),
+    ("moving platform", "platform.run.x", "and along x where it is this", 0x80032890, "addiu $v0, $zero, {}"),
 
     ("the blocks under the ball", "ice.kind", "ice is this kind under the ball", 0x8003aaac, "addiu $v0, $zero, {}"),
     ("the blocks under the ball", "cold.gain", "on which the cold at 520 grows by this a frame", 0x8003ad48,
@@ -351,6 +407,16 @@ IMMEDIATES = [
      0x800333cc, "addiu $v0, $zero, {}"),
     ("the blocks under the ball", "ride.end.high", "or the count of blocks times a block plus this for one toward the far end",
      0x800333f8, "addiu $v0, $v0, {}"),
+    ("the blocks under the ball", "ride.read.kind", "the read of the cells about the ball keeps a word naming a record of this kind",
+     0x800376bc, "addiu $v0, $zero, {}"),
+    ("the blocks under the ball", "ride.read.tolerance", "only where the body test passes with a slack of this, units", 0x800376e8,
+     "addiu $a2, $zero, {}"),
+    ("the blocks under the ball", "ride.overhead.kind",
+     "the test for a block above finds a platform overhead by a record of this kind in the ball's own cell", 0x80033008,
+     "addiu $v0, $zero, {}"),
+    ("the blocks under the ball", "ride.overhead.kind.over", "or in the cell over it", 0x80033044, "addiu $v0, $zero, {}"),
+    ("the blocks under the ball", "ride.overhead.tolerance", "and runs the body test with a slack of this, units", 0x80033064,
+     "addiu $a2, $zero, {}"),
 ]
 MULTIPLIERS = [
     ("moving platform", "platform.scale", "speed on the disc is multiplied by this", 0x80032a60, 5, "v1", "v0"),
@@ -396,7 +462,10 @@ def blocks(r):
     landing's height and reach along the run and the end landing's slack,
     each held to the kind or the type it is read from and to the ball's
     rest; the face routine's numbering and the direction test's pairs are
-    held to the record's slot order."""
+    held to the record's slot order, the loader's fill of a run to the axes
+    the body test measures along, and the slack the read of the cells about
+    the ball and the question after a platform overhead take to the end
+    landing's."""
     if r["ice.kind"] != ICE or r["arrow.type"] != ARROW or r["ride.kind"] != PLATFORM \
             or r["crumble.under"] != CRUMBLING_UNDER or r["crumble.code.input"] != CRUMBLING_UNDER:
         sys.exit("ice, the arrow, the crumbling block or the platform is not read from its own kind or type")
@@ -443,6 +512,14 @@ def blocks(r):
     if r["ride.end.tolerance"] != r["ball.rest"] or r["ride.end.low"] != BLOCK // 2 - r["ball.rest"] \
             or r["ride.end.high"] != BLOCK // 2 + r["ball.rest"]:
         sys.exit("the end landing's slack, or where it lays the centre, is not the ball's rest height off the end face")
+    if (r["platform.run.x"], r["platform.run.y"], r["platform.run.kind"]) \
+            != (r["ride.body.axis.x"], r["ride.body.axis.y"], r["ride.body.axis.z"]) or r["platform.run.kind"] != PLATFORM:
+        sys.exit("the loader does not fill a platform's run along the axis the body test measures it along")
+    if {r["ride.read.kind"], r["ride.overhead.kind"], r["ride.overhead.kind.over"]} != {PLATFORM}:
+        sys.exit("the read of the cells about the ball or the question after a platform overhead finds no platform's kind")
+    if {r["ride.read.tolerance"], r["ride.overhead.tolerance"]} != {r["ride.end.tolerance"]}:
+        sys.exit("the read of the cells about the ball or the question after a platform overhead runs the body test with "
+                 "another slack than the end landing's")
     return {
         ICE: {"chill": -r["heat.chill"],
               "cold": {"gain": r["cold.gain"], "over": over, "back": r["cold.back"], "wane": -r["cold.wane"]}},
