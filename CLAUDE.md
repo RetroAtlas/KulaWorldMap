@@ -115,7 +115,7 @@ Play's simulation is pure, every count and threshold read from `objects.motion` 
 
 What play computes without the page, the simulation among it, lives in a pure module under `play/` with a unit test of its own and a place on the list of pure modules in `tests/unit/imports.test.js`, which holds each to importing the model, the lattice and the others alone.
 
-`play/ball.js` never asks its probe what kind a block is and carries none of the mode's policy, so a lost ball says so and stays where it fell.
+`play/ball.js` and `play/landings.js` never ask their probe what kind a block is and carry none of the mode's policy, so a lost ball says so and stays where it fell.
 
 The project file grows by one rule: keys are only added, a published key never changes its meaning or its type, every optional key has a default on read and a reader ignores keys it does not know, with [docs/editor.md](docs/editor.md) as the specification.
 

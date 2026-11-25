@@ -1081,6 +1081,12 @@ The frame run tells the probe the ball between its state and its move step, wher
 
 A caller may place the ball at rest on any face, its ramp and its look gone, and it keeps the body's turn as a rotation of its own in the world, turned about the side by the spin and straightened each frame, which a turn in place, a wall and an edge leave where it stands while the frame turns under it, the edge's arc turning it a frame behind, and which placing lays aligned again.
 
+`js/play/landings.js` is the ball's landings and its ride, pure too: the landing on a platform, on its body or against its end, and else on a block, the drop under a block above, the ride a landing on a platform starts, and its end, by the forward jump or the hop or as a caller asks.
+
+`js/play/measure.js` is what the ball's motion and its landings both read, pure too: the ball's states, the cell a point of the ball lies in, its centre in the level, with the platform's travel added while it rides one, how far into its cell the centre has come along its heading, its side and its normal, and the vector arithmetic they rest on.
+
+`js/play/ball.js` hands on what the modules over the ball read of those two, the states, the measures and `alight`, so they import the ball's motion from one module.
+
 ### The level as play holds it
 
 `js/play/world.js` is the level as play holds it, pure as well, the lattice's words and kinds by cell, the faces' types, where each pickup stands with its points and the angles the draw gives it, the devices, the crumbling blocks, the platforms, the blocks a level with no key counts, what travels and the dice, laid once from the level and its index.

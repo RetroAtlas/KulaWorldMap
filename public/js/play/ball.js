@@ -2,48 +2,34 @@
 import { FACE_NORMAL } from "../format/lattice.js";
 import { frameOf } from "../viewer/state.js";
 import { faceOf } from "../viewer/walk.js";
+import {
+  FALL,
+  HOP,
+  JUMP,
+  REST,
+  ROLLING,
+  WRAPPING,
+  acrossOf,
+  add,
+  axisOf,
+  cellOf,
+  cross,
+  dot,
+  neg,
+  positionOf,
+  progressOf,
+  upOf,
+} from "./measure.js";
+import { alight, ceiling, land, leaving } from "./landings.js";
+
+export { FALL, HOP, JUMP, REST, ROLLING, WRAPPING, acrossOf, cellOf, positionOf, progressOf };
+export { alight };
 
 export const LEFT = 1;
 export const RIGHT = -1;
 export const PAD = { up: 16, right: 32, down: 64, left: 128, cross: 16384 };
 // the ramps turn the drawn frame about its own down axis or its across axis
 const AXIS = { quarter: 2, wrap: 0, climb: 0 };
-
-// --- the states and the measures -----------------------------------------------------------
-
-export const REST = -1;
-export const HOP = 0;
-export const JUMP = 1;
-export const ROLLING = 2;
-export const FALL = 6;
-export const WRAPPING = 7;
-
-const neg = (v) => v.map((x) => -x || 0);
-const add = (p, v, k = 1) => p.map((c, i) => c + v[i] * k);
-const cross = (a, b) =>
-  [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]].map(
-    (v) => v || 0,
-  );
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const axisOf = (v) => v.findIndex((c) => c !== 0);
-/** The cell a point of the ball lies in, or where none is given the cell its centre lies in. */
-export const cellOf = (b, p = positionOf(b)) => p.map((c) => Math.floor((c + b.half) / b.unit));
-/** The centre in the level: the position, with the platform's travel added while the ball rides
-    one. */
-export const positionOf = (b) => (b.riding ? add(b.pos, b.travel) : b.pos);
-
-/** How far into its cell the centre has come along the unit axis `v`, the middle at half a block. */
-function along(b, v) {
-  const i = axisOf(v);
-  const within = (((b.pos[i] + b.half) % b.unit) + b.unit) % b.unit;
-  return v[i] > 0 ? within : b.unit - within;
-}
-/** The centre's progress into its cell along the heading. */
-export const progressOf = (b) => along(b, b.h);
-/** The centre's measure across its cell, along the ball's side. */
-export const acrossOf = (b) => along(b, b.s);
-/** The centre's measure into its cell along the normal, its radius at rest. */
-const upOf = (b) => along(b, b.n);
 
 // --- the ball, where it stands and whether it moves ----------------------------------------
 
@@ -378,125 +364,6 @@ function roll(b) {
   if (turning(b)) b.speed = Math.min(b.speed, b.table.quarter.clamp);
   b.pos = add(b.pos, b.h, b.speed);
   b.spinSpeed = b.speed;
-}
-
-// --- the landings and the ride -------------------------------------------------------------
-
-/** Whether the ball's face lies along the run of the platform `p`. */
-const alongRun = (b, p) => axisOf(b.n) === p.axis;
-
-/** Whether the centre lies, along the run alone, no further than the table's reach and `slack`
-    past either end block's centre of the platform `p`, where it stands now. */
-function withinRun(b, p, slack) {
-  const i = p.axis;
-  const reach = b.rules.ride.body.ends + slack;
-  const far = p.at[i] + (p.count - 1) * b.unit;
-  return b.pos[i] + reach >= p.at[i] && far + reach >= b.pos[i];
-}
-
-/** Ride the platform `p` at rest: the position made relative to the platform's position, in which
-    the platform's blocks stand at home and are all the probe calls solid. */
-function ride(b, p, out) {
-  b.pos = add(b.pos, p.travel, -1);
-  b.riding = { key: p.key };
-  b.travel = p.travel;
-  b.v = 0;
-  b.speed = 0;
-  b.long = 0;
-  b.state = REST;
-  b.progress = progressOf(b);
-  out.push({ rode: { key: p.key } }, { at: "landed" });
-}
-
-// The body landing: the cell a block under the centre is a platform's body now, the ball's face
-// lies across its run, the centre is at most the table's height off the face and lies within the
-// body along the run.
-function board(b, probe, out) {
-  const under = cellOf(b, add(b.pos, b.n, -b.unit));
-  const p = probe.platform(under);
-  if (!p || alongRun(b, p)) return false;
-  if (dot(add(b.pos, under, -b.unit), b.n) - b.half > b.rules.ride.body.off) return false;
-  if (!withinRun(b, p, 0)) return false;
-  ride(b, p, out);
-  return true;
-}
-
-// The end landing: the platform whose body the ball's own cell lies in, else the one the cell a
-// block under the centre lies in, with the ball's face along its run and the centre within the
-// table's slack past either end face; the centre is laid along the run the rest height off the
-// end face the normal points out of.
-function dock(b, probe, out) {
-  const p = probe.platform(cellOf(b, b.pos)) ?? probe.platform(cellOf(b, add(b.pos, b.n, -b.unit)));
-  if (!p || !alongRun(b, p)) return false;
-  if (!withinRun(b, p, b.rules.ride.end.tolerance)) return false;
-  const i = p.axis;
-  const end = p.at[i] + (b.n[i] > 0 ? (p.count - 1) * b.unit : 0);
-  b.pos[i] = end + b.n[i] * (b.half + b.radius);
-  ride(b, p, out);
-  return true;
-}
-
-/** Land on a platform first, by the body landing and, where it finds nothing, the end landing,
-    riding it, else where the point the radius under the centre lies in a block that is no
-    part of a platform: laid the radius off its face at rest, the speed the top where the roll is
-    asked, which a landing short of the middle's third with no jump asked asks itself, a request
-    the pad's reading replaces on the frame after, and the speed as the air left it otherwise,
-    for the roll asked next; the long jump's word is cleared, and the landing says the speed the
-    ball came down at. */
-function land(b, probe, out) {
-  if (b.rules.ride && probe.platform && (board(b, probe, out) || dock(b, probe, out))) return true;
-  const block = cellOf(b, add(b.pos, b.n, -b.radius));
-  if (!probe.solid(block) || probe.platform?.(block)) return false;
-  const i = axisOf(b.n);
-  b.pos[i] = block[i] * b.unit + b.n[i] * (b.half + b.radius);
-  const down = b.v;
-  b.v = 0;
-  b.landed = true;
-  b.long = 0;
-  b.state = REST;
-  b.progress = progressOf(b);
-  if (b.progress < b.table.fall.short && !b.wantJump) b.forward = true;
-  if (b.forward) b.speed = b.table.rolling.top;
-  out.push({ at: "landed", down });
-  return true;
-}
-
-// Rising into a block over the ball, or ahead and above from the wall's progress, or behind and
-// above short of the ball's radius, drops it at its rise reversed.
-function ceiling(b, probe, rise, out) {
-  const j = b.table.jump;
-  if (rise <= 0 || upOf(b) < j.wall) return false;
-  const cell = cellOf(b, b.pos);
-  const p = progressOf(b);
-  const over = add(cell, b.n);
-  const hit =
-    probe.solid(over) ||
-    (p >= j.wall && probe.solid(add(over, b.h))) ||
-    (p <= b.radius && probe.solid(add(over, b.h, -1)));
-  if (!hit) return false;
-  b.pos = add(b.pos, b.n, -2 * rise);
-  b.state = FALL;
-  b.speed = 0;
-  b.spinSpeed = 0;
-  b.long = 0;
-  b.v = -rise;
-  out.push({ met: "ceiling" });
-  return true;
-}
-
-/** Off the platform the ball rides, where it rides one: its position the level's again and its
-    travel nothing. */
-export function alight(b) {
-  if (!b.riding) return;
-  b.pos = positionOf(b);
-  b.riding = null;
-  b.travel = null;
-}
-
-// The forward jump and the hop alone take the ball off its platform.
-function leaving(b, out) {
-  if (b.riding) out.push({ alit: { key: b.riding.key } });
-  alight(b);
 }
 
 // --- the jump, the hop and the fall --------------------------------------------------------

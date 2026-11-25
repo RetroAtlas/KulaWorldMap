@@ -159,6 +159,8 @@ test("every entry of the table of layers is a row, the vendored folder or a modu
 // a browser.
 const PURE = [
   "play/ball.js",
+  "play/measure.js",
+  "play/landings.js",
   "play/world.js",
   "play/rules.js",
   "play/game.js",
