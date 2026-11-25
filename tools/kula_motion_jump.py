@@ -1,10 +1,12 @@
 """The view's extra pitch, the word R1 held adds to and a fall or a jump's
 last rows over nothing grow, which pitches the view further down, the
 fly-in, the curve the level's start lays and the view flies along for 68
-frames with the ball's wait held at 2000, and the jump, the hop and the
-boost button's launch, which rolls the ball on and launches it as the long
-jump: "The ball's roll" and "The level's clock and its end" in
-docs/motion.md, and "The view in play" and "The fly-in" in docs/camera.md.
+frames with the ball's wait held at 2000, and the jump, the hop, the mark
+a platform's leave sets, which spares a jump the block above until a
+jump's end lands on a block, and the boost button's launch, which rolls
+the ball on and launches it as the long jump: "The ball's roll" and "The
+level's clock and its end" in docs/motion.md, and "The view in play" and
+"The fly-in" in docs/camera.md.
 """
 import sys
 from pathlib import Path
@@ -188,6 +190,12 @@ CHECKS = [
     (0x80030b10, "sh $a0, 60($s0)", "along the normal"),
     (0x80030ac4, "sh $zero, 312($s0)", "and the speed"),
     (0x80030ac8, "sh $zero, 320($s0)", "and the spin's speed at nothing"),
+    (0x80033818, "sh $v0, 488($a2)", "a platform's leave marks the ball at 488"),
+    (0x8002fec8, "sh $zero, 488($s0)", "which the jump's end landing on a block clears, in the delay slot of its way on"),
+    (0x80035e5c, "sh $zero, -23812($at)", "as the level's start does"),
+    (0x800306d0, "lh $v0, 488($s0)", "the landings read the mark where the jump meets a wall"),
+    (0x800306f4, "lh $v0, 488($s0)", "and where it meets none"),
+    (0x800306fc, "beq $v0, $zero, 0x800307c0", "trying a block above only while the mark is nothing"),
     (0x8003b22c, "bne $v1, $v0, 0x8003b2c0", "a boost button under the ball"),
     (0x8003b248, "sh $v0, 372($s0)", "writes the count at 372 from the roll's gate"),
     (0x8003b268, "beq $v0, $zero, 0x8003b280", "and from the launch's gate"),

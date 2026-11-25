@@ -272,6 +272,18 @@ On the PAL disc the hop's count falls to nothing the same way (`SCES_010.00`, `0
 
 A block over the ball's own cell, or ahead and above from a progress of 412, or behind and above under 101, met while rising with the centre 412 or more into its cell along the normal, drops the ball at its rise reversed, the centre set back by twice that rise along the normal and the speed and the spin's speed at nothing (`0x800307c0`, `0x800309f8`, `0x80030a00` to `0x80030a4c`, `0x80030aa4`, `0x80030ac4` to `0x80030ad4`, `0x80030b04`, `0x80030b10`), and the hop tests for that alone.
 
+A jump that follows a platform's leave is spared that test: the leave writes 1 into the word at 488 ("The blocks under the ball" below, `0x80033818`), and the landings read the word in the jump's branch alone, after the wall test (`0x800306d0`, `0x800306f4`), every path returning where a wall was met and the test for a block above running, where none was, only while the word is nothing (`0x800306fc`).
+
+Nothing puts the word at nothing but the level's start (`0x80035e5c`) and the jump's end landing on a block, in the delay slot of the way on from a landing that took (`0x8002fec8`), which a failed landing branches past (`0x8002febc`), so a landing in the arc's last rows, a landing on a platform, a bounce off a wall, a hop and the fall after a failed end landing leave it standing.
+
+The word gates nothing else: the wall test, the landings in the arc's last rows, the fall and the hop's test for a block above run whatever it holds.
+
+So a jump off a platform, and every jump after it until a jump's end lands on a block, is never dropped under a block above: from a block's middle the blocks over the ball's own cell and over the cell ahead of it are met by that test alone, and the centre rises 458 up, 46 into the block over the cell ahead, the ball drawn inside it, with neither the sound nor the shudder a block above gives (`0x80030a84`, `0x80030a94`), and lands two on.
+
+The PAL and the Japanese discs set, clear and read the word as this disc does (`SCES_010.00`, `0x80034074`, `0x800366b8`, `0x800306fc`, `0x80030ef4`, `0x80030f18`, `0x80030f20`; `SCPS_100.64`, `0x80033c04`, `0x80036200`, `0x80030014`, `0x80030808`, `0x8003082c`, `0x80030834`), so the gate is the game's on every disc and the table ships nothing for it.
+
+On the PAL disc the arc's apex, 411 up, leaves the centre a unit short of the block over the cell ahead, the ball drawn 99 into it, and from a block's middle the arc meets that block by the gated test alone and the block over the ball's own cell by no test at all.
+
 A block three above the floor is never met: the test for a block above runs only with the centre 412 or more into its cell, and the arc's apex puts it 558 off the face the jump left, 46 into the cell two above, the cell three above beginning at 1024, while a block two above is met from the first row that brings the centre within 100 of it. OBJ LEVEL's beam end over its floor stands three above, and the jump under it clears it.
 
 A snapped centre that lies in a block lands all the same, the point under it lying in a block too, and is laid 100 off the face plane nearest it, inside the block where it was less than 156 in; the wall met a cell before, at 412, is what stands between the ball and that.
@@ -625,7 +637,7 @@ Riding, the cells about the ball are read from the platform's own lattice at `0x
 
 The platform's routine moves the position words the travel is taken from (`0x80032c9c`), and the hazards take the travel afresh each frame (`0x8003b3e0` to `0x8003b410`), so the view's target, the invisible block's light and the draw, which add it to the centre (`0x8002f3d4`, `0x80036914`, `0x800314f0`), follow the platform while the ball's own position stands, and the pad shudders while the platform moves (`0x80033c30`).
 
-The ball leaves a platform by the forward jump or the hop alone (`0x8002f610`, `0x8002f70c`), which mark the leave at 488, put the position back into the level's lattice and the travel to nothing (`0x80033818` to `0x8003391c`); at the run's ends the platform reverses under the ball, which rides on.
+The ball leaves a platform by the forward jump or the hop alone (`0x8002f610`, `0x8002f70c`), which mark the leave at 488, the word that spares the jumps after it the block above ("The ball's roll" above), put the position back into the level's lattice and the travel to nothing (`0x80033818` to `0x8003391c`); at the run's ends the platform reverses under the ball, which rides on.
 
 The table ships the bias and the rumble as kind 5's `ride`.
 
@@ -669,6 +681,7 @@ Where the map still differs:
 - The word for what the ball stands on is the platform's own word while it rides, what the game's read of the platform's lattice writes being unread.
 - The ball keeps its shadow on the platform, which the game's ball loses.
 - A forgiven rider is set down in the level where it last rested rather than put back riding.
+- A jump after the leave is dropped under a block above, which the game's word at 488 spares it ("The ball's roll" above).
 
 The laser's blocks are read as the game's lattice holds them: a beam's two ends as bare blocks, the loader laying one at each ([level-format.md](level-format.md)), and a lit beam's cell under the ball's cell leaves the word for what the ball stands on as it was, as the game's read does.
 

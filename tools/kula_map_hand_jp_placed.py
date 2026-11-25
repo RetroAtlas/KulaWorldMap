@@ -373,6 +373,7 @@ PLACED = {
     0x80035df0: (0x800361c4, "the lethargy pill's, at 548"),
     0x80035df8: (0x800361c8, "the invincibility pill's, at 556"),
     0x80035e00: (0x800361cc, "and the bouncy pill's, at 552"),
+    0x80035e5c: (0x80036200, "the mark a platform's leave sets at 488 put at nothing as a level starts, off s0 the same way"),
     0x80035e74: (0x8003620c, "the countdown at 370 set as a level starts, off s0 the same way"),
     0x80035e7c: (0x80036210, "and the count at 372 put at nothing"),
     0x80035ea4: (0x80036224, "the jump's count at 412 put at nothing"),
