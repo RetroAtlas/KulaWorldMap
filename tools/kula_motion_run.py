@@ -6,8 +6,9 @@ the end screen names it by, read off its table of deflated images two to a
 word and held to the disc by a digest of each pair, each release's table by
 its own digests, the level's mode word the loader writes, 1 on a level with
 no key, 2 where the settings record's first slot marks a hidden level and 0
-again in the Simon rooms, the start's two counts, the view an ending turns
-round the level and the points a death costs, the last final's completion,
+again in the Simon rooms, the start's two counts, with the one mode a release
+alone counts the guard in, read at that release's own addresses, the view an
+ending turns round the level and the points a death costs, the last final's completion,
 and the run, the points and the fruit banked as each level ends and the
 slot the next-level routine picks for the game to load next: "The level's
 clock and its end" in docs/motion.md.
@@ -397,6 +398,21 @@ DIVISORS = [
 GREYS = []
 SCANS = []
 
+# What a release alone reads, at its own addresses: a check's sentence and text, or a reading's, each by release.
+ALONE_CHECKS = [
+    # The start's guard, counted in one mode alone.
+    ("the ball's routine passes over the start's guard's count outside the mode it reads", "bne $a0, $v0, 0x800366f8",
+     {"jp": 0x80036614}),
+]
+ALONE_IMMEDIATES = [
+    ("the level's clock and its end", "start.counted.at", "straight after the clock's call the ball's routine reads the "
+     "game's mode word this far past gp", "lw $a0, {}($gp)", {"jp": 0x8003660c}),
+    ("the level's clock and its end", "start.counted", "and the start's guard is counted in this mode alone",
+     "addiu $v0, $zero, {}", {"jp": 0x80036610}),
+]
+CLOCK_CALL = 0x800362f8       # the ball's routine's call of the clock's routine
+GUARD_COUNT = (0x80036300, 0x80036328)      # the first instruction of the guard's count and the store that clears it
+
 KEY = 31
 SLOTS = 6                 # slots to a record
 LEVELS = 15               # levels a world the penalty counts
@@ -465,8 +481,36 @@ def pair_of(code, sprites, index):
     return pair
 
 
+def gated(code):
+    """The readings the release alone has of the start's guard's count, each read at its own address once the check it
+    has passes, every one None on a release that has none: the game's mode word read straight after the clock's call
+    and the one mode the count is kept for, the branch in any other passing over the count to past its clear, and the
+    count straight after the branch's delay slot. A release with none counts the guard straight after the clock's
+    call."""
+    release = code.release
+    out = {key: None for _, key, *_ in ALONE_IMMEDIATES}
+    call, (count, clear) = code.at(CLOCK_CALL), (code.at(a) for a in GUARD_COUNT)
+    gate = sorted(where[release] for *_, where in (*ALONE_CHECKS, *ALONE_IMMEDIATES) if release in where)
+    if not gate:
+        if count != call + 8:
+            sys.exit(f"the start's guard is counted at 0x{count:08x}, not straight after the clock's call at 0x{call:08x}")
+        return out
+    own = code.own()
+    for _, text, where in ALONE_CHECKS:
+        if release in where:
+            own.immediate_at(where[release], text)
+    for _, key, _, pattern, where in ALONE_IMMEDIATES:
+        if release in where:
+            out[key] = own.immediate_at(where[release], pattern)
+    if gate != list(range(call + 8, count - 4, 4)) or own.immediate_at(gate[-1], "bne $a0, $v0, {}") <= clear:
+        sys.exit("the gate of the start's guard's count does not stand between the clock's call and the count, or does "
+                 "not pass over the count to past its clear")
+    return out
+
+
 def play(r):
-    """The level's own words: the start's two counts, the clock's ticks, the
+    """The level's own words: the start's two counts and the mode its guard
+    is counted in alone, null where every mode counts it, the clock's ticks, the
     outcomes a level ends with, the frames each ending waits and the word
     the end screen shows for it and for the game's end, a bonus level's marking, the deaths'
     penalty, the ending's view, the fly-in, the screen's words as the
@@ -474,8 +518,9 @@ def play(r):
     moves, each held against the others: one code and one countdown for a cause wherever it is read
     twice, the codes distinct, the spikes' ending the invincibility word's
     own rest, every index the end screen picks lettered, the gates one
-    past their values, and the level's mode word one word for the loader
-    that writes it and the ending's view that reads it."""
+    past their values, the level's mode word one word for the loader
+    that writes it and the ending's view that reads it, and the guard's mode
+    the Simon rooms' mode, read through the game's mode word, or none read."""
     if r["exit.type"] != 7 or r["exit.hidden.type"] != 26:
         sys.exit("the exits are tested as other types than the exit's type and the hidden exit's type")
     if r["clock.mode"] != 1 or r["clock.face"] != 8:
@@ -506,6 +551,10 @@ def play(r):
     game, offset = r["names"]["GAME_MODE"]
     if r["game.mode.word"] != game or r["gp"] + offset != game or r["mode.simon"] != r["clock.mode"]:
         sys.exit("the mode routine does not put the level's word back to 0 in the mode the clock stands in")
+    counted, at = r.get("start.counted"), r.get("start.counted.at")
+    if (counted is None) != (at is None) or counted is not None and (r["gp"] + at != game or counted != r["mode.simon"]):
+        sys.exit("the start's guard is counted in a mode read otherwise than as the game's mode word at the Simon rooms' "
+                 "mode")
     if sorted((0, r["mode.bonus"], r["mode.hidden"])) != [0, 1, 2] or r["mode.hidden.flag"] != 1:
         sys.exit("the level's modes are not 0, 1 and 2, or the hidden flag is not a type of 1")
     if r["mode.key"] != KEY or r["mode.kinds"] != BLOCK_KINDS or r["mode.slots"] != SLOTS \
@@ -548,7 +597,7 @@ def play(r):
     named = {name: r["words"][index] for name, index in picks.items()}
     for name in ("over", "won1", "won2", "equal"):
         named[name] = r["words"][r[f"words.{name}"]]
-    return {"start": {"wait": r["start.wait"], "guard": r["start.guard"]},
+    return {"start": {"wait": r["start.wait"], "guard": r["start.guard"], "counted": counted},
             "clock": {"tick": r["clock.tick"], "second": r["time.tick"], "face": r["clock.face"],
                       "out": r["end.time"]},
             "ending": ending, "wait": wait, "words": named,

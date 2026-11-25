@@ -15,8 +15,9 @@ the release has no instruction for a reading, the one that stands in its
 place is matched and the reading is null, which stops this too wherever the
 table has no rule for a null. A library routine a mapped call reaches is read
 at the executable's own address, since a release may link a version of its
-own, and so is a call a release alone makes, where the US executable has no
-instruction for the map to place, keyed by release and null on every other.
+own, and so is a call a release alone makes or a gate it alone sets, where
+the US executable has no instruction for the map to place, keyed by release
+and null on every other.
 The game runs its loop once per vertical blank.
 """
 import argparse
@@ -48,12 +49,11 @@ from kula_motion_jump import FLIGHT_THIRD, jump
 from kula_motion_light import (GLINT_RECORDS, GLINT_STATE, GLINT_TIMES, LIGHT_ROOT, SHADOW_SQUARE, glint, glow, light,
                                root_table, shadow_half, spike_cycle, vanish_cycle)
 from kula_motion_roll import body, moves, roll
-from kula_motion_run import GAME_MODE_READ, LEVEL_MODE_READ, NEXT_ROUND, WORDS_TABLE, play, words
+from kula_motion_run import GAME_MODE_READ, LEVEL_MODE_READ, NEXT_ROUND, WORDS_TABLE, gated, play, words
 from kula_motion_simon import SIMON_FILL, SIMON_STORE
-from kula_motion_moments import (ALONE_CHECKS, ALONE_IMMEDIATES, DWELL_LAID, FAILED_CALL, FIRE_STORES, HEARD_AT, KEPT,
-                                 LAID, LOAD_WALK, OVER_LAID, TURN_AT, VIEW_INDEX, VIEW_TURNED, alone, alone_calls,
-                                 clock_words, fire_count, handed, laid, moments, over_laid, still, turn, view,
-                                 view_index)
+from kula_motion_moments import (DWELL_LAID, FAILED_CALL, FIRE_STORES, HEARD_AT, KEPT, LAID, LOAD_WALK, OVER_LAID,
+                                 TURN_AT, VIEW_INDEX, VIEW_TURNED, alone, alone_calls, clock_words, fire_count, handed,
+                                 laid, moments, over_laid, still, turn, view, view_index)
 from kula_motion_sound import (ENVELOPE_AT, NOTE_CALL, SOUND_REVERB, SOUND_TABLE, SWAP_READ, envelope, hall,
                                note_routine, pitches, root_routine, sound, table_of)
 from kula_motion_take import devices, end_cases, exits, take
@@ -170,6 +170,16 @@ SCANS = [
     *kula_motion_moments.SCANS,
 ]
 
+# What a release alone has, read at its own addresses: a check's sentence and text, or a reading's, each by release.
+ALONE_CHECKS = [
+    *kula_motion_run.ALONE_CHECKS,
+    *kula_motion_moments.ALONE_CHECKS,
+]
+ALONE_IMMEDIATES = [
+    *kula_motion_run.ALONE_IMMEDIATES,
+    *kula_motion_moments.ALONE_IMMEDIATES,
+]
+
 
 def readings(code):
     """Every number, by its id, after the checks have passed."""
@@ -238,6 +248,7 @@ def readings(code):
     out["heard.laid"], out["hum.laid"] = laid(code), code.stored(DWELL_LAID, LOAD_WALK)
     out["clock.word"], out["clock.kept"] = clock_words(code)
     out["over.laid"] = over_laid(code)
+    out.update(gated(code))
     out.update(alone(code, out))
     moves(code, out)
     dispatch(code, code.named("TAKE_TYPES"), code.named("TAKE_CASES"), code.named("TAKE_TAIL"), "the contact walk")

@@ -12,14 +12,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kula_disc import EXE_BASE, RELEASES  # noqa: E402
-from kula_motion import CHECKS, DIVISORS, GREYS, IMMEDIATES, MULTIPLIERS, SCANS, table  # noqa: E402
+from kula_motion import (ALONE_CHECKS, ALONE_IMMEDIATES, CHECKS, DIVISORS, GREYS, IMMEDIATES, MULTIPLIERS,  # noqa: E402
+                         SCANS, table)
 from kula_motion_blocks import blocks  # noqa: E402
 from kula_motion_code import PHASES, WALK, Code, Map, Readings  # noqa: E402
 from kula_motion_effects import effects  # noqa: E402
 from kula_motion_harms import harms  # noqa: E402
 from kula_motion_light import GLOW_CASES, glint  # noqa: E402
 from kula_motion_run import NEXT_MODE, play  # noqa: E402
-from kula_motion_moments import ALONE_CHECKS, ALONE_IMMEDIATES, moments  # noqa: E402
+from kula_motion_moments import moments  # noqa: E402
 from kula_motion_sound import sound  # noqa: E402
 from kula_motion_things import QUARTER, SPUN_AT  # noqa: E402
 from kula_skins import CHECKS as SKIN_CHECKS, IMMEDIATES as SKIN_IMMEDIATES  # noqa: E402

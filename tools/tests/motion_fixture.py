@@ -66,6 +66,10 @@ def beq(rs, rt, at, target):
     return (4 << 26) | (R[rs] << 21) | (R[rt] << 16) | (((target - at - 4) >> 2) & 0xFFFF)
 
 
+def bne(rs, rt, at, target):
+    return (5 << 26) | (R[rs] << 21) | (R[rt] << 16) | (((target - at - 4) >> 2) & 0xFFFF)
+
+
 def jr(rs):
     return (R[rs] << 21) | 8
 
@@ -236,7 +240,8 @@ GAME = {
               14: "LASER!", 16: "Wrong Move!", 18: "Game Over!", 20: "Well Done!", 22: "You failed to qualify!",
               24: "You qualified!", 28: "Player 1 Won!", 30: "Player 2 Won!", 32: "Equal Time!",
               34: "Very Well Done!", 36: "Level Cleared!"},
-    "start.wait": 20, "start.guard": 20, "laser.cell": -2, "laser.lay": -2, "laser.heat": 1900, "fire.kind": 1,
+    "start.wait": 20, "start.guard": 20, "start.counted.at": None, "start.counted": None,
+    "laser.cell": -2, "laser.lay": -2, "laser.heat": 1900, "fire.kind": 1,
     "fire.burn": 40, "fire.landed": 1, "fire.land": 600, "fire.limit.gate": 2001, "fire.cool": -15, "heat.chill": -150,
     "end.fire.swell": -4, "fire.swell": 210, "heat.shake": 40, "heat.shake.big": 126, "heat.shake.over": 25,
     "acid.top.gate": 2001, "acid.top": 2000, "acid.kind": 4, "acid.gain": 300, "end.acid.wait": -6,
@@ -497,6 +502,7 @@ JP = {
     "simon.menu.cross": 8192,
     "gp": 0x8009f064, "record": 0x800d2fa8, "glow.counter.at": 9972, "glow.clear": [0x800a0728, 0x800f9490],
     "mode.at": 9244, "mode.word": 0x800a1480, "game.mode.word": 0x8009f4ac,
+    "start.counted.at": 1096, "start.counted": 1,
     "next.mode.clears": [0x80049a48, 0x8004a4a4, 0x8004a634, 0x8004bf28],
     "simon.store": 0x800d6270, "simon.fill.from": 0x800d6a6e,
     "glint.at": 0x800acde8, "glint.frame.at": 0x800acde8,

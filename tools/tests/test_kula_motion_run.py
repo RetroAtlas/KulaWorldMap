@@ -9,18 +9,34 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kula_disc import EXE_BASE  # noqa: E402
+from kula_disc import EXE_BASE, RELEASES  # noqa: E402
 from kula_motion_code import Code, Map  # noqa: E402
 from kula_motion_jump import flight  # noqa: E402
-from kula_motion_run import WORDS_COUNT, WORDS_TABLE, play, words  # noqa: E402
+from kula_motion_run import ALONE_IMMEDIATES, CLOCK_CALL, GUARD_COUNT, WORDS_COUNT, WORDS_TABLE, gated, play, words  # noqa: E402
 from kula_motion_simon import simon  # noqa: E402
-from motion_fixture import AT, GAME, GAME_EU, GAME_JP, lui, lw  # noqa: E402
+from motion_fixture import AT, GAME, GAME_EU, GAME_JP, SIZE, addiu, beq, bne, finished, lui, lw  # noqa: E402
+
+# The Japanese executable's words where its gate on the guard's count stands, by address.
+GATE = {0x8003660c: lw("a0", "gp", 1096), 0x80036610: addiu("v0", "zero", 1),
+        0x80036614: bne("a0", "v0", 0x80036614, 0x800366f8)}
+GATED = [key for _, key, *_ in ALONE_IMMEDIATES]
+
+
+def japanese(change=None, rows=None):
+    """The Japanese executable as its gate's words lay it, read through its committed map with `rows` written over the
+    map's, the word at an address changed where `change` gives the two."""
+    data = Map.read("jp")
+    data = {**data, "rows": {**data["rows"], **(rows or {})}}
+    blob = bytearray(SIZE["jp"])
+    for at, word in {**GATE, **dict([change] if change else [])}.items():
+        struct.pack_into("<I", blob, at - RELEASES["jp"]["base"], word)
+    return Code.of("jp", bytes(blob), finished(data))
 
 
 class Play(unittest.TestCase):
     def test_the_level_ships_its_clock_its_endings_and_their_waits(self):
         p = play(GAME)
-        self.assertEqual(p["start"], {"wait": 20, "guard": 20})
+        self.assertEqual(p["start"], {"wait": 20, "guard": 20, "counted": None})
         self.assertEqual(p["clock"], {"tick": 1, "second": 50, "face": 8, "out": -2})
         self.assertEqual(p["ending"], {"exit": 1, "bonus": 2, "hidden": 3, "spikes": -1, "time": -2, "lost": -3,
                                        "fire": -4, "captivator": -5, "acid": -6, "laser": -7, "simon": -8})
@@ -54,8 +70,9 @@ class Play(unittest.TestCase):
         same = ("start", "ending", "wait", "bonus", "points", "next")
         self.assertEqual({k: p[k] for k in same}, {k: base[k] for k in same})
 
-    def test_on_the_japanese_executable_the_level_ships_its_clock_its_view_and_its_words(self):
+    def test_on_the_japanese_executable_the_level_ships_its_clock_its_view_its_words_and_the_one_mode_its_guard_is_counted_in(self):
         p, base = play(GAME_JP), play(GAME)
+        self.assertEqual(p["start"], {"wait": 20, "guard": 20, "counted": 1})
         self.assertEqual(p["clock"], {"tick": 1, "second": 60, "face": 8, "out": -2})
         self.assertEqual(p["words"], {"exit": "良くできました", "bonus": "良くできました", "hidden": "良くできました",
                                       "spikes": "刺さった", "time": "タイムアウト", "lost": "落ちた", "fire": "燃えた",
@@ -65,8 +82,16 @@ class Play(unittest.TestCase):
         self.assertEqual(p["view"], {"angles": [-5, 2, 7], "swing": 12, "off": 1400, "reach": 1000,
                                      "bonus": {"swing": 58, "off": 3400, "reach": 3000}, "hidden": {"off": 400}})
         self.assertEqual((p["flight"], p["simon"]), (flight(GAME_JP), simon(GAME_JP)))
-        same = ("start", "ending", "wait", "bonus", "points", "next", "screen")
+        same = ("ending", "wait", "bonus", "points", "next", "screen")
         self.assertEqual({k: p[k] for k in same}, {k: base[k] for k in same})
+
+    def test_a_guard_counted_in_a_mode_read_otherwise_than_as_the_game_s_mode_word_at_the_simon_rooms_mode_stops_the_reading(self):
+        for game, change in ((GAME_JP, {"start.counted": 2}), (GAME_JP, {"start.counted.at": 1100}),
+                             (GAME_JP, {"start.counted.at": None}), (GAME_JP, {"start.counted": None}),
+                             (GAME, {"start.counted": 1})):
+            with self.subTest(change):
+                with self.assertRaises(SystemExit):
+                    play({**game, **change})
 
     def test_an_ending_shared_or_waited_otherwise_stops_the_reading(self):
         for change in ({"end.acid": -4}, {"end.exit": 4}, {"end.hedgehog": -4}, {"wait.hedgehog": 9}, {"wait.hidden": 4},
@@ -90,6 +115,35 @@ class Play(unittest.TestCase):
                        {"next.levels.final": 3}, {"next.start.bonus": 16}, {"run.worlds": 9}, {"next.slots": 14}):
             with self.assertRaises(SystemExit):
                 play({**GAME, **change})
+
+
+class Gated(unittest.TestCase):
+    def test_the_japanese_gate_is_read_at_its_own_addresses_between_the_clock_s_call_and_the_count_its_map_places(self):
+        self.assertEqual(gated(japanese()), {"start.counted.at": 1096, "start.counted": 1})
+        self.assertEqual(gated(japanese()), {key: GAME_JP[key] for key in GATED})
+
+    def test_the_base_s_executable_and_the_pal_one_read_none_their_counts_following_the_clock_s_call(self):
+        for code in (Code(b""), Code.of("eu", b"", finished(Map.read("eu")))):
+            with self.subTest(code.release):
+                self.assertEqual(code.at(GUARD_COUNT[0]), code.at(CLOCK_CALL) + 8)
+                self.assertEqual(gated(code), dict.fromkeys(GATED))
+                self.assertEqual(gated(code), {key: GAME[key] for key in GATED})
+
+    def test_a_changed_word_stops_the_reading(self):
+        for change in ((0x8003660c, lw("v0", "gp", 1096)), (0x80036610, addiu("v1", "zero", 1)),
+                       (0x80036614, beq("a0", "v0", 0x80036614, 0x800366f8)),
+                       (0x80036614, bne("a0", "v0", 0x80036614, 0x80036630))):
+            with self.subTest(change=change):
+                with self.assertRaises(SystemExit):
+                    gated(japanese(change))
+
+    def test_a_clear_placed_past_the_gate_s_target_or_a_count_off_the_clock_s_call_with_no_gate_stops_the_reading(self):
+        clear = f"0x{GUARD_COUNT[1]:08x}"
+        moved = {clear: {**Map.read("jp")["rows"][clear], "at": "0x800366fc"}}
+        with self.assertRaises(SystemExit):
+            gated(japanese(rows=moved))
+        with self.assertRaises(SystemExit):
+            gated(Code.of("eu", b"", finished(Map.read("jp"))))
 
 
 class Words(unittest.TestCase):

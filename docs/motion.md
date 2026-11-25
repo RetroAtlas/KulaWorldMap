@@ -792,13 +792,19 @@ Elsewhere the fly-in writes 2000 into the same countdown on each of its 68 frame
 
 A guard at `0x800a5ed8`, which the ball's routine counts up by one while it stands and clears as it reaches 20 (`0x80036300` to `0x80036328`), holds the hazards and the contact walk off while it stands (`0x800366fc`, `0x80036704`, `0x800368bc`, `0x800368c4`).
 
+On the Japanese disc the ball's routine reads the game's mode word straight after the clock's call and counts the guard in the Simon rooms' mode alone, passing over the count and the rooms' two verdicts in any other (`SCPS_100.64`, `0x8003660c` to `0x80036614`), where the US and PAL discs count it straight after the clock's call in every mode, so outside the rooms nothing clears that disc's guard but the input routine.
+
 The guard is set to 1 on every frame the loop runs the ending's routine in the ball's routine's place (`0x8004100c`, `0x80036aac`, `0x80036abc`), which it does while any of three words is set (`0x80040fcc` to `0x80040ff4`): the level's outcome; a word at `0x800a38a4`, which the ball's routine sets from a request at `0x800a53cc` while no outcome stands (`0x80036a68` to `0x80036a94`) and which reads as the pause; and a word at `0x800a57f8`, set at `0x800408a4` and `0x80041378` and cleared at `0x80040744` and `0x80040f40`, which the draw skips the ball on too (`0x80036994`) and whose meaning is not read ("Not settled" below).
 
 So, where the fly-in does not hold them longer, a level that follows another opens with the guard at 1 and the hazards and the contact run from the 19th frame, and the first level since the game was switched on opens with them running.
 
 The input routine clears the guard as soon as it runs with Cross up, and with Cross held reads nothing while the guard stands (`0x80036bd4` to `0x80036bec`), which keeps the press that closed the pause menu from jumping the ball.
 
-The table ships the two counts as `play`'s `start`.
+On the Japanese disc the input routine reads nothing while the guard stands with any of the four face buttons held, not Cross alone (`SCPS_100.64`, `0x80036e38` to `0x80036e58`), so an arcade level that follows another runs its hazards and its contact walk from the first frame the input routine runs with no face button held, and not while one is held, however long.
+
+The table ships the two counts as `play`'s `start`, with the mode the guard is counted in alone as its `counted`, the Simon rooms' mode on the Japanese disc and null on the US and PAL discs, which count it in every mode.
+
+The table ships no mask of the buttons that hold the guard, since the map's pad has no face button but Cross, which every disc's mask holds it for.
 
 The viewer opens a level by the start's own words, as the game opens a Simon room: the pad is dead for 19 frames and read from the 20th, the platforms and the captivators move from the first, and the guard stands as a level starts again after an ending or follows another in a run, and is clear as the ball is first put down, so the hazards and the contact walk run from the 19th frame where the guard stands and from the first where it is clear.
 
