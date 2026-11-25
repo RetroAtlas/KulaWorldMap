@@ -102,12 +102,18 @@ export function happened(live, event) {
     boosted(live);
     return;
   }
+  // the map's choice: a carried hop and its ride again are one stay, with no station and nothing
+  // said
   if (event.rode) {
-    live.notes.push(RIDING);
+    if (!event.rode.again) live.notes.push(RIDING);
     return;
   }
   if (event.alit) {
-    if (live.status === RIDING) status(live, null);
+    if (!event.alit.carried && live.status === RIDING) status(live, null);
+    return;
+  }
+  if (event.hopped || event.met) {
+    if (live.status === RIDING && !b.riding) status(live, null);
     return;
   }
   if (event.clock) {
@@ -116,6 +122,7 @@ export function happened(live, event) {
     return;
   }
   if (event.at) {
+    if (event.again) return;
     live.station = true;
     const block = blockUnder(b);
     say(noted(live.notes, AT(block, faceUnder(b))));

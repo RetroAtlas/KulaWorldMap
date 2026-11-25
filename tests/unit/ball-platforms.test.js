@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { objects } from "./fixtures.js";
+import { objects, releases } from "./fixtures.js";
 import { cellKey } from "../../public/js/format/lattice.js";
 import {
   FALL,
@@ -32,12 +32,14 @@ import {
   UP,
   carried,
   fallen,
+  heldHops,
   lattice,
   near,
   rest,
   row,
   run,
   table,
+  travelling,
 } from "./ball-lattice.js";
 
 /** `probe` with the blocks given slick, as ice is. */
@@ -452,52 +454,125 @@ test("riding, the ball will not roll off the platform's side where a block of it
   assert.deepEqual([...blocks].sort(), ["16,15,17", "17,15,17", "18,15,17"]);
 });
 
-test("a hop while riding leaves the platform and comes down on its body as on stone, not riding, so the body moving on from under it drops the ball, and where the body has moved on by the hop's end it falls at the hop's drop", () => {
+const SPEED = objects.motion.kinds["5"].speed;
+
+const [, eu] = releases;
+const PAL = {
+  ...RULES,
+  table: eu.objects.motion.types["30"],
+  jump: eu.objects.jump,
+  ride: eu.objects.motion.kinds["5"].ride,
+};
+
+test("a hop off a moving platform is carried a step ahead of where it left and, on the first of the rows the landings try a platform in that brings it within the body landing's height, rides the platform again, said as riding it again and landed again, with no hop's end", () => {
+  const { b, frame } = travelling(SPEED);
+  const left = [...b.pos];
+  const said = [];
+  for (let f = 1; f <= 40 && !(f > 1 && b.riding); f++)
+    said.push(...frame(f === 1 ? PAD.cross : 0).map((e) => [f, e]));
+  const [k] = said.at(-1);
+  assert.deepEqual(said, [
+    [1, { alit: { key: "rail", carried: true } }],
+    [k, { rode: { key: "rail", again: true } }],
+    [k, { at: "landed", again: true }],
+  ]);
+  const { rows, count } = JUMPS;
+  assert.ok(count - k < table.jump.catch, "in the rows the landings try a platform in");
+  const { off } = RIDE.body;
+  const rest = table.rolling.resume;
+  assert.ok(rest + rows[k][0] <= off && rest + rows[k - 1][0] > off, `the first within it, ${k}`);
+  assert.deepEqual(b.pos, [left[0] + SPEED, left[1], left[2] - rows[k][0]], "a step on");
+  assert.deepEqual([b.state, b.carry], [REST, { key: "rail" }], "the carry left standing");
+});
+
+test("a carried hop's shadow falls on the platform's own block under it, at its leading end too, where the hop runs a step ahead of the body as it is drawn", () => {
+  const { b, probe, frame } = travelling(SPEED, RIDDEN, [], 19);
+  while (b.travel[0] + 2 * SPEED < UNIT / 2) frame(0);
+  let shadowed = 0;
+  for (let f = 1; f <= 40 && !(f > 1 && b.riding); f++) {
+    frame(f === 1 ? PAD.cross : 0);
+    const h = heightOf(b);
+    if (b.state !== HOP) continue;
+    assert.equal(clearance(b, probe), h <= UNIT ? h : Infinity, `frame ${f}`);
+    if (h <= UNIT) shadowed++;
+  }
+  assert.ok(shadowed > 0);
+});
+
+test("a hop off a dwelling platform rides it again where it left, the step nothing", () => {
+  const { b, frame } = travelling(0);
+  const left = [...b.pos];
+  const [hop] = heldHops({ b, frame }, 1);
+  assert.equal(hop.along, 0);
+  assert.deepEqual(b.pos, [left[0], left[1], left[2] - JUMPS.rows[hop.k][0]]);
+});
+
+test("held hops off a moving platform ride it again with the hop's sink carried through each board, so the fourth boards on its 29th frame, a step on each time", () => {
+  const hops = heldHops(travelling(SPEED), 4);
+  assert.deepEqual(
+    hops.map((h) => h.k),
+    [30, 30, 30, 29],
+  );
+  const { off } = RIDE.body;
+  for (const { k, start, height } of hops) {
+    assert.equal(height, start + JUMPS.rows[k][0], "the height the hop's row left");
+    assert.ok(height <= off && start + JUMPS.rows[k - 1][0] > off, `${k}`);
+  }
+  assert.deepEqual(
+    hops.map((h) => h.along),
+    Array(4).fill(SPEED),
+  );
+});
+
+test("under the PAL disc's tables every held hop off a moving platform rides it again on its 27th frame, the arc's last row at the face's level sinking nothing, a step of that disc's on each time", () => {
+  const speed = eu.objects.motion.kinds["5"].speed;
+  const hops = heldHops(travelling(speed, PAL), 4);
+  assert.deepEqual(
+    hops.map((h) => h.k),
+    Array(4).fill(PAL.jump.count - 1),
+  );
+  assert.deepEqual(
+    hops.map((h) => [h.height, h.along]),
+    Array(4).fill([PAL.table.rolling.resume, speed]),
+  );
+});
+
+test("a block over the run drops a carried hop on the frame a hop from a block is dropped, and the ball falls uncarried, the platform travelling on under it, and rides it as a fresh landing", () => {
+  const roof = [18, 15, 15];
+  const plain = ballAt(RIDDEN, [18, 15, 17], TOP, UP);
+  const blocked = lattice([18, 15, 17], roof);
+  let dropped = 0;
+  for (let f = 1; f <= 30 && !dropped; f++)
+    if (run(plain, blocked, 1, f === 1 ? PAD.cross : 0).some((e) => e.met)) dropped = f;
+  assert.ok(dropped > 0);
+  const { b, frame } = travelling(SPEED, RIDDEN, [roof]);
+  const said = [];
+  for (let f = 1; f <= dropped; f++) said.push(...frame(f === 1 ? PAD.cross : 0));
+  assert.deepEqual(said, [{ alit: { key: "rail", carried: true } }, { met: "ceiling" }]);
+  assert.deepEqual([b.state, b.carry], [FALL, null]);
+  const along = b.pos[0];
+  const fell = [];
+  for (let f = 0; f < 30 && !b.riding; f++) {
+    fell.push(...frame(0));
+    if (!b.riding) assert.equal(b.pos[0], along, "no step added in the fall");
+  }
+  assert.deepEqual(fell, RODE, "a fresh landing, not a ride again");
+});
+
+test("a carried hop whose platform has gone from under it by its last rows runs out and falls at the hop's drop, uncarried", () => {
   const { b, probe, at } = ridden();
-  assert.deepEqual(run(b, probe, 1, PAD.cross), [{ alit: { key: "rail" } }]);
-  assert.equal(b.state, HOP);
-  assert.equal(b.riding, null);
+  assert.deepEqual(run(b, probe, 1, PAD.cross), [{ alit: { key: "rail", carried: true } }]);
+  assert.deepEqual([b.state, b.riding, b.carry], [HOP, null, { key: "rail" }]);
   assert.deepEqual(
     b.saved,
     [17 * UNIT, 15 * UNIT, 17 * UNIT - 356],
     "the hop from where the ball is in the level",
   );
+  at.travel = [-2000, 0, 0];
   const events = [];
   for (let f = 0; f < 30 && b.state === HOP; f++) events.push(...run(b, probe, 1, 0));
-  assert.deepEqual(events, [{ hopped: true }], "the hop's end said, as on stone, and no landing");
-  assert.equal(b.state, REST);
-  assert.equal(b.riding, null, "down on the body as on stone");
-  assert.equal(b.travel, null);
-  assert.deepEqual(blockUnder(b), [17, 15, 17]);
-  assert.deepEqual(
-    probe.platform([17, 15, 17]),
-    {
-      key: "rail",
-      travel: [-300, 0, 0],
-      axis: 0,
-      at: [17 * UNIT - 300, 15 * UNIT, 17 * UNIT],
-      count: 3,
-    },
-    "the body still under it",
-  );
-  run(b, probe, 1, 0);
-  assert.equal(heightOf(b), 100, "laid at rest again");
-  at.travel = [-700, 0, 0];
-  run(b, probe, 5, 0);
-  assert.equal(b.state, REST, "standing while the body still fills its cell");
-  at.travel = [-1500, 0, 0];
-  run(b, probe, 1, 0);
-  assert.equal(b.state, REST, "standing on the frame whose read finds the body gone from under it");
-  run(b, probe, 1, 0);
-  assert.equal(b.state, FALL, "dropped on the frame after, by that read");
-  assert.equal(b.v, table.fall.start);
-  const again = ridden();
-  assert.deepEqual(run(again.b, again.probe, 1, PAD.cross), [{ alit: { key: "rail" } }]);
-  again.at.travel = [-2000, 0, 0];
-  for (let f = 0; f < 30 && again.b.state === HOP; f++) run(again.b, again.probe, 1, 0);
-  assert.equal(again.b.state, FALL);
-  assert.equal(again.b.v, table.fall.hop);
-  assert.equal(again.b.riding, null);
+  assert.deepEqual(events, []);
+  assert.deepEqual([b.state, b.v, b.riding, b.carry], [FALL, table.fall.hop, null, null]);
 });
 
 test("the body landing measures the centre along the run alone, against the platform's position: a ball coming down on the top of a platform's body rides with its centre between the end faces or at either, where it stands, and falls through the body's cell as drawn with its centre a unit past either end face, while a landing on a block is as it was", () => {

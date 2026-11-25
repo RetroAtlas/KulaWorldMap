@@ -20,7 +20,7 @@ import {
   progressOf,
   upOf,
 } from "./measure.js";
-import { alight, ceiling, land, leaving } from "./landings.js";
+import { aboard, alight, ceiling, land, leaving } from "./landings.js";
 
 export { FALL, HOP, JUMP, REST, ROLLING, WRAPPING, acrossOf, cellOf, positionOf, progressOf };
 export { alight };
@@ -94,6 +94,7 @@ export function ballAt(rules, cell, face, h) {
     riding: null,
     travel: null,
     left: false,
+    carry: null,
   };
 }
 
@@ -117,11 +118,25 @@ export const faceUnder = (b) => faceOf(b.n);
 /** The centre's distance off the face it stands on, in game units. */
 export const heightOf = (b) => dot(add(b.pos, standingOn(b), -b.unit), b.n) - b.half;
 /** The centre's distance off the face below it, for the shadow: the block the ball stands on,
-    or in the air the block under the ball's cell, and nothing at all, Infinity, where the probe
-    holds no block there, as under a ball still at rest over a block that has gone. */
+    or in the air the block under the ball's cell, in a hop a platform carries the platform's own
+    block under it where the platform stands now, and nothing at all, Infinity, where there is no
+    block there, as under a ball still at rest over a block that has gone. */
 export function clearance(b, probe) {
+  const p = b.state === HOP && b.carry ? probe.carrier?.(b.carry.key) : null;
+  if (p) {
+    const at = add(b.pos, p.travel, -1);
+    const under = add(cellOf(b, at), b.n, -1);
+    return onBody(b, p, under) ? dot(add(at, under, -b.unit), b.n) - b.half : Infinity;
+  }
   const under = aloft(b) ? add(cellOf(b, b.pos), b.n, -1) : standingOn(b);
   return probe.solid(under) ? dot(add(b.pos, under, -b.unit), b.n) - b.half : Infinity;
+}
+
+/** Whether `cell` is one of the platform `p`'s own blocks at home. */
+function onBody(b, p, cell) {
+  const home = p.at.map((v, i) => (v - p.travel[i]) / b.unit);
+  const k = cell[p.axis] - home[p.axis];
+  return k >= 0 && k < p.count && cell.every((v, i) => i === p.axis || v === home[i]);
 }
 /** The centre in blocks, in the level. */
 export const centreOf = (b) => positionOf(b).map((c) => c / b.unit + 0.5);
@@ -292,7 +307,8 @@ function turnNow(b, out) {
 
 function startJump(b, probe, out) {
   if (!b.jump.count || !probe.solid(standingOn(b))) return;
-  leaving(b, out);
+  b.carry = null;
+  leaving(b, probe, out);
   b.state = JUMP;
   b.saved = [...b.pos];
   b.count = b.jump.count;
@@ -302,9 +318,10 @@ function startJump(b, probe, out) {
   b.v = 0;
 }
 
-function startHop(b, out) {
+function startHop(b, probe, out) {
   if (!b.jump.count) return;
-  leaving(b, out);
+  if (b.riding) b.carry = { key: b.riding.key };
+  leaving(b, probe, out);
   b.state = HOP;
   b.saved = [...b.pos];
   b.count = b.jump.count;
@@ -324,7 +341,7 @@ function intents(b, probe, out) {
   if (b.state !== REST) return;
   if (b.wantJump) {
     if (b.forward) startJump(b, probe, out);
-    else startHop(b, out);
+    else startHop(b, probe, out);
     return;
   }
   if (b.turn) {
@@ -408,6 +425,7 @@ function jumping(b, probe, out) {
 function hopping(b, probe, out) {
   countDown(b);
   if (b.count <= 0) {
+    b.carry = null;
     if (probe.solid(add(cellOf(b, b.pos), b.n, -1))) {
       b.state = REST;
       b.landed = true;
@@ -421,6 +439,8 @@ function hopping(b, probe, out) {
   }
   b.spinSpeed = 0;
   b.row += 1;
+  const p = b.carry && probe.carrier?.(b.carry.key);
+  if (p) b.saved = add(b.saved, p.step);
   b.pos = add(b.saved, b.n, b.jump.rows[b.row][0]);
 }
 
@@ -474,6 +494,14 @@ function jumpBranch(b, probe, out) {
   if (!b.left) ceiling(b, probe, rise, out);
 }
 
+// A platform alone in the arc's last rows, and a block above at the rise the carrying step adds to.
+function hopBranch(b, probe, out) {
+  if (b.count < b.table.jump.catch && aboard(b, probe, out)) return;
+  const rows = b.jump.rows;
+  const p = b.carry && probe.carrier?.(b.carry.key);
+  ceiling(b, probe, rows[b.row][0] - rows[b.row - 1][0] + (p ? dot(p.step, b.n) : 0), out);
+}
+
 // A platform or a block, and where neither takes the ball, the hold off a block at its level.
 function fallBranch(b, probe, out) {
   if (land(b, probe, out)) return;
@@ -487,9 +515,8 @@ function fallBranch(b, probe, out) {
 
 /** The landings by the state the frame has left, so a ball dropped this frame is tried now. */
 function landings(b, probe, out) {
-  const rows = b.jump.rows;
   if (b.state === JUMP) jumpBranch(b, probe, out);
-  else if (b.state === HOP) ceiling(b, probe, rows[b.row][0] - rows[b.row - 1][0], out);
+  else if (b.state === HOP) hopBranch(b, probe, out);
   else if (b.state === FALL) fallBranch(b, probe, out);
 }
 
@@ -624,10 +651,14 @@ function spinning(b) {
     its body or against its end, rides it, said as `rode`, and the jump and the hop leave it,
     said as `alit`, while a ball that rides never drops. The leave marks the ball `left`, which
     spares the jump's rows the drop under a block above until a jump's end lands the ball on a
-    block, a landing on a platform there leaving the mark standing. A hop's end on a block is
-    said as `hopped`, and the jump's throw back off a wall or the way, and the drop under a block
-    above, as what the ball `met`, a `wall` or the `ceiling`. A lost ball says so and stays where
-    it is. */
+    block, a landing on a platform there leaving the mark standing. The hop that leaves a
+    platform `carry`s the ball with it, each row adding the step the probe's `carrier` names for
+    the platform this frame, said as carried as it leaves; a hop's last rows try a platform
+    alone, and riding again the platform the carry names is said `again`; the hop's end, the
+    drop under a block above and the jump's start end the carry, and a ride leaves it. A hop's
+    end on a block is said as `hopped`, and the jump's throw back off a wall or the way, and the
+    drop under a block above, as what the ball `met`, a `wall` or the `ceiling`. A lost ball says
+    so and stays where it is. */
 export function run(b, probe, out) {
   b.landed = false;
   intents(b, probe, out);

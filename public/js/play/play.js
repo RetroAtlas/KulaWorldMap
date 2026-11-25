@@ -615,7 +615,8 @@ export function bootPlay() {
     relevel(live.run, state.lvl, state.idx);
     const b = live.run.ball;
     const under = blockUnder(b);
-    if (!b.riding && !state.idx.cells.has(cellKey(...under)) && !live.probe.filled(under)) leave();
+    const aboard = b.riding || b.carry;
+    if (!aboard && !state.idx.cells.has(cellKey(...under)) && !live.probe.filled(under)) leave();
   });
   on("link-opening", () => {
     if (live) leave({ restore: false });

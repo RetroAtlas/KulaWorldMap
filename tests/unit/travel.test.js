@@ -330,6 +330,42 @@ test("a platform runs its rail at 25 a frame, stands at the far end for the 47 f
   assert.equal(w.axis, 1);
 });
 
+test("a platform's walker keeps the step its last frame moved it by: its speed along its way on every frame it moves, the frames it reaches either end on among them, and nothing on a frame it dwells", () => {
+  const l = level(
+    [[22, 18, 17]],
+    [
+      {
+        x: 22,
+        y: 18,
+        z: 17,
+        kind: 5,
+        type: 3,
+        f: [2, 1, 22, 14, 17, 22, 18, 17, -1, -1, -1],
+        length: 2,
+      },
+    ],
+  );
+  const w = [...walkers(l, index(l), table).values()][0];
+  assert.deepEqual(w.step, [0, 0, 0], "before its first frame");
+  const p = probe(l);
+  const roll = dice(table.dice);
+  const { speed } = table.kinds["5"];
+  const steps = [];
+  for (let f = 1; f <= 260; f++) {
+    const was = [...w.pos];
+    advance([w], p, f, roll);
+    assert.deepEqual(
+      w.step,
+      w.pos.map((v, i) => v - was[i] || 0),
+      `frame ${f}: what it moved by`,
+    );
+    steps.push(w.step[1]);
+  }
+  assert.ok(steps.includes(-speed) && steps.includes(speed), "each way along y at its speed");
+  assert.ok(steps.includes(0), "and nothing while it dwells");
+  assert.ok(steps.every((v) => [-speed, 0, speed].includes(v)));
+});
+
 test("the game's dice give the same draws every time they are seeded", () => {
   const draws = (roll) => Array.from({ length: 11 }, () => roll(4));
   assert.deepEqual(draws(dice(table.dice)), [1, 2, 3, 2, 3, 1, 2, 2, 2, 3, 0]);

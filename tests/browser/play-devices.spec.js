@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { frozen, stepUntil, trackErrors } from "./helpers.js";
+import { frozen, onward, stepUntil, trackErrors } from "./helpers.js";
 import {
   UNTURNED,
   arcadeDraft,
@@ -10,6 +10,7 @@ import {
   listening,
   presses,
   probe,
+  route,
   said,
   say,
   startPlay,
@@ -35,6 +36,36 @@ const bodyHanded = (page) =>
       world: times(laid, g.body).map((row) => row.map(round)),
     };
   });
+
+/** The ball jumped from the start onto a moving platform and riding it, on the held clock. */
+async function boarded(page) {
+  // three blocks long, it runs a block along x two blocks on, so a jump always comes down on it
+  await arcadeDraft(page, {
+    blocks: [[[16, 15, 17], { kind: 5, far: [17, 15, 17], length: 3, speed: 30 }]],
+  });
+  const { hz, play } = await table(page);
+  await startPlay(page);
+  await expect(line(page)).toHaveText("Playing · on the top of 17,17,17, facing -y");
+  await frozen(page);
+  const clock = await clockOf(page, play);
+  // Up held through the opening, and the tap of Space kept for the first frame that reads the pad
+  await page.keyboard.down("ArrowUp");
+  await page.keyboard.press(" ");
+  const leapt = await stepUntil(page, { moving: true }, hz);
+  expect(leapt.at(-1).station.moving).toBe(true);
+  await page.keyboard.up("ArrowUp");
+  await stepUntil(page, { status: "^The ball rides" }, clock);
+  return { hz, clock };
+}
+
+/** Turn the riding ball to face +y, where the body cell under it is drawn off its lattice cell. */
+async function facingOn(page, hz) {
+  for (const heading of ["+x", "+y"]) {
+    await page.keyboard.press("ArrowRight");
+    const turned = await stepUntil(page, { line: `facing \\${heading}`, moving: false }, hz);
+    expect(turned.at(-1).station).toMatchObject({ heading, moving: false });
+  }
+}
 
 /** The depth the frame is handed for the ball and the depth of the platform's body cell under the
     ball's centre, each as the frame last drew them; a cell sorts at its corner. */
@@ -127,28 +158,34 @@ test("rolling over a switch throws it, and an on teleporter sends the ball to it
   expect(errors).toEqual([]);
 });
 
+test("a hop the moving platform carries sorts the ball nearer than the body cell under it, and its ride again says nothing and adds no stop to the way", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  const { hz, clock } = await boarded(page);
+  await facingOn(page, hz);
+  await listening(page);
+  await page.keyboard.press(" ");
+  await onward(page, 10);
+  const hopping = await rideDepths(page);
+  expect(hopping.cell).not.toBeNull();
+  expect(hopping.ball).toBeLessThan(hopping.cell);
+  await stepUntil(page, { moving: false }, clock);
+  await expect(status(page)).toHaveText(RIDING);
+  expect(await said(page)).toEqual([]);
+  await page.locator("#keepBtn").click();
+  expect((await route(page)).stations).toEqual([
+    { cell: [17, 17, 17], face: 0 },
+    { cell: [17, 15, 17], face: 0 },
+  ]);
+  expect(errors).toEqual([]);
+});
+
 test("a jump onto a moving platform rides it: the strip says so, the ball stands where the platform has carried it, the station follows the platform to and fro, and the ball sorts nearer than the body cell under it", async ({
   page,
 }) => {
   const errors = trackErrors(page);
-  // a platform three blocks long runs a block along x two blocks before the start, so the cell a
-  // jump comes down on is always under it
-  await arcadeDraft(page, {
-    blocks: [[[16, 15, 17], { kind: 5, far: [17, 15, 17], length: 3, speed: 30 }]],
-  });
-  const { hz, play } = await table(page);
-  await startPlay(page);
-  await expect(line(page)).toHaveText("Playing · on the top of 17,17,17, facing -y");
-  await frozen(page);
-  const clock = await clockOf(page, play);
-  // Up held past the level's opening, whose frames sample it as the game's frames do, and the tap of
-  // Space kept for the first frame that reads the pad, which jumps the ball from rest
-  await page.keyboard.down("ArrowUp");
-  await page.keyboard.press(" ");
-  const leapt = await stepUntil(page, { moving: true }, hz);
-  expect(leapt.at(-1).station.moving).toBe(true);
-  await page.keyboard.up("ArrowUp");
-  await stepUntil(page, { status: "^The ball rides" }, clock);
+  const { hz, clock } = await boarded(page);
   await expect(status(page)).toHaveText(RIDING);
   await expect(say(page)).toHaveText(`17,15,17, top. ${RIDING}`);
   // the platform goes back to its cell and comes again, the ball standing on it meanwhile
@@ -161,13 +198,8 @@ test("a jump onto a moving platform rides it: the strip says so, the ball stands
   expect(target[0]).toBeLessThan(17.5);
   const back = await stepUntil(page, { block: [17, 15, 17], moving: false }, clock);
   expect(back.at(-1).station).toMatchObject({ block: [17, 15, 17], moving: false });
-  // facing +y, the camera behind it, the ball must sort nearer than the body cell under it, which
-  // is drawn off its lattice cell, or the cell's top paints over the ball
-  for (const heading of ["+x", "+y"]) {
-    await page.keyboard.press("ArrowRight");
-    const turned = await stepUntil(page, { line: `facing \\${heading}`, moving: false }, hz);
-    expect(turned.at(-1).station).toMatchObject({ heading, moving: false });
-  }
+  // the ball must sort nearer than the body cell under it, or the cell's top paints over the ball
+  await facingOn(page, hz);
   await expect(status(page)).toHaveText(RIDING);
   const depths = await rideDepths(page);
   expect(depths.cell).not.toBeNull();

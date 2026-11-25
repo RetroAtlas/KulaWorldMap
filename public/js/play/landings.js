@@ -14,8 +14,10 @@ function withinRun(b, p, slack) {
 }
 
 /** Ride the platform `p` at rest: the position made relative to the platform's position, in which
-    the platform's blocks stand at home and are all the probe calls solid. */
+    the platform's blocks stand at home and are all the probe calls solid, the height as it came;
+    riding again the platform a hop carried the ball off is said `again`. */
 function ride(b, p, out) {
+  const again = b.carry?.key === p.key;
   b.pos = add(b.pos, p.travel, -1);
   b.riding = { key: p.key };
   b.travel = p.travel;
@@ -24,7 +26,8 @@ function ride(b, p, out) {
   b.long = 0;
   b.state = REST;
   b.progress = progressOf(b);
-  out.push({ rode: { key: p.key } }, { at: "landed" });
+  if (again) out.push({ rode: { key: p.key, again } }, { at: "landed", again });
+  else out.push({ rode: { key: p.key } }, { at: "landed" });
 }
 
 // The body landing: the cell a block under the centre is a platform's body now, the ball's face
@@ -55,6 +58,10 @@ function dock(b, probe, out) {
   return true;
 }
 
+/** Land on a platform alone, by the body landing and, where it finds nothing, the end landing. */
+export const aboard = (b, probe, out) =>
+  !!(b.rules.ride && probe.platform && (board(b, probe, out) || dock(b, probe, out)));
+
 /** Land on a platform first, by the body landing and, where it finds nothing, the end landing,
     riding it, else where the point the radius under the centre lies in a block at a cell the probe
     names no platform at: laid the radius off its face at rest, the speed the top where the roll is
@@ -63,7 +70,7 @@ function dock(b, probe, out) {
     for the roll asked next; the long jump's word is cleared, and the landing says the speed the
     ball came down at. */
 export function land(b, probe, out) {
-  if (b.rules.ride && probe.platform && (board(b, probe, out) || dock(b, probe, out))) return true;
+  if (aboard(b, probe, out)) return true;
   const block = cellOf(b, add(b.pos, b.n, -b.radius));
   if (!probe.solid(block) || probe.platform?.(block)) return false;
   const i = axisOf(b.n);
@@ -102,24 +109,30 @@ export function ceiling(b, probe, rise, out) {
   b.speed = 0;
   b.spinSpeed = 0;
   b.long = 0;
+  b.carry = null;
   b.v = -rise;
   out.push({ met: "ceiling" });
   return true;
 }
 
-/** Off the platform the ball rides, where it rides one: its position the level's again and its
-    travel nothing. */
+/** Off the platform the ball rides, where it rides one: its position, and the block it holds
+    under it, the level's again and its travel nothing. */
 export function alight(b) {
   if (!b.riding) return;
   b.pos = positionOf(b);
+  b.held = add(cellOf(b, b.pos), b.n, -1);
   b.riding = null;
   b.travel = null;
 }
 
-// The forward jump and the hop alone take the ball off its platform, marking that it has left one.
-export function leaving(b, out) {
+/** The forward jump and the hop alone take the ball off its platform, marking that it has left
+    one, at the platform's position as the probe names it this frame, said as carried where the
+    hop's carry names the platform. */
+export function leaving(b, probe, out) {
   if (!b.riding) return;
-  out.push({ alit: { key: b.riding.key } });
+  const { key } = b.riding;
+  out.push({ alit: b.carry?.key === key ? { key, carried: true } : { key } });
   b.left = true;
+  b.travel = probe.carrier?.(key)?.travel ?? b.travel;
   alight(b);
 }

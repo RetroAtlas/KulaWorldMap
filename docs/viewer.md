@@ -671,6 +671,8 @@ What is under the ball acts as it does in the game:
 - A crumbling block breaks the moment the ball stands on it and is gone a third of a second later, dropping a ball still on it.
 - A vanishing block carries the ball while it is there and drops it as it goes.
 - A moving platform carries a ball that comes down on it from a jump or a fall, and a jump or a hop is the only way off.
+- A hop off a moving platform is carried along with it and comes down on it again, as the game's does.
+- A hop that comes down on its platform again is one ride with the one it left, by the map's choice: the strip goes on saying the ball rides, nothing is said, no dust is laid and the way the ball has come takes no stop for it, while the landing sounds as the game's does.
 - A jump or a hop under a moving platform's run is stopped as under a block above where the ball lies along the platform, or a little past either end of it, wherever the platform is drawn at that moment, as the game's is.
 - A jump off a platform, and every jump after it until one ends on a block, rises into a block above rather than dropping under it, as the game's does, the ball drawn inside the block as the game draws it and showing through it faintly, as through any block that covers it.
 - A boost button launches the ball three blocks on, with the game's sound and without the pad's shudder.
@@ -980,6 +982,8 @@ The handed run may shift the whole scene by a vector of canvas pixels, under whi
 
 So what is gone from the level as it runs is neither drawn nor picked, the walkers stand where the module has stepped them and no invisible face is lit while every one is seen, while the hover, the tip and the panel read the level as installed and the frame's own clock, index and walkers are in use again once it stops.
 
+A platform's walker keeps the step its last stepping took as `step` in `js/viewer/travel.js`, three numbers in the game's units, which a module that steps the walkers reads for what the platform carries.
+
 What listens to the pointer registers with `js/viewer/chrome/interaction.js` for a click through `onCellClick`, for a drag through `dragWith`, which what registers may take from the camera at the press, and through `hoverBy` for what about the cell under the pointer matters to the hover, which is how the editor draws its grid, washes and ghost and takes its clicks and drags.
 
 A module may add lines of its own to the tip through `tipWith` in `js/viewer/chrome/interaction.js`, under what the tip says of the cell, which is how the editor and the planner say what a click there would do and play says what the ball has taken from it.
@@ -1083,7 +1087,13 @@ The frame run rolls on over an edge beside a neighbour where the probe says the 
 
 The frame run holds a rolling ball on a block its last read found brittle short of its free edge, the forward request and the speed dropped from the table's progress and the centre set back from its further mark.
 
-The frame run comes down on a platform's body before a block where the probe names one a block under its centre, riding it, its position kept relative to the platform and the platform's own blocks all the probe calls solid while it rides, so that it never drops off one, and leaves the platform by the forward jump or the hop alone, its position in the level again and the hop's end standing it by the lattice as it stands.
+The frame run comes down on a platform's body before a block where the probe names one a block under its centre, riding it, its position kept relative to the platform and the platform's own blocks all the probe calls solid while it rides, so that it never drops off one, and leaves the platform by the forward jump or the hop alone, its position in the level again where the probe names the platform after this frame's move.
+
+The frame run carries a hop that leaves a platform by the step the probe names the platform taking this frame, added to the centre each row, its rows under the table's catch trying that platform alone, on its body or against its end and never on a block, and names the ride a landing there starts a ride again.
+
+The frame run lets a carried hop go at the hop's end, which stands the ball by the lattice as it stands, under a block above, whose drop falls uncarried, and at a jump's start.
+
+`js/play/ball.js` measures a carried hop's height for the shadow off the platform's own block under it, in the platform's frame, so the shadow holds where the hop runs a step ahead of the body as it is drawn.
 
 The frame run drops a jump or a hop under a cell over the ball the probe names a platform at where the centre lies within the end landing's slack of the platform's body along its run, whatever the probe calls solid there, and under any other cell over the ball the probe calls solid.
 
@@ -1101,7 +1111,9 @@ A caller may place the ball at rest on any face, its ramp and its look gone, and
 
 Placing the ball clears the mark of a platform's leave, and placing it with the body kept, as a teleporter's send does, keeps the mark as it stood.
 
-`js/play/landings.js` is the ball's landings and its ride, pure too: the landing on a platform, on its body or against its end, and else on a block, the drop under a block above, the ride a landing on a platform starts, and its end, by the forward jump or the hop, which mark the ball as having left, or as a caller asks.
+`js/play/landings.js` is the ball's landings and its ride, pure too: the landing on a platform, on its body or against its end, and else on a block, the drop under a block above, the ride a landing on a platform starts, a ride again on the platform a hop's carry names, and its end, by the forward jump or the hop, which mark the ball as having left, or as a caller asks.
+
+`js/play/landings.js` also tries a platform's landings alone, on its body or against its end, through `aboard`, which is all a carried hop's last rows try.
 
 `js/play/measure.js` is what the ball's motion and its landings both read, pure too: the ball's states, the cell a point of the ball lies in, its centre in the level, with the platform's travel added while it rides one, how far into its cell the centre has come along its heading, its side and its normal, and the vector arithmetic they rest on.
 
@@ -1112,6 +1124,8 @@ Placing the ball clears the mark of a platform's leave, and placing it with the 
 `js/play/world.js` is the level as play holds it, pure as well, the lattice's words and kinds by cell, the faces' types, where each pickup stands with its points and the angles the draw gives it, the devices, the crumbling blocks, the platforms, the blocks a level with no key counts, what travels and the dice, laid once from the level and its index.
 
 `js/play/world.js` is the probe the ball's rules ask of it, which answers the lattice as the last frame's step left it, the one the frame drawn before showed, as the game's read of the cells about the ball does, a vanishing block there on the frame after each it is drawn there, a block that has gone never and a platform's body where the platform stands now, its home cell empty while it is away, and names a platform at every cell of its run, wherever its body stands, the later record's where a draft's runs cross, with how far it has carried it, and what the ball stands on by the game's own word.
+
+`js/play/world.js`'s probe names a platform by its key too, through `carrier`, with how far it has carried it and the step its walker took this frame, which is what a hop the platform carries is carried by.
 
 `js/play/world.js` lays a platform's run as the loader fills it, from the record's two ends and its count of blocks through `cellsAlong` in `js/format/lattice.js`, which the editor's checks lay a run by too, and the run names the platform to the landings and the test for a block above alone, an empty cell of it neither filled nor solid.
 
@@ -1268,7 +1282,7 @@ It starts the level over, or goes on to the next by its slot, the level of the r
 
 - It bursts dust where the ball throws a switch, under the ball as a crumbling block breaks, where a block has gone, clearing the panel where it showed that block, and at a boost button's launch.
 - It cuts the view to a teleport's far end rather than easing after the ball.
-- It says on the strip that the ball rides a platform while it does.
+- It says on the strip that the ball rides a platform while it does, through a hop the platform carries back onto it too, saying nothing of the ride again, laying no dust for it and taking no stop of the way for it.
 - It says the cause of a death as its countdown starts.
 - With Forgive pressed it puts the ball back at rest instead and says what would have happened.
 

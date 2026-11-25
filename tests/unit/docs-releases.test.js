@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { mapData, most, objects, releases } from "./fixtures.js";
+import { RULES, heldHops, travelling } from "./ball-lattice.js";
 
 const text = (path) =>
   readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), "utf8");
@@ -171,6 +172,34 @@ test("motion.md's PAL lines on the ball give the figures the PAL table holds", (
   assert.deepEqual(
     said(camera, /^On the PAL disc R1 and R2 add (\d+) a frame/m, "camera.md's view in play"),
     [ball.look.held],
+  );
+});
+
+test("motion.md's lines on the hop a platform carries give the frames the ball rides its platform again on, under the US disc's table and the PAL disc's", () => {
+  const us = heldHops(travelling(objects.motion.kinds["5"].speed), 4).map((h) => h.k);
+  const rules = {
+    ...RULES,
+    table: pal.motion.types["30"],
+    jump: pal.jump,
+    ride: pal.motion.kinds["5"].ride,
+  };
+  const [first] = heldHops(travelling(pal.motion.kinds["5"].speed, rules), 1).map((h) => h.k);
+  const the = saidOn("US");
+  assert.deepEqual(
+    [
+      ...the(
+        motion,
+        /the ball boards on the hop's (\d+)th frame with the landing's sound/,
+        "the board",
+      ),
+      ...the(motion, /so every fourth held hop boards on its (\d+)th frame;/, "the held hops"),
+      ...said(
+        motion,
+        /and every hop boards on its (\d+)th frame \(`SCES_010\.00`/,
+        "the PAL board",
+      ),
+    ],
+    [us[0], us[3], first],
   );
 });
 

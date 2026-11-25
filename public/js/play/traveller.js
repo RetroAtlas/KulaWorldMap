@@ -149,7 +149,7 @@ export function travellerOf(live, l) {
     // rides it sorts as the unit cube about its centre would, by that cube's corner as a block
     // sorts by its cell's depth, rather than by the block under it
     depth:
-      live.run.ball.ramp?.kind === "climb" || live.run.ball.riding
+      live.run.ball.ramp?.kind === "climb" || live.run.ball.riding || live.run.ball.carry
         ? sortKey(...s.centre.map((v) => v - 0.5))
         : undefined,
   };

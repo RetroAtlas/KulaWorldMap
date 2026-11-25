@@ -167,6 +167,7 @@ export function walker(m, c, l, table, frame = 0) {
       speed: entry.speed,
       wait: entry.dwell,
       dwell: 0,
+      step: [0, 0, 0],
     });
     return w;
   }
@@ -327,9 +328,11 @@ function stepFastStar(w) {
 }
 
 function stepPlatform(w) {
+  w.step = [0, 0, 0];
   if (w.dwell > 0) w.dwell -= 1;
   if (w.dwell > 0) return;
-  w.pos = add(w.pos, w.dir, w.speed);
+  w.step = w.dir.map((c) => c * w.speed || 0);
+  w.pos = add(w.pos, w.step, 1);
   const along = w.pos[w.axis];
   const forward = w.dir[w.axis] > 0;
   if (forward ? along < w.high : along > w.low) return;

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { objects, releases } from "./fixtures.js";
+import { cellKey } from "../../public/js/format/lattice.js";
 import { index } from "../../public/js/viewer/data.js";
 import { dice } from "../../public/js/viewer/travel.js";
 import {
@@ -564,6 +565,33 @@ test("a fresh run, a restart, stand and revive, as Forgive asks it, lay the ball
     return live.ball.state === FALL;
   });
   assert.deepEqual(met, [{ met: "ceiling" }]);
+});
+
+test("a hop's carry is dropped by a relevel that loses its platform and kept by one that keeps it, and stand and revive, as Forgive asks it, lay the ball with none", () => {
+  const rail = {
+    x: 17,
+    y: 12,
+    z: 17,
+    kind: 5,
+    type: 3,
+    f: [2, 1, 17, 10, 17, 17, 12, 17, -1, -1, -1],
+    length: 2,
+  };
+  const l = level([...row(14, 18), [17, 12, 17]], [start(), rail]);
+  const live = begin(l);
+  const key = cellKey(17, 12, 17);
+  live.ball.carry = { key };
+  relevel(live, l, index(l));
+  assert.deepEqual(live.ball.carry, { key }, "the platform kept");
+  const bare = level(row(14, 18), [start()]);
+  relevel(live, bare, index(bare));
+  assert.equal(live.ball.carry, null, "the platform gone");
+  live.ball.carry = { key };
+  stand(live, { cell: [17, 16, 17], face: TOP, h: UP });
+  assert.equal(live.ball.carry, null, "stand");
+  live.ball.carry = { key };
+  revive(live, { cell: [17, 18, 17], face: TOP, h: UP });
+  assert.equal(live.ball.carry, null, "revive");
 });
 
 test("a run ends once, by the first code that reaches it", () => {

@@ -751,12 +751,15 @@ test("a hop off a platform marks the ball as having left it and is dropped under
   const { b, probe } = aboard([roof]);
   const off = pressed(b, probe, PAD.cross);
   assert.equal(off.dropped, plain.dropped);
-  assert.deepEqual(off.said.slice(0, 2), [[1, { alit: { key: "rail" } }], plain.said[0]]);
+  assert.deepEqual(off.said.slice(0, 2), [
+    [1, { alit: { key: "rail", carried: true } }],
+    plain.said[0],
+  ]);
   assert.deepEqual(off.said.at(-1)[1], { at: "landed" }, "back on the platform's body");
   assert.deepEqual([b.state, b.riding, b.left], [REST, { key: "rail" }, true]);
 });
 
-test("the mark of a platform's leave stands through every landing but a jump's end on a block: a landing in the arc's last rows, a landing on a platform, a bounce off a wall, a hop's end and the fall after a failed end landing, and a jump after that last passes a block over the cell ahead", () => {
+test("the mark of a platform's leave stands through every landing but a jump's end on a block: a landing in the arc's last rows, a landing on a platform, a bounce off a wall, a hop carried back onto its platform, a hop's end and the fall after a failed end landing, and a jump after that last passes a block over the cell ahead", () => {
   const free = fromBlock(PAD.up | PAD.cross, [17, 16, 17]);
   const [end] = free.said.at(-1);
 
@@ -782,8 +785,13 @@ test("the mark of a platform's leave stands through every landing but a jump's e
 
   const hopped = aboard([]);
   const hop = pressed(hopped.b, hopped.probe, PAD.cross);
-  assert.deepEqual(hop.said.at(-1)[1], { hopped: true });
-  assert.deepEqual([hopped.b.riding, hopped.b.left], [null, true]);
+  assert.deepEqual(hop.said.at(-1)[1], { at: "landed", again: true }, "carried back onto it");
+  assert.deepEqual([hopped.b.riding, hopped.b.left], [{ key: "rail" }, true]);
+  const marked = ballAt(RIDDEN, [17, 18, 17], TOP, UP);
+  marked.left = true;
+  const ended = pressed(marked, lattice([17, 18, 17]), PAD.cross);
+  assert.deepEqual(ended.said.at(-1)[1], { hopped: true });
+  assert.equal(marked.left, true, "a hop's end on a block");
 
   const roof = [17, 15, 16];
   const low = aboard([[17, 16, 18], roof, [17, 14, 18]]);

@@ -539,8 +539,9 @@ export function stand(live, { cell, face, h }) {
 }
 
 /** The level edited under the run: the world laid anew from it, the walkers at the run's frame,
-    what was taken, marked, broken and gone carried where it still names the same thing, and the
-    keys and the blocks left counted again. */
+    what was taken, marked, broken and gone carried where it still names the same thing, the
+    ball set down off a platform the level no longer holds and a hop's carry by one dropped, and
+    the keys and the blocks left counted again. */
 export function relevel(live, l, idx) {
   const was = live.world;
   live.level = l;
@@ -561,6 +562,7 @@ export function relevel(live, l, idx) {
     if (world.platforms.has(b.riding.key)) b.travel = shiftOf(world, b.riding.key);
     else alight(b);
   }
+  if (b.carry && !world.platforms.has(b.carry.key)) b.carry = null;
   const w = live.words;
   const takenKeys = [...world.taken].filter((s) => world.pickups.get(s).m.type === TYPE.KEY).length;
   w.keys = keysOf(world) - takenKeys;

@@ -252,13 +252,24 @@ export function platformAt(world, cell) {
   return null;
 }
 
-/** The platform whose run fills `cell` wherever its body stands, the later's where runs cross. */
-export function platformAlong(world, cell) {
-  const key = world.runs.get(cellKey(...cell));
-  if (key === undefined) return null;
+/** The platform at `key` named as `platformAt` names one. */
+function named(world, key) {
   const { home, axis, body } = world.platforms.get(key);
   const travel = shiftOf(world, key);
   return { key, travel, axis, at: add(home, travel), count: body.length };
+}
+
+/** The platform whose run fills `cell` wherever its body stands, the later's where runs cross. */
+export function platformAlong(world, cell) {
+  const key = world.runs.get(cellKey(...cell));
+  return key === undefined ? null : named(world, key);
+}
+
+/** The platform at `key` with the step its walker took this frame, or null where none stands. */
+export function carrierOf(world, key) {
+  if (!world.platforms.has(key)) return null;
+  const step = world.walkers.get(`${key}/null`)?.step ?? [0, 0, 0];
+  return { ...named(world, key), step };
 }
 
 /** The game's word for what stands at `cell` at `frame`, read on `face`: a plain block's face
@@ -291,8 +302,9 @@ export function standingOf(live) {
     cycle's entry for the frame before says so, the entry the frame drawn before showed, a gone
     block never, and a platform's body where the platform stands now, its home cell empty while it
     is away, the platform named at every cell of its run, as the loader fills the run, with its
-    shift, the axis of its run, its first block's centre and its count of blocks; to a ball riding
-    a platform the platform's own blocks at home are solid and nothing else. */
+    shift, the axis of its run, its first block's centre and its count of blocks, and by its key
+    with its step this frame as well; to a ball riding a platform the platform's own blocks at
+    home are solid and nothing else. */
 export function probeOf(live) {
   const world = () => live.world;
   const value = (cell) => world().probe.value(cell, frameShown(live));
@@ -308,6 +320,7 @@ export function probeOf(live) {
     filled,
     standable: (cell, face) => filled(cell) && !filled(add(cell, FACE_NORMAL[face])),
     platform: (cell) => (inside(cell) ? platformAlong(world(), cell) : null),
+    carrier: (key) => carrierOf(world(), key),
     slick: (cell) =>
       standingAt(world(), cell, faceUnder(live.ball), frameShown(live)) ===
       world().standing.get(KIND.ICE),

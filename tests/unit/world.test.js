@@ -678,7 +678,7 @@ test("the probe answers the lattice as the last frame's step left it, the cycle'
   assert.equal(p.solid([11, 10, 17]), true, "the level's first frame where the run has none");
 });
 
-test("the probe follows a platform's body: solid where the body stands now and empty at its home cell while it is away, the platform named at every cell of its run, wherever the body stands, with its shift, the axis of its run, its first block's centre and its count, the run's empty cells neither filled nor solid, and to a riding ball the platform's own blocks at home alone, the word under it the platform's word", () => {
+test("the probe follows a platform's body: solid where the body stands now and empty at its home cell while it is away, the platform named at every cell of its run, wherever the body stands, with its shift, the axis of its run, its first block's centre and its count, and by its key with the step it took this frame, the run's empty cells neither filled nor solid, and to a riding ball the platform's own blocks at home alone, the word under it the platform's word", () => {
   const l = level([...row(10, 13, 10, 17), [20, 14, 17]], [platform(20, 14, 17)]);
   const live = standing(l, [10, 10, 17]);
   const p = probeOf(live);
@@ -739,6 +739,8 @@ test("the probe follows a platform's body: solid where the body stands now and e
   assert.equal(p.standable([20, 12, 17], TOP), true);
   assert.equal(p.standable([20, 14, 17], TOP), false);
   assert.equal(p.standable([20, 10, 17], TOP), false);
+  assert.deepEqual(p.carrier(rail), { ...carried, step: [0, -speed, 0] }, "by its key, its step");
+  assert.equal(p.carrier(key([10, 10, 17])), null, "no platform's key");
   live.ball.riding = { key: rail };
   live.ball.travel = [0, -41 * speed, 0];
   assert.equal(p.solid([20, 14, 17]), true, "riding, the platform's blocks at home are solid");

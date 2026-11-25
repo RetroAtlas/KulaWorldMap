@@ -726,16 +726,18 @@ The viewer drops the ball under a platform overhead as the game does: the test f
 
 The travel is taken afresh each frame from the platform's position less its home as the hazards end, once the walkers have stepped, so the beam is read at the cell the last frame's travel gave, and the view's target, the drawn ball and its dust add it to the position, while the level's lattice is read at the true cell for a lit beam alone and the captivators' hit test takes the position words as they stand ("What harms the ball" above).
 
-The forward jump and the hop alone leave the platform, the position relative to the level again, the travel nothing and the leave marked ("The ball's roll" above).
+The forward jump and the hop alone leave the platform, the position relative to the level again by the platform's position as this frame's move left it, the travel nothing and the leave marked ("The ball's roll" above).
+
+A hop that leaves a platform is carried by it as the game's is: each of its rows adds the step the platform's walker took this frame, so the hop runs a step ahead of where it left, and no step ahead while the platform dwells, and its rows under the count the table ships as the hop's catch try the platform it left alone, its body or its end and never a block, so the held hops board as the game's do ("The blocks under the ball" above), with the landing's sound.
+
+The carry ends with the hop, where the hop's end stands the ball by the lattice as it stands, and under a block above, whose drop falls uncarried, and it goes with a jump's start, a placing, a fresh start of the run and a level laid again without the platform.
 
 Where the map still differs:
 
 - The word for what the ball stands on is the platform's own word while it rides, what the game's read of the platform's lattice writes being unread.
-- The hop off a platform is not carried: its rows add none of the platform's step and try no platform, and it comes down by the lattice as it stands, on the body as on stone where the body is still under, which the platform moving on drops, where the game's hop runs a step ahead of where it left and boards the platform again.
-- The leave lays the ball in the level by the travel the hazards last took, which they leave untaken while the start's guard stands, where the game's takes the platform's position as this frame's move left it.
 - The ball keeps its shadow on the platform, which the game's ball loses.
 - A forgiven rider is set down in the level where it last rested rather than put back riding.
-- The probe calls a platform's body solid where it stands now to a ball that does not ride it, in every cell about the ball but those over it that the test for a block above asks, where the game's read keeps a platform's word only over the ball and ahead of it, where the body test passes, so a ball left standing on a body, as a hop off it leaves one, stands there until the body moves off, where the game's is dropped on the frame after and boarded.
+- The probe calls a platform's body solid where it stands now to a ball that does not ride it, in every cell about the ball but those over it that the test for a block above asks, where the game's read keeps a platform's word only over the ball and ahead of it, where the body test passes, so a ball left standing on a body it does not ride stands there until the body moves off, where the game's is dropped on the frame after and boarded.
 - By the same probe a ball that rolls onto a body from a block beside it, which only a draft lays, rolls on over it as over stone where the game's drops at 101 of progress and boards, and play boards a ball dropped from a roll or from rest only where a body has come under it since the frame before.
 
 The laser's blocks are read as the game's lattice holds them: a beam's two ends as bare blocks, the loader laying one at each ([level-format.md](level-format.md)), and a lit beam's cell under the ball's cell leaves the word for what the ball stands on as it was, as the game's read does.
@@ -1244,7 +1246,7 @@ The table ships the count each disc's load lays as kind 5's hum's `laid` under `
 
 The record's faces are drawn at that position, one block after another the positive way along `f2`'s axis, by `0x8002b26c`, and the map lays the blocks so with the Motion switch on or off.
 
-The viewer runs the platform under the ball by the walker the map draws it by: the ball rides it from a landing on its body or against its end ("The blocks under the ball" above), is carried as the position words move, reverses with it at the run's ends and rides on through the dwell, and leaves it by a jump or a hop alone.
+The viewer runs the platform under the ball by the walker the map draws it by: the ball rides it from a landing on its body or against its end ("The blocks under the ball" above), is carried as the position words move, reverses with it at the run's ends and rides on through the dwell, and leaves it by a jump or a hop alone, the hop carried by the step the walker took each frame and landing on the platform again.
 
 ## The laser
 

@@ -1,25 +1,56 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { alight, ceiling, leaving } from "../../public/js/play/landings.js";
-import { HOP, ballAt, positionOf } from "../../public/js/play/ball.js";
+import { aboard, alight, ceiling, leaving } from "../../public/js/play/landings.js";
+import { FALL, HOP, ballAt, cellOf, positionOf } from "../../public/js/play/ball.js";
 import { RIDDEN, RIDE, RULES, TOP, UNIT, UP, fallen, lattice, table } from "./ball-lattice.js";
 
-/** A ball come down on a platform of one block from (17, 18, 17), carried 300 toward -x. */
+/** A ball come down on a platform of one block from (17, 18, 17), carried 300 toward -x: the
+    ball and its probe. */
 function riding() {
   const travel = [-300, 0, 0];
   const pos = [17 * UNIT - 300, 18 * UNIT, 17 * UNIT - 356 - 300];
-  const { b } = fallen(lattice(), TOP, UP, [[17, 18, 17]], travel, pos);
+  const { b, probe } = fallen(lattice(), TOP, UP, [[17, 18, 17]], travel, pos);
   assert.deepEqual([b.riding, b.travel, b.left], [{ key: "rail" }, travel, false]);
-  return b;
+  return { b, probe };
 }
 
-test("the leave takes a riding ball off its platform, said as alit, its position the level's again and its travel nothing, and marks it as having left one", () => {
-  const b = riding();
+/** `probe` naming its platform by its key at the travel `travel`, as a frame's move left it. */
+const movedTo = (probe, travel) => ({
+  ...probe,
+  carrier: (key) => ({ ...probe.carrier(key), travel }),
+});
+
+test("the leave takes a riding ball off its platform, said as alit, its position and the block it holds under it the level's again and its travel nothing, and marks it as having left one", () => {
+  const { b, probe } = riding();
   const at = positionOf(b);
   const out = [];
-  leaving(b, out);
+  leaving(b, probe, out);
   assert.deepEqual(out, [{ alit: { key: "rail" } }]);
   assert.deepEqual([b.riding, b.travel, b.pos, b.left], [null, null, at, true]);
+  assert.deepEqual(b.held, [16, 18, 17], "the platform's block under it as the level holds it now");
+});
+
+test("the leave lays the ball in the level at the platform's position the probe names this frame, not at the travel the ball last took", () => {
+  const { b, probe } = riding();
+  const rel = [...b.pos];
+  const now = [-300 - 2 * UNIT, 0, 0];
+  leaving(b, movedTo(probe, now), []);
+  assert.deepEqual(
+    b.pos,
+    rel.map((v, i) => v + now[i]),
+  );
+  assert.deepEqual(
+    b.held,
+    cellOf(b, b.pos).map((v, i) => v - b.n[i]),
+  );
+});
+
+test("the leave of a hop the platform carries is said as carried", () => {
+  const { b, probe } = riding();
+  b.carry = { key: "rail" };
+  const out = [];
+  leaving(b, probe, out);
+  assert.deepEqual(out, [{ alit: { key: "rail", carried: true } }]);
 });
 
 test("the leave of a ball that rides nothing says nothing and leaves its mark as it stands", () => {
@@ -28,14 +59,14 @@ test("the leave of a ball that rides nothing says nothing and leaves its mark as
     b.left = left;
     const pos = [...b.pos];
     const out = [];
-    leaving(b, out);
+    leaving(b, lattice(), out);
     assert.deepEqual(out, []);
     assert.deepEqual([b.pos, b.left], [pos, left]);
   }
 });
 
 test("alight, as a caller asks it, sets a riding ball down in the level and marks no leave", () => {
-  const b = riding();
+  const { b } = riding();
   const at = positionOf(b);
   alight(b);
   assert.deepEqual([b.riding, b.travel, b.pos, b.left], [null, null, at, false]);
@@ -78,4 +109,33 @@ test("the drop under a block above asks what the probe calls solid over the ball
     false,
     [],
   ]);
+});
+
+test("the drop under a block above ends a carried hop's carry", () => {
+  const b = ballAt(RIDDEN, [17, 18, 17], TOP, UP);
+  b.state = HOP;
+  b.carry = { key: "rail" };
+  b.pos = [17 * UNIT, 18 * UNIT, 17 * UNIT - UNIT / 2 - table.jump.wall];
+  const solid = (c) => c.join() === OVER.join();
+  assert.equal(ceiling(b, { solid, platform: () => null }, 10, []), true);
+  assert.equal(b.carry, null);
+});
+
+test("a platform's landing alone takes the ball onto a platform and never onto a block, and riding again the platform a hop carried it off is said again", () => {
+  const travel = [0, 0, 0];
+  const over = (cells, body) =>
+    fallen(lattice(...cells), TOP, UP, body, travel, [17 * UNIT, 18 * UNIT, 17 * UNIT - 356], 0);
+  const onBlock = over([[17, 18, 17]], [[17, 10, 17]]);
+  assert.equal(aboard(onBlock.b, onBlock.probe, []), false);
+  assert.equal(onBlock.b.state, FALL, "a block under is no platform's landing");
+  const onPlatform = over([], [[17, 18, 17]]);
+  onPlatform.b.carry = { key: "rail" };
+  const out = [];
+  assert.equal(aboard(onPlatform.b, onPlatform.probe, out), true);
+  assert.deepEqual(out, [{ rode: { key: "rail", again: true } }, { at: "landed", again: true }]);
+  const other = over([], [[17, 18, 17]]);
+  other.b.carry = { key: "another" };
+  const told = [];
+  aboard(other.b, other.probe, told);
+  assert.deepEqual(told, [{ rode: { key: "rail" } }, { at: "landed" }], "another platform's carry");
 });
