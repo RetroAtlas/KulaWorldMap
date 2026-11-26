@@ -5,7 +5,7 @@ import { cellKey } from "../../public/js/format/lattice.js";
 import { fieldIndex, index } from "../../public/js/viewer/data.js";
 import { dice } from "../../public/js/viewer/travel.js";
 import { PAD, blockUnder } from "../../public/js/play/ball.js";
-import { end, frame, relevel, restart } from "../../public/js/play/rules.js";
+import { end, frame, relevel, restart, startRun } from "../../public/js/play/rules.js";
 import {
   FLASH,
   SCREEN,
@@ -27,9 +27,11 @@ import {
   INVINCIBLE,
   KEY,
   LETHARGY,
+  TABLES,
   TOP,
   UNIT,
   begin,
+  circuits,
   counted,
   level,
   motion,
@@ -241,21 +243,33 @@ test("a teleport's send starts the flash in the teleport's mode at the table's s
   assert.equal(blanksOf(live), 1);
 });
 
-test("a level with no key opens in the flash in the opening's mode at the table's strength and at full pace: every pass of the derived count waits one blank and shows the strength waning by the step, which is gone after; a level with a key, a hidden level and a Simon room open with none, and a restart opens from white again", () => {
-  const live = begin(level(row(10, 18), [start()], 99, false));
+test("a level with no key starts the flash in the opening's mode at the table's strength, as the game's load does, waned by the passes the game's draw runs before the run's first frame, those its first read comes after play's, so under every disc's table it has gone as the run starts, as the game's has by its first read, and one that outlasts them wanes on from what they leave at full pace; a level with a key, a hidden level and a Simon room open with none, and a restart wanes it again", () => {
+  const l = level(row(10, 18), [start()], 99, false);
+  const { behind } = begin(l).opening;
+  assert.ok(behind > OPENED, "the opening's passes all run before the first read");
+  for (const r of [null, ...releases]) {
+    const own = r?.objects.motion ?? {};
+    const tables = {
+      ...TABLES,
+      motion: { ...motion, play: own.play ?? play, effects: own.effects ?? motion.effects },
+    };
+    const run = startRun(l, index(l), tables, circuits());
+    assert.deepEqual([run.words.flashing, run.words.flash], [null, 0], r?.id ?? "the base");
+  }
+  const slow = { ...OPENING_FLASH, step: 1 };
+  const flash = { ...motion.effects.flash, bonus: slow };
+  const tables = { ...TABLES, motion: { ...motion, effects: { ...motion.effects, flash } } };
+  const live = startRun(l, index(l), tables, circuits());
   const w = live.words;
-  assert.deepEqual([w.flashing, w.flash], [FLASH.bonus, OPENING_FLASH.from]);
+  const left = { from: slow.from - behind * slow.step, step: slow.step };
+  assert.deepEqual([w.flashing, w.flash], [FLASH.bonus, left.from]);
   const seen = [];
-  for (let i = 0; i < OPENED; i++) {
+  for (let i = 0; i < 3; i++) {
     assert.equal(blanksOf(live), 1, `pass ${i + 1} of the opening`);
     frame(live, 0);
     seen.push(w.flash);
   }
-  assert.deepEqual(seen, waning(OPENING_FLASH, OPENED));
-  assert.ok(seen.at(-1) > 0, "shown on the last pass");
-  assert.equal(blanksOf(live), 1);
-  frame(live, 0);
-  assert.deepEqual([w.flashing, w.flash], [null, 0]);
+  assert.deepEqual(seen, waning(left, 3));
   for (const other of [
     begin(level(row(10, 18), [start()])),
     begin(level(row(10, 18), [start(), settings(objects.skins.hidden.type)], 99, false)),
@@ -263,7 +277,7 @@ test("a level with no key opens in the flash in the opening's mode at the table'
   ])
     assert.deepEqual([other.words.flashing, other.words.flash], [null, 0]);
   const again = restart(live);
-  assert.deepEqual([again.words.flashing, again.words.flash], [FLASH.bonus, OPENING_FLASH.from]);
+  assert.deepEqual([again.words.flashing, again.words.flash], [FLASH.bonus, left.from]);
 });
 
 test("a run and a restart of a level with a key start the screen's mode, its fade, the flash and the screen's shake at nothing", () => {

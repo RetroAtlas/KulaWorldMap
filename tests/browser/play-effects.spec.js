@@ -380,7 +380,7 @@ test("a teleport's shell is laid as the game lays it: the sprite's third corner 
   expect(errors).toEqual([]);
 });
 
-test("a level with no key opens from white as in the game: the first frame is white over the whole canvas, the white wanes on each pass at full pace, and the frame the derived passes on is the scene's own frame again", async ({
+test("a level with no key opens on its scene, the white the game opens it from having faded through the fly-in by its first read of the pad, where play's opening stands: no frame of the opening is white, a pass a step of the clock", async ({
   page,
 }) => {
   const errors = trackErrors(page);
@@ -388,45 +388,10 @@ test("a level with no key opens from white as in the game: the first frame is wh
   await frozen(page);
   await startPlay(page);
   await expect(line(page)).toHaveText(/^Playing · /);
-  const { seen, flash } = await shaded(page, 60);
+  const { seen } = await shaded(page, 20);
   await page.evaluate(() => window.__thaw());
-  const passes = Math.ceil(flash.bonus.from / flash.bonus.step) - 1;
-  // one pass a step of the clock from the first step on, the frame count the draw is handed
-  // standing at nothing through the run's first pass: the opening's flash slows nothing
   expect(seen.slice(1).map((r) => r.pass - seen[1].pass)).toEqual(seen.slice(1).map((_, i) => i));
-  expect(seen[0].mean).toBeGreaterThan(250);
-  const midway = Math.ceil(passes / 2);
-  expect(seen[1].mean).toBeGreaterThan(seen[midway].mean);
-  expect(seen[midway].mean).toBeGreaterThan(seen[passes].mean);
-  expect(seen[0].mean).toBeGreaterThan(seen[passes].mean + 100);
-  // the last pass the flash shows on still lifts the scene by its strength, and the pass after
-  // shows the scene as it is, which stands near still from there
-  expect(seen[passes].mean).toBeGreaterThan(seen[passes + 1].mean);
-  expect(Math.abs(seen[passes + 1].mean - seen[passes + 8].mean)).toBeLessThan(3);
-  expect(errors).toEqual([]);
-});
-
-test("a level with no key opens as it is with Motion off: the frames drawn show the scene and not the opening's white, and the first frame with Motion on is white, the words having stood", async ({
-  page,
-}) => {
-  const errors = trackErrors(page);
-  await opened(page, { motion: false, hash: BONUS_LEVEL });
-  await frozen(page);
-  await startPlay(page);
-  await expect(line(page)).toHaveText(/^Playing · /);
-  const { seen } = await shaded(page, 8);
-  // no pass runs while nothing drives the ball, and every frame shows the scene, far from white
-  expect(seen.map((r) => r.pass)).toEqual(seen.map(() => seen[0].pass));
   for (const r of seen) expect(r.mean).toBeLessThan(128);
-  for (const r of seen) expect(Math.abs(r.mean - seen[0].mean)).toBeLessThan(2);
-  await page.keyboard.press("v");
-  await expect(page.locator("#showMotion")).toBeChecked();
-  // the strength stands at the table's full through the frames with Motion off, so the first
-  // frame with Motion on saturates nearly every pixel
-  const lit = (await shaded(page, 1)).seen;
-  await page.evaluate(() => window.__thaw());
-  expect(lit[1].mean).toBeGreaterThan(250);
-  expect(lit[1].mean).toBeGreaterThan(seen[0].mean + 100);
   expect(errors).toEqual([]);
 });
 

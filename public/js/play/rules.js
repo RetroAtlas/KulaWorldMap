@@ -153,8 +153,8 @@ function formOf(l, skins, keys, mode) {
     game keeps as the level loads: the game's mode word for the level, the level's word by
     its keys, its settings record and that mode, that fruit word, the run's bank where the level
     is one the game counts, the flash a level with no key opens in, and the rest as the level's
-    start sets them, the clock ticked on to where the game's stands at its first read of the pad,
-    short of running out. In a Simon room the run holds a match, `match` where one is carried from a
+    start sets them, the clock ticked on and the flash waned to where the game's stand at its
+    first read of the pad, the clock short of running out. In a Simon room the run holds a match, `match` where one is carried from a
     round done, its round counted on by one and its count of moves by the table's grow as the
     room's start counts them, and else one as the reset leaves it, which the game's loop runs
     after the start on a load that follows no level or one with no way out, the word `game` keeps
@@ -243,7 +243,7 @@ export function startRun(l, idx, tables, circuits, at = null, game = null, match
   // the game's clock ticks through its fly-in to its first read, which comes after play's
   const { clock } = play;
   tick(live, [], Math.min(opening.behind * clock.tick, live.words.clock - clock.tick));
-  if (live.words.form === FORM.bonus) startFlash(live, FLASH.bonus);
+  if (live.words.form === FORM.bonus) startFlash(live, FLASH.bonus, opening.behind);
   return live;
 }
 

@@ -115,11 +115,20 @@ export const worldReach = (size, effects, unit, scale, away = Infinity) =>
 export const effectLights = (live) => live.words.effects.filter((e) => e.light).map((e) => e.light);
 
 /** The game's start of the flash in `mode`: the strength its table's entry gives, which the draw
-    steps as each pass ends. */
-export function startFlash(live, mode) {
+    steps as each pass ends, stepped so `passes` passes on. */
+export function startFlash(live, mode, passes = 0) {
   const w = live.words;
   w.flashing = mode;
   w.flash = flashOf(live, mode).from;
+  for (let i = 0; i < passes; i++) waned(live);
+}
+
+// The flash waned a pass, by its mode's step while it stands, and cleared below nothing.
+function waned(live) {
+  const w = live.words;
+  if (w.flash <= 0) return;
+  w.flash = Math.max(0, w.flash - flashOf(live, w.flashing).step);
+  if (w.flash === 0) w.flashing = null;
 }
 
 /** The game's start of the screen's shake by `entry`, the table's magnitude, frames and axes
@@ -176,10 +185,7 @@ export function drawn(live) {
       w.fade = 0;
     }
   }
-  if (w.flash > 0) {
-    w.flash = Math.max(0, w.flash - flashOf(live, w.flashing).step);
-    if (w.flash === 0) w.flashing = null;
-  }
+  waned(live);
   runEffects(live);
 }
 
