@@ -9,6 +9,7 @@ import {
   cellOf,
   dot,
   lay,
+  measure,
   positionOf,
   progressOf,
   rowOf,
@@ -28,8 +29,8 @@ function withinRun(b, p, slack) {
 }
 
 /** Ride the platform `p` at rest: the position made relative to the platform's position, in which
-    the platform's blocks stand at home and are all the probe calls solid, the height as it came;
-    riding again the platform a hop carried the ball off is said `again`. */
+    the platform's blocks stand at home and are all the probe calls solid, the height as it came,
+    and measured there; riding again the platform a hop carried the ball off is said `again`. */
 function ride(b, p, out) {
   const again = b.carry?.key === p.key;
   b.pos = add(b.pos, p.travel, -1);
@@ -39,7 +40,7 @@ function ride(b, p, out) {
   b.speed = 0;
   b.long = 0;
   b.state = REST;
-  b.progress = progressOf(b);
+  measure(b);
   if (again) out.push({ rode: { key: p.key, again } }, { at: "landed", again });
   else out.push({ rode: { key: p.key } }, { at: "landed" });
 }
@@ -81,8 +82,8 @@ export const aboard = (b, probe, out) =>
     names no platform at: laid the radius off its face at rest, the speed the top where the roll is
     asked, which a landing short of the middle's third with no jump asked asks itself, a request
     the pad's reading replaces on the frame after, and the speed as the air left it otherwise,
-    for the roll asked next; the long jump's word is cleared, and the landing says the speed the
-    ball came down at. */
+    for the roll asked next; the long jump's word is cleared, the ball measured where it landed,
+    and the landing says the speed the ball came down at. */
 export function land(b, probe, out) {
   if (aboard(b, probe, out)) return true;
   const block = cellOf(b, add(b.pos, b.n, -b.radius));
@@ -94,18 +95,19 @@ export function land(b, probe, out) {
   b.landed = true;
   b.long = 0;
   b.state = REST;
-  b.progress = progressOf(b);
+  measure(b);
   if (b.progress < b.table.fall.short && !b.wantJump) b.forward = true;
   if (b.forward) b.speed = b.table.rolling.top;
   out.push({ at: "landed", down });
   return true;
 }
 
-// Rising into a block over the ball, or ahead and above from the wall's progress, or behind and
-// above short of the ball's radius, drops it at its rise reversed.
-export function ceiling(b, probe, rise, out) {
+// A block over the ball, ahead and above from the wall's progress or behind and above short of its
+// radius, met high in its cell with its rise nothing or more, drops it at that rise reversed.
+export function ceiling(b, probe, out) {
   const j = b.table.jump;
-  if (rise <= 0 || upOf(b) < j.wall) return false;
+  const { rise } = b;
+  if (rise < 0 || b.up < j.wall) return false;
   const cell = cellOf(b, b.pos);
   const p = progressOf(b);
   const over = add(cell, b.n);
@@ -184,15 +186,13 @@ function jumpBranch(b, probe, out) {
     }
     b.way = null;
   }
-  if (!b.left) ceiling(b, probe, rise, out);
+  if (!b.left) ceiling(b, probe, out);
 }
 
-// A platform alone in the arc's last rows, and a block above at the rise the carrying step adds to.
+// A platform alone in the arc's last rows, and a block above.
 function hopBranch(b, probe, out) {
   if (b.count < b.table.jump.catch && aboard(b, probe, out)) return;
-  const rows = b.jump.rows;
-  const p = b.carry && probe.carrier?.(b.carry.key);
-  ceiling(b, probe, rows[b.row][0] - rows[b.row - 1][0] + (p ? dot(p.step, b.n) : 0), out);
+  ceiling(b, probe, out);
 }
 
 // A platform or a block, and where neither takes the ball, the hold off a block at its level.

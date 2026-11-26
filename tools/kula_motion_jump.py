@@ -1,9 +1,11 @@
 """The view's extra pitch, the word R1 held adds to and a fall or a jump's
 last rows over nothing grow, which pitches the view further down, the
 fly-in, the curve the level's start lays and the view flies along for 68
-frames with the ball's wait held at 2000, and the jump, the hop, the mark
-a platform's leave sets, which spares a jump the block above until a
-jump's end lands on a block, the mark a hop off a platform sets, which
+frames with the ball's wait held at 2000, and the jump, the hop, the
+change along the normal since the last measure, which a block above is
+tried by while it is nothing or more and which a landing measures afresh,
+the mark a platform's leave sets, which spares a jump the block above
+until a jump's end lands on a block, the mark a hop off a platform sets, which
 carries it by the platform's step and lets its last rows try a platform
 alone, the boost button's launch, which rolls the ball on and launches it
 as the long jump, and what a release alone has of the jump and the hop,
@@ -162,9 +164,12 @@ CHECKS = [
     (0x8002f88c, "lw $v0, 412($s0)", "reads the word"),
     (0x8002f8a0, "sw $zero, 412($s0)", "and clears it from the kept value up"),
     (0x80036e04, "sw $v1, 412($s0)", "the bouncy pill's latch on the pad arms it as the button does"),
+    (0x80037aec, "swr $v0, 340($a2)", "the measure routine keeps the last measures across and along the normal at 340 and 342"),
     (0x80037d1c, "lhu $a0, 342($a2)", "the measure routine takes the last frame's measure along the normal"),
     (0x80037d34, "subu $v0, $v0, $a0", "off this frame's measure"),
     (0x80037d3c, "sh $v0, 326($a2)", "and keeps the change at 326"),
+    (0x80030d74, "jal 0x80037a98", "a landing on a block measures the ball again, which the frame measured after its state"),
+    (0x800334c0, "jal 0x80037a98", "as a landing on a platform does"),
     (0x800300b0, "sh $zero, 320($s0)", "hopping, each row puts the spin's speed at nothing"),
     (0x800300b8, "lhu $t0, 0($v0)", "and takes this row's height"),
     (0x800300c4, "subu $v1, $v1, $t0", "off the next row's height"),
@@ -188,9 +193,13 @@ CHECKS = [
     (0x800309c4, "sh $v1, 312($s0)", "at that advance reversed"),
     (0x800309b4, "sh $zero, 320($s0)", "with the spin's speed at nothing"),
     (0x800307c0, "jal 0x800309e8", "or a block above"),
+    (0x80030a0c, "lh $v0, 326($s0)", "tried where the change along the normal since the last measure"),
+    (0x80030a14, "bltz $v0, 0x80030b34", "is nothing or more, which is its rise"),
     (0x80030a2c, "lw $v0, 192($s0)", "over the ball"),
     (0x80030ad4, "sw $v1, 408($s0)", "which drops it"),
+    (0x80030af8, "lhu $v1, 326($s0)", "at that change"),
     (0x80030b04, "sh $v1, 310($s0)", "at its rise reversed"),
+    (0x80030aa0, "lh $v1, 326($s0)", "the change again"),
     (0x80030aa4, "sll $v0, $v0, 1", "the centre set back by twice that rise"),
     (0x80030b10, "sh $a0, 60($s0)", "along the normal"),
     (0x80030ac4, "sh $zero, 312($s0)", "and the speed"),

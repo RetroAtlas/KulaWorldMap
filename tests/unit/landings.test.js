@@ -1,8 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { aboard, alight, ceiling, leaving } from "../../public/js/play/landings.js";
+import { upOf } from "../../public/js/play/measure.js";
 import { FALL, HOP, ballAt, cellOf, positionOf } from "../../public/js/play/ball.js";
-import { RIDDEN, RIDE, RULES, TOP, UNIT, UP, fallen, lattice, table } from "./ball-lattice.js";
+import {
+  JUMPS,
+  RIDDEN,
+  RIDE,
+  RULES,
+  TOP,
+  UNIT,
+  UP,
+  fallen,
+  lattice,
+  table,
+} from "./ball-lattice.js";
 
 /** A ball come down on a platform of one block from (17, 18, 17), carried 300 toward -x: the
     ball and its probe. */
@@ -72,13 +84,20 @@ test("alight, as a caller asks it, sets a riding ball down in the level and mark
   assert.deepEqual([b.riding, b.travel, b.pos, b.left], [null, null, at, false]);
 });
 
-/** Whether a hop risen high in its cell on top of (17, 18, 17) is dropped, and what it says. */
-function dropped(probe, rules = RIDDEN) {
+/** A hop on top of (17, 18, 17) measured `up` into its cell along the normal, `rise` on from its
+    last measure. */
+function risen(rules = RIDDEN, up = table.jump.wall, rise = 10) {
   const b = ballAt(rules, [17, 18, 17], TOP, UP);
   b.state = HOP;
-  b.pos = [17 * UNIT, 18 * UNIT, 17 * UNIT - UNIT / 2 - table.jump.wall];
+  b.pos = [17 * UNIT, 18 * UNIT, 16 * UNIT + UNIT / 2 - up];
+  Object.assign(b, { up: upOf(b), rise });
+  return b;
+}
+
+/** Whether a hop risen high in its cell on top of (17, 18, 17) is dropped, and what it says. */
+function dropped(probe, rules = RIDDEN) {
   const out = [];
-  return [ceiling(b, probe, 10, out), out];
+  return [ceiling(risen(rules), probe, out), out];
 }
 
 const OVER = [17, 18, 15];
@@ -112,13 +131,36 @@ test("the drop under a block above asks what the probe calls solid over the ball
 });
 
 test("the drop under a block above ends a carried hop's carry", () => {
-  const b = ballAt(RIDDEN, [17, 18, 17], TOP, UP);
-  b.state = HOP;
+  const b = risen();
   b.carry = { key: "rail" };
-  b.pos = [17 * UNIT, 18 * UNIT, 17 * UNIT - UNIT / 2 - table.jump.wall];
   const solid = (c) => c.join() === OVER.join();
-  assert.equal(ceiling(b, { solid, platform: () => null }, 10, []), true);
+  assert.equal(ceiling(b, { solid, platform: () => null }, []), true);
   assert.equal(b.carry, null);
+});
+
+test("the drop under a block above is tried where the centre's measure along the normal is the wall's or more and its rise since the last measure is nothing or more, at no rise as at one and not where it fell, and sets the centre back by twice the rise and drops it at the rise reversed, so a centre measured as it drops back out of the cell over its own is set back through the cell under it", () => {
+  const roofed = { solid: (c) => c.join() === OVER.join(), platform: () => null };
+  const { resume } = table.rolling;
+  const tried = (up, rise) => ceiling(risen(RIDDEN, up, rise), roofed, []);
+  assert.deepEqual(
+    [tried(table.jump.wall, 0), tried(table.jump.wall, -1), tried(table.jump.wall - 1, 10)],
+    [true, false, false],
+  );
+  const rows = JUMPS.rows.map(([height]) => height);
+  const back = rows.findIndex((h, k) => k > 0 && resume + rows[k - 1] >= UNIT && resume + h < UNIT);
+  const up = resume + rows[back];
+  const rise = up - (resume + rows[back - 1] - UNIT);
+  const b = risen(RIDDEN, up, rise);
+  const was = [...b.pos];
+  const out = [];
+  assert.equal(ceiling(b, roofed, out), true);
+  assert.deepEqual(out, [{ met: "ceiling" }]);
+  assert.deepEqual([b.state, b.v], [FALL, -rise]);
+  assert.deepEqual(
+    b.pos,
+    was.map((v, i) => v - 2 * rise * b.n[i]),
+  );
+  assert.deepEqual(cellOf(b, b.pos), [17, 18, 17], "in the cell under the ball's own");
 });
 
 test("a platform's landing alone takes the ball onto a platform and never onto a block, and riding again the platform a hop carried it off is said again", () => {

@@ -18,7 +18,7 @@ from kula_align import (EDGE, LISTS, MODULES, OUTSIDE, TIERS, UNPAIRED, VOTING, 
 
 US = base()
 ROWS = anchors_of(US)
-DISTINCT = 4225       # the addresses the readers' lists hold between them
+DISTINCT = 4232       # the addresses the readers' lists hold between them
 
 
 def placed(copy):

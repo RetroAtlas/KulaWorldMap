@@ -559,6 +559,39 @@ test("a block over the run drops a carried hop on the frame a hop from a block i
   assert.deepEqual(fell, RODE, "a fresh landing, not a ride again");
 });
 
+test("a carried hop that drifts into a block two over the run while its centre stands in the cell over its own is thrown down through the platform, uncarried, on the frame the centre drops back through the top of its cell, set back by twice that frame's rise, where with no block there it rides the platform again", () => {
+  const { resume } = table.rolling;
+  const rows = JUMPS.rows.map(([height]) => height);
+  // the hop's row whose centre has dropped back out of the cell over its own
+  const back = rows.findIndex((h, k) => k > 0 && resume + rows[k - 1] >= UNIT && resume + h < UNIT);
+  const rise = resume + rows[back] - (resume + rows[back - 1] - UNIT);
+  assert.ok(rise > 0, "measured as a rise");
+  const roof = [19, 15, 15];
+  const roofed = travelling(SPEED, RIDDEN, [roof]);
+  const free = travelling(SPEED, RIDDEN);
+  const said = [];
+  for (let f = 1; f <= back; f++) {
+    const pad = f === 1 ? PAD.cross : 0;
+    said.push(...roofed.frame(pad));
+    free.frame(pad);
+    if (f === back - 1) assert.deepEqual(cellOf(roofed.b, roofed.b.pos), roof, "inside the block");
+  }
+  const { b } = roofed;
+  assert.deepEqual(said, [{ alit: { key: "rail", carried: true } }, { met: "ceiling" }]);
+  assert.deepEqual([b.state, b.carry, b.v], [FALL, null, -rise]);
+  assert.deepEqual(
+    b.pos,
+    free.b.pos.map((v, i) => v - 2 * rise * b.n[i]),
+  );
+  assert.deepEqual(cellOf(b, b.pos), [19, 15, 17], "in the layer of the platform's run");
+  const fell = [];
+  for (let f = 0; f < 30; f++) fell.push(...roofed.frame(0));
+  assert.deepEqual(fell, [], "through the platform");
+  const told = [];
+  for (let f = 0; f < 30 && !free.b.riding; f++) told.push(...free.frame(0));
+  assert.deepEqual(told, [{ rode: { key: "rail", again: true } }, { at: "landed", again: true }]);
+});
+
 test("a carried hop whose platform has gone from under it by its last rows runs out and falls at the hop's drop, uncarried", () => {
   const { b, probe, at } = ridden();
   assert.deepEqual(run(b, probe, 1, PAD.cross), [{ alit: { key: "rail", carried: true } }]);

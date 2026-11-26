@@ -16,6 +16,7 @@ import {
   cross,
   dot,
   lay,
+  measure,
   neg,
   positionOf,
   progressOf,
@@ -68,6 +69,8 @@ export function ballAt(rules, cell, face, h) {
     state: REST,
     progress: half,
     last: half,
+    up: radius,
+    rise: 0,
     forward: false,
     wantJump: false,
     turn: 0,
@@ -593,8 +596,7 @@ export function run(b, probe, out) {
   b.floor = probe.solid(below);
   b.brittle = probe.brittle?.(below) === true;
   probe.stood?.(b);
-  b.last = b.progress;
-  b.progress = progressOf(b);
+  measure(b);
   // the game's move step runs before its landings, so a frame that lands takes no roll of its own
   if (b.state === ROLLING && !b.landed && !b.frozen) move(b, probe, out);
   if (!b.frozen) landings(b, probe, out);

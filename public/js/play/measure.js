@@ -35,6 +35,15 @@ export const acrossOf = (b) => along(b, b.s);
 /** The centre's measure into its cell along the normal, its radius at rest. */
 export const upOf = (b) => along(b, b.n);
 
+/** The game's measure of the centre in its cell: the progress and the last, `up` and its `rise`. */
+export function measure(b) {
+  b.last = b.progress;
+  b.progress = progressOf(b);
+  const up = upOf(b);
+  b.rise = up - b.up;
+  b.up = up;
+}
+
 /** Lay the centre at progress `p` into its cell along the heading. */
 export function lay(b, p) {
   const i = axisOf(b.h);
