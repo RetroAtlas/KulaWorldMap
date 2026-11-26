@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { objects, releases } from "./fixtures.js";
 import { cellKey } from "../../public/js/format/lattice.js";
 import { index } from "../../public/js/viewer/data.js";
-import { state } from "../../public/js/viewer/state.js";
 import { dice } from "../../public/js/viewer/travel.js";
 import {
   FALL,
@@ -81,14 +80,12 @@ const PAL = {
   jump: eu.jump,
 };
 
-/** Hold to hop off for the test, and on again after it. */
-function holdOff(t) {
-  state.show.hold = false;
-  t.after(() => (state.show.hold = true));
+/** A run of `l` under `tables`, past its opening, with Hold to hop on unless `hold` is false. */
+function ready(l, tables, hold = true) {
+  const live = opened(startRun(l, index(l), tables, circuits()));
+  live.hold = hold;
+  return live;
 }
-
-/** A run of `l` under `tables`, past its opening. */
-const ready = (l, tables) => opened(startRun(l, index(l), tables, circuits()));
 
 /** `n` frames of `pads(k)`, `k` the frames the hop under way has run: each hop's first frame, and
     its end's frame and height. */
@@ -504,27 +501,26 @@ test("on the Japanese disc a Simon room counts the guard a restart sets as the U
   assert.equal(guardWaits(restarted(room(), JAPANESE)), false);
 });
 
-test("with Hold to hop off the Japanese table hops the ball once for Cross held and asks a new press, where with it on Cross held hops it on and on as the base's table does, and the US and PAL tables play as they do with it on", (t) => {
+test("with Hold to hop off the Japanese table hops the ball once for Cross held and asks a new press, where with it on Cross held hops it on and on as the base's table does, and the US and PAL tables play as they do with it on", () => {
   const l = level(row(10, 18), [start()]);
-  const hops = (tables) => hopped(ready(l, tables), 3 * SPAN, () => PAD.cross).starts.length;
-  const held = (tables) => {
-    const live = ready(l, tables);
+  const hops = (tables, hold) =>
+    hopped(ready(l, tables, hold), 3 * SPAN, () => PAD.cross).starts.length;
+  const held = (tables, hold) => {
+    const live = ready(l, tables, hold);
     return { said: steps(live, 3 * SPAN, PAD.cross), pos: live.ball.pos, asks: asksPress(live) };
   };
   const on = { hops: hops(OWN), us: held(TABLES), pal: held(PAL) };
   assert.deepEqual([on.hops, asksPress(ready(l, OWN))], [hops(TABLES), false]);
   assert.ok(on.hops > 1);
-  holdOff(t);
-  assert.deepEqual([hops(OWN), asksPress(ready(l, OWN))], [1, true]);
-  assert.deepEqual([held(TABLES), held(PAL)], [on.us, on.pal]);
+  assert.deepEqual([hops(OWN, false), asksPress(ready(l, OWN, false))], [1, true]);
+  assert.deepEqual([held(TABLES, false), held(PAL, false)], [on.us, on.pal]);
 });
 
-test("with Hold to hop off the Japanese table keeps a press made in the air and hops the ball on the frame after the hop's end where Cross is held then, from the face, so hops strung so end at one height where with it on they sink a hop's sink each, and a press let go before the end is lost", (t) => {
+test("with Hold to hop off the Japanese table keeps a press made in the air and hops the ball on the frame after the hop's end where Cross is held then, from the face, so hops strung so end at one height where with it on they sink a hop's sink each, and a press let go before the end is lost", () => {
   const l = level(row(10, 18), [start()]);
   const again = (k) => (k === 1 ? 0 : PAD.cross);
   const sunk = hopped(ready(l, OWN), 3 * SPAN, again);
-  holdOff(t);
-  const strung = hopped(ready(l, OWN), 3 * SPAN, again);
+  const strung = hopped(ready(l, OWN, false), 3 * SPAN, again);
   assert.equal(strung.ends.length, 3);
   assert.deepEqual(strung.starts, sunk.starts, "the frame after each end, as Cross held hops");
   assert.deepEqual(
@@ -540,7 +536,7 @@ test("with Hold to hop off the Japanese table keeps a press made in the air and 
     sunk.ends.map((e) => e.height),
     sunk.ends.map((_, i) => ROLL.resume - (i + 1) * (ROLL.resume - first.height)),
   );
-  const live = ready(l, OWN);
+  const live = ready(l, OWN, false);
   frame(live, PAD.cross);
   frame(live, 0);
   frame(live, PAD.cross);
@@ -550,29 +546,28 @@ test("with Hold to hop off the Japanese table keeps a press made in the air and 
   assert.deepEqual([live.ball.state, live.words.pressed], [REST, 0], "let go and lost");
 });
 
-test("with Hold to hop off a Japanese Simon room latches Cross on a new press alone, so Cross held from the first frame at rest makes no move, where the base's room makes the hop, and pressed again it makes one", (t) => {
-  const moves = (tables, pads) => {
-    const live = ready(room(), tables);
+test("with Hold to hop off a Japanese Simon room latches Cross on a new press alone, so Cross held from the first frame at rest makes no move, where the base's room makes the hop, and pressed again it makes one", () => {
+  const moves = (tables, pads, hold) => {
+    const live = ready(room(), tables, hold);
     for (const pad of pads) frame(live, pad);
     return live.words.index;
   };
   const held = Array(ASKS).fill(PAD.cross);
   assert.deepEqual([moves(TABLES, held), moves(OWN, held)], [1, 1]);
-  holdOff(t);
   assert.deepEqual(
-    [moves(OWN, held), moves(OWN, [...held, 0, ...held]), moves(TABLES, held)],
+    [moves(OWN, held, false), moves(OWN, [...held, 0, ...held], false), moves(TABLES, held, false)],
     [0, 1, 1],
   );
 });
 
-test("Hold to hop turned off while Cross is held under the Japanese table stops the hops from the next frame, the hop under way running to its end, and turned on again lets the held Cross hop the ball from the frame after", (t) => {
+test("Hold to hop turned off while Cross is held under the Japanese table stops the hops from the next frame, the hop under way running to its end, and turned on again lets the held Cross hop the ball from the frame after", () => {
   const live = ready(level(row(10, 18), [start()]), OWN);
   frame(live, PAD.cross);
   assert.equal(live.ball.state, HOP);
-  holdOff(t);
+  live.hold = false;
   const after = hopped(live, 2 * SPAN, () => PAD.cross);
   assert.deepEqual([after.starts, after.ends.length, live.ball.state], [[], 1, REST]);
-  state.show.hold = true;
+  live.hold = true;
   frame(live, PAD.cross);
   assert.equal(live.ball.state, HOP);
 });

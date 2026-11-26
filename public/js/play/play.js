@@ -391,6 +391,7 @@ function enter(at = null) {
   const tables = tablesOf();
   const game = gameFor(l, tables);
   const run = startRun(l, state.idx, tables, circuitsOf(), start ? null : where, game, null, at);
+  run.hold = state.show.hold;
   live = {
     level: l,
     idx: state.idx,
@@ -642,6 +643,7 @@ export function bootPlay() {
   on("show-changed", (key) => {
     if (key === "dust" && live && !state.show.dust) resetDust(worldTint(live.level.theme));
     if (key === "perspective" && live) relook();
+    if (key === "hold" && live) live.run.hold = state.show.hold;
   });
   on("editing-changed", (editing) => {
     if (!live || live.editing === editing) return;

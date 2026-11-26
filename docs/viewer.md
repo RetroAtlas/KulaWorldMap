@@ -1187,7 +1187,7 @@ Placing the ball clears the mark of a platform's leave, and placing it with the 
 - The ball's contact with what stands about it.
 - The endings, with a run's start, its start again after an ending and the return of a lost ball, the game carried through the start again.
 
-The module has every count and threshold read from the motion table, the clock's fill from the rules of the disc shown, and no wall clock in it, so a run of pad words replays frame for frame.
+The module has every count and threshold read from the motion table, the clock's fill from the rules of the disc shown, Hold to hop's choice from the run, and no wall clock and nothing of the page's state in it, so a run of pad words replays frame for frame.
 
 `js/play/rules.js` holds a run's opening to the game's under the fly-in through `openingOf`, which runs the game's countdown frame by frame under the flight's table and play's under the start's wait alone: the walkers, what is under the ball, the pills' words and the devices stand on the frames from the opening's second to short of the frame before its first read of the pad, which the run keeps as its `opening` and `holds` answers for, so that by that read the platforms and the captivators have run as often as the game's by its own, and a Simon room, which opens with no flight, holds nothing.
 
@@ -1203,7 +1203,7 @@ A run's clock starts where the game's stands at its first read, the frames the g
 
 `js/play/rules.js` tells the route's driver and the frames that run with Motion off whether the guard waits on a read of the pad, standing in a mode the disc shown does not count it in, so that only a frame that reads the pad with Cross up clears it.
 
-`js/play/rules.js` reads the jump, in the arcade and for the Simon rooms' latch, by a new press of the face buttons the table's `jump.pressed` names, through `pressed` in `js/play/game.js`, and hands the ball the height its hop starts from as the table's `jump.laid`, where the table has them and Hold to hop is off, reading the switch from `state.show` on every frame, so that turning it takes effect from the next.
+`js/play/rules.js` reads the jump, in the arcade and for the Simon rooms' latch, by a new press of the face buttons the table's `jump.pressed` names, through `pressed` in `js/play/game.js`, and hands the ball the height its hop starts from as the table's `jump.laid`, where the table has them and the run's `hold` is off, which `js/play/play.js` sets from the Hold to hop switch as the run starts and again as the switch turns, and which a start again carries on, so that turning it takes effect from the next frame.
 
 `js/play/rules.js` tells the route's driver too whether the coming frame asks a new press for the jump, through `asksPress`.
 

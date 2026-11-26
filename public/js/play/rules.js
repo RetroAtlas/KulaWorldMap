@@ -70,7 +70,6 @@ import {
 } from "./passes.js";
 import { SIDE, cellKey, KIND, TYPE } from "../format/lattice.js";
 import { OFF_LATTICE, layHeading, startsOf, TANGENT } from "../viewer/data.js";
-import { state } from "../viewer/state.js";
 import { advance } from "../viewer/travel.js";
 
 const OUT = { [TYPE.EXIT]: "exit", [TYPE.HIDDEN_EXIT]: "hidden" };
@@ -159,7 +158,8 @@ function formOf(l, skins, keys, mode) {
     round done, its round counted on by one and its count of moves by the table's grow as the
     room's start counts them, and else one as the reset leaves it, which the game's loop runs
     after the start on a load that follows no level or one with no way out, the word `game` keeps
-    for it flipped first and given as the turn, the first player's where no game stands. */
+    for it flipped first and given as the turn, the first player's where no game stands. The run
+    holds Hold to hop's choice as `hold`, on as it starts, which its caller sets. */
 export function startRun(
   l,
   idx,
@@ -199,6 +199,7 @@ export function startRun(
     game,
     match: kept,
     opening,
+    hold: true,
     world,
     ball: ballAt(rulesOf(tables), where.cell, where.face, where.h),
     words: {
@@ -296,9 +297,10 @@ const counts = ({ words, tables }) => {
 /** Whether the guard stands uncounted, so that only a read of the pad with Cross up clears it. */
 export const guardWaits = (live) => live.words.guard !== 0 && !counts(live);
 
-// The table's own jump, a new press of its face buttons, and its hop's lay stand while Hold to hop is off.
-const facesOf = ({ ball }) => (state.show.hold ? null : (ball.table.jump.pressed ?? null));
-const laidOf = ({ ball }) => (state.show.hold ? null : (ball.table.jump.laid ?? null));
+// The table's own jump, a new press of its face buttons, and its hop's lay stand while the run's
+// Hold to hop is off.
+const facesOf = ({ ball, hold }) => (hold ? null : (ball.table.jump.pressed ?? null));
+const laidOf = ({ ball, hold }) => (hold ? null : (ball.table.jump.laid ?? null));
 
 /** Whether the coming frame asks a new press of a face button for the jump, where Cross held asks
     it otherwise. */
@@ -583,12 +585,13 @@ export function frame(live, pad) {
     follows another, the ball on the start or at `at`, the game carried on, or started afresh
     where its total is below nothing, which is the game's end, and the match carried on where
     the level had a way out, or reset where it had not, as the game's loop resets it after the
-    start. */
+    start, Hold to hop's choice carried on. */
 export function restart(live, at = live.at, { level = live.level, idx = live.idx } = {}) {
   const game = live.game && live.game.total < 0 ? gameOf(level, live.tables) : live.game;
   const match = live.words.outcome > 0 ? live.match : null;
   const next = startRun(level, idx, live.tables, live.circuits, at, game, match);
   next.words.guard = 1;
+  next.hold = live.hold;
   return next;
 }
 
