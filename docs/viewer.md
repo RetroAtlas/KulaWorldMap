@@ -560,7 +560,7 @@ A stop is joined to the last by the shortest way the ball could roll there by th
 
 With Shift held a click adds a jump from the last stop instead, two blocks on along the face it leaves, over a gap or down onto a lower block, drawn as a solid golden arc, and is refused where the blocks let no jump come down on the face clicked.
 
-The planner knows nothing of a platform's leave, after which the game's jumps rise into a block above until one ends on a block, so it refuses such a jump under a block above and draws one the ball made as a dashed leap, as it does every jump with a block in its arc.
+The planner knows nothing of a platform's leave, after which the game's jumps rise into a block above until one ends on a block, so it refuses such a jump under a block above and draws one the ball made as a dashed leap, as it does every jump with a block in its arc ([backlog item 42](../backlog/item-042-routes-off-a-moving-platform.md)).
 
 The route knows the blocks and nothing of what stands on them or of ice, so it runs through a laser's beam and over spikes as readily as over a coin, and what it says is where the blocks let the ball go, not whether the ball would live or how long it would take.
 
@@ -621,6 +621,8 @@ Keep on the strip hands the way the ball has come to the planner as the level's 
 While a route stands, Follow rolls the ball along it as a player would, coming to rest only where the route turns or jumps, and stops at the route's end or at a leap, which no roll or jump follows; an arrow, Space, the pad or the button again takes the ball back.
 
 Follow takes a jump under a block above that the planner draws as a leap where the game would take it, the ball having come off a platform since a jump last ended on a block, and stops there otherwise, as it does after putting the ball on the route's first stop.
+
+Follow stops on a moving platform: at a jump the route makes straight off it, which it judges by the platform's own blocks while the ball rides, and as soon as the platform carries the ball off the stop the way kept on it ([backlog item 42](../backlog/item-042-routes-off-a-moving-platform.md)).
 
 ### Round an edge and up a wall
 

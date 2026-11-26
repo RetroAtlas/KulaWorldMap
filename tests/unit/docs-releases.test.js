@@ -2,11 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { mapData, most, objects, releases } from "./fixtures.js";
+import { levelKey, mapData, most, objects, releases } from "./fixtures.js";
 import { RULES, heldHops, travelling } from "./ball-lattice.js";
 import { TABLES, circuits, level, row, start } from "./rules-level.js";
-import { index, levelClock } from "../../public/js/viewer/data.js";
+import { KIND, cellsAlong } from "../../public/js/format/lattice.js";
+import { beams, index, levelClock, levelTitle, platformAxis } from "../../public/js/viewer/data.js";
 import { clockFilled, setReleases } from "../../public/js/viewer/release.js";
+import { levelCentre } from "../../public/js/viewer/state.js";
 import { hudOf } from "../../public/js/play/phrases.js";
 import { frame, heeds, openingOf, startRun } from "../../public/js/play/rules.js";
 import { sounded, soundsOf } from "../../public/js/play/sounds.js";
@@ -731,4 +733,67 @@ test("viewer.md's lines on the level line and play's clock give the figure each 
     line.map((n) => n - 1),
     "a second under the level line",
   );
+});
+
+const BLOCKS = { "a block": 1, "half a block": 0.5 };
+
+test("camera.md's lines on the box the start measures name the levels whose runs and beams reach past the lattice's own blocks on each disc, the US and PAL discs' HIDDEN 6 and no other level of the Japanese's among them, and how far along y the middle of the lattice's own box stands off the middle of that wider box on each", () => {
+  const named =
+    /so the box takes in every run and every beam, past the lattice's own blocks on (LEVEL \d+), (LEVEL \d+) and the US and PAL discs' (HIDDEN \d+)\.$/m.exec(
+      camera,
+    );
+  assert.ok(named, "camera.md has no line on the levels the measure's box reaches past");
+  const off =
+    /^The viewer's box is the lattice's own, so on (LEVEL \d+), (LEVEL \d+) and the US and PAL discs' (HIDDEN \d+) its ending turns about a middle ([\d.]+) blocks, (a block) and (half a block) along y off the game's /m.exec(
+      camera,
+    );
+  assert.ok(off, "camera.md has no line on the middle the viewer's box gives those levels");
+  const titles = named.slice(1);
+  assert.deepEqual(off.slice(1, 4), titles, "the same three levels");
+  const along = Object.fromEntries(
+    titles.map((title, i) => [title, BLOCKS[off[4 + i]] ?? number(off[4 + i])]),
+  );
+  const wider = releases.flatMap((r) =>
+    mapData.levels
+      .map((base) => r.levels[levelKey(base)] ?? base)
+      .flatMap((l) => {
+        const cells = [
+          ...l.records
+            .filter((x) => x.kind === KIND.PLATFORM)
+            .flatMap((x) =>
+              cellsAlong(x.f.slice(2, 5), x.f.slice(5, 8), platformAxis(x), x.length - 1),
+            ),
+          ...beams(l).flatMap(({ a, b, axis }) =>
+            cellsAlong(
+              a.map((v, i) => Math.min(v, b[i])),
+              a.map((v, i) => Math.max(v, b[i])),
+              axis,
+            ),
+          ),
+        ];
+        const box = {
+          min: l.min.map((v, i) => Math.min(v, ...cells.map((c) => c[i]))),
+          max: l.max.map((v, i) => Math.max(v, ...cells.map((c) => c[i]))),
+        };
+        const by = levelCentre(box).map((v, i) => v - levelCentre(l)[i]);
+        return by.some((v) => v !== 0) ? [{ disc: r.id, title: levelTitle(l), by }] : [];
+      }),
+  );
+  const usAndPal = releases.slice(0, 2).map((r) => r.id);
+  assert.deepEqual(
+    wider.map((w) => `${w.disc} ${w.title}`).sort(),
+    releases
+      .flatMap((r) =>
+        [titles[0], titles[1], ...(usAndPal.includes(r.id) ? [titles[2]] : [])].map(
+          (title) => `${r.id} ${title}`,
+        ),
+      )
+      .sort(),
+  );
+  for (const w of wider)
+    assert.deepEqual(
+      [w.by[0], Math.abs(w.by[1]), w.by[2]],
+      [0, along[w.title], 0],
+      `${w.disc} ${w.title}`,
+    );
 });

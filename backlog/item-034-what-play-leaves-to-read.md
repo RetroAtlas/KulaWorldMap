@@ -19,7 +19,7 @@ The ball in the air, what the reading passed over: how the ball is laid after th
 
 Two of motion.md's sentences rest on less than a listing: that a snapped centre lying in a block lands inside it where it was less than 156 in, the wall met at 412 standing between, follows from the landing's arithmetic and was not read off a case; and the call at `0x8004f108` the −66 landing makes, the pad's vibration under the vibration option, is made on a bounce and on a hit on a block above too (`0x80030924`, `0x80030a94`), which the map has no pad to shudder for.
 
-The ending's view: how long the game holds it before the next level loads, and the sense of each of its three angles against the viewer's axes, are unread (`0x800347b8`, [docs/camera.md](../docs/camera.md)); the map runs it for the length of one swing of an arcade level's eye, whichever level it is, or until a key, turns its yaw and pitch by the game's third and first angles as they stand, and stands the level's radius in for the free camera's distance, whose margin past the furthest cell the table does not ship.
+The ending's view: how long the game holds it before the next level loads, and the sense of each of its three angles against the viewer's axes, are unread (`0x800347b8`, [docs/camera.md](../docs/camera.md)); the map runs it for the length of one swing of an arcade level's eye, whichever level it is, or until a key, turns its yaw and pitch by the game's third and first angles as they stand, and stands the level's radius in for the free camera's distance, whose measure [item 41](item-041-the-box-the-start-measures.md) takes up.
 
 The moving spikes rise and retract on through an ending, each call turned by the view at `0x800a5964`; whether the ending's view routine writes that view, with the sense of its angles and the free camera's margin the table does not ship, is what play would need to hear them from the ending's eye, and until it is read play makes no call for them while an ending's view turns ([docs/sound.md](../docs/sound.md)).
 
@@ -42,6 +42,10 @@ The counts that would hold the reading to play, in DuckStation with frame advanc
 - A crumbling block gone on the twentieth frame from the one the ball first stands on.
 - Through a teleport the body's turn, which the reading says is kept, the ball arriving turned within its new frame as it stood within the old rather than laid afresh as the start lays it.
 - The passes from a death that ends the game to the Game Over's sound, 86 on a level the game loop has loaded, where the reading takes the level's reads to outlast the eight blanks LOADING! takes to fade, and 44 on a game's first level on the world the title screen had loaded ("The game's end" in [docs/sound.md](../docs/sound.md)).
+- At the first frame that reads the pad, the 70th, every platform 100 units along its run from home, four steps of 25, and the clock 70 ticks down; on the PAL disc on the 71st, 120 units and 71 ticks, and on the Japanese disc on the 70th, 75 units, its load's run moving nothing, and 70 ticks.
+- On LEVEL 94 (`--level /ATLANT/ATLANT.PAK#3`), a hop in place on its moving platform boarding it again on the hop's 30th frame, the 27th on the PAL disc, a step of the platform on from where it left, with the landing's sound and squash.
+- On the same level, a jump along the run off a side of its platform under a block above rising into the block and landing two on, with neither the drop's sound nor its shudder, where a jump no ride has marked drops under one.
+- On the Japanese disc, an arcade level started again after a death with Cross held through its fly-in, the ball answering no key until Cross is let go, where the US disc's ball hops from the 70th frame on the same held Cross.
 
 Each count that differs corrects motion.md, and the ball on the map with it.
 

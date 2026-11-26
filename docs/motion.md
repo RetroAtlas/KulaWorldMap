@@ -757,11 +757,12 @@ The carry ends with the hop, where the hop's end stands the ball by the lattice 
 
 Where the map still differs:
 
-- The word for what the ball stands on is the platform's own word while it rides, what the game's read of the platform's lattice writes being unread.
+- The word for what the ball stands on is the platform's own word while it rides, what the game's read of the platform's lattice writes being unread ([backlog item 34](../backlog/item-034-what-play-leaves-to-read.md)).
 - The ball keeps its shadow on the platform, which the game's ball loses.
 - A forgiven rider is set down in the level where it last rested rather than put back riding.
-- The probe calls a platform's body solid where it stands now to a ball that does not ride it, in every cell about the ball but those over it that the test for a block above asks, where the game's read keeps a platform's word only over the ball and ahead of it, where the body test passes, so a ball left standing on a body it does not ride stands there until the body moves off, where the game's is dropped on the frame after and boarded.
-- By the same probe a ball that rolls onto a body from a block beside it, which only a draft lays, rolls on over it as over stone where the game's drops at 101 of progress and boards, and play boards a ball dropped from a roll or from rest only where a body has come under it since the frame before.
+- The probe calls a platform's body solid where it stands now to a ball that does not ride it, in every cell about the ball but those over it that the test for a block above asks, where the game's read keeps a platform's word only over the ball and ahead of it, where the body test passes, so a ball left standing on a body it does not ride stands there until the body moves off, where the game's is dropped on the frame after and boarded ([backlog item 43](../backlog/item-043-a-platforms-run-to-what-does-not-ride-it.md)).
+- By the same probe a ball that rolls onto a body from a block beside it, which only a draft lays, rolls on over it as over stone where the game's drops at 101 of progress and boards, and play boards a ball dropped from a roll or from rest only where a body has come under it since the frame before ([backlog item 43](../backlog/item-043-a-platforms-run-to-what-does-not-ride-it.md)).
+- The walkers read a platform's word at its record's own cell alone and the rest of its run as empty, where the game's walkers read the word along the whole run, so a walker going ahead into a cell of a run goes on where the game's would not, which no walker of the discs' levels meets ("The captivators" below, [backlog item 43](../backlog/item-043-a-platforms-run-to-what-does-not-ride-it.md)).
 
 The laser's blocks are read as the game's lattice holds them: a beam's two ends as bare blocks, the loader laying one at each ([level-format.md](level-format.md)), and a lit beam's cell under the ball's cell leaves the word for what the ball stands on as it was, as the game's read does.
 
@@ -907,7 +908,9 @@ The viewer opens a level by the start's own words, as the game opens a Simon roo
 
 On the Japanese disc the viewer counts the guard in the Simon rooms alone, as that disc does, so outside them a level that starts again or follows another runs the hazards and the contact walk from the first frame that reads the pad with Cross up rather than from the 19th, and Cross held keeps them off until it is let go.
 
-The fly-in is left out by choice, the view easing from where it stood to the ball's view over 600 ms in the flight's place with Motion on, and cutting to it without ([camera.md](camera.md)), and with it the pad's longer wait, but play keeps the flight's hold in its shorter opening.
+The fly-in's flight is left undrawn, a choice in the flat view and an open question through the game's eye, the view easing from where it stood to the ball's view over 600 ms in the flight's place with Motion on and cutting to it without ([camera.md](camera.md)), and the pad's longer wait goes with it.
+
+Play keeps what the flight holds and runs all the same: its hold in play's shorter opening, its clock's ticks and what the game's draw steps through it, as the lines below say.
 
 Play holds the platforms, the captivators' moves and the hazards from its second frame to short of its 19th, as the game's flight holds them from its second frame to its 68th, and runs them on the first frame and the 19th, as the game runs them on its first and its 69th, so that by play's first read of the pad on the 20th frame they have run as often as the game's by its own; the hazards, which a standing guard holds off to the 19th frame, so run from the 19th either way, and on the first frame too where the guard is clear.
 
@@ -925,7 +928,7 @@ Play draws its run's frame n at the game's frame n + 50, n + 51 on the PAL disc,
 
 The ball's reads of the cells about it, the hazards and the contact walk read what the draw steps at that frame too, and a mark, a switch's flip and the last key's flip are stamped with it, the frame the draw reads them by.
 
-Play poses the corkscrew's bounce by the captivators' moves, which the run counts in its world as they run and hands the draw, rather than by the frame, so it stands through the hold and through a catch's ending as the game's stands, and its catch, its landing's sound and its picture take the one count; its spin, which the map takes from the bounce's angle, stands with it, where the game's turns on in place by the step the held angle gives.
+Play poses the corkscrew's bounce by the captivators' moves, which the run counts in its world as they run and hands the draw, rather than by the frame, so it stands through the hold and through a catch's ending as the game's stands, and its catch, its landing's sound and its picture take the one count; its spin, which the map takes from the bounce's angle, stands with it, where the game's turns on in place by the step the held angle gives ([backlog item 44](../backlog/item-044-the-corkscrews-spin-through-a-hold.md)).
 
 **An ending turns the camera round the level, and a death costs points.** While the loop runs the ending's routine, the view it builds marks the ball not live and turns about the lattice's middle by three angles stepping −8, 3 and 10 a frame (`0x800347c4` to `0x8003483c`), and stands the eye by the level's mode word at `0x800a53d4` ([level-format.md](level-format.md) has its values), which it reads four times (`0x80034834`, `0x80034874`, `0x80034954`, `0x800349cc`), in three cases.
 
