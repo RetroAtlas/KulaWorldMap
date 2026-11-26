@@ -12,6 +12,7 @@ import {
   LAST_KEY,
 } from "../../public/js/viewer/data.js";
 import { apart, orbit } from "../../public/js/viewer/motion.js";
+import { clockFilled } from "../../public/js/viewer/release.js";
 import { PAD, REST, blockUnder } from "../../public/js/play/ball.js";
 import { startRun, frame, openingOf, restart } from "../../public/js/play/rules.js";
 import { drawnAt, viewOf } from "../../public/js/play/world.js";
@@ -249,7 +250,6 @@ test("under a release's rules the hourglass turns the clock round from that disc
       circuits(),
       over,
     );
-  const flown = (rules) => openingOf(playOf(rules)).behind * play.clock.tick;
   // the contact walk over the run as it stands: the clock the hourglass leaves and what it scores
   const took = (live) => {
     const out = [];
@@ -273,12 +273,11 @@ test("under a release's rules the hourglass turns the clock round from that disc
   const opened = releases.map((r) => read(r.rules));
   assert.deepEqual(
     opened.map((t) => t.from),
-    releases.map(
-      (r) =>
-        r.rules.clock.default -
-        flown(r.rules) -
-        (openingOf(playOf(r.rules)).wakes + 1) * play.clock.tick,
-    ),
+    releases.map((r) => {
+      const { clock } = playOf(r.rules);
+      const { behind, wakes } = openingOf(playOf(r.rules));
+      return clockFilled(l.time, r.rules) - (behind + wakes + 1) * clock.tick;
+    }),
     "the clock as the frame of the first read ticks it",
   );
   assert.deepEqual(
@@ -307,9 +306,11 @@ test("under a release's rules the hourglass turns the clock round from that disc
     late,
     releases.map((r) => most(r.rules.hourglass)),
   );
-  const own = took(under(null));
+  const none = under(null);
+  const started = none.words.clock;
+  const own = took(none);
   const { clock, points } = take(HOURGLASS);
-  assert.equal(own.left, clock.from - (99 * play.clock.second - flown(null)));
+  assert.equal(own.left, clock.from - started);
   assert.equal(own.points, points * Math.trunc(own.left / clock.second));
 });
 

@@ -267,11 +267,15 @@ On the PAL disc the hourglass's case (`SCES_010.00`, `0x800398cc` to `0x8003994c
 
 On the Japanese disc the hourglass's case (`SCPS_100.64`, `0x80039684` to `0x80039708`) writes 7199 less the clock back and never touches the score, so taken with s whole seconds left, 60 ticks each on that disc, it leaves 119 − s seconds and scores nothing, which is what the map counts each at under that release.
 
-Play turns and scores the hourglass by the rules of the disc shown as the level's clock stands, which the start fills by that disc's rules and play's opening starts where the game's stands at its first read of the pad ([motion.md](motion.md)), so taken on the frame a 99-second level first reads the pad, the first after the opening that the ball's contact walk runs on, as the game's runs on its first read after the fly-in ([motion.md](motion.md)), it leaves 1119 ticks and scores 220 on the US disc, 120 ticks and 20 on the PAL disc, whose clock fills to the same 4950 and starts at 4899, and 129 ticks and nothing on the Japanese disc, whose start fills such a level's clock to 7140, and taken with a tick left it scores 1190, 990 and nothing.
+Play turns and scores the hourglass by the rules of the disc shown as the level's clock stands, which the start fills by that disc's rules and play's opening starts where the game's stands at its first read of the pad ([motion.md](motion.md)).
 
-The notes count a take from the level's start rather than from the timer's reading, since the HUD shows one more than the whole seconds its clock holds and differs by disc, 83 as a 99-second level starts on the US disc, 99 on the PAL disc once its clock has ticked and 119 on the Japanese, so a reading names a moment on one disc alone where the start is one moment on all three.
+So taken as soon as the ball can move on a 99-second level, on the frame of that first read, the first after the opening that the ball's contact walk runs on, as the game's runs on its first read after the fly-in ([motion.md](motion.md)), with the clock at 4880 ticks on the US disc, 4879 on the PAL disc and 7070 on the Japanese, whose start fills such a level's clock to 7140, it leaves 1119 ticks and scores 220 on the US disc, 120 ticks and 20 on the PAL disc and 129 ticks and nothing on the Japanese.
 
-The notes put that take on a level of the usual length, since 84 of the US disc's 92 levels with an hourglass run 99 seconds and the other 8 run 20 to 35, where a take as the level starts scores 990 down to 840 on that disc and 790 down to 640 on the PAL disc.
+Taken with a tick left it scores 1190 on the US disc, 990 on the PAL disc and nothing on the Japanese.
+
+The notes count a take from the ball's first move, the earliest a take can come, rather than from the timer's reading, since the HUD shows one more than the whole seconds its clock holds and differs by disc, 82 at that move of a 99-second level on the US disc, 98 on the PAL disc and 118 on the Japanese, so a reading names a moment on one disc alone where the first move is one moment on all three.
+
+The notes put that take on a level of the usual length, since 84 of the US disc's 92 levels with an hourglass run 99 seconds and the other 8 run 20 to 35, where a take as soon as the ball can move scores 1010 down to 860 on that disc and 810 down to 660 on the PAL disc.
 
 ### type 36: Gem
 

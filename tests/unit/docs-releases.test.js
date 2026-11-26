@@ -2,15 +2,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { levelKey, mapData, most, objects, releases } from "./fixtures.js";
+import { annotations, levelKey, mapData, most, objects, releases } from "./fixtures.js";
 import { RULES, heldHops, travelling } from "./ball-lattice.js";
-import { TABLES, circuits, level, row, start } from "./rules-level.js";
+import { HOURGLASS, TABLES, circuits, level, object, row, start } from "./rules-level.js";
 import { KIND, cellsAlong } from "../../public/js/format/lattice.js";
 import { beams, index, levelClock, levelTitle, platformAxis } from "../../public/js/viewer/data.js";
 import { clockFilled, setReleases } from "../../public/js/viewer/release.js";
 import { levelCentre } from "../../public/js/viewer/state.js";
 import { hudOf } from "../../public/js/play/phrases.js";
-import { frame, heeds, openingOf, startRun } from "../../public/js/play/rules.js";
+import { frame, heeds, openingOf, restart, startRun } from "../../public/js/play/rules.js";
 import { sounded, soundsOf, tickOf } from "../../public/js/play/sounds.js";
 import { drawnAt, frameShown } from "../../public/js/play/world.js";
 
@@ -78,33 +78,6 @@ test("the README's hourglass sentence gives each disc's figure as its rules make
     m.slice(1).map(figure),
     releases.map((r) => most(r.rules.hourglass)),
   );
-});
-
-test("annotations.md's line on the shorter levels with an hourglass counts them and scores a take as one starts by the US and PAL rules", () => {
-  const m =
-    /^The notes put that take on a level of the usual length, since (\d+) of the US disc's (\d+) levels with an hourglass run 99 seconds and the other (\d+) run (\d+) to (\d+), where a take as the level starts scores (\d+) down to (\d+) on that disc and (\d+) down to (\d+) on the PAL disc\.$/m.exec(
-      reasons,
-    );
-  assert.ok(m, "annotations.md has no line on the lengths of the levels with an hourglass");
-  const withOne = mapData.levels.filter((l) =>
-    l.records.some((r) => r.on.some((o) => o.type === 35)),
-  );
-  const shorter = withOne.map((l) => l.time).filter((t) => t !== 99);
-  const [shortest, longest] = [Math.min(...shorter), Math.max(...shorter)];
-  const atStart = ({ clock, hourglass: h }, t) =>
-    h.points * Math.trunc((h.from - t * clock.fill) / h.second);
-  const [us, eu] = releases;
-  assert.deepEqual(m.slice(1).map(figure), [
-    withOne.length - shorter.length,
-    withOne.length,
-    shorter.length,
-    shortest,
-    longest,
-    atStart(us.rules, shortest),
-    atStart(us.rules, longest),
-    atStart(eu.rules, shortest),
-    atStart(eu.rules, longest),
-  ]);
 });
 
 const motion = text("docs/motion.md");
@@ -566,9 +539,16 @@ const composed = releases.map(({ objects: { motion: own } }) => ({
   kinds: { ...objects.motion.kinds, ...own.kinds },
   types: { ...objects.motion.types, ...own.types },
 }));
-/** A run of `l` under disc `i`'s table and rules. */
-const runOn = (l, i) =>
-  startRun(l, index(l), { ...TABLES, motion: composed[i], rules: releases[i].rules }, circuits());
+/** A run of `l` under disc `i`'s table and rules, standing the ball `at` a station where one is
+    given. */
+const runOn = (l, i, at = null) =>
+  startRun(
+    l,
+    index(l),
+    { ...TABLES, motion: composed[i], rules: releases[i].rules },
+    circuits(),
+    at,
+  );
 const WORDED = { second: 2, four: 4 };
 /** A line's figures, a figure written as a word read as its number. */
 const worded = (doc, pattern, what) => {
@@ -804,4 +784,133 @@ test("camera.md's lines on the box the start measures name the levels whose runs
       [0, along[w.title], 0],
       `${w.disc} ${w.title}`,
     );
+});
+
+/** An hourglass under the ball as a `time`-second level on disc `i` starts again, taken where the
+    walk first runs: whether on the run's first read, the clock read and its HUD figure, the clock
+    left and the points. */
+function firstTake(i, time = 99) {
+  const glass = { x: 17, y: 16, z: 17, kind: 0, on: [object(0, HOURGLASS)] };
+  const l = level(row(10, 18), [start(), glass], time);
+  const live = restart(runOn(l, i, { cell: [17, 16, 17], face: 0, h: [0, -1, 0] }));
+  const heeded = [];
+  let out = [];
+  while (!out.some((e) => e.took)) {
+    heeded.push(heeds(live));
+    out = frame(live, 0);
+  }
+  const { clock } = out.find((e) => e.clock);
+  const hud = hudOf(
+    { ...live.words, clock: clock.from },
+    null,
+    null,
+    composed[i].play,
+    releases[i].rules,
+  );
+  return {
+    first: heeded.indexOf(true) === heeded.length - 1,
+    from: clock.from,
+    hud: Number(hud.clock.slice(5)),
+    left: clock.to,
+    points: out.find((e) => e.took).took.points,
+  };
+}
+
+test("the hourglass's notes and annotations.md's lines on play's take give what it scores as soon as the ball can move on a level of the usual length of each disc, on the run's first read of the pad, the clock that reads and leaves, the HUD's figure then and the most a take scores", () => {
+  const takes = [0, 1, 2].map((i) => firstTake(i));
+  assert.ok(
+    takes.every((t) => t.first),
+    "taken on the run's first read",
+  );
+  const glass = annotations.types[String(HOURGLASS)];
+  const early = /and (\d+) if taken as soon as the ball can move on a level of the usual length\.$/;
+  assert.deepEqual(
+    [glass.note, glass.releases.eu.note].map((n) => Number(early.exec(n)?.[1])),
+    [takes[0].points, takes[1].points],
+  );
+  assert.match(glass.releases.jp.note, /scores nothing/);
+  assert.equal(takes[2].points, 0);
+  const m =
+    /^So taken as soon as the ball can move on a 99-second level, .*?, with the clock at (\d+) ticks on the US disc, (\d+) on the PAL disc and (\d+) on the Japanese, whose start fills such a level's clock to (\d+), it leaves (\d+) ticks and scores (\d+) on the US disc, (\d+) ticks and (\d+) on the PAL disc and (\d+) ticks and (\w+) on the Japanese\.$/m.exec(
+      reasons,
+    );
+  assert.ok(m, "annotations.md has no line on play's take as the ball can first move");
+  assert.deepEqual(m.slice(1).map(figure), [
+    ...takes.map((t) => t.from),
+    clockFilled(99, releases[2].rules),
+    ...takes.flatMap((t) => [t.left, t.points]),
+  ]);
+  const late =
+    /^Taken with a tick left it scores (\d+) on the US disc, (\d+) on the PAL disc and (\w+) on the Japanese\.$/m.exec(
+      reasons,
+    );
+  assert.ok(late, "annotations.md has no line on the most a take scores");
+  assert.deepEqual(
+    late.slice(1).map(figure),
+    releases.map((r) => most(r.rules.hourglass)),
+  );
+  const shown =
+    /^The notes count a take from the ball's first move, .*?, (\d+) at that move of a 99-second level on the US disc, (\d+) on the PAL disc and (\d+) on the Japanese, /m.exec(
+      reasons,
+    );
+  assert.ok(shown, "annotations.md has no line on the HUD as the ball can first move");
+  assert.deepEqual(
+    shown.slice(1).map(Number),
+    takes.map((t) => t.hud),
+  );
+});
+
+test("annotations.md's line on the shorter levels with an hourglass counts them and scores a take as soon as the ball can move on the shortest and the longest by the US and PAL discs' walks", () => {
+  const m =
+    /^The notes put that take on a level of the usual length, since (\d+) of the US disc's (\d+) levels with an hourglass run 99 seconds and the other (\d+) run (\d+) to (\d+), where a take as soon as the ball can move scores (\d+) down to (\d+) on that disc and (\d+) down to (\d+) on the PAL disc\.$/m.exec(
+      reasons,
+    );
+  assert.ok(m, "annotations.md has no line on the lengths of the levels with an hourglass");
+  const withOne = mapData.levels.filter((l) =>
+    l.records.some((r) => r.on.some((o) => o.type === HOURGLASS)),
+  );
+  const shorter = withOne.map((l) => l.time).filter((t) => t !== 99);
+  const [shortest, longest] = [Math.min(...shorter), Math.max(...shorter)];
+  assert.deepEqual(m.slice(1).map(figure), [
+    withOne.length - shorter.length,
+    withOne.length,
+    shorter.length,
+    shortest,
+    longest,
+    ...[0, 1].flatMap((i) => [firstTake(i, shortest).points, firstTake(i, longest).points]),
+  ]);
+});
+
+test("motion.md's lines on the hourglass give what a take leaves and scores as soon as the ball can move on a 99-second level of each disc, and the clock by then", () => {
+  const takes = [0, 1, 2].map((i) => firstTake(i));
+  const hourglass = (r) => r.rules.hourglass;
+  assert.deepEqual(
+    saidOn("US")(
+      motion,
+      /: taken as soon as the ball can move on a 99-second level, its clock down to (\d+) by the first read of the pad, it leaves (\d+) ticks, (\d+) whole seconds, and scores (\d+), /,
+      "the hourglass",
+    ),
+    [
+      takes[0].from,
+      takes[0].left,
+      takes[0].points / hourglass(releases[0]).points,
+      takes[0].points,
+    ],
+  );
+  assert.deepEqual(
+    said(
+      motion,
+      /^On the PAL disc the case takes the clock from \d+ .*?, so taken as soon as the ball can move on a 99-second level, its clock down to (\d+) by the first read, it leaves (\d+) ticks and scores (\d+), /m,
+      "the hourglass",
+    ),
+    [takes[1].from, takes[1].left, takes[1].points],
+  );
+  assert.deepEqual(
+    saidJp(
+      motion,
+      /^On the Japanese disc the case takes the clock from \d+ .*?, and taken as soon as the ball can move on a 99-second level, whose clock the start fills to (\d+) and the first read finds at (\d+), it leaves (\d+) ticks\.$/m,
+      "the hourglass",
+    ),
+    [clockFilled(99, releases[2].rules), takes[2].from, takes[2].left],
+  );
 });

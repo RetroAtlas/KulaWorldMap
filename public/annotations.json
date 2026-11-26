@@ -225,11 +225,11 @@
     "35": {
       "name": "Hourglass",
       "points": 1190,
-      "note": "Flips the timer, and scores more the less time is left when you take it. It scores 1190 at most, with the timer nearly out, and 200 if taken the moment a level of the usual length starts.",
+      "note": "Flips the timer, and scores more the less time is left when you take it. It scores 1190 at most, with the timer nearly out, and 220 if taken as soon as the ball can move on a level of the usual length.",
       "releases": {
         "eu": {
           "points": 990,
-          "note": "Flips the timer, and scores more the less time is left when you take it. It scores 990 at most, with the timer nearly out, and nothing if taken the moment a level of the usual length starts."
+          "note": "Flips the timer, and scores more the less time is left when you take it. It scores 990 at most, with the timer nearly out, and 20 if taken as soon as the ball can move on a level of the usual length."
         },
         "jp": {
           "points": 0,
