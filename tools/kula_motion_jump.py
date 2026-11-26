@@ -3,7 +3,9 @@ last rows over nothing grow, which pitches the view further down, the
 fly-in, the curve the level's start lays and the view flies along for 68
 frames with the ball's wait held at 2000, and the jump, the hop, the
 change along the normal since the last measure, which a block above is
-tried by while it is nothing or more and which a landing measures afresh,
+tried by while it is nothing or more, a bounce off a wall starts its fall
+at the bounce's speed by only while it is above nothing and a landing
+measures afresh,
 the mark a platform's leave sets, which spares a jump the block above
 until a jump's end lands on a block, the mark a hop off a platform sets, which
 carries it by the platform's step and lets its last rows try a platform
@@ -190,6 +192,9 @@ CHECKS = [
     (0x80030858, "bgez $v0, 0x80030908", "or the floor ahead, low in it"),
     (0x80030934, "sll $v0, $v0, 1", "and bounces the ball back twice the frame's advance"),
     (0x80030968, "sw $a0, 408($s0)", "into a fall"),
+    (0x80030990, "lh $v1, 326($s0)", "reading the change along the normal since the last measure"),
+    (0x8003099c, "blez $v1, 0x800309ac", "and only where it is above nothing"),
+    (0x800309a8, "sh $v0, 310($s0)", "starting the fall down at the bounce's speed, leaving it as it stood otherwise"),
     (0x800309c4, "sh $v1, 312($s0)", "at that advance reversed"),
     (0x800309b4, "sh $zero, 320($s0)", "with the spin's speed at nothing"),
     (0x800307c0, "jal 0x800309e8", "or a block above"),
