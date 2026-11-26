@@ -11,7 +11,7 @@ import { clockFilled, setReleases } from "../../public/js/viewer/release.js";
 import { levelCentre } from "../../public/js/viewer/state.js";
 import { hudOf } from "../../public/js/play/phrases.js";
 import { frame, heeds, openingOf, startRun } from "../../public/js/play/rules.js";
-import { sounded, soundsOf } from "../../public/js/play/sounds.js";
+import { sounded, soundsOf, tickOf } from "../../public/js/play/sounds.js";
 import { drawnAt, frameShown } from "../../public/js/play/world.js";
 
 const text = (path) =>
@@ -618,10 +618,17 @@ test("motion.md's game opening and play's held to it: by the game's first read t
   while (!heeds(live)) frame(live, 0);
   const moved = (10 * objects.block - w.pos[1]) / composed[0].kinds["5"].speed;
   assert.equal(moved, runs, "the platform's runs by play's read");
-  frame(live, 0);
-  assert.equal(
-    live.words.clock,
-    99 * composed[0].play.clock.second - ticked,
+  const clocks = [0, 1, 2].map((i) => {
+    const run = runOn(l, i);
+    while (!heeds(run)) frame(run, 0);
+    frame(run, 0);
+    return run.words.clock;
+  });
+  assert.deepEqual(
+    clocks,
+    [ticked, palTicked, ticked].map(
+      (n, i) => clockFilled(l.time, releases[i].rules) - n * composed[i].play.clock.tick,
+    ),
     "the clock at the read",
   );
 });
@@ -676,9 +683,10 @@ test("sound.md's line on the short level's ticks in play gives the calls play's 
   );
   assert.equal(gameAt, at + openingOf(composed[2].play).behind);
   const crossed = [0, 1].map((i) => {
-    const { every } = composed[i].sound.moments.clock;
-    const passed = clockFilled(arctic.time, releases[i].rules) - composed[i].play.clock.tick;
-    return Math.floor(passed / every) * every;
+    const { sound, play } = composed[i];
+    let before = clockFilled(arctic.time, releases[i].rules) - play.clock.tick;
+    while (!tickOf(before - play.clock.tick, before, sound)) before -= play.clock.tick;
+    return before;
   });
   assert.deepEqual(crossed, [usCrossed, palCrossed]);
   crossed.forEach((c, i) => assert.ok(c >= opening[i].start, "crossed before play's opening"));
