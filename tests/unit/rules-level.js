@@ -106,10 +106,11 @@ export const settings = (type) => ({
 export const begin = (l, at = null, game = null, match = null) =>
   startRun(l, index(l), TABLES, circuits(), at, game, match);
 
-/** The run past its opening, its wait out and its hold over. */
+/** The run past its opening, its wait out and its holds over. */
 export function opened(live) {
   live.words.wait = 0;
   live.opening.to = live.opening.from;
+  live.opening.wakes = live.opening.asleep;
   return live;
 }
 

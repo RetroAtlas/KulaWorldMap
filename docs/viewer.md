@@ -1191,6 +1191,8 @@ The module has every count and threshold read from the motion table, the clock's
 
 `js/play/rules.js` holds a run's opening to the game's under the fly-in through `openingOf`, which runs the game's countdown frame by frame under the flight's table and play's under the start's wait alone: the walkers, what is under the ball, the pills' words and the devices stand on the frames from the opening's second to short of the frame before its first read of the pad, which the run keeps as its `opening` and `holds` answers for, so that by that read the platforms and the captivators have run as often as the game's by its own, and a Simon room, which opens with no flight, holds nothing.
 
+`js/play/rules.js` holds the contact walk on the frames of the opening the game's ball is not live on, which `openingOf` follows through the game's countdown and play's as the run's `asleep` and `wakes`, so the walk runs on a run's first frame and from its first read of the pad, as the game's runs on its first frame and from its own first read after the fly-in.
+
 `js/play/rules.js` keeps in the run's `opening` the frames the game's first read comes after play's as well, none in a Simon room, and lays the walkers at the game's frame they give as a run starts and starts again, so what the draw steps stands at the game's frames from the first.
 
 A run's clock starts where the game's stands at its first read, the frames the game's read comes after play's ticked off the fill as the run starts, but on a clock face and in a Simon room, where the clock stands, and short of running out, a tick left of a clock the flight would run out.

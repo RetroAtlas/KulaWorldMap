@@ -89,31 +89,48 @@ const rulesOf = ({ motion, unit, jump }) => ({
 // The clock the start fills: the release's own, or the table's second where no rules are given.
 const filled = (time, play, rules) => (rules ? clockFilled(time, rules) : time * play.clock.second);
 
-// The frame a level first reads the pad on, from 1, and the frames before it that run the movers, under the fly-in where it `flies`.
+// The frame a level first reads the pad on, from 1, the frames before it that run the movers and
+// those to it the ball is live on, under the fly-in where it `flies`.
 function opened({ start, flight }, flies) {
   const ran = [];
+  const live = [];
   let wait = start.wait;
-  let live = true;
+  let awake = true;
   for (let at = 1; ; at++) {
     wait = Math.max(0, wait - 1);
-    if (wait === 0 && live) return { read: at, ran };
+    if (awake) live.push(at);
+    if (wait === 0 && awake) return { read: at, ran, live };
     if (wait < flight.gate) ran.push(at);
-    live = !flies || at > flight.frames;
-    if (!live) wait = at < flight.frames ? flight.hold : flight.done;
+    awake = !flies || at > flight.frames;
+    if (!awake) wait = at < flight.frames ? flight.hold : flight.done;
   }
 }
 
-/** Play's opening held to the game's under the fly-in: the run's frames, from 0, `from` to short of `to` that hold the movers and the hazards, and the frames the game's first read comes `behind` play's. */
+// The run's frames, from 0, that hold what the game runs on its frames `game` where play would on
+// `own`.
+function parted(game, own) {
+  const from = game.findIndex((at, i) => at !== i + 1);
+  return [from, from + own.length - game.length];
+}
+
+/** Play's opening held to the game's under the fly-in: the run's frames, from 0, `from` to short of
+    `to` that hold the movers and the hazards, `asleep` to short of `wakes` that hold the contact
+    walk, and the frames the game's first read comes `behind` play's. */
 export function openingOf(play) {
   const game = opened(play, true);
   const own = opened(play, false);
-  const from = game.ran.findIndex((at, i) => at !== i + 1);
-  return { from, to: from + own.ran.length - game.ran.length, behind: game.read - own.read };
+  const [from, to] = parted(game.ran, own.ran);
+  const [asleep, wakes] = parted(game.live, own.live);
+  return { from, to, asleep, wakes, behind: game.read - own.read };
 }
 
 /** Whether the run's opening holds the platforms, the captivators' moves and the hazards on its
     frame `n`. */
 export const holds = ({ opening, words }, n = words.frame) => n >= opening.from && n < opening.to;
+
+/** Whether the game's ball is live on the run's frame `n`, which the contact walk needs. */
+export const awake = ({ opening, words }, n = words.frame) =>
+  n < opening.asleep || n >= opening.wakes;
 
 /** The start the game takes, as a station, or null. */
 function startOf(l) {
@@ -147,7 +164,8 @@ export function startRun(l, idx, tables, circuits, at = null, game = null, match
   const where = at ?? startOf(l);
   if (!where) throw new Error("the level has no start to stand the ball on");
   const mode = modeOf(l, tables);
-  const opening = mode === SIMON ? { from: 0, to: 0, behind: 0 } : openingOf(play);
+  const opening =
+    mode === SIMON ? { from: 0, to: 0, asleep: 0, wakes: 0, behind: 0 } : openingOf(play);
   const world = worldOf(l, idx, tables, circuits, opening.behind, game?.fruit ?? null);
   const keys = keysOf(world);
   let kept = null;
@@ -532,7 +550,7 @@ export function frame(live, pad) {
   const { fall } = b.table;
   if (out.some((e) => e.at === "landed" && e.down === fall.top)) startShake(live, fall.shake);
   if (w.bonus && out.some((e) => e.face === "climb")) mark(live, ahead, out);
-  if (!w.guard) contact(live, out);
+  if (!w.guard && awake(live)) contact(live, out);
   // the bursts, the teleporter's burst as its count starts and a pickup's burst as it is taken, and
   // the flash as a send lands the ball
   for (const e of out) {

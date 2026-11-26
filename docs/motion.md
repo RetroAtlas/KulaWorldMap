@@ -922,9 +922,13 @@ The table ships no mask of the buttons that hold the guard, since the map's pad 
 
 The Japanese mask ships all the same as the ball's `jump.pressed`, the buttons a new press of which asks the jump on that disc ("The ball's roll" above).
 
-The viewer opens a level by the start's own words, as the game opens a Simon room: the pad is dead for 19 frames and read from the 20th, the platforms start where the level's start leaves them, and the guard stands as a level starts again after an ending or follows another in a run, and is clear as the ball is first put down, so the contact walk runs from the 19th frame where the guard stands and from the first where it is clear.
+The viewer opens a level by the start's own words, as the game opens a Simon room: the pad is dead for 19 frames and read from the 20th, the platforms start where the level's start leaves them, and the guard stands as a level starts again after an ending or follows another in a run, and is clear as the ball is first put down.
 
-On the Japanese disc the viewer counts the guard in the Simon rooms alone, as that disc does, so outside them a level that starts again or follows another runs the hazards and the contact walk from the first frame that reads the pad with Cross up rather than from the 19th, and Cross held keeps them off until it is let go.
+The game's contact walk runs only while the ball is live at 460 (`0x800368ac`, `0x800368b4`), which the start leaves it, the curve's lay calling the view in play after its own clear (`0x80033eac`, `0x80033eb0`, `0x80034a6c`), and which every frame of the flight takes from it (`0x80034348`) until the view in play marks it again on the frame after the flight's last ([camera.md](camera.md)), so outside a Simon room the walk runs on a level's first frame and from its first read of the pad, the 70th, the 71st on the PAL disc, and a guard that clears by its count, on the 19th frame, holds it no longer than the flight does.
+
+Play holds its contact walk the same way, through `openingOf` in `public/js/play/rules.js`, which follows the live word through the game's countdown and play's: the walk runs on play's first frame, where the guard is clear, and from its 20th, its first read of the pad, so a thing within reach as the level opens is taken on the first frame or not before the first read.
+
+On the Japanese disc the viewer counts the guard in the Simon rooms alone, as that disc does, so outside them a level that starts again or follows another runs the hazards from the first frame that reads the pad with Cross up rather than from the 19th, and the contact walk from that frame too, the first read where Cross is up there, and Cross held keeps both off until it is let go.
 
 The fly-in's flight is left undrawn, a choice in the flat view and an open question through the game's eye, the view easing from where it stood to the ball's view over 600 ms in the flight's place with Motion on and cutting to it without ([camera.md](camera.md)), and the pad's longer wait goes with it.
 

@@ -13,7 +13,7 @@ import {
 } from "../../public/js/viewer/data.js";
 import { apart, orbit } from "../../public/js/viewer/motion.js";
 import { PAD, REST, blockUnder } from "../../public/js/play/ball.js";
-import { startRun, frame, openingOf } from "../../public/js/play/rules.js";
+import { startRun, frame, openingOf, restart } from "../../public/js/play/rules.js";
 import { drawnAt, viewOf } from "../../public/js/play/world.js";
 import { contact } from "../../public/js/play/contact.js";
 
@@ -237,7 +237,7 @@ test("the hourglass turns the clock round to 5999 less what it reads, and scores
   );
 });
 
-test("under a release's rules the hourglass turns the clock round from that disc's count and scores that disc's points for every whole second it leaves: taken as a 99-second level's run starts, its clock where the game's stands at its first read of the pad, it leaves 1099 ticks and scores 210 on the US disc, 100 and 20 on the PAL disc and 109 and nothing on the Japanese disc, whose start makes 7140 of the clock's 5940, taken with a tick left it scores 1190, 990 and nothing, and the type's own count and points stand where no rules are handed in", () => {
+test("under a release's rules the hourglass turns the clock round from that disc's count and scores that disc's points for every whole second it leaves: taken on the frame a 99-second level that starts again first reads the pad, the first its walk runs on after the opening's hold, its clock where the game's stands at its own first read, it leaves 1119 ticks and scores 220 on the US disc, 120 and 20 on the PAL disc and 129 and nothing on the Japanese disc, whose start makes 7140 of the clock's 5940, taken with a tick left it scores 1190, 990 and nothing, and the type's own count and points stand where no rules are handed in", () => {
   const l = level(row(10, 18), [start(), on(16, HOURGLASS)]);
   const over = { cell: [17, 16, 17], face: TOP, h: UP };
   const playOf = (rules) => releases.find((r) => r.rules === rules)?.objects.motion.play ?? play;
@@ -262,15 +262,28 @@ test("under a release's rules the hourglass turns the clock round from that disc
   };
   const scored = ({ points, second }, left) =>
     points === null ? 0 : points * Math.trunc(left / second);
-  const opened = releases.map((r) => took(under(r.rules)));
+  // a run started again on the hourglass, stepped to the frame its walk takes it
+  const read = (rules) => {
+    const live = restart(under(rules));
+    let out = [];
+    while (!out.some((e) => e.took)) out = frame(live, 0);
+    const turned = out.find((e) => e.clock).clock;
+    return { from: turned.from, left: turned.to, points: out.find((e) => e.took).took.points };
+  };
+  const opened = releases.map((r) => read(r.rules));
   assert.deepEqual(
     opened.map((t) => t.from),
-    releases.map((r) => r.rules.clock.default - flown(r.rules)),
-    "the clock as the run starts it",
+    releases.map(
+      (r) =>
+        r.rules.clock.default -
+        flown(r.rules) -
+        (openingOf(playOf(r.rules)).wakes + 1) * play.clock.tick,
+    ),
+    "the clock as the frame of the first read ticks it",
   );
   assert.deepEqual(
     opened.map((t) => t.left),
-    [1099, 100, 109],
+    [1119, 120, 129],
   );
   assert.deepEqual(
     opened.map((t) => t.left),
@@ -278,7 +291,7 @@ test("under a release's rules the hourglass turns the clock round from that disc
   );
   assert.deepEqual(
     opened.map((t) => t.points),
-    [210, 20, 0],
+    [220, 20, 0],
   );
   assert.deepEqual(
     opened.map((t) => t.points),

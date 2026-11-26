@@ -305,7 +305,28 @@ test("the opening holds the walkers and the hazards from its second frame to sho
     ran.filter(([moved]) => moved).length,
     "the captivators' moves counted on the frames they run alone",
   );
-  assert.deepEqual(begin(room()).opening, { from: 0, to: 0, behind: 0 });
+  assert.deepEqual(begin(room()).opening, { from: 0, to: 0, asleep: 0, wakes: 0, behind: 0 });
+});
+
+test("the opening holds the contact walk from its second frame to short of its first read of the pad, as the game's flight leaves its ball not live from its second frame to short of its own, so a ball put down over a coin takes it on the first frame, and one that starts again over it on the frame of that read rather than on the frame its guard clears", () => {
+  const l = level(row(10, 18), [start(), { x: 17, y: 16, z: 17, kind: 0, on: [object(0, 37)] }]);
+  const at = { cell: [17, 16, 17], face: TOP, h: UP };
+  const { asleep, wakes } = openingOf(play);
+  assert.ok(asleep > 0 && wakes > asleep);
+  // the frames, from 0, the run first reads the pad on, clears its guard on and takes the coin on
+  const firsts = (live) => {
+    const seen = { read: null, clear: null, took: null };
+    for (let n = 0; n < 40 && seen.took === null; n++) {
+      if (seen.read === null && heeds(live)) seen.read = n;
+      if (frame(live, 0).some((e) => e.took)) seen.took = n;
+      if (seen.clear === null && live.words.guard === 0) seen.clear = n;
+    }
+    return seen;
+  };
+  assert.equal(firsts(begin(l, at)).took, 0, "put down afresh");
+  const again = firsts(restart(begin(l, at)));
+  assert.deepEqual([again.took, again.read], [wakes, wakes]);
+  assert.ok(again.clear < again.took, "the guard cleared on a frame the walk was held");
 });
 
 test("a run's clock starts where the game's stands at its first read of the pad, ticked through the frames that comes after play's, but for a ball on a clock face, a Simon room and a clock the fly-in would run out, which a tick is left of", () => {

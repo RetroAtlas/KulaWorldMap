@@ -157,11 +157,12 @@ export const over = (l) => l.words.outcome !== 0;
 
 export const resting = (l) => l.ball.state === REST && l.ball.turn === 0 && !l.ball.ramp;
 
-/** The ball at rest on `at`, the opening's wait and its hold over, under `tables`. */
+/** The ball at rest on `at`, the opening's wait and its holds over, under `tables`. */
 export function standing(l, at, tables = TABLES) {
   const live = begin(l, at, tables);
   live.words.wait = 0;
   live.opening.to = live.opening.from;
+  live.opening.wakes = live.opening.asleep;
   return live;
 }
 

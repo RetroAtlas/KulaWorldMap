@@ -208,7 +208,7 @@ A tile of the list is not painted while the card stands in the list's place, so 
 
 A unit test of the simulation builds its level from the builders beside its file, `rules-level.js`, `ball-lattice.js`, `hazards-level.js` or `project-doc.js`, which also set the viewer's state from the fixtures.
 
-A unit test that steps a run and is not about its opening puts the run past it through `opened` in `rules-level.js` or `standing` in `hazards-level.js`, its wait out and its hold over, since the hold stands the walkers and the hazards through most of the opening's frames.
+A unit test that steps a run and is not about its opening puts the run past it through `opened` in `rules-level.js` or `standing` in `hazards-level.js`, its wait out and its holds over, since the holds stand the walkers, the hazards and the contact walk through most of the opening's frames.
 
 A unit test that measures a run against a cycle the game's draw steps, a moving spike's, a vanishing block's or the frame a mark or a flip is stamped with, reads the run's frame as the game's through `drawnAt` in `public/js/play/world.js`, which neither helper puts back, and one that measures the corkscrew reads the captivators' moves the run's world counts.
 
