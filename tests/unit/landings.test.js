@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aboard, alight, ceiling, leaving } from "../../public/js/play/landings.js";
+import { aboard, alight, ceiling, landings, leaving } from "../../public/js/play/landings.js";
 import { upOf } from "../../public/js/play/measure.js";
-import { FALL, HOP, ballAt, cellOf, positionOf } from "../../public/js/play/ball.js";
+import { FALL, HOP, JUMP, ballAt, cellOf, positionOf } from "../../public/js/play/ball.js";
 import {
   JUMPS,
   RIDDEN,
@@ -180,4 +180,31 @@ test("a platform's landing alone takes the ball onto a platform and never onto a
   const told = [];
   aboard(other.b, other.probe, told);
   assert.deepEqual(told, [{ rode: { key: "rail" } }, { at: "landed" }], "another platform's carry");
+});
+
+/** A jump on top of (17, 18, 17) heading -y past its arc's landing rows, at the wall's progress
+    before a block ahead at its level, risen `rise` since its last measure with the fall's speed at
+    `v`: the ball and what its landings say. */
+function walled(rise, v) {
+  const b = ballAt(RULES, [17, 18, 17], TOP, UP);
+  Object.assign(b, { state: JUMP, count: table.jump.catch, row: 10, rise, v });
+  b.pos[1] = 18 * UNIT + UNIT / 2 - table.jump.wall;
+  const out = [];
+  landings(b, lattice([17, 18, 17], [17, 17, 16]), out);
+  return { b, out };
+}
+
+test("a bounce off a wall starts the fall at the bounce's speed where the centre's measure along the normal has risen since the last measure, and leaves the fall's speed as it stood where it has not, met falling or on the frame the centre rises into the cell over its own, whose measure reads as nearly a block's fall", () => {
+  const { bounce } = table.jump;
+  const fell = (rise, v) => {
+    const { b, out } = walled(rise, v);
+    assert.deepEqual([out, b.state], [[{ met: "wall" }], FALL], `${rise}`);
+    return b.v;
+  };
+  assert.equal(fell(1, 0), bounce, "rising");
+  assert.equal(fell(1, -30), bounce, "rising, whatever the speed stood at");
+  assert.equal(fell(0, 0), 0, "at no rise");
+  assert.equal(fell(-25, 0), 0, "falling");
+  assert.equal(fell(-25, -30), -30, "falling, at the speed it stood at");
+  assert.equal(fell(table.jump.wall - UNIT, 0), 0, "into the cell over its own");
 });

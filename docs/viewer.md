@@ -1129,6 +1129,8 @@ The frame run drops a jump or a hop under a cell over the ball the probe names a
 
 The frame run measures the centre in its cell once its state has run and again where a landing lays it, as the game does, and tries the block above only where the measure along the normal has risen by nothing or more since the last, setting the ball back by twice that rise, so a hop or a jump is tried at no rise and on the frame its centre drops back out of the cell over its own.
 
+A bounce off a wall starts the ball's fall at the bounce's speed only where that measure has risen since the last, and leaves the fall's speed as it stood elsewhere, as the game's does.
+
 The frame run marks the ball as the forward jump or the hop leaves a platform and drops no jump under a block above while the mark stands, the hop's test for one, the wall, the landings and the fall as they were, until a jump's end lands the ball on a block, which clears it, a landing on a platform there leaving it standing.
 
 The frame run throws a jump back as off a wall from the wall's progress where a way a caller set differs from its heading and clears the way where it lies along.

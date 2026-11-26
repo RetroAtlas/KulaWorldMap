@@ -153,18 +153,18 @@ export function leaving(b, probe, out) {
   alight(b);
 }
 
-/** The jump's rise along the normal and advance along the heading on the row this frame laid. */
-function stepOf(b) {
+/** The jump's advance along the heading on the row this frame laid. */
+function advanceOf(b) {
   const now = rowOf(b, b.row - 1);
   const was = b.row > 1 ? rowOf(b, b.row - 2) : [0, 0, 0];
-  return [now[0] - was[0], was[2] - now[2]];
+  return was[2] - now[2];
 }
 
 // A platform or a block in the arc's last rows, a wall, and a block above unless a leave marks.
 function jumpBranch(b, probe, out) {
   const j = b.table.jump;
   if (b.count < j.catch && land(b, probe, out)) return;
-  const [rise, advance] = stepOf(b);
+  const advance = advanceOf(b);
   const cell = cellOf(b, b.pos);
   const p = progressOf(b);
   const ahead = add(cell, b.h);
@@ -180,7 +180,7 @@ function jumpBranch(b, probe, out) {
       b.spinSpeed = 0;
       b.state = FALL;
       b.long = 0;
-      b.v = rise > 0 ? j.bounce : rise;
+      if (b.rise > 0) b.v = j.bounce;
       out.push({ met: "wall" });
       return;
     }
