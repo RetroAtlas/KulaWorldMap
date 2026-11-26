@@ -2,6 +2,7 @@
 // Simon rooms one move at a time against the stored sequence, what is under the ball and what it
 // takes, in the executable's order, over pad words from any source.
 import {
+  HOP,
   JUMP,
   PAD,
   REST,
@@ -593,8 +594,9 @@ export function stand(live, { cell, face, h }) {
 /** The level edited under the run: the world laid anew from it, the walkers at the run's frame as
     the level's start lays them and the captivators' moves counted afresh, what was taken, marked,
     broken and gone carried where it still names the same thing, the ball set down off a platform
-    the level no longer holds and a hop's carry by one dropped, and the keys and the blocks left
-    counted again. */
+    the level no longer holds and a hop's carry by one dropped, a hop the platform still carries
+    moved, its saved centre with it, by the platform's change of place, as a riding ball's travel
+    follows its platform, and the keys and the blocks left counted again. */
 export function relevel(live, l, idx) {
   const was = live.world;
   live.level = l;
@@ -616,6 +618,11 @@ export function relevel(live, l, idx) {
     else alight(b);
   }
   if (b.carry && !world.platforms.has(b.carry.key)) b.carry = null;
+  else if (b.carry && b.state === HOP) {
+    const by = add(shiftOf(world, b.carry.key), shiftOf(was, b.carry.key), -1);
+    b.pos = add(b.pos, by);
+    b.saved = add(b.saved, by);
+  }
   const w = live.words;
   const takenKeys = [...world.taken].filter((s) => world.pickups.get(s).m.type === TYPE.KEY).length;
   w.keys = keysOf(world) - takenKeys;

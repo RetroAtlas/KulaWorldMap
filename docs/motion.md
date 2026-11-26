@@ -755,6 +755,8 @@ A hop that leaves a platform is carried by it as the game's is: each of its rows
 
 The carry ends with the hop, where the hop's end stands the ball by the lattice as it stands, and under a block above, whose drop falls uncarried, and it goes with a jump's start, a placing, a fresh start of the run and a level laid again without the platform.
 
+A level laid again with the platform, where a level of your own is edited under the hop, lays the platform where the level's start lays it and moves the hop by the platform's change of place, so the hop stands to the platform as it stood and comes down on it as it would have.
+
 Where the map still differs:
 
 - The word for what the ball stands on is the platform's own word while it rides, what the game's read of the platform's lattice writes being unread ([backlog item 34](../backlog/item-034-what-play-leaves-to-read.md)).

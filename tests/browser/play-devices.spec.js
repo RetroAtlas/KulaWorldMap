@@ -1,11 +1,12 @@
 import { test, expect } from "@playwright/test";
-import { frozen, onward, stepUntil, trackErrors } from "./helpers.js";
+import { frozen, laid, onward, stepUntil, trackErrors } from "./helpers.js";
 import {
   UNTURNED,
   arcadeDraft,
   clockOf,
   dustOver,
   frameFor,
+  jumped,
   line,
   listening,
   presses,
@@ -92,6 +93,26 @@ const rideDepths = (page) =>
     );
     return { ball: g.depth, cell: under ? depth(...under) : null };
   });
+
+// a platform of two blocks along x, under the cell a jump from the start lands on as it lands
+const SHORT_RUN = [[14, 15, 17], { kind: 5, far: [17, 15, 17], length: 2, speed: 30 }];
+
+/** The ball jumped onto `SHORT_RUN`'s platform and carried to its far end, the clock held. */
+async function carriedFar(page) {
+  await arcadeDraft(page, { blocks: [SHORT_RUN] });
+  const { hz, play } = await table(page);
+  await startPlay(page);
+  await frozen(page);
+  const clock = await clockOf(page, play);
+  await page.keyboard.down("ArrowUp");
+  await page.keyboard.press(" ");
+  await stepUntil(page, { moving: true }, hz);
+  await page.keyboard.up("ArrowUp");
+  await stepUntil(page, { status: "^The ball rides" }, clock);
+  const far = await stepUntil(page, { block: [18, 15, 17], moving: false }, clock);
+  expect(far.at(-1).station).toMatchObject({ block: [18, 15, 17], moving: false });
+  return clock;
+}
 
 test("rolling over a switch throws it, and an on teleporter sends the ball to its far end, the view cutting there and the body keeping its turn", async ({
   page,
@@ -204,6 +225,37 @@ test("a jump onto a moving platform rides it: the strip says so, the ball stands
   const depths = await rideDepths(page);
   expect(depths.cell).not.toBeNull();
   expect(depths.ball).toBeLessThan(depths.cell);
+  expect(errors).toEqual([]);
+});
+
+test("an edit made while a jump off a moving platform is in the air keeps play running, the block the ball left lying along the platform's run", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await carriedFar(page);
+  await jumped(page);
+  await onward(page, 7);
+  await laid(page, [20, 20, 17], { kind: 0 });
+  await expect(page.locator("#chipLine")).toContainText("4 blocks");
+  expect((await probe(page)).playing).toBe(true);
+  await onward(page, 1);
+  expect((await probe(page)).station.moving).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("a hop off a moving platform that an edit leaves past the platform's body at its end falls uncarried, and the strip stops saying the ball rides", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  const clock = await carriedFar(page);
+  await page.keyboard.press(" ");
+  await onward(page, 8);
+  await expect(status(page)).toHaveText(RIDING);
+  await laid(page, SHORT_RUN[0], { ...SHORT_RUN[1], length: 1 });
+  const fell = await stepUntil(page, { status: "^$" }, clock, { station: true });
+  expect(fell.at(-1)).toMatchObject({ status: "", station: { moving: true } });
+  expect(fell.length).toBeLessThan(30);
+  expect((await probe(page)).playing).toBe(true);
   expect(errors).toEqual([]);
 });
 

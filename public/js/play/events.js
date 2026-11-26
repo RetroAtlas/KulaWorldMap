@@ -108,14 +108,6 @@ export function happened(live, event) {
     if (!event.rode.again) live.notes.push(RIDING);
     return;
   }
-  if (event.alit) {
-    if (!event.alit.carried && live.status === RIDING) status(live, null);
-    return;
-  }
-  if (event.hopped || event.met) {
-    if (live.status === RIDING && !b.riding) status(live, null);
-    return;
-  }
   if (event.clock) {
     const { motion, rules } = live.run.tables;
     say(CLOCK_ROUND(secondsOf(event.clock.to, motion.play, rules)));

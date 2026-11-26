@@ -31,7 +31,7 @@ import {
   startRun,
 } from "../../public/js/play/rules.js";
 import { FORM } from "../../public/js/play/game.js";
-import { drawnAt, probeOf } from "../../public/js/play/world.js";
+import { drawnAt, probeOf, shiftOf } from "../../public/js/play/world.js";
 import { recorder, replayDriver } from "../../public/js/play/drive.js";
 import {
   ASKS,
@@ -40,6 +40,7 @@ import {
   SIMON,
   TABLES,
   TOP,
+  UNIT,
   UP,
   begin,
   circuits,
@@ -736,17 +737,19 @@ test("a fresh run, a restart, stand and revive, as Forgive asks it, lay the ball
   assert.deepEqual(met, [{ met: "ceiling" }]);
 });
 
+/** A platform of two blocks along y, its record at (17, 12, 17), running toward -y to y 10. */
+const RAIL = {
+  x: 17,
+  y: 12,
+  z: 17,
+  kind: 5,
+  type: 3,
+  f: [2, 1, 17, 10, 17, 17, 12, 17, -1, -1, -1],
+  length: 2,
+};
+
 test("a hop's carry is dropped by a relevel that loses its platform and kept by one that keeps it, and stand and revive, as Forgive asks it, lay the ball with none", () => {
-  const rail = {
-    x: 17,
-    y: 12,
-    z: 17,
-    kind: 5,
-    type: 3,
-    f: [2, 1, 17, 10, 17, 17, 12, 17, -1, -1, -1],
-    length: 2,
-  };
-  const l = level([...row(14, 18), [17, 12, 17]], [start(), rail]);
+  const l = level([...row(14, 18), [17, 12, 17]], [start(), RAIL]);
   const live = begin(l);
   const key = cellKey(17, 12, 17);
   live.ball.carry = { key };
@@ -761,6 +764,34 @@ test("a hop's carry is dropped by a relevel that loses its platform and kept by 
   live.ball.carry = { key };
   revive(live, { cell: [17, 18, 17], face: TOP, h: UP });
   assert.equal(live.ball.carry, null, "revive");
+});
+
+test("relevel moves a hop the platform carries, its saved centre with it, by the platform's change of place as the edit lays the platform where the level's start lays it, as a riding ball's travel follows its platform, so the hop comes down on the platform and rides it again", () => {
+  const l = level([...row(14, 18), [17, 12, 17]], [start(), RAIL]);
+  const live = opened(begin(l));
+  const key = cellKey(17, 12, 17);
+  const b = live.ball;
+  const shift = () => shiftOf(live.world, key);
+  b.pos = [17 * UNIT, 13 * UNIT + shift()[1] - 100, 17 * UNIT - UNIT / 2 - ROLL.resume - 300];
+  b.state = FALL;
+  b.v = motion.types["30"].fall.start;
+  assert.ok(
+    until(live, 0, (l) => l.ball.riding !== null, 60),
+    "come down on the platform",
+  );
+  frame(live, PAD.cross);
+  steps(live, 5);
+  assert.deepEqual([b.state, b.carry], [HOP, { key }]);
+  const was = shift();
+  const off = (p) => p.map((v, i) => v - shift()[i]);
+  const [pos, saved] = [off(b.pos), off(b.saved)];
+  relevel(live, l, index(l));
+  assert.notDeepEqual(shift(), was, "the platform laid again where the start lays it");
+  assert.deepEqual([off(b.pos), off(b.saved), b.carry], [pos, saved, { key }]);
+  const told = [];
+  until(live, 0, (l, events) => (told.push(...events), l.ball.state !== HOP), 60);
+  assert.deepEqual(told, [{ rode: { key, again: true } }, { at: "landed", again: true }]);
+  assert.deepEqual(b.riding, { key });
 });
 
 test("a run ends once, by the first code that reaches it", () => {

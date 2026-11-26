@@ -741,6 +741,8 @@ Turning Perspective on or off while the ball is on the level takes the other vie
 
 While a level of your own is edited with the ball on it, play keeps the flat view, which the editor's tools draw in, and takes the game's eye again as editing ends.
 
+An edit that takes away the block the ball stands on, or the one it left while it is in the air, leaves play, but not while the ball rides a platform or a hop off one carries it, nor where that block's cell lies along a platform's run.
+
 `Esc` leaves play with the view and the slice as they were before, or with the ball's view where the run has gone on to another level since, and choosing a level, opening a link, going to a find on another level or a click on the name a teleporter's panel gives for where it leads leaves play too, keeping the view it goes to; a find on the level shown selects its block while play goes on.
 
 With Motion on the level runs as the game's level does while the ball rests, and the view eases round behind the ball as play starts and back as it leaves; with Motion off the view cuts, the ball jumps from one block's middle to the next and the level waits between moves.
@@ -1189,7 +1191,7 @@ The module has every count and threshold read from the motion table, the clock's
 
 A run's clock starts where the game's stands at its first read, the frames the game's read comes after play's ticked off the fill as the run starts, but on a clock face and in a Simon room, where the clock stands, and short of running out, a tick left of a clock the flight would run out.
 
-`js/play/rules.js` lays the level again under a run where a level of your own is edited with the ball on it, through `relevel`: the world laid anew from the edit, its walkers laid as the level's start lays them, at the game's frame the run stands at, and the captivators' moves counted afresh, while what was taken, marked, broken and gone stands where it still names the same thing, the ball rides on where its platform stands, a carry by a platform the edit took away is dropped, the opening's hold and the clock run on as they stood, and the keys and the blocks left are counted again.
+`js/play/rules.js` lays the level again under a run where a level of your own is edited with the ball on it, through `relevel`: the world laid anew from the edit, its walkers laid as the level's start lays them, at the game's frame the run stands at, and the captivators' moves counted afresh, while what was taken, marked, broken and gone stands where it still names the same thing, the ball rides on where its platform stands, a carry by a platform the edit took away is dropped, a hop the platform still carries is moved by the platform's change of place, its saved centre with it, as a riding ball's travel follows its platform, the opening's hold and the clock run on as they stood, and the keys and the blocks left are counted again.
 
 `js/play/rules.js` tells the route's driver and the frames that run with Motion off whether the guard waits on a read of the pad, standing in a mode the disc shown does not count it in, so that only a frame that reads the pad with Cross up clears it.
 
@@ -1258,6 +1260,7 @@ The screen's shake is among its words too, which a break and the thud landing st
 - It parks the panel's presses with the view and gives the level its circuits as the game loads them while the ball is on it, and as it leaves, where the level shown is the one they were parked on, gives the presses back, and the view with them unless choosing a level, opening a link or a click on the name a teleporter's panel gives for where it leads is what leaves play.
 - Where a click on the name a teleporter's panel gives for where it leads leaves play, it centres the view there as it leaves, since the click's find is drawn before play hears of it, with the view still following the ball, and writes the history entry the find opened at once, which the find wrote with the view from before play.
 - It draws the ball, its dust and the view's target where a platform has carried it.
+- It stops saying on the strip that the ball rides on the frame the ball neither rides a platform nor is carried by a hop off one.
 - It jolts the picture by the game's shake, through the shift it hands the frame, as a crumbling block breaks under the ball and as the ball lands from the fall's top speed, the hit test following the picture.
 - It shows the cause of a death in red on the strip while its countdown runs.
 - It runs the run's sound of `js/play/sounds.js` on every game frame it steps, the ending's view's among them, made afresh as each run starts with the levels of the run's pack, handing it on each frame the rules run what builds the game's view of `js/play/eye.js`, which the sound asks for only on a frame the moving spikes sound, and hands its voices to `js/viewer/chrome/sound.js` through `voicing` on each draw, on play's own bus, saying that its frames are held while the level stands, which leaving play hushes.

@@ -56,6 +56,7 @@ import {
   OBJECTS_ON,
   PLAYING,
   PUT_ON,
+  RIDING,
   SENDING,
   STANDS,
   TAKEN,
@@ -279,6 +280,7 @@ function played() {
   rested(live, b);
   flashed(live, run.words);
   glowed(live, run.words);
+  if (live.status === RIDING && !b.riding && !b.carry) status(live, null);
   if (run.words.send >= 0) status(live, SENDING);
   else if (run.words.blink && !blinked) status(live, WEARING_OFF);
   else if (live.status === SENDING || (live.status === WEARING_OFF && !run.words.blink))
@@ -615,7 +617,7 @@ export function bootPlay() {
     relevel(live.run, state.lvl, state.idx);
     const b = live.run.ball;
     const under = blockUnder(b);
-    const aboard = b.riding || b.carry;
+    const aboard = b.riding || b.carry || live.probe.platform(under);
     if (!aboard && !state.idx.cells.has(cellKey(...under)) && !live.probe.filled(under)) leave();
   });
   on("link-opening", () => {
