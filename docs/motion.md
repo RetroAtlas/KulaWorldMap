@@ -940,6 +940,8 @@ The frames held come from the flight's table and the start's wait, through `open
 
 Play's clock starts where the game's stands at its first read, the frames the game's first read comes after play's ticked off the level's full clock as the run starts, 50 on this disc and the Japanese and 51 on the PAL, unless the ball stands on a clock face or the level is a Simon room, where the clock stands, and short of running out, a tick left of a clock the flight would run out.
 
+The clock face is judged where the run stands the ball, on the face Play from here puts it on rather than the level's start, the run starting again from the start all the same.
+
 The game's draw runs on every pass of the loop, the flight's among them (`0x8004101c`), and steps on each what it animates: the vanishing blocks, whose step writes the lattice's word as their state turns (`0x8002a484`), the moving spikes, whose one step writes both the flag the hazards read and the frame drawn (`0x8002a48c`), and the walk over what stands on the blocks (`0x8002a614`), which turns the captivators by their own angles (`0x80036960`, `0x8003d680`) and then the things, the pickups' and the exits' turns, the hedgehog's form and orbit, the boost button's press and the devices' lights among them (`0x800369b4`), the gem's glints coming at the draw's end (`0x8002a6b8`).
 
 The PAL and Japanese draws make the same calls in the same order (`SCES_010.00`, `0x8002ad4c`, `0x8002ad54`, `0x8002aedc`, `0x800371b8`, `0x8002af80`; `SCPS_100.64`, `0x8002aa1c`, `0x8002aa24`, `0x8002ab70`, `0x80036c10`, `0x8002ac40`).

@@ -390,8 +390,7 @@ function enter(at = null) {
   state.slice = SIDE - 1;
   const tables = tablesOf();
   const game = gameFor(l, tables);
-  const run = startRun(l, state.idx, tables, circuitsOf(), start ? null : where, game);
-  if (at && start) stand(run, at);
+  const run = startRun(l, state.idx, tables, circuitsOf(), start ? null : where, game, null, at);
   live = {
     level: l,
     idx: state.idx,

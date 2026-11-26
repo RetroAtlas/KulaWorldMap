@@ -149,7 +149,8 @@ function formOf(l, skins, keys, mode) {
 }
 
 /** A run of the level from its first frame: the world, its fruit placed by the pickups' fruit
-    word as `game` carries it, the ball at the start the game takes or at `at`, and the words the
+    word as `game` carries it, the ball on `put` where it is put there, else at the start the game
+    takes or at `at`, where the run starts again, and the words the
     game keeps as the level loads: the game's mode word for the level, the level's word by
     its keys, its settings record and that mode, that fruit word, the run's bank where the level
     is one the game counts, the flash a level with no key opens in, and the rest as the level's
@@ -159,9 +160,18 @@ function formOf(l, skins, keys, mode) {
     room's start counts them, and else one as the reset leaves it, which the game's loop runs
     after the start on a load that follows no level or one with no way out, the word `game` keeps
     for it flipped first and given as the turn, the first player's where no game stands. */
-export function startRun(l, idx, tables, circuits, at = null, game = null, match = null) {
+export function startRun(
+  l,
+  idx,
+  tables,
+  circuits,
+  at = null,
+  game = null,
+  match = null,
+  put = null,
+) {
   const { play, types } = tables.motion;
-  const where = at ?? startOf(l);
+  const where = put ?? at ?? startOf(l);
   if (!where) throw new Error("the level has no start to stand the ball on");
   const mode = modeOf(l, tables);
   const opening =
