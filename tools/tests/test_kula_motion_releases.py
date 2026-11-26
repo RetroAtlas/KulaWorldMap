@@ -165,6 +165,9 @@ class Overrides(unittest.TestCase):
         self.assertIsNone(JP.relation_of("heard.done", 117, 118))
         self.assertEqual(JP.relation_of("start.counted", None, 1), "alone")
         self.assertIsNone(EU.relation_of("start.counted", None, 1))
+        self.assertEqual(JP.relation_of("jump.pressed", None, 61440), "alone")
+        self.assertEqual(JP.relation_of("hop.laid", None, 100), "alone")
+        self.assertIsNone(EU.relation_of("hop.laid", None, 100))
 
     def test_the_hiding_sets_each_release_gives_are_the_bases_the_japanese_paths_folding_kinds_into_ranges(self):
         for game in (GAME_EU, GAME_JP):

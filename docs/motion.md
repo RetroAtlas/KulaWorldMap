@@ -158,6 +158,16 @@ On the Japanese disc the routine stores the wait at its head as here and reads i
 
 The map holds the repeat absent on that disc, the 6 at `0x80036d70` being the one the routine stores and never tests, so the Japanese table ships its ball no repeat and a held Left or Right turns once in play there.
 
+On the Japanese disc the arcade's reading asks the jump on a new press of any of the four face buttons rather than while Cross is held, Square, Circle, Cross and Triangle, 32768, 8192, 16384 and 4096, tested one by one, the mask the start's guard is held by (`SCPS_100.64`, `0x80036e38`, `0x80037214` to `0x80037244`).
+
+There, in the air, by the state at 408 being the fall's, the hop's or the jump's (`0x80037130` to `0x8003714c`), a new press asks nothing and is kept in a word at `0x8009f4b4` (`0x80037154` to `0x8003718c`), and on the first frame the routine runs with the ball out of the air a press kept asks the jump of any face button held then and is let go whether one is or not (`0x80037198` to `0x80037208`), so a press made in the air and held as the ball lands hops or jumps it on the frame after the landing, and one let go first is lost.
+
+The level's start lets a press kept go as well (`0x80036168`), and no other store through gp or by its address writes the word.
+
+The Japanese Simon rooms set Cross's latch by the same rule in place of a held Cross (`0x800372cc` to `0x800373b0`), so a move there takes a new press, and a press kept from the air comes to nothing, since it is let go on the first frame at rest and the latch it sets is cleared on that frame, the idle count standing at 1 ("The Simon rooms" below).
+
+The table ships the four buttons' mask as the ball's `jump.pressed`, 61440 on the Japanese disc and null on the US and PAL discs, which ask the jump while Cross is held, and the map's pad has no face button but Cross, which is among the four.
+
 A Left or Right pressed while a turn runs waits at 360 or 362 and is asked as the turn ends (`0x80036d18`, `0x80036d38`, `0x80036c84`).
 
 Nothing is read until the view routine has marked the ball live at 460, which the fly-in holds off for 69 frames (`0x80036c2c`, `0x80034a6c`, `0x80034348`).
@@ -281,6 +291,10 @@ On the eighth, 112 in, the centre's cell is the block's own cell, and over a lon
 That frame's read of the cells came before the landing, about the centre inside the block, so on the frame after the word under the ball reads nothing, and where Cross is let go and no hop starts, the rest state drops the ball by it and the landings take it on that frame too, at −10, a second landing with its squash and its sound.
 
 On the PAL disc the hop's count falls to nothing the same way (`SCES_010.00`, `0x800308b8`, `0x800308bc`), so its 27th frame reads the row past the section's 27, a height of nothing ([ggi.md](ggi.md)), and the hop ends at the face's level, held hops sinking the ball by nothing; and a hop over nothing falls at the last frame's change along the normal, the word at 326 stored at 310 as it is (`0x800309f4`, `0x80030a14`), 56 a frame from that row, where this disc's starts at −30.
+
+On the Japanese disc the hop's start, where the ball rides no platform, first lays the centre 100 off the face plane nearest it, calling the lay the rest state calls (`SCPS_100.64`, `0x80032798` to `0x800327a0`), which a ride's leave jumps past (`0x80032790`), so a hop that starts on the frame after another's end starts from the face and held hops never sink there; and since that disc asks a new press for each jump (above), hops follow one another without a rest only where a press made in the air is held through the hop's end.
+
+The table ships that height as the ball's `jump.laid`, null on the US and PAL discs, whose hops start where the centre stands.
 
 **A block met in the air bounces the ball back, and one above drops it.** Jumping, the landings try a platform and then a block only while the count is under 12, the arc's last nine rows (`0x80030648`, `0x80030684` to `0x800306a0`), and then a wall (`0x800306c0`): from a progress of 412, with a block ahead at the ball's level, or ahead and above where the centre is 412 or more into its cell along the normal, within its radius of the cell over its own, or in the floor ahead, the cell ahead one below the ball's own cell, where it is under 100 (`0x800307f4`, `0x80030810`, `0x80030828` to `0x80030858`), the ball is moved back twice the frame's advance and falls at that advance reversed, starting down at −10 where it was rising, with the spin's speed at nothing (`0x80030934`, `0x80030968`, `0x800309a4`, `0x800309b4`, `0x800309c4`).
 
@@ -881,6 +895,8 @@ On the Japanese disc the input routine reads nothing while the guard stands with
 The table ships the two counts as `play`'s `start`, with the mode the guard is counted in alone as its `counted`, the Simon rooms' mode on the Japanese disc and null on the US and PAL discs, which count it in every mode.
 
 The table ships no mask of the buttons that hold the guard, since the map's pad has no face button but Cross, which every disc's mask holds it for.
+
+The Japanese mask ships all the same as the ball's `jump.pressed`, the buttons a new press of which asks the jump on that disc ("The ball's roll" above).
 
 The viewer opens a level by the start's own words, as the game opens a Simon room: the pad is dead for 19 frames and read from the 20th, the platforms start where the level's start leaves them, and the guard stands as a level starts again after an ending or follows another in a run, and is clear as the ball is first put down, so the contact walk runs from the 19th frame where the guard stands and from the first where it is clear.
 

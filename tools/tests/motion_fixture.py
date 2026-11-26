@@ -30,8 +30,20 @@ def subu(rd, rs, rt):
     return (R[rs] << 21) | (R[rt] << 16) | (R[rd] << 11) | 0x23
 
 
+def xor(rd, rs, rt):
+    return (R[rs] << 21) | (R[rt] << 16) | (R[rd] << 11) | 0x26
+
+
+def and_(rd, rs, rt):
+    return (R[rs] << 21) | (R[rt] << 16) | (R[rd] << 11) | 0x24
+
+
 def addiu(rt, rs, imm):
     return (9 << 26) | (R[rs] << 21) | (R[rt] << 16) | (imm & 0xFFFF)
+
+
+def andi(rt, rs, imm):
+    return (0x0C << 26) | (R[rs] << 21) | (R[rt] << 16) | (imm & 0xFFFF)
 
 
 def lh(rt, rs, imm):
@@ -192,8 +204,8 @@ GAME = {
     "jump.long": 3, "jump.catch": 12, "hop.catch": 12, "jump.wall": 412, "jump.wall.high": 412, "jump.wall.low": 100,
     "jump.bounce": -10, "jump.ceiling": 412, "jump.ceiling.ahead": 412, "jump.ceiling.behind": 101,
     "jump.snap": 1024, "jump.far": 1536, "boost.type": 10, "boost.roll": 151, "boost.frames": 10, "boost.fire": 231,
-    "jump.arm": 1, "jump.keep": 2,
-    "hop.rows": 8, "hop.skip": 2, "hop.step": -1, "hop.ahead": 6, "hop.row": 2,
+    "jump.arm": 1, "jump.keep": 2, "jump.pressed": None, "jump.pressed.at": None,
+    "hop.rows": 8, "hop.skip": 2, "hop.step": -1, "hop.ahead": 6, "hop.row": 2, "hop.laid": None,
     "body.one": 4096, "body.one.landing": 4096, "body.mark.wrap": 1, "body.mark.wall": 2, "body.mark.right": 3,
     "body.mark.left": 4, "body.test.wrap": 1, "body.test.right": 3, "body.test.left": 4, "body.test.wall": 2,
     "body.wrap": -256, "body.right": -1024, "body.left": 1024, "body.wall": -1024,
@@ -509,7 +521,7 @@ JP = {
     "simon.menu.cross": 8192,
     "gp": 0x8009f064, "record": 0x800d2fa8, "glow.counter.at": 9972, "glow.clear": [0x800a0728, 0x800f9490],
     "mode.at": 9244, "mode.word": 0x800a1480, "game.mode.word": 0x8009f4ac,
-    "start.counted.at": 1096, "start.counted": 1,
+    "start.counted.at": 1096, "start.counted": 1, "jump.pressed": 61440, "jump.pressed.at": 1104, "hop.laid": 100,
     "next.mode.clears": [0x80049a48, 0x8004a4a4, 0x8004a634, 0x8004bf28],
     "simon.store": 0x800d6270, "simon.fill.from": 0x800d6a6e,
     "glint.at": 0x800acde8, "glint.frame.at": 0x800acde8,

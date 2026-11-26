@@ -15,9 +15,9 @@ the release has no instruction for a reading, the one that stands in its
 place is matched and the reading is null, which stops this too wherever the
 table has no rule for a null. A library routine a mapped call reaches is read
 at the executable's own address, since a release may link a version of its
-own, and so is a call a release alone makes or a gate it alone sets, where
-the US executable has no instruction for the map to place, keyed by release
-and null on every other.
+own, and so is a call a release alone makes, a gate it alone sets or a
+reading of the pad or a lay it alone has, where the US executable has no
+instruction for the map to place, keyed by release and null on every other.
 The game runs its loop once per vertical blank.
 """
 import argparse
@@ -46,7 +46,7 @@ from kula_motion_code import BLOCK, GP_INIT, PHASES, RECORD_INIT, TURN, Code, Ma
 from kula_motion_effects import (EFFECT_HUD, EFFECT_TABLE, effect_places, effect_setup, effect_sine, effect_tables,
                                  effects)
 from kula_motion_harms import CLEARED, harms
-from kula_motion_jump import FLIGHT_THIRD, jump
+from kula_motion_jump import FLIGHT_THIRD, afresh, jump, pressed
 from kula_motion_light import (GLINT_RECORDS, GLINT_STATE, GLINT_TIMES, LIGHT_ROOT, SHADOW_SQUARE, glint, glow, light,
                                root_table, shadow_half, spike_cycle, vanish_cycle)
 from kula_motion_roll import body, moves, roll
@@ -173,10 +173,12 @@ SCANS = [
 
 # What a release alone has, read at its own addresses: a check's sentence and text, or a reading's, each by release.
 ALONE_CHECKS = [
+    *kula_motion_jump.ALONE_CHECKS,
     *kula_motion_run.ALONE_CHECKS,
     *kula_motion_moments.ALONE_CHECKS,
 ]
 ALONE_IMMEDIATES = [
+    *kula_motion_jump.ALONE_IMMEDIATES,
     *kula_motion_run.ALONE_IMMEDIATES,
     *kula_motion_moments.ALONE_IMMEDIATES,
 ]
@@ -251,6 +253,8 @@ def readings(code):
     out["clock.word"], out["clock.kept"] = clock_words(code)
     out["over.laid"] = over_laid(code)
     out.update(gated(code))
+    out.update(pressed(code))
+    out.update(afresh(code))
     out.update(alone(code, out))
     moves(code, out)
     dispatch(code, code.named("TAKE_TYPES"), code.named("TAKE_CASES"), code.named("TAKE_TAIL"), "the contact walk")

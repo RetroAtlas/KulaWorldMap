@@ -5,10 +5,13 @@ frames with the ball's wait held at 2000, and the jump, the hop, the mark
 a platform's leave sets, which spares a jump the block above until a
 jump's end lands on a block, the mark a hop off a platform sets, which
 carries it by the platform's step and lets its last rows try a platform
-alone, and the boost button's launch, which rolls the ball on and
-launches it as the long jump: "The ball's roll" and "The level's clock
-and its end" in docs/motion.md, and "The view in play" and "The fly-in"
-in docs/camera.md.
+alone, the boost button's launch, which rolls the ball on and launches it
+as the long jump, and what a release alone has of the jump and the hop,
+read at that release's own addresses: the jump asked by a new press of a
+face button, a press made in the air kept for the frame out of it, and
+the hop's start laying the ball at rest where it rides no platform: "The
+ball's roll" and "The level's clock and its end" in docs/motion.md, and
+"The view in play" and "The fly-in" in docs/camera.md.
 """
 import sys
 from pathlib import Path
@@ -332,6 +335,76 @@ DIVISORS = []
 GREYS = []
 SCANS = []
 
+# What a release alone reads, at its own addresses: a check's sentence and text, or a reading's, each by release.
+PRESS_CHECKS = [
+    # The jump asked by a new press of a face button, a press made in the air kept for the frame out of it.
+    ("the input routine takes the pad before off the pad now once at its head", "xor $v0, $v0, $v1", {"jp": 0x80036e60}),
+    ("a bit held now and not before being a new press", "and $a2, $v0, $v1", {"jp": 0x80036e64}),
+    ("the arcade reads the face buttons for the jump by the ball's state", "lw $v1, 408($s0)", {"jp": 0x80037130}),
+    ("keeping a new press in the fall's state", "addiu $v0, $zero, 6", {"jp": 0x80037134}),
+    ("", "beq $v1, $v0, 0x80037154", {"jp": 0x80037138}),
+    ("in the hop's", "beq $v1, $zero, 0x80037154", {"jp": 0x80037140}),
+    ("and in the jump's", "addiu $a0, $zero, 1", {"jp": 0x80037148}),
+    ("", "bne $v1, $a0, 0x80037198", {"jp": 0x8003714c}),
+    ("and in any other reading the press kept", "lw $v0, 1104($gp)", {"jp": 0x80037198}),
+    ("where one is kept", "bne $v0, $a0, 0x80037214", {"jp": 0x800371a0}),
+    ("asking the jump of a button held now", "lw $v0, 11444($gp)", {"jp": 0x800371a8}),
+    ("the pad read again for each button", "lw $v0, 11444($gp)", {"jp": 0x800371c0}),
+    ("", "lw $v0, 11444($gp)", {"jp": 0x800371d8}),
+    ("", "lw $v0, 11444($gp)", {"jp": 0x800371f0}),
+    ("and letting the press go", "sw $zero, 1104($gp)", {"jp": 0x80037208}),
+    ("and where none is, asking it of a new press", "beq $v0, $zero, 0x80037220", {"jp": 0x80037214}),
+    ("the Simon rooms read the pad held now for Up", "lw $a1, 11444($gp)", {"jp": 0x800372b4}),
+    ("and the face buttons for Cross's latch by the ball's state", "lw $v1, 408($s0)", {"jp": 0x800372cc}),
+    ("keeping a new press in the fall's state", "addiu $v0, $zero, 6", {"jp": 0x800372d0}),
+    ("", "beq $v1, $v0, 0x800372f0", {"jp": 0x800372d4}),
+    ("in the hop's", "beq $v1, $zero, 0x800372f0", {"jp": 0x800372dc}),
+    ("and in the jump's", "addiu $a0, $zero, 1", {"jp": 0x800372e4}),
+    ("", "bne $v1, $a0, 0x80037334", {"jp": 0x800372e8}),
+    ("and in any other reading the press kept", "lw $v0, 1104($gp)", {"jp": 0x80037334}),
+    ("where one is kept", "bne $v0, $a0, 0x80037384", {"jp": 0x8003733c}),
+    ("latching Cross of a button held now and letting the press go", "sw $zero, 1104($gp)", {"jp": 0x80037378}),
+    ("and where none is, latching it of a new press", "beq $v0, $zero, 0x80037390", {"jp": 0x80037384}),
+    ("the level's start lets a press kept go", "sw $zero, 1104($gp)", {"jp": 0x80036168}),
+]
+PRESS_IMMEDIATES = [
+    ("the ball's jump", "jump.pressed", "the input routine holds the start's guard while a face button of this mask is "
+     "held, the four whose new press asks the jump", "andi $v0, $v1, {}", {"jp": 0x80036e38}),
+    ("the ball's jump", "jump.pressed.at", "a new press made in the air is kept this far past gp for the frame out of it",
+     "sw $v0, {}($gp)", {"jp": 0x8003715c}),
+]
+LAY_CHECKS = [
+    # The hop's start laying the ball at rest where it rides no platform.
+    ("the hop's start, where the ball rides no platform, hands its record", "addu $a0, $s0, $zero", {"jp": 0x80032798}),
+    ("to the lay the rest state calls", "jal 0x80038578", {"jp": 0x8003279c}),
+    ("which a ride's leave jumps past", "j 0x800327a4", {"jp": 0x80032790}),
+]
+LAY_IMMEDIATES = [
+    ("the ball's jump", "hop.laid", "the hop's start lays the centre this far off its face where the ball rides no "
+     "platform", "addiu $a1, $zero, {}", {"jp": 0x800327a0}),
+]
+ALONE_CHECKS = [*PRESS_CHECKS, *LAY_CHECKS]
+ALONE_IMMEDIATES = [*PRESS_IMMEDIATES, *LAY_IMMEDIATES]
+
+# A release's own readings of the face buttons: each one's read of the state, and each way's register, tests and stores.
+PRESSES = {"jp": {
+    "arcade": (0x80037130, {
+        "air": ("a2", (0x8003713c, 0x80037160, 0x80037170, 0x80037180), (0x8003715c, 0x8003716c, 0x8003717c, 0x8003718c)),
+        "kept": ("v0", (0x800371b0, 0x800371c8, 0x800371e0, 0x800371f8), (0x800371bc, 0x800371d4, 0x800371ec, 0x80037204)),
+        "new": ("a2", (0x800371a4, 0x80037218, 0x80037224, 0x80037230), (0x8003721c, 0x80037228, 0x80037234, 0x80037244))}),
+    "Simon rooms": (0x800372cc, {
+        "air": ("a2", (0x800372d8, 0x800372fc, 0x8003730c, 0x8003731c), (0x800372f8, 0x80037308, 0x80037318, 0x80037328)),
+        "kept": ("a1", (0x80037344, 0x8003734c, 0x80037358, 0x80037364), (0x80037350, 0x8003735c, 0x80037368, 0x80037374)),
+        "new": ("a2", (0x80037340, 0x80037388, 0x80037394, 0x800373a0), (0x8003738c, 0x80037398, 0x800373a4, 0x800373b0))}),
+}}
+# Where the base reads Cross held in each one's place: its store before that read, and its store of what Cross asks.
+PRESSED_AT = {"arcade": (0x80036e2c, 0x80036e48), "Simon rooms": (0x80036ec4, 0x80036ed4)}
+STATE_READ = "408($s0)"   # the ball's state, as a read of it names it
+HOP_RIDES = 0x8002f704    # the hop's start's branch where the ball rides no platform
+HOP_CARRIED = 0x8002f718  # its mark of the hop carried, after the ride's leave
+HOP_SAVES = 0x8002f730    # its save of the centre
+REST_LAYS = 0x8002f8e8    # the rest state's call of the lay
+
 # The share of the side the fly-in's second point lies on, a divide by a
 # reciprocal with no shift after it.
 FLIGHT_THIRD = (0x80034240, "lui $t0, {}", 0x80034248, "ori $t0, $t0, {}")
@@ -341,13 +414,91 @@ BUTTON = 10               # the boost button's type
 LONG = [3, 2]             # the long jump takes each row times the first over the second
 
 
+def pressed(code):
+    """The readings the release alone has of the face buttons a new press of which asks the jump, each read at its own
+    address once the checks it has pass, every one None on a release that has none: the four the input routine holds
+    the start's guard by, each tested alone, in one order, in every way of the arcade's reading and of the Simon
+    rooms', each of which reads the ball's state straight after the base's store before it reads Cross and stores what
+    a button asks as the base stores what Cross held asks, there among its stores of a new press; and the word a new
+    press made in the air is kept in, which those ways' stores in the air, the two that let it go and the level's
+    start's alone write. A release with none reads no state of the ball between those two stores of the base's."""
+    release = code.release
+    out = {key: None for _, key, *_ in PRESS_IMMEDIATES}
+    if release not in PRESSES:
+        for before, asks in PRESSED_AT.values():
+            if any(STATE_READ in code.text(a) for a in range(code.at(before), code.at(asks), 4)):
+                sys.exit("the jump is asked, or Cross latched, past a read of the ball's state, where the release has "
+                         "no reading of its own of the face buttons")
+        return out
+    own = code.own()
+    for _, text, where in PRESS_CHECKS:
+        if release in where:
+            own.immediate_at(where[release], text)
+    for _, key, _, pattern, where in PRESS_IMMEDIATES:
+        if release in where:
+            out[key] = own.immediate_at(where[release], pattern)
+    faces, at = out["jump.pressed"], out["jump.pressed.at"]
+    order, kept = None, []
+    for name, (state, ways) in PRESSES[release].items():
+        before, asks = (code.at(a) for a in PRESSED_AT[name])
+        for way, (reg, tests, stores) in ways.items():
+            bits = [own.immediate_at(t, f"andi $v0, ${reg}, {{}}") for t in tests]
+            order = order or bits
+            stored = f"sw $v0, {at}($gp)" if way == "air" else own.text(asks)
+            if bits != order or {own.text(s) for s in stores} != {stored}:
+                sys.exit(f"the reading of the face buttons in the {name} tests other buttons, or stores otherwise, in "
+                         "one of its ways")
+            if way == "air":
+                kept += stores
+        if state != before + 4 or asks not in ways["new"][2]:
+            sys.exit(f"the reading of the face buttons in the {name} does not stand where the base reads Cross held")
+    if len(set(order)) != len(order) or any(b & (b - 1) for b in order) or sum(order) != faces:
+        sys.exit(f"the face buttons {order} are not one bit each of the mask {faces} the start's guard is held by")
+    let_go = [where[release] for _, text, where in PRESS_CHECKS if release in where and text == f"sw $zero, {at}($gp)"]
+    stores = own.stores_to(code.gp + at)
+    if sorted(a for a, reg in stores if reg) != sorted(kept) or sorted(a for a, reg in stores if not reg) != sorted(let_go):
+        sys.exit(f"the press kept at 0x{code.gp + at:08x} is written by other stores than the air's and the three that "
+                 "let it go")
+    return out
+
+
+def afresh(code):
+    """The reading the release alone has of the hop's start laying the ball at rest, None on a release that has none:
+    the lay the rest state calls, at the branch the hop's start takes where the ball rides no platform, at the height
+    read, which the ride's leave jumps past to the instruction after the call's delay slot. A release with none calls
+    nothing between that branch's target and the hop's save of the centre."""
+    release = code.release
+    out = {key: None for _, key, *_ in LAY_IMMEDIATES}
+    target, saves = code.immediate(HOP_RIDES, "beq $v0, $zero, {}"), code.at(HOP_SAVES)
+    calls = [a for a in range(target, saves, 4) if code.text(a).startswith("jal ")]
+    if not any(release in where for *_, where in LAY_IMMEDIATES):
+        if calls:
+            sys.exit("the hop's start calls a routine where the ball rides no platform, where the release has no lay of "
+                     "its own there")
+        return out
+    own = code.own()
+    for _, text, where in LAY_CHECKS:
+        own.immediate_at(where[release], text)
+    for _, key, _, pattern, where in LAY_IMMEDIATES:
+        out[key] = own.immediate_at(where[release], pattern)
+    hands, call, past = (where[release] for *_, where in LAY_CHECKS)
+    if target != hands or calls != [call] or own.immediate_at(call, "jal {}") != code.immediate(REST_LAYS, "jal {}") \
+            or own.immediate_at(past, "j {}") != call + 8 or past + 4 != code.at(HOP_CARRIED):
+        sys.exit("the hop's start does not call the rest state's lay where the ball rides no platform alone, or the "
+                 "ride's leave does not jump past it")
+    return out
+
+
 def jump(r):
     """The jump, the hop and the boost button's launch, each number against
     the others: the jump at the roll's top speed, the rows past a count and
     three pads, the landings two and three blocks on, a wall met in the air
     where one takes a roll, the centre drawn across as a roll's centre is,
     and the hop's rows that try a platform the jump's rows that try a
-    landing."""
+    landing; with the face buttons a new press of which asks the jump, null
+    where Cross held asks it, read with the word a press made in the air is
+    kept in and held to Cross being among them, and the height the hop's
+    start lays the centre at, null where it lays none, held to the rest's."""
     if r["jump.speed"] != r["roll.top"]:
         sys.exit("the jump does not start at the roll's top speed")
     if r["jump.rows"] != 4 * r["jump.row"] or r["jump.step"] != -1:
@@ -370,11 +521,17 @@ def jump(r):
         sys.exit("the hop does not take the next row's height, a row of three halfwords on")
     if r["hop.catch"] != r["jump.catch"]:
         sys.exit("the hop tries a platform over other rows than the jump's landings")
+    faces, kept, laid = r.get("jump.pressed"), r.get("jump.pressed.at"), r.get("hop.laid")
+    if (faces is None) != (kept is None) or faces is not None and not faces & r["pad.cross"]:
+        sys.exit("a new press asks the jump with no press kept from the air, or of face buttons Cross is not among")
+    if laid is not None and laid != r["ball.rest"]:
+        sys.exit("the hop's start lays the centre otherwise than the rest lays it")
     return {"speed": r["jump.speed"], "skip": r.get("jump.skip"), "snap": r["jump.snap"], "far": r["jump.far"],
             "long": r["jump.long"], "scale": LONG, "arm": r["jump.arm"], "keep": r["jump.keep"],
             "recentre": r["jump.recentre"], "catch": r["jump.catch"],
             "wall": r["jump.wall"], "low": r["jump.wall.low"], "bounce": r["jump.bounce"],
-            "boost": {"roll": r["boost.roll"], "frames": r["boost.frames"], "fire": r["boost.fire"]}}
+            "boost": {"roll": r["boost.roll"], "frames": r["boost.frames"], "fire": r["boost.fire"]},
+            "pressed": faces, "laid": laid}
 
 
 def flight(r):
