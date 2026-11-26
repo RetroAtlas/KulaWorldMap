@@ -1,5 +1,19 @@
-// The ball's landings, on a platform and on a block, the drop under a block above, and its ride.
-import { FALL, REST, add, axisOf, cellOf, dot, positionOf, progressOf, upOf } from "./measure.js";
+// The ball's landings and its ride, and the landings a frame tries by the state it has left.
+import {
+  FALL,
+  HOP,
+  JUMP,
+  REST,
+  add,
+  axisOf,
+  cellOf,
+  dot,
+  lay,
+  positionOf,
+  progressOf,
+  rowOf,
+  upOf,
+} from "./measure.js";
 
 /** Whether the ball's face lies along the run of the platform `p`. */
 const alongRun = (b, p) => axisOf(b.n) === p.axis;
@@ -135,4 +149,66 @@ export function leaving(b, probe, out) {
   b.left = true;
   b.travel = probe.carrier?.(key)?.travel ?? b.travel;
   alight(b);
+}
+
+/** The jump's rise along the normal and advance along the heading on the row this frame laid. */
+function stepOf(b) {
+  const now = rowOf(b, b.row - 1);
+  const was = b.row > 1 ? rowOf(b, b.row - 2) : [0, 0, 0];
+  return [now[0] - was[0], was[2] - now[2]];
+}
+
+// A platform or a block in the arc's last rows, a wall, and a block above unless a leave marks.
+function jumpBranch(b, probe, out) {
+  const j = b.table.jump;
+  if (b.count < j.catch && land(b, probe, out)) return;
+  const [rise, advance] = stepOf(b);
+  const cell = cellOf(b, b.pos);
+  const p = progressOf(b);
+  const ahead = add(cell, b.h);
+  const up = upOf(b);
+  if (p >= j.wall) {
+    const wall =
+      probe.solid(ahead) ||
+      (up >= j.wall && probe.solid(add(ahead, b.n))) ||
+      (up < j.low && probe.solid(add(ahead, b.n, -1)));
+    if (wall || (b.way !== null && b.way.some((c, i) => c !== b.h[i]))) {
+      b.pos = add(b.pos, b.h, -2 * advance);
+      b.speed = -advance;
+      b.spinSpeed = 0;
+      b.state = FALL;
+      b.long = 0;
+      b.v = rise > 0 ? j.bounce : rise;
+      out.push({ met: "wall" });
+      return;
+    }
+    b.way = null;
+  }
+  if (!b.left) ceiling(b, probe, rise, out);
+}
+
+// A platform alone in the arc's last rows, and a block above at the rise the carrying step adds to.
+function hopBranch(b, probe, out) {
+  if (b.count < b.table.jump.catch && aboard(b, probe, out)) return;
+  const rows = b.jump.rows;
+  const p = b.carry && probe.carrier?.(b.carry.key);
+  ceiling(b, probe, rows[b.row][0] - rows[b.row - 1][0] + (p ? dot(p.step, b.n) : 0), out);
+}
+
+// A platform or a block, and where neither takes the ball, the hold off a block at its level.
+function fallBranch(b, probe, out) {
+  if (land(b, probe, out)) return;
+  const f = b.table.fall;
+  const cell = cellOf(b, b.pos);
+  const p = progressOf(b);
+  const [ahead, behind] = f.hold;
+  if (p >= ahead && probe.solid(add(cell, b.h))) lay(b, f.wall);
+  else if (p < behind && probe.solid(add(cell, b.h, -1))) lay(b, f.behind);
+}
+
+/** The landings by the state the frame has left, so a ball dropped this frame is tried now. */
+export function landings(b, probe, out) {
+  if (b.state === JUMP) jumpBranch(b, probe, out);
+  else if (b.state === HOP) hopBranch(b, probe, out);
+  else if (b.state === FALL) fallBranch(b, probe, out);
 }

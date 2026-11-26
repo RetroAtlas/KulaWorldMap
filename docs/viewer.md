@@ -1145,7 +1145,9 @@ Placing the ball clears the mark of a platform's leave, and placing it with the 
 
 `js/play/landings.js` also tries a platform's landings alone, on its body or against its end, through `aboard`, which is all a carried hop's last rows try.
 
-`js/play/measure.js` is what the ball's motion and its landings both read, pure too: the ball's states, the cell a point of the ball lies in, its centre in the level, with the platform's travel added while it rides one, how far into its cell the centre has come along its heading, its side and its normal, and the vector arithmetic they rest on.
+`js/play/landings.js` picks the landings the frame run tries by the state the frame has left, through `landings`: the jump's, a platform or a block in the arc's last rows, the wall and the block above, the hop's, a platform alone in its last rows and the block above, and the fall's, a platform and then a block, and the hold off a block at the ball's level where neither takes it.
+
+`js/play/measure.js` is what the ball's motion and its landings both read, pure too: the ball's states, the cell a point of the ball lies in, its centre in the level, with the platform's travel added while it rides one, how far into its cell the centre has come along its heading, its side and its normal, the centre laid at a progress into its cell along the heading, the jump's rows as the long jump's word scales them, and the vector arithmetic they rest on.
 
 `js/play/ball.js` hands on what the modules over the ball read of those two, the states, the measures and `alight`, so they import the ball's motion from one module.
 

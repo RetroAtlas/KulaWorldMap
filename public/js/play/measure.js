@@ -1,4 +1,4 @@
-// The ball's states and its measures, where its centre stands in the level and in its cell.
+// The ball's states and its measures, the centre laid along its cell and the jump's scaled rows.
 
 export const REST = -1;
 export const HOP = 0;
@@ -34,3 +34,19 @@ export const progressOf = (b) => along(b, b.h);
 export const acrossOf = (b) => along(b, b.s);
 /** The centre's measure into its cell along the normal, its radius at rest. */
 export const upOf = (b) => along(b, b.n);
+
+/** Lay the centre at progress `p` into its cell along the heading. */
+export function lay(b, p) {
+  const i = axisOf(b.h);
+  const edge = cellOf(b, b.pos)[i] * b.unit - b.h[i] * b.half;
+  b.pos[i] = edge + b.h[i] * p;
+}
+
+/** The jump's row `i`, its three halfwords scaled by the long jump's measure while its word
+    stands, the odd half dropped toward nothing. */
+export function rowOf(b, i) {
+  const row = b.jump.rows[i];
+  if (!b.long) return row;
+  const [over, under] = b.table.jump.scale;
+  return row.map((v) => Math.trunc((v * over) / under));
+}

@@ -15,12 +15,13 @@ import {
   cellOf,
   cross,
   dot,
+  lay,
   neg,
   positionOf,
   progressOf,
-  upOf,
+  rowOf,
 } from "./measure.js";
-import { aboard, alight, ceiling, land, leaving } from "./landings.js";
+import { alight, land, landings, leaving } from "./landings.js";
 
 export { FALL, HOP, JUMP, REST, ROLLING, WRAPPING, acrossOf, cellOf, positionOf, progressOf };
 export { alight };
@@ -146,13 +147,6 @@ export const centreOf = (b) => positionOf(b).map((c) => c / b.unit + 0.5);
 export const moving = (b) => b.state !== REST || b.ramp !== null || b.turn !== 0 || b.look.word > 0;
 
 // --- the centre laid, the rest and the drop ------------------------------------------------
-
-/** Lay the centre at progress `p` into its cell along the heading. */
-function lay(b, p) {
-  const i = axisOf(b.h);
-  const edge = cellOf(b, b.pos)[i] * b.unit - b.h[i] * b.half;
-  b.pos[i] = edge + b.h[i] * p;
-}
 
 /** Lay the centre `off` the face plane nearest it along the normal, its radius unless given. */
 function settle(b, off = b.radius) {
@@ -386,15 +380,6 @@ function roll(b) {
 
 // --- the jump, the hop and the fall --------------------------------------------------------
 
-/** The jump's row `i`, its three halfwords scaled by the long jump's measure while its word
-    stands, the odd half dropped toward nothing. */
-function rowOf(b, i) {
-  const row = b.jump.rows[i];
-  if (!b.long) return row;
-  const [over, under] = b.table.jump.scale;
-  return row.map((v) => Math.trunc((v * over) / under));
-}
-
 /** The arc's count after a frame of the jump or the hop: one fewer, or nothing where the table's
     skip stands at it, which passes over the rows past the skip; with no skip in the table the
     count falls to nothing by one. */
@@ -456,70 +441,6 @@ function falling(b) {
   b.spinSpeed = b.forward
     ? Math.min(b.spinSpeed + f.spin.gain, t.top)
     : Math.max(0, b.spinSpeed - f.spin.wane);
-}
-
-// --- the landings --------------------------------------------------------------------------
-
-/** The jump's rise along the normal and advance along the heading on the row this frame laid. */
-function stepOf(b) {
-  const now = rowOf(b, b.row - 1);
-  const was = b.row > 1 ? rowOf(b, b.row - 2) : [0, 0, 0];
-  return [now[0] - was[0], was[2] - now[2]];
-}
-
-// A platform or a block in the arc's last rows, a wall, and a block above unless a leave marks.
-function jumpBranch(b, probe, out) {
-  const j = b.table.jump;
-  if (b.count < j.catch && land(b, probe, out)) return;
-  const [rise, advance] = stepOf(b);
-  const cell = cellOf(b, b.pos);
-  const p = progressOf(b);
-  const ahead = add(cell, b.h);
-  const up = upOf(b);
-  if (p >= j.wall) {
-    const wall =
-      probe.solid(ahead) ||
-      (up >= j.wall && probe.solid(add(ahead, b.n))) ||
-      (up < j.low && probe.solid(add(ahead, b.n, -1)));
-    if (wall || (b.way !== null && b.way.some((c, i) => c !== b.h[i]))) {
-      b.pos = add(b.pos, b.h, -2 * advance);
-      b.speed = -advance;
-      b.spinSpeed = 0;
-      b.state = FALL;
-      b.long = 0;
-      b.v = rise > 0 ? j.bounce : rise;
-      out.push({ met: "wall" });
-      return;
-    }
-    b.way = null;
-  }
-  if (!b.left) ceiling(b, probe, rise, out);
-}
-
-// A platform alone in the arc's last rows, and a block above at the rise the carrying step adds to.
-function hopBranch(b, probe, out) {
-  if (b.count < b.table.jump.catch && aboard(b, probe, out)) return;
-  const rows = b.jump.rows;
-  const p = b.carry && probe.carrier?.(b.carry.key);
-  ceiling(b, probe, rows[b.row][0] - rows[b.row - 1][0] + (p ? dot(p.step, b.n) : 0), out);
-}
-
-// A platform or a block, and where neither takes the ball, the hold off a block at its level.
-function fallBranch(b, probe, out) {
-  if (land(b, probe, out)) return;
-  const f = b.table.fall;
-  const cell = cellOf(b, b.pos);
-  const p = progressOf(b);
-  const [ahead, behind] = f.hold;
-  if (p >= ahead && probe.solid(add(cell, b.h))) lay(b, f.wall);
-  else if (p < behind && probe.solid(add(cell, b.h, -1))) lay(b, f.behind);
-}
-
-/** The landings by the state the frame has left, so a ball dropped this frame is tried now. */
-function landings(b, probe, out) {
-  if (b.state === JUMP) jumpBranch(b, probe, out);
-  else if (b.state === HOP) hopBranch(b, probe, out);
-  else if (b.state === FALL) fallBranch(b, probe, out);
 }
 
 // --- the frame run -------------------------------------------------------------------------
