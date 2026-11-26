@@ -6,7 +6,7 @@ import { PAD, REST, ROLLING, WRAPPING, aloft, blockUnder, faceUnder } from "./ba
 import { FACE_NORMAL } from "../format/lattice.js";
 import { JUMP, headingOn, jumpAt, outcomeAt, tangent } from "../viewer/walk.js";
 import { probeOf } from "./world.js";
-import { guardWaits } from "./rules.js";
+import { asksPress, guardWaits } from "./rules.js";
 
 const VERSION = 1;
 const UP_AND_CROSS = PAD.up | PAD.cross;
@@ -79,8 +79,9 @@ function spared(probe, b, { cell, face }, k) {
     the step on from each station it comes to is a roll the way it heads, so the ball comes to
     rest only where the course turns, jumps, leaps or ends, or the jump, Up and Cross together
     for the one frame that takes the ball off its station from rest, nothing in their place on
-    the frame after they did not take while the guard waits on a read, so that the read clears
-    it, after which it gives nothing and judges nothing while the ball is in the air, the block
+    the frame after they did not take while the guard waits on a read or the rules ask a new
+    press for the jump, so that the read clears the guard and the press after is new, after
+    which it gives nothing and judges nothing while the ball is in the air, the block
     under a flying ball being none of the course's stations, and reads the landing as it reads
     any station; done at the course's end, at a leap, which no roll or jump follows, a roll or a
     jump the lattice as it stands no longer allows counting as one, the jump judged as play makes
@@ -112,7 +113,8 @@ export function courseDriver(course, i = 0) {
     if (!settled(b)) return facing && !jumps && rolling(b) ? PAD.up : 0;
     if (i === stations.length - 1) return over("end");
     if (!holds) return over("leap");
-    if (facing && jumps) return gave === UP_AND_CROSS && guardWaits(live) ? 0 : UP_AND_CROSS;
+    if (facing && jumps)
+      return gave === UP_AND_CROSS && (guardWaits(live) || asksPress(live)) ? 0 : UP_AND_CROSS;
     if (facing) return PAD.up;
     if (step.k === headingOn(here.face, neg(b.s))) return PAD.left;
     if (step.k === headingOn(here.face, b.s)) return PAD.right;

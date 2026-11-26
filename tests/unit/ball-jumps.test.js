@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FACE_NORMAL } from "../../public/js/format/lattice.js";
-import { releases } from "./fixtures.js";
+import { objects, releases } from "./fixtures.js";
 import {
   FALL,
   HOP,
@@ -29,12 +29,14 @@ import {
   UP,
   aligned,
   carried,
+  heldHops,
   lattice,
   nearly,
   rest,
   row,
   run,
   table,
+  travelling,
 } from "./ball-lattice.js";
 
 // The PAL release's ball and arc: 28 rows with the hop's last, no skip and no constant for a
@@ -166,6 +168,36 @@ test("Cross let go after eight hops leaves the ball at rest at its radius on its
     assert.deepEqual(d.pos, rest);
     assert.equal(moving(d), false);
   }
+});
+
+test("a hop the ball starts riding no platform first lays the centre the height it is told off its face, the Japanese table's own, so held hops start from the face and end at one height, where told none each ends a hop's sink lower, and a hop off a platform lays nothing", () => {
+  const { laid } = releases.find((r) => r.id === "jp").objects.motion.types["30"].jump;
+  assert.equal(laid, table.rolling.resume);
+  const { frames, sink } = ONE_HOP;
+  const ends = (lays) => {
+    const probe = lattice([17, 18, 17], [17, 18, 18]);
+    const b = ballAt(RULES, [17, 18, 17], TOP, UP);
+    b.lays = lays;
+    const at = [];
+    let was = b.state;
+    for (let f = 1; f <= frames * 3; f++) {
+      run(b, probe, 1, PAD.cross);
+      if (was === HOP && b.state !== HOP) at.push(heightOf(b));
+      was = b.state;
+    }
+    return at;
+  };
+  assert.deepEqual(ends(laid), Array(3).fill(laid - sink));
+  assert.deepEqual(
+    ends(null),
+    [1, 2, 3].map((k) => table.rolling.resume - k * sink),
+  );
+  const ridden = (lays) => {
+    const ride = travelling(objects.motion.kinds["5"].speed);
+    ride.b.lays = lays;
+    return heldHops(ride, 4);
+  };
+  assert.deepEqual(ridden(laid), ridden(null));
 });
 
 test("a table with no skip runs a hop over every row of its arc, the last at the face's level, and with no constant for a hop's fall drops the ball over nothing from there at the last two rows' difference", () => {

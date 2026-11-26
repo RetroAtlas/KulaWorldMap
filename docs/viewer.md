@@ -117,6 +117,10 @@ Play from a block's panel, off by default so that the map opens as a map, gives 
 
 Play on through the levels gives the ball the game's own run, off by default so that a level plays on its own ("A run through the levels" below).
 
+Hold to hop, on by default, lets a held jump repeat on the Japanese disc, as the US and PAL discs' games repeat it; off, the Japanese disc asks a new press for every jump, forward, in place or in a Simon room, as that disc's game does, and the other two play as before ("The jump, the fall and the dust" below).
+
+Turning Hold to hop over while the ball is on the level takes effect from the game's next frame.
+
 `s` shows and hides the sidebar itself.
 
 A key that closes the sidebar while the keyboard's focus is on a control inside it hands that focus to the menu button, since the closed sidebar's controls can hold none and the browser would drop it.
@@ -603,6 +607,10 @@ While the ball is on the level a HUD at the top of the map takes the level line'
 ### The jump, the fall and the dust
 
 Space jumps the ball two blocks on, from rest with up held or while it rolls, and standing still hops it in place; a ball that falls off the level is lost, which ends the level as the clock running out does.
+
+Space held hops the ball again as each hop ends, as the US and PAL discs' games do, and on the Japanese disc too while Hold to hop is on in Settings, as it is by default.
+
+With Hold to hop off the Japanese disc plays as its game does: each jump and each hop takes a new press, a press made while the ball is in the air is kept for the landing and sends it on again there where Space is still held, a hop that follows another at once starts from the face rather than a little lower, and a move in a Simon room takes a new press as well.
 
 The ball leaves golden dust behind it, which comes from the map and not from the game, until Settings puts the dust away.
 
@@ -1109,6 +1117,8 @@ The frame run carries a hop that leaves a platform by the step the probe names t
 
 The frame run lets a carried hop go at the hop's end, which stands the ball by the lattice as it stands, under a block above, whose drop falls uncarried, and at a jump's start.
 
+The frame run lays the centre the height a caller gives off its face as a hop starts where the ball rides no platform, as the Japanese disc's hop's start does, and lays nothing where none is given.
+
 `js/play/ball.js` measures a carried hop's height for the shadow off the platform's own block under it, in the platform's frame, so the shadow holds where the hop runs a step ahead of the body as it is drawn.
 
 The frame run drops a jump or a hop under a cell over the ball the probe names a platform at where the centre lies within the end landing's slack of the platform's body along its run, whatever the probe calls solid there, and under any other cell over the ball the probe calls solid.
@@ -1181,6 +1191,10 @@ A run's clock starts where the game's stands at its first read, the frames the g
 
 `js/play/rules.js` tells the route's driver and the frames that run with Motion off whether the guard waits on a read of the pad, standing in a mode the disc shown does not count it in, so that only a frame that reads the pad with Cross up clears it.
 
+`js/play/rules.js` reads the jump, in the arcade and for the Simon rooms' latch, by a new press of the face buttons the table's `jump.pressed` names, through `pressed` in `js/play/game.js`, and hands the ball the height its hop starts from as the table's `jump.laid`, where the table has them and Hold to hop is off, reading the switch from `state.show` on every frame, so that turning it takes effect from the next.
+
+`js/play/rules.js` tells the route's driver too whether the coming frame asks a new press for the jump, through `asksPress`.
+
 `js/play/contact.js` is that contact, pure too, the walk over the cells about the ball that takes a pickup within reach of its centre, each type by its own case, the key count, the last key's opening of the exits and the hourglass's turn of the clock by the disc's rules among them.
 
 `js/play/hazards.js` is what that routine runs under and about the ball, pure too:
@@ -1195,6 +1209,8 @@ A run's clock starts where the game's stands at its first read, the frames the g
 - The marker that keeps a device from acting twice in one visit, cleared where the ball has left the middle by more than the table's reach, read between the ball's state and its move step where the game reads it.
 
 `js/play/game.js` is the game's words, pure too: the mode a level is played in and where it stands in the game's count, the run's total and its fruit, settled on the frame an ending stands, whether the disc's end screen calls the ending perfect, the slot the game loads next, and the Simon rooms' match, its rounds, its two players' turns and points, the room it goes on to and the moves the rooms read from the pad, pack and hold to the sequence.
+
+`js/play/game.js` is the jump a new press of the face buttons asks as well, a press made in the air kept for the first frame out of it, where a button held asks it, which the arcade's reading and the rooms' latch share.
 
 `js/play/passes.js` is the draw's passes, pure too: the lethargy pill's screen, its mode moved on and its fade stepped as each pass ends, the effects' rows, each burst a pickup or the teleporter starts drawing the row of its frame count and a world effect's light in the colour its particles sum to, the flash a send and a level with no key start, waning by its step as each pass ends, the blanks the frame loop waits before a pass while the pill's screen or the teleport's flash stands, the view's roll by the pill's word, the invincible ball's glow by its counter, and whether every invisible block is seen, while the sunglasses' word stands and in the on spells of their blink.
 
@@ -1227,6 +1243,7 @@ The screen's shake is among its words too, which a break and the thud landing st
 - The keys as they are pressed, each press down on a frame of its own and read up for a frame first where the frame before had its key down, so that no two presses read as one key held on, a key down as a frame that does not read the pad runs sampled by that frame as the game's loop samples the pad on every frame, so that it is no press when the pad is read again, and a key tapped over such frames, which the game never sees, kept for the first that reads the pad, one a key.
 - A planned route followed, which reads the ball's block, face and heading off the ball each frame and, with the ball at rest and no turn asked or running, asks the turn the route's next step wants, by the shorter way, or the roll, which it holds while the ball rolls and the step on from the station it has come to is a roll the way it heads, so the ball rests only where the route turns, jumps, leaps or ends, and is done at the route's end, at a leap, which no roll or jump follows, a roll or a jump the lattice as it stands no longer allows counting as one, as the planner draws it, read through the probe the rules ask of the level, or where the ball stands on none of the route's stations.
 - A jump the route makes, Up and Cross together for the one frame that takes the ball off its station from rest, with nothing in their place on the frame after they did not take while the guard waits on a read of the pad, so that the read clears it and the frame after asks the jump again.
+- A jump the route makes where the rules ask a new press for it, with nothing in place of Up and Cross on the frame after they did not take, so that the frame after gives them as a new press.
 - A jump the route makes judged as play makes it, the blocks over the ball's cell and over the cell ahead read as empty where a platform's leave has marked the ball, since from a station's middle no test of the jump meets them but the drop under a block above the mark spares, so it takes a jump the planner's search, which knows nothing of the mark, draws as a leap.
 - A recording replayed.
 - The recorder that keeps a recording, run-length coded.

@@ -257,7 +257,7 @@ test("every switch's key is the one its row shows and the key list names", async
       ...["showSkins", "showObjects", "showModels", "showMotion", "showThrough", "showLabels"],
       ...["showOutlines", "showBase", "panMode", "showFaces", "showHidden", "showCamera"],
       ...["showCompass", "showInvisible", "showCourse", "showDust", "playFrom", "playOn"],
-      ...["playPerspective", "soundEffects"],
+      ...["playPerspective", "soundEffects", "playHold"],
     ].sort(),
   );
   // the compass and the Audio and Play switches have no key, every letter that reads as the
@@ -270,6 +270,7 @@ test("every switch's key is the one its row shows and the key list names", async
     "showDust",
     "playFrom",
     "playOn",
+    "playHold",
   ]);
   const keyed = rows.filter((r) => r.key);
   const keys = keyed.map((r) => r.key);

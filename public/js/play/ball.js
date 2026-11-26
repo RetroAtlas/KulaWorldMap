@@ -95,6 +95,7 @@ export function ballAt(rules, cell, face, h) {
     travel: null,
     left: false,
     carry: null,
+    lays: null,
   };
 }
 
@@ -153,11 +154,11 @@ function lay(b, p) {
   b.pos[i] = edge + b.h[i] * p;
 }
 
-/** Lay the centre its radius off the face plane nearest it along the normal. */
-function settle(b) {
+/** Lay the centre `off` the face plane nearest it along the normal, its radius unless given. */
+function settle(b, off = b.radius) {
   const i = axisOf(b.n);
   const plane = Math.floor(b.pos[i] / b.unit) * b.unit + b.half;
-  b.pos[i] = plane + b.n[i] * b.radius;
+  b.pos[i] = plane + b.n[i] * off;
 }
 
 function stop(b, p) {
@@ -321,6 +322,7 @@ function startJump(b, probe, out) {
 function startHop(b, probe, out) {
   if (!b.jump.count) return;
   if (b.riding) b.carry = { key: b.riding.key };
+  else if (b.lays !== null) settle(b, b.lays);
   leaving(b, probe, out);
   b.state = HOP;
   b.saved = [...b.pos];
@@ -638,7 +640,9 @@ function spinning(b) {
     past its arming, as the states' dispatcher clears it; while the ball is `frozen` its state
     does nothing, nor the move step nor the landings, and a ramp, the look and the spin go on;
     while `way` holds a direction, the jump's wall test throws the ball back from the wall's
-    progress where its heading differs from it and clears it where it lies along.
+    progress where its heading differs from it and clears it where it lies along; while `lays`
+    holds a height, a hop the ball starts riding no platform first lays the centre that far off
+    its face, as the rest lays it.
     Between the state and the move step the ball's words for the block under its cell are read,
     whether one is there and whether it is brittle, which the rest state, the roll and the pad's
     reading ask on the next frame, and the probe's `stood`, where it has one, is told the ball,

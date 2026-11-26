@@ -463,6 +463,38 @@ test("a course opening on a jump leaves its station after a restart under the Ja
   );
 });
 
+test("a course opening on a jump leaves its station under the Japanese disc's table with Hold to hop off, giving nothing in place of Up and Cross on the frame after they did not take so that the next is a new press, and with it on, or under the US disc's table, gives the words it gave", (t) => {
+  const l = level([A.cell, D.cell], [start()]);
+  const course = { stations: [A, D], steps: [{ k: SOUTH, o: JUMP, d: 0 }], marks: new Set([0, 1]) };
+  const jp = releases.find((r) => r.id === "jp").objects.motion;
+  const OWN = {
+    ...RUN,
+    motion: { ...RUN.motion, play: jp.play, types: { ...RUN.motion.types, ...jp.types } },
+  };
+  /** The course driven through the rules from a fresh start: the frame it leaves on and the words given. */
+  const leaving = (tables) => {
+    const live = startRun(l, index(l), tables, circuits());
+    const driver = recorder(courseDriver(course));
+    for (let f = 0; f < 3 * play.start.wait; f++) {
+      frame(live, driver.pad(live));
+      if (aloft(live.ball)) return { off: f, pads: driver.pads };
+    }
+    return { off: null, pads: driver.pads };
+  };
+  const us = leaving(RUN);
+  assert.deepEqual(leaving(OWN), us, "with it on");
+  state.show.hold = false;
+  t.after(() => (state.show.hold = true));
+  assert.deepEqual(leaving(RUN), us, "the US disc's words kept");
+  const own = leaving(OWN);
+  assert.ok(own.off >= us.off, `left on frame ${own.off}`);
+  assert.deepEqual([own.pads[own.off - 1], own.pads[own.off]], [0, PAD.up | PAD.cross]);
+  assert.ok(
+    own.pads.every((p, f) => p === 0 || own.pads[f + 1] !== p),
+    "Up and Cross never given on two frames running",
+  );
+});
+
 test("a jump the lattice no longer allows is a leap, as the planner draws it: the landing gone, with a block below it or none, or a block come into the arc, the ball still at rest on its station and asked nothing", () => {
   const course = { stations: [A, D], steps: [{ k: SOUTH, o: JUMP, d: 0 }], marks: new Set([0, 1]) };
   for (const [label, cells] of [

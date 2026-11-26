@@ -50,6 +50,7 @@ import {
   modeOf,
   moveOf,
   other,
+  pressed,
   startMatch,
   stored,
 } from "./game.js";
@@ -68,6 +69,7 @@ import {
 } from "./passes.js";
 import { SIDE, cellKey, KIND, TYPE } from "../format/lattice.js";
 import { OFF_LATTICE, layHeading, startsOf, TANGENT } from "../viewer/data.js";
+import { state } from "../viewer/state.js";
 import { advance } from "../viewer/travel.js";
 
 const OUT = { [TYPE.EXIT]: "exit", [TYPE.HIDDEN_EXIT]: "hidden" };
@@ -205,6 +207,7 @@ export function startRun(l, idx, tables, circuits, at = null, game = null, match
       shake: null,
       shift: [0, 0],
       latch: { up: 0, cross: 0, count: 0 },
+      pressed: 0,
       idle: 0,
       index: 0,
       verdict: 0,
@@ -263,6 +266,14 @@ const counts = ({ words, tables }) => {
 
 /** Whether the guard stands uncounted, so that only a read of the pad with Cross up clears it. */
 export const guardWaits = (live) => live.words.guard !== 0 && !counts(live);
+
+// The table's own jump, a new press of its face buttons, and its hop's lay stand while Hold to hop is off.
+const facesOf = ({ ball }) => (state.show.hold ? null : (ball.table.jump.pressed ?? null));
+const laidOf = ({ ball }) => (state.show.hold ? null : (ball.table.jump.laid ?? null));
+
+/** Whether the coming frame asks a new press of a face button for the jump, where Cross held asks
+    it otherwise. */
+export const asksPress = (live) => facesOf(live) !== null;
 
 // The verdict becomes the ending, the exit's code for the sequence done and the rooms' own code
 // for a wrong move, with the rooms' wait, and is cleared; the sequence done passes the turn to the
@@ -439,7 +450,7 @@ function copy(live, pad, probe, out) {
   const w = live.words;
   const b = live.ball;
   const { simon } = live.tables.motion.play;
-  const asked = copied(w, pad, simon, b);
+  const asked = copied(w, pad, simon, b, facesOf(live));
   read(b, probe, out, asked ?? UNASKED);
   if (!asked) return;
   const move = moveOf(b, simon.bits);
@@ -492,9 +503,12 @@ export function frame(live, pad) {
       b.pad = pad;
       if (w.mode === SIMON) copy(live, pad, probe, out);
       else {
+        const faces = facesOf(live);
         const asked = bounding
           ? latched(w.latch, pad, lastsOf(live, TYPE.BOUNCY_PILL), b)
-          : undefined;
+          : faces !== null
+            ? { forward: (pad & PAD.up) !== 0, jump: pressed(w, pad, faces, b) }
+            : undefined;
         read(b, probe, out, asked);
         if (asked?.arm) b.long = b.table.jump.arm;
       }
@@ -509,6 +523,7 @@ export function frame(live, pad) {
   if (w.pills[TYPE.INVINCIBILITY_PILL] < 0) catching(live, out);
   b.frozen = w.frozen !== 0;
   b.way = w.way;
+  b.lays = laidOf(live);
   // the block ahead of the one under the ball, which a climb marks as the block under its wall
   const ahead = add(blockUnder(b), b.h);
   run(b, probe, out);

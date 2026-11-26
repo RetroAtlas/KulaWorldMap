@@ -370,6 +370,7 @@ The viewer hops the ball and lays it at rest as the game does:
 - The rest state lays the centre its radius off the face plane nearest it along the normal, so hops strung together under a held Cross sink it 14 a hop and the first frame without Cross brings it back to its face.
 - A hop's end asks after the block under the cell the centre stands in, by the lattice as it stands rather than by the last frame's read, so over a lone block the eighth held hop ends in the fall, which the landings take on that frame at the hop's fall start, laying the ball at its radius, and over a deeper floor the sink goes on for as long as Cross is held.
 - The eighth hop's landing leaves the word under the ball as the frame read it about the centre inside the block, so the first frame without Cross drops the ball by it and the landings take it again at once, at the fall's start.
+- Under the Japanese table with Hold to hop off in Settings, a hop the ball starts riding no platform first lays the centre the table's `jump.laid` off its face, as that disc's hop's start does, so hops strung by presses made in the air start from the face and never sink.
 
 The viewer turns the ball's body as the game does:
 
@@ -398,7 +399,11 @@ So the viewer keeps every frame's word, read or not, judges a press against the 
 
 Under a table with no repeat, as the Japanese release file ships its ball, the viewer steps no count and never forgets the word of the frame before, so a Left held on turns once.
 
-A key tapped over frames the pad is not read for, which the game never sees, the viewer keeps for the first frame that reads it, one a key, so that with Motion off a tap can carry the level through its opening; that is the viewer's one deviation here.
+Under a table with a `jump.pressed`, as the Japanese release file ships its ball, and with Hold to hop off in Settings, the viewer asks the jump as that disc does, on a new press of a face button the table names, Cross being the one the map's pad has: a new press made with the ball in the air asks nothing and is kept in a word of the level's, the first frame that reads the pad with the ball out of the air asks the jump where Cross is held then and lets the press go either way, and a run starts with none kept.
+
+A key tapped over frames the pad is not read for, which the game never sees, the viewer keeps for the first frame that reads it, one a key, so that with Motion off a tap can carry the level through its opening, a deviation of the viewer's own.
+
+With Hold to hop on, as it is by default, the viewer asks the jump of a held Cross on every disc, the Japanese among them, its other deviation here, and the Japanese table's own jump and hop's lay stand unused; turning the switch takes effect from the next frame.
 
 ## What the ball takes
 
@@ -1051,6 +1056,7 @@ The viewer takes the pad in a room as the game's case takes it, one move at a ti
 - Nothing is read while a verdict stands.
 - The idle count grows on a frame at rest with no turn running and goes back to nothing on any other.
 - Up and Cross set the two latches the bouncy pill shares, whose count grows while either stands and, as it reaches the table's latch, asks the jump of Cross's latch and the roll of Up's latch, the count and both latches cleared, which they are on every frame instead while the idle count is under the first gate.
+- Under the Japanese table with Hold to hop off, Cross's latch is set as that disc's case sets it, by a new press of Cross or a press kept from the air, so Cross held makes one move at most and a press kept comes to nothing, as in that disc's rooms ("The ball's roll" above).
 - The three requests are nothing while the idle count is under the second gate, and from it a held Left or Right asks its turn and puts the idle count back to nothing, in place of the arcade's presses.
 - The roll asked without a jump off an edge beside a neighbour is refused on every level, as the game's case refuses it in this mode alone, though the arcade's roll comes to the same rest by its own gate ("The ball's moves" above).
 - A move left is packed into the table's bits and held to the sequence at the index, stored where the halfword there is the empty one, with the verdict done where the index is the count of moves, and compared where it holds a move, with the verdict wrong where the two differ, the index counting on either way.

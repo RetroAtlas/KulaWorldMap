@@ -1,9 +1,9 @@
 // The game's words over a run: the mode a level is played in and where it stands in the game's
 // count, the points settled as a level ends, whether the end screen calls the ending perfect and
-// the slot the game loads next, and the Simon rooms' match, its rounds, its two players' turns and
+// the slot the game loads next, the Simon rooms' match, its rounds, its two players' turns and
 // points, the room it goes on to and the moves the rooms read from the pad, pack and hold to the
-// sequence.
-import { LEFT, PAD, REST, RIGHT, turning } from "./ball.js";
+// sequence, and the jump a new press of a face button asks where the table has one asked.
+import { LEFT, PAD, REST, RIGHT, aloft, turning } from "./ball.js";
 import { simonRoom } from "../viewer/skins.js";
 
 export const UNASKED = { forward: false, jump: false, turn: 0 };
@@ -213,23 +213,39 @@ export function nextOf(game, live, count) {
   return { pack: `/${world}/${world}.PAK`, index: slot };
 }
 
+/** Whether `pad` asks the jump by a new press of one of `faces` against `w.pad`, a press made with
+    `b` in the air kept in `w.pressed` for the first frame out of it, where a button held asks
+    it. */
+export function pressed(w, pad, faces, b) {
+  const newly = pad & ~w.pad & faces;
+  if (aloft(b)) {
+    if (newly) w.pressed = 1;
+    return false;
+  }
+  if (w.pressed) {
+    w.pressed = 0;
+    return (pad & faces) !== 0;
+  }
+  return newly !== 0;
+}
+
 /** The Simon rooms' reading of the pad, one frame, over `w`, the level's words, whose `latch` is
     the three words the bouncy pill shares, by `simon`, the table's entry, with `b` the ball as
     the last frame left it: null while a verdict stands, nothing read. Else the idle count grows
     on a frame at rest with no turn running and goes back to nothing on any other; Up held sets
-    the Up latch and Cross held the Cross latch, the count grows while either stands, and as it
-    reaches the table's latch the jump's request takes Cross's latch and the roll's request Up's
-    latch, with the count and both latches cleared, which they are on every frame instead while
-    the idle count is under the first gate; while it is under the second gate the three requests
-    are nothing, and from it a held Left asks a turn of 1 and a held Right one of -1, each
-    putting the idle count back to nothing. */
-export function copied(w, pad, simon, b) {
+    the Up latch and Cross held the Cross latch, or where `faces` are given a jump `pressed` asks
+    of them, the count grows while either stands, and as it reaches the table's latch the jump's
+    request takes Cross's latch and the roll's request Up's latch, with the count and both latches
+    cleared, which they are on every frame instead while the idle count is under the first gate;
+    while it is under the second gate the three requests are nothing, and from it a held Left asks
+    a turn of 1 and a held Right one of -1, each putting the idle count back to nothing. */
+export function copied(w, pad, simon, b, faces = null) {
   if (w.verdict) return null;
   const latch = w.latch;
   const [first, second] = simon.idle;
   w.idle = b.state === REST && !turning(b) ? w.idle + 1 : 0;
   if (pad & PAD.up) latch.up = 1;
-  if (pad & PAD.cross) latch.cross = 1;
+  if (faces === null ? pad & PAD.cross : pressed(w, pad, faces, b)) latch.cross = 1;
   if (latch.up || latch.cross) latch.count += 1;
   const asked = { ...UNASKED };
   if (latch.count >= simon.latch) {

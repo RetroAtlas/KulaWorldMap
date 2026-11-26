@@ -38,6 +38,7 @@ const SHOWN = [
   ["playPerspective", "perspective"],
   ["playFrom", "playfrom"],
   ["playOn", "playon"],
+  ["playHold", "hold"],
 ];
 // Switches that are never kept from one visit to the next.
 const UNKEPT = new Set(["course"]);

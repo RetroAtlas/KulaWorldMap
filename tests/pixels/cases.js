@@ -248,7 +248,14 @@ export const live = [
 // after it, with Motion off, with the pad shown, on a face of a case's choosing, and an ending
 // with the clock run out, which stays on the level with Play on off. Every case pins the
 // switches play reads along with Motion.
-const PLAYING = { motion: true, dust: true, perspective: true, playfrom: false, playon: false };
+const PLAYING = {
+  motion: true,
+  dust: true,
+  perspective: true,
+  playfrom: false,
+  playon: false,
+  hold: true,
+};
 export const play = [];
 const start = (id, level, [yaw, pitch], extra = {}) =>
   play.push({
