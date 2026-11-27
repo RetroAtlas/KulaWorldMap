@@ -70,7 +70,7 @@
     padding: 3px 4px;
   }
   .hud {
-    left: 54px;
+    left: calc(54px + var(--column-beside, 0px));
     right: 12px;
     min-width: 0;
     transform: none;
@@ -209,5 +209,19 @@
       100% - 20px - var(--corner-foot) - var(--corner-h) - var(--under-h, 0px) -
         var(--course-h, 0px) - var(--play-h, 0px) - var(--jump-h) - 8px
     );
+  }
+}
+
+/* in a short window the column stands beside the menu button rather than under it, out of the way
+   of what stacks up from the map's foot, and the level line and a phone's HUD start clear of it;
+   the offset is taken back where the column is empty rather than given where it is not, so a
+   browser without :has() keeps the speaker off the menu button */
+@media (max-height: 520px) {
+  :root {
+    --column-foot: calc(10px + 34px);
+    --column-beside: calc(34px + 8px);
+  }
+  :root:not(:has(.audio > :not([hidden]))) {
+    --column-beside: 0px;
   }
 }

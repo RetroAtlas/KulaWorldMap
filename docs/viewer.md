@@ -109,6 +109,16 @@ Invisible blocks, on by default so that the map shows the whole level, draws eve
 
 Under Audio, Sound effects, off by default so that the map is silent until asked, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above), and in play every sound effect the game makes in a level, except the moving spikes' once the level has ended, the sounds echoing as the game's do while a lethargy pill lasts ("Rolling the ball" below).
 
+The speaker under the menu button turns Sound effects on and off as its switch does, drawn with its waves and pressed while the switch is on, and struck through while it is off.
+
+The speaker stands at the map's top left with the page's own controls rather than at the bottom right with the level's and the ball's, where the level line and play's HUD start clear of it.
+
+In a window 520px tall or less the speaker stands beside the menu button rather than under it, no lower than the menu button, so the pad, the strips and the sheets that stack up from the map's foot reach it only once they reach the menu button too.
+
+There the level line, and play's HUD on a phone, start clear of the speaker, a button's width further along.
+
+Where the browser has no Web Audio the speaker is not there, as the panel has no Play sound.
+
 Under Play, Perspective, on by default, shows play through the game's own camera, in perspective from where the game stands its eye behind the ball; off, play keeps the map's flat view, turned to stand behind the ball ("Rolling the ball" below).
 
 Under Play too, the golden dust the ball leaves, which comes from the map and not from the game, can be put away.
@@ -122,6 +132,8 @@ Hold to hop, on by default, lets a held jump repeat on the Japanese disc, as the
 Turning Hold to hop over while the ball is on the level takes effect from the game's next frame.
 
 `s` shows and hides the sidebar itself.
+
+The speaker rides the drawer's edge with the menu button, under it or beside it, and stands over the scrim where the menu button does, so it is in reach while the drawer lies over the map.
 
 A key that closes the sidebar while the keyboard's focus is on a control inside it hands that focus to the menu button, since the closed sidebar's controls can hold none and the browser would drop it.
 
@@ -512,6 +524,8 @@ A set is made with a mouse or a pen, since a finger's drag turns the level, thou
 
 The palette floats above the strip while editing, and the strip's Palette button puts it away and brings it back.
 
+The palette stops short of the menu button and of the speaker where it stands under it, over the same edge of the map, so a window too short for its rows scrolls them.
+
 Its tabs are the groups a player meets and its rows every kind of block and every thing the game places, by name and with the legend's icon, each colour or worth a row of its own and the fruit one row, since the game shows the player's next fruit whichever is placed.
 
 The pressed row is the brush, which Place lays, a thing in place of whatever stood on the face you click, and choosing a row makes Place the tool, so the next click lays what was chosen.
@@ -838,15 +852,15 @@ The partials are named for what they hold, and the page links them in this order
 - `30-map.css` holds the map and its canvas.
 - `40-readouts.css` holds the readout, the corner with its buttons and the compass, the tip and the toasts.
 - `50-panels.css` holds the panel, which a click on a block opens, with its form and its rows of sounds, and the tags.
-- `70-chrome.css` holds the menu button, the scrim, the level line with its notes, the rules the three strips share and the planner's strip.
+- `70-chrome.css` holds the menu button and the column under it with the speaker and the column's foot, which the palette reads, the scrim, the level line with its notes, the rules the three strips share and the planner's strip.
 - `72-play.css` holds play's strip, the HUD, the pad and the jump.
 - `75-palette.css` holds the palette.
 - `80-dialogs.css` holds the dialogs' shell, the list of the keys, Settings and the editor's boxes: the disc box, the import boxes and the paste, share and bundle boxes.
-- `90-narrow.css` holds the rules under reduced motion and under a phone's width.
+- `90-narrow.css` holds the rules under reduced motion, under a phone's width and in a short window.
 
 A new rule goes in the partial of the surface it styles, and a rule two surfaces share stands with the surface it names first.
 
-The rules under reduced motion and under a phone's width stand in `90-narrow.css`, linked last: where one restates a selector another partial writes at the same specificity, the later rule wins.
+The rules under reduced motion, under a phone's width and in a short window stand in `90-narrow.css`, linked last: where one restates a selector another partial writes at the same specificity, the later rule wins.
 
 `72-play.css` is linked after `70-chrome.css`, which holds the rules the three strips share, so that a rule of play's own strip wins a tie against a shared one.
 
@@ -966,6 +980,8 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/chrome/sound.js` plays a pick's sound as it hears `picked` and a press's through `aloud`, each only while Sound effects is on and its bank was not lost, and dropped where the bank keeps it waiting past `LATE`, the pick's never while editing, which it hears from the editor's `editing-changed`; turning the switch off cuts what the previews' bus plays.
 
+`js/viewer/chrome/sound.js` wires the speaker under the menu button: a press clicks Sound effects in Settings, so the switch's own listener sets it, keeps it and says it through `show-changed`, on which the module unlocks the sound within the press as it does for a click on the switch, and the speaker stands pressed as the switch stands, set as the module is wired and again on every `show-changed` for the switch, and hidden where `canSound` says, as the module is wired, that the browser cannot sound.
+
 `js/viewer/chrome/sound.js` sounds a game's voice table through `voicing`, once a draw, on the bus its caller names, carrying out what `voiced` in `js/viewer/sounds.js` decides: it starts a voice at its sides' gains and its rate, as far into its sample as the decision says, a loop playing its first pass and then its repeat over and over, ramps a voice it stops down over 5 ms and fades a held loop over 30 ms; turning the switch off decides on the last table handed with the switch off, which stops them too, and `voices` says them with the preview's.
 
 `js/viewer/chrome/sound.js` starts a voice the table marks as sent to the reverb into the hall as well, a send of `js/viewer/ui/audio.js` whose response it makes through `js/viewer/reverb.js` from the shown disc's table, every disc's the same, and turning the switch off fades the hall out with the voices.
@@ -1081,7 +1097,7 @@ What a module does as it is imported is declare and look things up, none of whic
 
 A primitive with nothing to hear until it is first used wires itself on that use and has no function for the boot to call: `js/viewer/ui/dialog.js` its key trap and its popstate listener as the first dialog opens, `js/viewer/ui/keycap.js` its keyup and blur as the first cap is lit, and `js/viewer/ui/audio.js` its visibilitychange, pagehide and statechange listeners as its context is first made, and its listeners for a press on the window whenever sound is wanted of a context that is not running.
 
-`wireSound` stands in the second part, after `wireDisplay` and `wireCourse`: it reads Sound effects as the restore left it and the sound table of the disc `wireRelease` chose, to keep the context awake and fetch that disc's bank ahead where the switch was kept on, and it hears the switch's `show-changed`, which the switch's own listener says once it has set the switch.
+`wireSound` stands in the second part, after `wireDisplay` and `wireCourse`: it reads Sound effects as the restore left it and the sound table of the disc `wireRelease` chose, to press the speaker as the switch stands and, where the switch was kept on, to keep the context awake and fetch that disc's bank ahead, and it hears the switch's `show-changed`, which the switch's own listener says once it has set the switch.
 
 ### Loading the editor and play mode
 

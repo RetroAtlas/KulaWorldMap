@@ -1,8 +1,35 @@
-.menu-btn {
+/* the foot of the menu button and of the column under it, which the column stands on and the
+   palette stops short of, the menu button's own where the column shows no button */
+:root {
+  --column-foot: calc(10px + 34px + 8px + 34px);
+}
+:root:not(:has(.audio > :not([hidden]))) {
+  --column-foot: calc(10px + 34px);
+}
+/* the menu button and the column under it ride the drawer's edge together */
+.menu-btn,
+.audio {
   position: fixed;
   z-index: 30;
   left: 10px;
+  transition: left var(--slide);
+}
+body.sidebar-open .menu-btn,
+body.sidebar-open .audio {
+  left: calc(var(--sidebar-w) + 10px);
+}
+.menu-btn {
   top: 10px;
+}
+.audio {
+  top: calc(var(--column-foot) - 34px);
+  margin-left: var(--column-beside, 0px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.menu-btn,
+.audio button {
   display: grid;
   place-items: center;
   padding: 0;
@@ -13,12 +40,28 @@
   width: 34px;
   height: 34px;
   cursor: pointer;
-  transition: left var(--slide);
 }
-body.sidebar-open .menu-btn {
-  left: calc(var(--sidebar-w) + 10px);
+/* a ring outside the button, apart from the pressed speaker's border inside it */
+.menu-btn:focus-visible,
+.audio button:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  outline: 2px solid var(--accent-dim);
+  outline-offset: 2px;
 }
-.menu-btn svg {
+@media (hover: hover) {
+  .menu-btn:hover,
+  .audio button:hover {
+    color: var(--accent);
+    border-color: var(--accent-dim);
+  }
+}
+.audio button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.menu-btn svg,
+.audio svg {
   width: 20px;
   height: 20px;
   fill: none;
@@ -28,7 +71,9 @@ body.sidebar-open .menu-btn {
   stroke-linejoin: round;
 }
 body.sidebar-open .menu-btn .bars,
-body:not(.sidebar-open) .menu-btn .cross {
+body:not(.sidebar-open) .menu-btn .cross,
+.audio [aria-pressed="true"] .struck,
+.audio [aria-pressed="false"] .waves {
   display: none;
 }
 
@@ -36,10 +81,11 @@ body:not(.sidebar-open) .menu-btn .cross {
   display: none;
 }
 
-/* clear of the menu button, which sits at the map's top left either way */
+/* clear of the menu button and the column under it or beside it, which sit at the map's top left
+   either way */
 .chip {
   position: absolute;
-  left: 54px;
+  left: calc(54px + var(--column-beside, 0px));
   top: 10px;
   z-index: 10;
   background: var(--surface-float);

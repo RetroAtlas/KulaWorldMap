@@ -1,11 +1,15 @@
-/* on the strip, where the editor's tools are, whatever its height */
+/* on the strip, where the editor's tools are, whatever its height, and short of the menu button
+   and the column under it, which stand over the same left edge */
 .palette {
   position: absolute;
   left: 12px;
   bottom: calc(var(--corner-foot) + var(--strip-h, 44px) + var(--course-h, 0px) + 6px);
   z-index: 15;
   width: 250px;
-  max-height: calc(100% - var(--corner-foot) - var(--strip-h, 44px) - var(--course-h, 0px) - 26px);
+  max-height: calc(
+    100% - var(--corner-foot) - var(--strip-h, 44px) - var(--course-h, 0px) - 6px -
+      var(--column-foot) - 8px
+  );
   overflow-y: auto;
   background: var(--surface-float);
   border: 1px solid var(--line);

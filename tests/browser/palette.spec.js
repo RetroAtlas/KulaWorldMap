@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { settle, steps, trackErrors } from "./helpers.js";
+import { unheard } from "./soundhelpers.js";
 
 const EDIT = "/#HIRO/0/45,35/fit/33";
 const START = [17, 17, 17];
@@ -484,6 +485,35 @@ test("placing a thing of a hidden kind brings the kind back, and the palette com
   await expect(page.locator("#palette")).toBeHidden();
   await expect(toggle).toBeHidden();
   expect(errors).toEqual([]);
+});
+
+test("in a window too short for the palette's rows it stops short of the speaker under the menu button, and scrolls them", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 530 });
+  await fresh(page);
+  await tab(page, "Pickups").click();
+  const palette = page.locator("#palette");
+  const [box, speaker] = await Promise.all(
+    [palette, page.locator("#soundBtn")].map((l) => l.boundingBox()),
+  );
+  expect(box.y).toBe(speaker.y + speaker.height + 8);
+  expect(await palette.evaluate((p) => p.scrollHeight > p.clientHeight)).toBe(true);
+});
+
+test("with no Web Audio the palette stops short of the menu button alone, the speaker being hidden", async ({
+  page,
+}) => {
+  await unheard(page);
+  await page.setViewportSize({ width: 1280, height: 530 });
+  await fresh(page);
+  // rows taller than any window, so the palette stands at its highest
+  await page.addStyleTag({ content: "#palette .rows { min-height: 2000px; }" });
+  await expect(page.locator("#soundBtn")).toBeHidden();
+  const [box, menu] = await Promise.all(
+    ["#palette", "#menuBtn"].map((s) => page.locator(s).boundingBox()),
+  );
+  expect(box.y).toBe(menu.y + menu.height + 8);
 });
 
 test("a name that begins with a vowel, or sounds as if it did, takes an, and a name of many takes none", async ({

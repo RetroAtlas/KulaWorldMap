@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { settle, frame, still, trackErrors, unmarking } from "./helpers.js";
+import { settle, frame, still, trackErrors, unmarking, uppermost } from "./helpers.js";
 
 /** The drawer opened over the map at a phone's width by `/`, the keyboard's focus in the search box. */
 async function searching(page) {
@@ -34,11 +34,13 @@ test("the drawer stays dismissable on the narrowest phone", async ({ page }) => 
   await expect(page.locator("#menuBtn")).toHaveAttribute("aria-expanded", "false");
 });
 
-test("the menu button rides the drawer's edge as it slides, beside the map and over it", async ({
+test("the menu button rides the drawer's edge as it slides, the speaker under it, beside the map and over it and its scrim", async ({
   page,
 }) => {
   const boxes = () =>
-    Promise.all(["#menuBtn", "#sidebar", "#chip"].map((s) => page.locator(s).boundingBox()));
+    Promise.all(
+      ["#menuBtn", "#sidebar", "#chip", "#soundBtn"].map((s) => page.locator(s).boundingBox()),
+    );
   // held half way through the slide, both ways
   const midway = () =>
     page.evaluate(() =>
@@ -59,16 +61,19 @@ test("the menu button rides the drawer's edge as it slides, beside the map and o
       await page.locator("#menuBtn").click();
       await midway();
       await frame(page);
-      const [mid, drawer, chip] = await boxes();
+      const [mid, drawer, chip, speaker] = await boxes();
       const edge = drawer.x + drawer.width;
       expect(edge, at).toBeGreaterThan(0);
       expect(edge, at).toBeLessThan(drawer.width);
       expect(mid.x, at).toBeCloseTo(edge + 10, 0);
+      expect(speaker.x, at).toBeCloseTo(mid.x, 1);
       if (width > 760) expect(chip.x, at).toBeGreaterThanOrEqual(mid.x + mid.width);
       await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
       await still(page);
-      const [rest, settled] = await boxes();
+      const [rest, settled, , under] = await boxes();
       expect(rest.x, at).toBe(settled.x + settled.width + 10);
+      expect(under.x, at).toBe(rest.x);
+      expect(await uppermost(page, "#soundBtn", under), at).toBe(true);
     }
   }
 });
@@ -243,7 +248,7 @@ test("Tab held as s closes the drawer goes on moving the focus, its repeats not 
   await closed(page);
   await expect(page.locator("#menuBtn")).toBeFocused();
   await page.keyboard.down("Tab");
-  await expect(page.locator("#cv")).toBeFocused();
+  await expect(page.locator("#soundBtn")).toBeFocused();
   await page.keyboard.up("Tab");
 });
 

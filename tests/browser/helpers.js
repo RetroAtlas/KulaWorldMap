@@ -92,6 +92,13 @@ export const headings = (page) =>
 export const overlaps = (a, b) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
+/** Whether what `selector` names stands uppermost at the middle of `box`, nothing over it there. */
+export const uppermost = (page, selector, box) =>
+  page.evaluate(
+    ([selector, x, y]) => document.elementFromPoint(x, y)?.closest(selector) != null,
+    [selector, box.x + box.width / 2, box.y + box.height / 2],
+  );
+
 /** The text one frame writes on the canvas. */
 export const written = (page) =>
   page.evaluate(async () => {

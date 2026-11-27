@@ -1,12 +1,34 @@
 // The interface states of the plain viewer and of the page for a missing path.
 import { top } from "../browser/playhelpers.js";
-import { LESSON, NARROW, NOTED, PHONE, WIDE, click, missing, on, unnamed } from "./statehelpers.js";
+import { unheard } from "../browser/soundhelpers.js";
+import {
+  LESSON,
+  NARROW,
+  NOTED,
+  PHONE,
+  SHORT,
+  WIDE,
+  click,
+  missing,
+  on,
+  unnamed,
+} from "./statehelpers.js";
 
 const FITTED = "#corner:not([hidden]) #fitBtn.fitted";
 
 export const viewerStates = [
   ...on(WIDE, [
     { name: "the map", stands: FITTED },
+    {
+      name: "Sound effects kept on, the speaker pressed",
+      seed: { "kula.display": '{"sound":true}' },
+      stands: '#soundBtn[aria-pressed="true"]',
+    },
+    {
+      name: "the map with no Web Audio, the speaker hidden",
+      stub: unheard,
+      stands: `:root:has(#soundBtn[hidden]) ${FITTED}`,
+    },
     {
       name: "a level's note, a kind switched off in the legend",
       link: NOTED,
@@ -148,6 +170,15 @@ export const viewerStates = [
       link: NOTED,
       steps: (page) => page.keyboard.press("r"),
       stands: ".map:has(#chipNote:not([hidden])) #course:not([hidden]) #courseStatus.hint",
+    },
+  ]),
+  ...on(SHORT, [
+    { name: "a level's note in a short window", link: NOTED, stands: "#chipNote:not([hidden])" },
+    {
+      name: "a level's note in a short window with no Web Audio, the speaker hidden",
+      link: NOTED,
+      stub: unheard,
+      stands: ":root:has(#soundBtn[hidden]) #chipNote:not([hidden])",
     },
   ]),
 ];

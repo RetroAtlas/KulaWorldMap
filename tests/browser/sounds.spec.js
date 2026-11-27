@@ -136,13 +136,16 @@ test("a coin's Play sound plays the coin's take from the disc's bank, centred on
   expect(errors).toEqual([]);
 });
 
-test("with no Web Audio a thing's panel has no Play sound", async ({ page }) => {
+test("with no Web Audio a thing's panel has no Play sound, and the map has no speaker", async ({
+  page,
+}) => {
   await unheard(page);
   await page.goto(LEVEL);
   await settle(page);
   await panelOn(page, TYPE.COIN);
   await expect(page.locator("#detail")).toContainText("Coin");
   await expect(page.locator("#detail .sound button")).toHaveCount(0);
+  await expect(page.locator("#soundBtn")).toBeHidden();
 });
 
 test("a key's second button plays the sound of the last key", async ({ page }) => {
@@ -345,6 +348,42 @@ test("turning Sound effects off takes the playing mark off the button whose soun
   await turnSound(page);
   // well inside the take's own seconds, after which the mark would go with nothing cutting it
   await expect(press).not.toHaveClass(/\bplaying\b/, { timeout: 1000 });
+});
+
+test("the speaker under the menu button turns Sound effects on and off, kept as its switch keeps it", async ({
+  page,
+}) => {
+  await page.goto(LEVEL);
+  await settle(page);
+  const speaker = page.getByRole("button", { name: "Sound effects", exact: true });
+  const box = page.locator("#soundEffects");
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem("kula.display")));
+  await expect(speaker).toHaveAttribute("aria-pressed", "false");
+  await speaker.click();
+  await expect(box).toBeChecked();
+  await expect(speaker).toHaveAttribute("aria-pressed", "true");
+  expect(await kept()).toEqual({ sound: true });
+  await expect(page.locator("#settings label:has(#soundEffects) .def")).toHaveText(
+    "off by default",
+  );
+  await speaker.click();
+  await expect(box).not.toBeChecked();
+  await expect(speaker).toHaveAttribute("aria-pressed", "false");
+  expect(await kept()).toEqual({});
+});
+
+test("the speaker is pressed while Sound effects is on, kept from a visit before or turned in Settings", async ({
+  page,
+}) => {
+  await soundOn(page);
+  await page.goto(LEVEL);
+  await settle(page);
+  const speaker = page.locator("#soundBtn");
+  await expect(speaker).toHaveAttribute("aria-pressed", "true");
+  await turnSound(page);
+  await expect(speaker).toHaveAttribute("aria-pressed", "false");
+  await turnSound(page);
+  await expect(speaker).toHaveAttribute("aria-pressed", "true");
 });
 
 test("with Sound effects on, a switch's press sounds the throw it makes from the state it stands in", async ({

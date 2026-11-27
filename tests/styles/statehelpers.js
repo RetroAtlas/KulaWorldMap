@@ -19,6 +19,8 @@ export const WIDE = { viewport: { width: 1280, height: 720 } };
 export const PHONE = { viewport: { width: 375, height: 700 }, isMobile: true, hasTouch: true };
 // a phone's width with a pointer that hovers, which touch alone takes away
 export const NARROW = { viewport: { width: 375, height: 700 } };
+// a phone on its side, a window short enough to stand the speaker beside the menu button
+export const SHORT = { viewport: { width: 740, height: 280 }, isMobile: true, hasTouch: true };
 export const on = (screen, list) => list.map((state) => ({ screen, ...state }));
 
 const LEVEL_1 = "#HIRO/0/45,35/fit/33";

@@ -1,6 +1,6 @@
 // The game's sounds on the page: a disc's bank fetched as first wanted, a sample decoded as first
 // played, the previews of the panel, a pick and a press, one at a time, and a game's voices.
-import { on } from "../ui/dom.js";
+import { $, on } from "../ui/dom.js";
 import { toast } from "../ui/toast.js";
 import {
   bufferOf,
@@ -281,8 +281,15 @@ function hush() {
 export const voices = () => [...(playing ? [playing.now] : []), ...sounding].map((v) => ({ ...v }));
 
 export function wireSound() {
+  const speaker = $("soundBtn");
+  const pressed = () => speaker.setAttribute("aria-pressed", String(state.show.sound));
+  speaker.hidden = !canSound();
+  // the switch's own click, so its listener sets, keeps and says it within the speaker's press
+  speaker.onclick = () => $("soundEffects").click();
+  pressed();
   on("show-changed", (key) => {
     if (key !== "sound") return;
+    pressed();
     wantSound(state.show.sound);
     if (!state.show.sound) return hush();
     unlock();

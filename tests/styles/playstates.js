@@ -7,6 +7,7 @@ import {
   PLATFORM,
   RICH,
   ROUTED,
+  SHORT,
   WIDE,
   carried,
   on,
@@ -132,5 +133,8 @@ export const playStates = [
       },
       stands: 'body.playing.editing.sheet-open #detail:not([hidden]) .form input[type="number"]',
     },
+  ]),
+  ...on(SHORT, [
+    { name: "play in a short window", steps: play, stands: "body.playing.padded #pad" },
   ]),
 ];

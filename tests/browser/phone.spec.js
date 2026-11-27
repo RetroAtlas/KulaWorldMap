@@ -1,6 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { settle, steps, still } from "./helpers.js";
+import { overlaps, settle, steps, still, uppermost } from "./helpers.js";
 import { toList } from "./drafthelpers.js";
+
+/** The boxes of the menu button, the speaker and the level line. */
+const speakerBoxes = (page) =>
+  Promise.all(["#menuBtn", "#soundBtn", "#chip"].map((s) => page.locator(s).boundingBox()));
 
 /** Tap as a finger does, with no mouse left elsewhere to take the hover away. */
 const fingerTap = async (page, target, position) => {
@@ -62,6 +66,33 @@ test.describe("on a phone", () => {
     await fold.tap();
     await expect(note).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  });
+
+  test("the speaker stands under the menu button, as big as it, clear of the level line and its note and under nothing", async ({
+    page,
+  }) => {
+    await page.goto("/#MARS/12");
+    await settle(page);
+    await expect(page.locator("#chipNote")).toBeVisible();
+    const [menu, speaker, chip] = await speakerBoxes(page);
+    expect(speaker).toEqual({ ...menu, y: menu.y + menu.height + 8 });
+    expect(overlaps(speaker, chip)).toBe(false);
+    expect(await uppermost(page, "#soundBtn", speaker)).toBe(true);
+  });
+
+  test("in a window 520px tall or less the speaker stands beside the menu button, the level line and its note starting clear of it", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 740, height: 521 });
+    await page.goto("/#MARS/12");
+    await settle(page);
+    await expect(page.locator("#chipNote")).toBeVisible();
+    const [menu, under] = await speakerBoxes(page);
+    expect(under).toEqual({ ...menu, y: menu.y + menu.height + 8 });
+    await page.setViewportSize({ width: 740, height: 520 });
+    const [, speaker, chip] = await speakerBoxes(page);
+    expect(speaker).toEqual({ ...menu, x: menu.x + menu.width + 8 });
+    expect(chip.x).toBe(speaker.x + speaker.width + 10);
   });
 
   test("a tap on the button in the corner frames the level again, and leaves it at rest", async ({

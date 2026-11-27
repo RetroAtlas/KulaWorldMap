@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { overlaps, trackErrors } from "./helpers.js";
+import { frame, overlaps, trackErrors } from "./helpers.js";
 import {
   anchor,
   flatView,
@@ -73,7 +73,7 @@ test.describe("with a touch screen", () => {
   test.describe("at a phone's size", () => {
     test.use({ viewport: { width: 375, height: 700 }, isMobile: true });
 
-    test("the strip is a bar at the foot of the screen, the ball is framed above it, its line has a row of its own, the pad lies over the view without moving it, and the HUD spans the top in the level line's place", async ({
+    test("the strip is a bar at the foot of the screen, the ball is framed above it, its line has a row of its own, the pad lies over the view without moving it, and the HUD spans the top in the level line's place, neither under the speaker in a short window either", async ({
       page,
     }) => {
       const errors = trackErrors(page);
@@ -95,6 +95,7 @@ test.describe("with a touch screen", () => {
       const hud = await page.locator("#hud").boundingBox();
       expect(Math.abs(hud.x - 54)).toBeLessThanOrEqual(1);
       expect(Math.abs(hud.x + hud.width - (cv.x + cv.width - 12))).toBeLessThanOrEqual(1);
+      expect(overlaps(hud, await page.locator("#soundBtn").boundingBox())).toBe(false);
       expect(spot.y).toBeLessThan(strip.y - 40);
       // a fifth below the middle of what the strip leaves free, from the first frame, the pad
       // taking none of it
@@ -130,6 +131,14 @@ test.describe("with a touch screen", () => {
       await expect(page.locator("#jump")).toBeVisible();
       const again = await anchor(page);
       expect([again.x, again.y, again.free]).toEqual([spot.x, spot.y, spot.free]);
+      // in a short landscape window the pad's buttons and the HUD stand clear of the speaker
+      await page.setViewportSize({ width: 740, height: 280 });
+      await frame(page);
+      const speaker = await page.locator("#soundBtn").boundingBox();
+      for (const box of await page
+        .locator("#hud, #pad button")
+        .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON())))
+        expect(overlaps(box, speaker)).toBe(false);
       expect(errors).toEqual([]);
     });
 
