@@ -33,7 +33,7 @@ export const SHOW_DEFAULTS = Object.freeze({
   perspective: true,
   playfrom: false,
   playon: false,
-  hold: true,
+  hold: false,
 });
 
 export const state = {

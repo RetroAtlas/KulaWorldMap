@@ -127,7 +127,7 @@ Play from a block's panel, off by default so that the map opens as a map, gives 
 
 Play on through the levels gives the ball the game's own run, off by default so that a level plays on its own ("A run through the levels" below).
 
-Hold to hop, on by default, lets a held jump repeat on the Japanese disc, as the US and PAL discs' games repeat it; off, the Japanese disc asks a new press for every jump, forward, in place or in a Simon room, as that disc's game does, and the other two play as before ("The jump, the fall and the dust" below).
+Hold to hop, off by default, lets a held jump repeat on the Japanese disc, as the US and PAL discs' games repeat it; off, the Japanese disc asks a new press for every jump, forward, in place or in a Simon room, as that disc's game does, and the other two play as before ("The jump, the fall and the dust" below).
 
 Turning Hold to hop over while the ball is on the level takes effect from the game's next frame.
 
@@ -622,9 +622,9 @@ While the ball is on the level a HUD at the top of the map takes the level line'
 
 Space jumps the ball two blocks on, from rest with up held or while it rolls, and standing still hops it in place; a ball that falls off the level is lost, which ends the level as the clock running out does.
 
-Space held hops the ball again as each hop ends, as the US and PAL discs' games do, and on the Japanese disc too while Hold to hop is on in Settings, as it is by default.
+Space held hops the ball again as each hop ends, as the US and PAL discs' games do, and on the Japanese disc too while Hold to hop is on in Settings.
 
-With Hold to hop off the Japanese disc plays as its game does: each jump and each hop takes a new press, a press made while the ball is in the air is kept for the landing and sends it on again there where Space is still held, a hop that follows another at once starts from the face rather than a little lower, and a move in a Simon room takes a new press as well.
+With Hold to hop off, as it is by default, the Japanese disc plays as its game does: each jump and each hop takes a new press, a press made while the ball is in the air is kept for the landing and sends it on again there where Space is still held, a hop that follows another at once starts from the face rather than a little lower, and a move in a Simon room takes a new press as well.
 
 The ball leaves golden dust behind it, which comes from the map and not from the game, until Settings puts the dust away.
 

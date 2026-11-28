@@ -147,19 +147,19 @@ function formOf(l, skins, keys, mode) {
   return form;
 }
 
-/** A run of the level from its first frame: the world, its fruit placed by the pickups' fruit
-    word as `game` carries it, the ball on `put` where it is put there, else at the start the game
-    takes or at `at`, where the run starts again, and the words the
-    game keeps as the level loads: the game's mode word for the level, the level's word by
-    its keys, its settings record and that mode, that fruit word, the run's bank where the level
-    is one the game counts, the flash a level with no key opens in, and the rest as the level's
-    start sets them, the clock ticked on and the flash waned to where the game's stand at its
-    first read of the pad, the clock short of running out. In a Simon room the run holds a match, `match` where one is carried from a
-    round done, its round counted on by one and its count of moves by the table's grow as the
-    room's start counts them, and else one as the reset leaves it, which the game's loop runs
-    after the start on a load that follows no level or one with no way out, the word `game` keeps
-    for it flipped first and given as the turn, the first player's where no game stands. The run
-    holds Hold to hop's choice as `hold`, on as it starts, which its caller sets. */
+/** A run of the level from its first frame: the world, its fruit placed by the pickups' fruit word
+    as `game` carries it, the ball on `put` where it is put there, else at the start the game takes
+    or at `at`, where the run starts again, and the words the game keeps as the level loads: the
+    game's mode word for the level, the level's word by its keys, its settings record and that mode,
+    that fruit word, the run's bank where the level is one the game counts, the flash a level with
+    no key opens in, and the rest as the level's start sets them, the clock ticked on and the flash
+    waned to where the game's stand at its first read of the pad, the clock short of running out. In
+    a Simon room the run holds a match, `match` where one is carried from a round done, its round
+    counted on by one and its count of moves by the table's grow as the room's start counts them,
+    and else one as the reset leaves it, which the game's loop runs after the start on a load that
+    follows no level or one with no way out, the word `game` keeps for it flipped first and given as
+    the turn, the first player's where no game stands. The run holds Hold to hop's choice as `hold`,
+    off as it starts, which its caller sets. */
 export function startRun(
   l,
   idx,
@@ -199,7 +199,7 @@ export function startRun(
     game,
     match: kept,
     opening,
-    hold: true,
+    hold: false,
     world,
     ball: ballAt(rulesOf(tables), where.cell, where.face, where.h),
     words: {

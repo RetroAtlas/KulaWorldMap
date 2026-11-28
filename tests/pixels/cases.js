@@ -254,7 +254,7 @@ const PLAYING = {
   perspective: true,
   playfrom: false,
   playon: false,
-  hold: true,
+  hold: false,
 };
 export const play = [];
 const start = (id, level, [yaw, pitch], extra = {}) =>

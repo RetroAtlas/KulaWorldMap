@@ -417,11 +417,11 @@ So the viewer keeps every frame's word, read or not, judges a press against the 
 
 Under a table with no repeat, as the Japanese release file ships its ball, the viewer steps no count and never forgets the word of the frame before, so a Left held on turns once.
 
-Under a table with a `jump.pressed`, as the Japanese release file ships its ball, and with Hold to hop off in Settings, the viewer asks the jump as that disc does, on a new press of a face button the table names, Cross being the one the map's pad has: a new press made with the ball in the air asks nothing and is kept in a word of the level's, the first frame that reads the pad with the ball out of the air asks the jump where Cross is held then and lets the press go either way, and a run starts with none kept.
+Under a table with a `jump.pressed`, as the Japanese release file ships its ball, and with Hold to hop off in Settings, as it is by default, the viewer asks the jump as that disc does, on a new press of a face button the table names, Cross being the one the map's pad has: a new press made with the ball in the air asks nothing and is kept in a word of the level's, the first frame that reads the pad with the ball out of the air asks the jump where Cross is held then and lets the press go either way, and a run starts with none kept.
 
 A key tapped over frames the pad is not read for, which the game never sees, the viewer keeps for the first frame that reads it, one a key, so that with Motion off a tap can carry the level through its opening, a deviation of the viewer's own.
 
-With Hold to hop on, as it is by default, the viewer asks the jump of a held Cross on every disc, the Japanese among them, its other deviation here, and the Japanese table's own jump and hop's lay stand unused; turning the switch takes effect from the next frame.
+With Hold to hop turned on, the viewer asks the jump of a held Cross on every disc, the Japanese among them, its other deviation here, and the Japanese table's own jump and hop's lay stand unused; turning the switch takes effect from the next frame.
 
 ## What the ball takes
 
