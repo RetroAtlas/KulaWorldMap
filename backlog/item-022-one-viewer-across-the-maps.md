@@ -8,7 +8,7 @@ Counted 2026-10-23 (`find */public/js -name '*.js' -not -path '*/vendor/*' | xar
 
 The module names line up across all four (`state`, `navigate`, `search`, `sidebar`, `interaction`, `render`, `main`), and three files have already converged: `public/js/viewer/chrome/searchquery.js`, copied over when the search was rebuilt, is OddworldMap's module line for line but for its comments; its unit test is OddworldMap's test but for its comments, its examples, which each map has of its own, and the path it imports from; and `public/js/viewer/ui/keycap.js`, which lights the key beside a switch while it is held, is OddworldMap's `public/js/keycap.js` byte for byte.
 
-`public/js/viewer/ui/dom.js` here and in HerculesMap are the same file but for `el`'s signature: the `$` and the `on`/`emit` bus are identical, written twice by two sessions who never saw each other's code.
+`public/js/viewer/ui/dom.js` here and in HerculesMap are the same file but for `el`'s signature: the `$` and the `on`/`emit` bus are identical, though neither copy was made from the other.
 
 What this would settle is where that shared code lives, which map is the reference for each piece, and by what mechanics a repo picks it up, so that the next map gets a search, a permalink and a drawer for free and the fifth feature is written once rather than four times.
 
