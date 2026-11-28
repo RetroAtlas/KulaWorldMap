@@ -29,7 +29,7 @@ export const SHOW_DEFAULTS = Object.freeze({
   note: true,
   course: false,
   dust: true,
-  sound: false,
+  sound: true,
   perspective: true,
   playfrom: false,
   playon: false,

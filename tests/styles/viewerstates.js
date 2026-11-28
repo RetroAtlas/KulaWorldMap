@@ -20,9 +20,9 @@ export const viewerStates = [
   ...on(WIDE, [
     { name: "the map", stands: FITTED },
     {
-      name: "Sound effects kept on, the speaker pressed",
-      seed: { "kula.display": '{"sound":true}' },
-      stands: '#soundBtn[aria-pressed="true"]',
+      name: "Sound effects kept off, the speaker struck through",
+      seed: { "kula.display": '{"sound":false}' },
+      stands: '#soundBtn[aria-pressed="false"]',
     },
     {
       name: "the map with no Web Audio, the speaker hidden",

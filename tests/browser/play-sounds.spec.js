@@ -1,7 +1,15 @@
 import { test, expect } from "@playwright/test";
 import { frozen, onward, stepUntil, trackErrors } from "./helpers.js";
 import { arcadeDraft, flatView, opened, startPlay, table } from "./playhelpers.js";
-import { banked, listening, momentOf, soundOn, started, unheard } from "./soundhelpers.js";
+import {
+  banked,
+  listening,
+  momentOf,
+  soundOff,
+  soundOn,
+  started,
+  unheard,
+} from "./soundhelpers.js";
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
 
 const FIRE = [17, 16, 17];
@@ -153,6 +161,7 @@ async function heldOnFire(page) {
 
 /** Play LEVEL 1 to its coin's take with Sound effects off: the fetches of a bank asked. */
 async function rolledSilent(page) {
+  await soundOff(page);
   const asked = [];
   page.on("request", (r) => r.url().includes("/sfx/") && asked.push(r.url()));
   await opened(page, { motion: false });
@@ -271,6 +280,7 @@ test("as play's frames run again the fire's loop that faded while they stood sou
 });
 
 test("a loop standing in play's table as Sound effects is turned on starts", async ({ page }) => {
+  await soundOff(page);
   await restedOnFire(page);
   const { number } = await burnOf(page);
   expect(await onPlay(page)).toEqual([]);

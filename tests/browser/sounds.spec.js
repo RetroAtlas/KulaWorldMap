@@ -8,6 +8,7 @@ import {
   panelOn,
   pickable,
   quiet,
+  soundOff,
   soundOn,
   started,
   unheard,
@@ -61,8 +62,10 @@ const keepingToasts = (page) =>
 /** The toasts the page has said, as `keepingToasts` kept them. */
 const toastsSaid = (page) => page.evaluate(() => window.__toasts);
 
-/** Press Play sound on LEVEL 1's coin with its bank held back until `land`: the button and `land`. */
+/** Press Play sound on LEVEL 1's coin, Sound effects off, with its bank held back until `land`: the
+    button and `land`. */
 async function pressedWaiting(page) {
+  await soundOff(page);
   let land;
   const landing = new Promise((done) => (land = done));
   await page.route(BANK, async (route) => {
@@ -78,8 +81,10 @@ async function pressedWaiting(page) {
   return { press, land };
 }
 
-/** Press Play sound on LEVEL 1's coin with its bank lost until `found`: the button, the fetches and `found`. */
+/** Press Play sound on LEVEL 1's coin, Sound effects off, with its bank lost until `found`: the
+    button, the fetches and `found`. */
 async function pressedLost(page) {
+  await soundOff(page);
   const asked = [];
   page.on("request", (r) => r.url().endsWith("/sfx/HIRO.sfx") && asked.push(r.url()));
   let lost = true;
@@ -96,6 +101,7 @@ async function pressedLost(page) {
 /** Pick LEVEL 1's coin with Sound effects off: the fetches of a bank asked since the page
     loaded. */
 async function pickedSilent(page) {
+  await soundOff(page);
   const asked = [];
   page.on("request", (r) => r.url().includes("/sfx/") && asked.push(r.url()));
   await page.goto(LEVEL);
@@ -358,32 +364,31 @@ test("the speaker under the menu button turns Sound effects on and off, kept as 
   const speaker = page.getByRole("button", { name: "Sound effects", exact: true });
   const box = page.locator("#soundEffects");
   const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem("kula.display")));
-  await expect(speaker).toHaveAttribute("aria-pressed", "false");
-  await speaker.click();
   await expect(box).toBeChecked();
   await expect(speaker).toHaveAttribute("aria-pressed", "true");
-  expect(await kept()).toEqual({ sound: true });
-  await expect(page.locator("#settings label:has(#soundEffects) .def")).toHaveText(
-    "off by default",
-  );
   await speaker.click();
   await expect(box).not.toBeChecked();
   await expect(speaker).toHaveAttribute("aria-pressed", "false");
+  expect(await kept()).toEqual({ sound: false });
+  await expect(page.locator("#settings label:has(#soundEffects) .def")).toHaveText("on by default");
+  await speaker.click();
+  await expect(box).toBeChecked();
+  await expect(speaker).toHaveAttribute("aria-pressed", "true");
   expect(await kept()).toEqual({});
 });
 
-test("the speaker is pressed while Sound effects is on, kept from a visit before or turned in Settings", async ({
+test("the speaker is struck through while Sound effects is off, kept from a visit before or turned in Settings", async ({
   page,
 }) => {
-  await soundOn(page);
+  await soundOff(page);
   await page.goto(LEVEL);
   await settle(page);
   const speaker = page.locator("#soundBtn");
-  await expect(speaker).toHaveAttribute("aria-pressed", "true");
-  await turnSound(page);
   await expect(speaker).toHaveAttribute("aria-pressed", "false");
   await turnSound(page);
   await expect(speaker).toHaveAttribute("aria-pressed", "true");
+  await turnSound(page);
+  await expect(speaker).toHaveAttribute("aria-pressed", "false");
 });
 
 test("with Sound effects on, a switch's press sounds the throw it makes from the state it stands in", async ({

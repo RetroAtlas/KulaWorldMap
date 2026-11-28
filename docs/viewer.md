@@ -107,7 +107,7 @@ Among them, `c` draws where the game's camera comes to rest at the level's start
 
 Invisible blocks, on by default so that the map shows the whole level, draws every invisible block in the look it has beside the ball; off, one is drawn only where the game would show it, beside the ball or beside the selected block or the pointer, which stand in for the ball on the map, while the sunglasses in play still show them all.
 
-Under Audio, Sound effects, off by default so that the map is silent until asked, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above), and in play every sound effect the game makes in a level, except the moving spikes' once the level has ended, the sounds echoing as the game's do while a lethargy pill lasts ("Rolling the ball" below).
+Under Audio, Sound effects, on by default, plays the game's own sound for a thing as it is picked, though not while a level is edited, and as the button in its panel throws a switch or opens the exits ("The panel" above), and in play every sound effect the game makes in a level, except the moving spikes' once the level has ended, the sounds echoing as the game's do while a lethargy pill lasts ("Rolling the ball" below).
 
 The speaker under the menu button turns Sound effects on and off as its switch does, drawn with its waves and pressed while the switch is on, and struck through while it is off.
 
@@ -890,7 +890,7 @@ A disc's sound bank under `sfx/`, the game's own as the disc stores it and named
 
 A bank that does not arrive, or does not hold to its disc's sound table as it lands, is said once in a toast and fetched again only by Play sound or by turning Sound effects on, never by play, a pick, the fetch ahead or a change of disc meanwhile.
 
-With Sound effects kept on from an earlier visit, the shown disc's bank is fetched ahead once that world's textures have landed and the page is idle, at a low priority, behind whatever the page asks for itself, unless the browser is set to save data.
+With Sound effects on as a visit opens, by default or as an earlier visit kept it, the shown disc's bank is fetched ahead once that world's textures have landed and the page is idle, at a low priority, behind whatever the page asks for itself, unless the browser is set to save data.
 
 Turning Sound effects on fetches the shown disc's bank at once, as does choosing another disc while it is on, unless that disc's bank did not arrive.
 
@@ -1097,7 +1097,7 @@ What a module does as it is imported is declare and look things up, none of whic
 
 A primitive with nothing to hear until it is first used wires itself on that use and has no function for the boot to call: `js/viewer/ui/dialog.js` its key trap and its popstate listener as the first dialog opens, `js/viewer/ui/keycap.js` its keyup and blur as the first cap is lit, and `js/viewer/ui/audio.js` its visibilitychange, pagehide and statechange listeners as its context is first made, and its listeners for a press on the window whenever sound is wanted of a context that is not running.
 
-`wireSound` stands in the second part, after `wireDisplay` and `wireCourse`: it reads Sound effects as the restore left it and the sound table of the disc `wireRelease` chose, to press the speaker as the switch stands and, where the switch was kept on, to keep the context awake and fetch that disc's bank ahead, and it hears the switch's `show-changed`, which the switch's own listener says once it has set the switch.
+`wireSound` stands in the second part, after `wireDisplay` and `wireCourse`: it reads Sound effects as the restore left it and the sound table of the disc `wireRelease` chose, to press the speaker as the switch stands and, where the switch stands on, to keep the context awake and fetch that disc's bank ahead, and it hears the switch's `show-changed`, which the switch's own listener says once it has set the switch.
 
 ### Loading the editor and play mode
 

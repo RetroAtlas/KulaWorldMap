@@ -305,7 +305,8 @@ export function wireSound() {
   });
   if (!state.show.sound) return;
   wantSound(true);
-  // a switch kept on fetches its bank behind what the page asks for itself, once the map has drawn
+  // a switch on as the page opens fetches its bank behind what the page asks for itself, once the
+  // map has drawn
   if (navigator.connection?.saveData) return;
   let started = false;
   on("atlas-loaded", (world) => {

@@ -1,10 +1,14 @@
 // What the specs of the game's sounds share: a spy on the sources the page starts, Sound effects
-// kept on, a page with no Web Audio, the bank's landing, what the page's sound says is sounding, a
-// moment as the page's model reads it, and the panel opened or a pick made on a thing.
+// kept on or off, a page with no Web Audio, the bank's landing, what the page's sound says is
+// sounding, a moment as the page's model reads it, and the panel opened or a pick made on a thing.
 
 /** Keep Sound effects on, as a visit before left it, from before the page loads. */
 export const soundOn = (page) =>
   page.addInitScript(() => localStorage.setItem("kula.display", JSON.stringify({ sound: true })));
+
+/** Keep Sound effects off, as a visit before left it, from before the page loads. */
+export const soundOff = (page) =>
+  page.addInitScript(() => localStorage.setItem("kula.display", JSON.stringify({ sound: false })));
 
 /** Take Web Audio from the page before it loads, as a browser without it has none. */
 export const unheard = (page) =>

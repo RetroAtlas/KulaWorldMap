@@ -490,7 +490,7 @@ A thing's panel, and a block's where its kind sounds, has a button for each mome
 
 A switch's panel has its throw off and its throw on in the table's order whatever the switch stands at, and a pick of it plays the throw its next press would make, the throw off while the switch is on and the throw on while it is off, as the game plays a switch's throw by its own `f4`.
 
-With Sound effects on in Settings, off by default, a pick that opens the panel on a face plays the first moment of the thing on that face, or, where no thing there sounds, the first of the block's kind, the one the ball sounds as it stands on the block or a platform's hum, and never one of the ball's or the level's own moments, and a pick plays nothing while a level is edited.
+With Sound effects on in Settings, as it is by default, a pick that opens the panel on a face plays the first moment of the thing on that face, or, where no thing there sounds, the first of the block's kind, the one the ball sounds as it stands on the block or a platform's hum, and never one of the ball's or the level's own moments, and a pick plays nothing while a level is edited.
 
 A travelling thing is picked as the cell it started from and the face it stands on, which holds its record, so a pick of it plays its own thing's first moment.
 
@@ -604,4 +604,4 @@ A bank that does not land, does not hold to its table or holds a sample that doe
 
 Where the browser has no Web Audio, or refuses the page a context, the panel has no Play sound and no bank is fetched.
 
-Turning Sound effects on fetches the shown disc's bank, and with the switch kept on from an earlier visit the bank is fetched once the map has drawn the world's textures and the page is idle, at a low priority, never ahead where the browser is set to save data; while the switch is on, a press anywhere on the page wakes the sound, as a browser starts a page's sound only from a press.
+Turning Sound effects on fetches the shown disc's bank, and with the switch on as a visit opens, by default or as an earlier visit kept it, the bank is fetched once the map has drawn the world's textures and the page is idle, at a low priority, never ahead where the browser is set to save data; while the switch is on, a press anywhere on the page wakes the sound, as a browser starts a page's sound only from a press.

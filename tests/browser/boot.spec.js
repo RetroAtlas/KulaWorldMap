@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { trackErrors, settle, landed, textured, drawn, frame } from "./helpers.js";
-import { panelOn, soundOn } from "./soundhelpers.js";
+import { panelOn, soundOff, soundOn } from "./soundhelpers.js";
 import { TYPE } from "../../public/js/format/lattice.js";
 
 const WORLDS = 10;
@@ -74,10 +74,11 @@ test("a browser set to save data gets the shown world's textures and no other wo
   expect(errors).toEqual([]);
 });
 
-test("a plain visit asks for no sound bank, a panel with a thing's Play sound in it included", async ({
+test("with Sound effects off, a visit asks for no sound bank, a panel with a thing's Play sound in it included", async ({
   page,
 }) => {
   const asked = record(page);
+  await soundOff(page);
   await page.goto("/#HIRO/0/45,35/fit/33");
   await settle(page);
   await landed(page);
@@ -92,7 +93,7 @@ test("a plain visit asks for no sound bank, a panel with a thing's Play sound in
 const idled = (page) =>
   page.evaluate(() => new Promise((done) => requestIdleCallback(() => requestIdleCallback(done))));
 
-test("with Sound effects kept on, the disc's bank is fetched once the map has drawn its world's textures", async ({
+test("a plain visit, Sound effects being on by default, fetches the disc's bank once the map has drawn its world's textures", async ({
   page,
 }) => {
   const asked = record(page);
@@ -104,7 +105,6 @@ test("with Sound effects kept on, the disc's bank is fetched once the map has dr
     await new Promise((r) => setTimeout(r, 300));
     await route.continue();
   });
-  await soundOn(page);
   await page.goto("/#HIRO/0/45,35/fit/33");
   await settle(page);
   await landed(page);
@@ -113,14 +113,13 @@ test("with Sound effects kept on, the disc's bank is fetched once the map has dr
   expect(asked.filter((p) => p.startsWith("/sfx/"))).toEqual(["/sfx/HIRO.sfx"]);
 });
 
-test("a browser set to save data fetches no bank ahead, though Sound effects is kept on", async ({
+test("a browser set to save data fetches no bank ahead, though Sound effects is on", async ({
   page,
 }) => {
   const asked = record(page);
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "connection", { value: { saveData: true } });
   });
-  await soundOn(page);
   await page.goto("/#HIRO/0/45,35/fit/33");
   await settle(page);
   await landed(page);

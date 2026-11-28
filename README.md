@@ -14,7 +14,7 @@ A route can be planned over a level's blocks, stop by stop, drawn the way the ba
 
 Play is seen as the game shows it, through the game's own camera behind the ball.
 
-The sounds are the game's own: a thing's panel plays the sample the game plays for it, from the disc's own sound bank, at the game's pitch and volume, and with Sound effects on in Settings so do a pick of it and the panel's button as it throws a switch or opens the exits, and in play the map makes every sound effect the game makes in a level, except the moving spikes' once the level has ended, the sounds echoing as the game's do while a lethargy pill lasts.
+The sounds are the game's own: a thing's panel plays the sample the game plays for it, from the disc's own sound bank, at the game's pitch and volume, and with Sound effects on in Settings, as it is by default, so do a pick of it and the panel's button as it throws a switch or opens the exits, and in play the map makes every sound effect the game makes in a level, except the moving spikes' once the level has ended, the sounds echoing as the game's do while a lethargy pill lasts.
 
 The data is read from all three discs the game shipped on, Roll Away in North America (SLUS-00724), Kula World in PAL territories (SCES-01000) and Kula Quest in Japan (SCPS-10064), which share 213 of their 230 levels byte for byte, the PAL disc differing in five slots and the Japanese in thirteen.
 
