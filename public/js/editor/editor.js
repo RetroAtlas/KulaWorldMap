@@ -121,7 +121,8 @@ let gesture = null;
 
 const onDraft = () => state.lvl?.draft !== undefined;
 export const editing = () => mode.on && onDraft();
-// a platform's block builds against the cell it stands in, which its record names only for the first
+// a platform's block builds against the cell it stands in, which its record names only for the
+// first
 const cellOf = (c) => c.body ?? [c.x, c.y, c.z];
 const across = (c, face) => beside(cellOf(c), face);
 const phone = () => sidebarOverlays();
@@ -342,7 +343,8 @@ function wireMouse() {
   });
 }
 
-/** The grid's cell under the mouse, where the grid is on, Place is the tool and no cell is hovered. */
+/** The grid's cell under the mouse, where the grid is on, Place is the tool and no cell is
+    hovered. */
 function floorCell() {
   if (!mouse || !editing() || mode.tool !== "place" || !state.show.base || state.hover) return null;
   const r = $("cv").getBoundingClientRect();
@@ -538,7 +540,8 @@ const NUDGE = {
   PageDown: () => [0, 0, 1],
 };
 
-/** The ground axis nearest the screen's right, and of the other two the one running down the screen. */
+/** The ground axis nearest the screen's right, and of the other two the one running down the
+    screen. */
 function groundAxes() {
   const o = screen(0, 0, 0);
   const on = (v) => {
@@ -565,13 +568,15 @@ function clearSet() {
   drawSoon();
 }
 
-/** Let go of the marquee or the move in hand; the drag that holds it then does nothing until the lift. */
+/** Let go of the marquee or the move in hand; the drag that holds it then does nothing until the
+    lift. */
 function dropGesture() {
   gesture = null;
   document.body.classList.remove("marquee", "moving");
 }
 
-/** Keep the set to the blocks the draft still has, which another tab's update or an erase from Select can take from under it. */
+/** Keep the set to the blocks the draft still has, which another tab's update or an erase from
+    Select can take from under it. */
 function prune() {
   if (!set.size) return;
   const d = current();
@@ -581,7 +586,8 @@ function prune() {
   if (set.size !== was) status(set.size ? setLine(set.size) : "");
 }
 
-/** Select the blocks whose middles lie in a rectangle of the canvas, a span whole where any cell of its run does. */
+/** Select the blocks whose middles lie in a rectangle of the canvas, a span whole where any cell of
+    its run does. */
 function selectWithin(x0, y0, x1, y1) {
   const d = current();
   if (!d) return;
@@ -626,7 +632,8 @@ function destination(doc, delta) {
       blocks.map((b) => b.cell),
       delta,
     );
-    // an error the draft already had is the same one once the blocks it names have moved with the set
+    // an error the draft already had is the same one once the blocks it names have moved with the
+    // set
     const moving = (cell) => (set.has(cellKey(...cell)) ? shifted(cell, delta) : cell);
     const carried = (f) => ({
       ...f,
@@ -648,7 +655,8 @@ function destination(doc, delta) {
   return { cells, blocked, why, next };
 }
 
-/** Where the set in hand would land and which of its blocks the lift would refuse; null with no move in hand. */
+/** Where the set in hand would land and which of its blocks the lift would refuse; null with no
+    move in hand. */
 export function movePreview() {
   if (!gesture?.move) return null;
   const { delta, cells, blocked } = gesture.move;
@@ -737,7 +745,8 @@ function marqueeDrag(e) {
   };
 }
 
-/** A cell's height on the screen, held to a quarter of its side where the view looks nearly straight down. */
+/** A cell's height on the screen, held to a quarter of its side where the view looks nearly
+    straight down. */
 const cellHeight = () =>
   Math.max((BLOCK * state.cam.zoom) / 4, screen(0, 0, 1)[1] - screen(0, 0, 0)[1]);
 
@@ -784,7 +793,8 @@ function moveDrag(c, e) {
 
 // --- the tools -----------------------------------------------------------------------------
 
-/** Select what a tool placed or cleared; on a phone a finger's selection leaves the panel's sheet down. */
+/** Select what a tool placed or cleared; on a phone a finger's selection leaves the panel's sheet
+    down. */
 function select(cell, face = null, e = null) {
   const at = state.idx.cells.get(cellKey(...cell));
   if (!at) return;
@@ -840,7 +850,8 @@ function layBlock(d, target, kind, e = null) {
   return true;
 }
 
-/** Place the brush against a cell's face as a click there would, for a control without a pointer. */
+/** Place the brush against a cell's face as a click there would, for a control without a
+    pointer. */
 export function placeHere(c) {
   return editing() && c?.face != null ? place(c, null) : false;
 }
@@ -994,7 +1005,8 @@ function verdicts(doc, span, cells) {
   });
 }
 
-/** What Place puts on a face: the brush's thing, turned as the next placement faces; null for a block. */
+/** What Place puts on a face: the brush's thing, turned as the next placement faces; null for a
+    block. */
 function brushThing() {
   if (brush.kind !== undefined) return null;
   const o = { type: brush.type };
@@ -1003,7 +1015,8 @@ function brushThing() {
   return o;
 }
 
-/** A thing as the game reads it: its type, and the facing and the variant its type has, at their defaults where left out. */
+/** A thing as the game reads it: its type, and the facing and the variant its type has, at their
+    defaults where left out. */
 const asRead = ({ type, facing, variant }) => ({
   type,
   facing: FACING_TYPES.has(type) ? (facing ?? 1) : null,
@@ -1260,7 +1273,8 @@ function drawGhost(ctx) {
 
 let ghost = null;
 
-/** The cell Place would fill, from the hovered face or on the grid, and whether the click would be refused. */
+/** The cell Place would fill, from the hovered face or on the grid, and whether the click would be
+    refused. */
 export function ghostPreview() {
   const d = current();
   if (!d) return null;

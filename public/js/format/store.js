@@ -51,7 +51,8 @@ const bundle = (title, author, notes, levels, updated) => ({
   updated,
 });
 
-/** A bundle's texts under the level file's caps, its lines dropped, since a stored repair is silent. */
+/** A bundle's texts under the level file's caps, its lines dropped, since a stored repair is
+    silent. */
 function bundleOf(raw) {
   const lines = [];
   return bundle(
@@ -69,7 +70,8 @@ export const heldLevels = (drafts, levels) =>
     (id) => Number.isSafeInteger(id) && id > 0 && Object.hasOwn(drafts, id),
   );
 
-/** The table with every list cut to the drafts held and every draft in one bundle at most, the one changed last keeping it and the lower id at a tie. */
+/** The table with every list cut to the drafts held and every draft in one bundle at most, the one
+    changed last keeping it and the lower id at a tie. */
 function settled(bundles, drafts) {
   const order = Object.keys(bundles)
     .map(Number)
@@ -87,7 +89,8 @@ function settled(bundles, drafts) {
 
 // --- the text -----------------------------------------------------------------
 
-/** The store `text` holds, every key of it this version does not know kept as it is, and the drafts and the bundles that could not be read; `bundles` is null where the text has none. */
+/** The store `text` holds, every key of it this version does not know kept as it is, and the drafts
+    and the bundles that could not be read; `bundles` is null where the text has none. */
 export function parse(text) {
   const out = empty();
   const left = Object.create(null);
@@ -126,7 +129,8 @@ export function parse(text) {
   return { store: out, unread: left, unreadBundles: leftBundles };
 }
 
-/** The text a store is written as, the drafts and the bundles that could not be read and the keys not known carried as they are. */
+/** The text a store is written as, the drafts and the bundles that could not be read and the keys
+    not known carried as they are. */
 export const serialize = (store, unread, unreadBundles = {}) =>
   JSON.stringify({
     version: store.version,
@@ -173,7 +177,8 @@ function followed(bundles, moved) {
   return out;
 }
 
-/** Another tab's bundles folded into this tab's table under the marks of what changed here; a copy without a table says nothing of them. */
+/** Another tab's bundles folded into this tab's table under the marks of what changed here; a copy
+    without a table says nothing of them. */
 function mergeBundles(own, theirs, { dirty, deleted }) {
   if (theirs === null) return own;
   const out = {};
@@ -196,7 +201,9 @@ function mergeBundles(own, theirs, { dirty, deleted }) {
 
 const none = () => ({ dirty: new Set(), deleted: new Set() });
 
-/** Another tab's copy folded into this one under the marks of what changed here, which follow a moved draft, as do the bundles' lists; of a key this version does not know, theirs stands where both carry it. */
+/** Another tab's copy folded into this one under the marks of what changed here, which follow a
+    moved draft, as do the bundles' lists; of a key this version does not know, theirs stands where
+    both carry it. */
 export function merge(mine, theirs, { dirty, deleted, handed, bundles: marks = none() }) {
   const drafts = {};
   const taken = [];

@@ -26,18 +26,21 @@ function worldOf(path) {
   return WORLDS.includes(world) ? world : null;
 }
 
-/** The level a release ships at a pack's slot, the release shown where none is named, or null where no shipped level lies there. */
+/** The level a release ships at a pack's slot, the release shown where none is named, or null where
+    no shipped level lies there. */
 const shippedAt = (path, index, release) =>
   levelsOf(release ?? current()).find((l) => l.pack === path && l.index === index) ?? null;
 
-/** What a slot is called: the pause screen's title where a shipped level lies there, else the pack's name for it. */
+/** What a slot is called: the pause screen's title where a shipped level lies there, else the
+    pack's name for it. */
 export function slotTitle(path, index, name, release) {
   const shipped = shippedAt(path, index, release);
   if (shipped) return levelTitle(shipped);
   return name || `slot ${index + 1}`;
 }
 
-/** The world a slot opens in: the one the map lists the shipped level there under, else its pack's world, else null. */
+/** The world a slot opens in: the one the map lists the shipped level there under, else its pack's
+    world, else null. */
 export function slotWorld(path, index, release) {
   return shippedAt(path, index, release)?.theme ?? worldOf(path);
 }
@@ -172,7 +175,8 @@ function pick({ heading, packs }) {
   });
 }
 
-/** Which slot of a pack to open, by the pack's names for them, or null where the visitor declines. */
+/** Which slot of a pack to open, by the pack's names for them, or null where the visitor
+    declines. */
 export async function pickFromPack(names, world) {
   const choice = await pick({
     heading: "Open a level from a pack",

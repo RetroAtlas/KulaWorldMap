@@ -70,7 +70,8 @@ function aligned(a, b) {
 export const commonOf = (a, b) => aligned(byKind(a), byKind(b));
 
 /** The blocks `a` and `b` hold in common over the more numerous of the two, 0 where either is
-    empty, so a level that holds a small one whole is not its edit unless little else stands in it. */
+    empty, so a level that holds a small one whole is not its edit unless little else stands in
+    it. */
 export function shareOf(a, b) {
   if (!a.size || !b.size) return 0;
   return commonOf(a, b) / Math.max(a.size, b.size);

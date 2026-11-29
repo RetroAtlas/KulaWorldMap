@@ -41,7 +41,8 @@ async function addBundle(page, name, text, total) {
   await expect(levels(page)).toHaveCount(total);
 }
 
-/** Open the page with a level in no bundle made and the bundle file opened after it, the bundle's first level on screen; the name on the tile or row of the level on screen. */
+/** Open the page with a level in no bundle made and the bundle file opened after it, the bundle's
+    first level on screen; the name on the tile or row of the level on screen. */
 async function shelved(page) {
   await page.goto(EDIT);
   await settle(page);
@@ -53,14 +54,16 @@ async function shelved(page) {
   return current;
 }
 
-/** Open the page and the bundle file through the sidebar's file input, and wait for its levels to be listed. */
+/** Open the page and the bundle file through the sidebar's file input, and wait for its levels to
+    be listed. */
 async function openedBundle(page, text = BUNDLE, total = LEVELS.length) {
   await page.goto(EDIT);
   await settle(page);
   await addBundle(page, NAME, text, total);
 }
 
-/** Change the title, author or notes of the level on screen through the model, as a change that comes while the list stands. */
+/** Change the title, author or notes of the level on screen through the model, as a change that
+    comes while the list stands. */
 const amended = (page, meta) =>
   page.evaluate(async (meta) => {
     const at = (p) => import(new URL(`js/${p}`, location.href).href);
@@ -93,7 +96,8 @@ const cardSave = (page) =>
     .getByRole("group", { name: "File", exact: true })
     .getByRole("button", { name: "save the bundle" });
 
-/** Open the page with the bundle file and, from the list, stand the bundle's card through its group's edit the bundle, giving the group, the card and the levels' ids in the file's order. */
+/** Open the page with the bundle file and, from the list, stand the bundle's card through its
+    group's edit the bundle, giving the group, the card and the levels' ids in the file's order. */
 async function carded(page) {
   await openedBundle(page);
   await toList(page);
@@ -551,7 +555,8 @@ test("edit the bundle, on the bar under a group's heading, stands the bundle's c
   const fold = group(page);
   const opener = onBar(fold, "edit the bundle");
   const card = bundleCard(page);
-  // the bar stands directly under the heading, which holds no button of its own, and over the levels
+  // the bar stands directly under the heading, which holds no button of its own, and over the
+  // levels
   await expect(fold.locator("summary + .bar button")).toHaveText([
     "save the bundle",
     "edit the bundle",

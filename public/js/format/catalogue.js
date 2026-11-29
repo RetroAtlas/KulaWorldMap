@@ -229,8 +229,9 @@ function readRetired(raw, kept, report) {
 
 /** { catalogue, report } for the index, as text or parsed: its version, licence, entries and
     retired ids read by shape with defaults, every entry's document past the gates a link's level
-    passes and no repair, the faces and the blocks counted where `hides` is the face table, and a line for every
-    value that could not be taken as written, collapsed as the project reader collapses them. */
+    passes and no repair, the faces and the blocks counted where `hides` is the face table, and a
+    line for every value that could not be taken as written, collapsed as the project reader
+    collapses them. */
 export function readCatalogue(source, { hides } = {}) {
   const raw = typeof source === "string" ? JSON.parse(source) : source;
   const report = [];
@@ -260,8 +261,8 @@ export function readCatalogue(source, { hides } = {}) {
 
 const pad = (lines, by) => lines.map((line) => `${" ".repeat(by)}${line}`);
 
-/** An entry as the index shows one: its keys one a line in the reader's order, then its document
-    as `writeProject` writes it, indented inside, or a bundle's levels each inside its own braces. */
+/** An entry as the index shows one: its keys one a line in the reader's order, then its document as
+    `writeProject` writes it, indented inside, or a bundle's levels each inside its own braces. */
 function entryText(e) {
   const head = {
     id: e.id,

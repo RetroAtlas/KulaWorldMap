@@ -339,7 +339,8 @@ test("Settings and the About name their buttons, and the keys name none", async 
   await page.goto("/#HIRO/0/45,35/fit/33");
   await settle(page);
   const focused = () => page.evaluate(() => document.activeElement.id);
-  // the click reaches the button without focusing it, as in an engine that does not focus a clicked button
+  // the click reaches the button without focusing it, as in an engine that does not focus a clicked
+  // button
   const opened = async (button, dialog) => {
     await page.evaluate(() => document.getElementById("cv").focus());
     await page.locator(button).dispatchEvent("click");

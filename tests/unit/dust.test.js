@@ -108,7 +108,8 @@ test("a reset empties everything", () => {
 
 test("a still level's motes stand where they were born over a step, where a moving level's motes lift off", () => {
   // the places a block's motes are drawn at before and after a step, as one set: motes that stand
-  // are drawn at no more places than there are motes, whichever motes the twinkle hides in each pass
+  // are drawn at no more places than there are motes, whichever motes the twinkle hides in each
+  // pass
   const places = (still) => {
     resetDust(null);
     strewn(10, 11, still);

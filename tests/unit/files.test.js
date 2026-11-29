@@ -110,7 +110,8 @@ test("a bundle opens as the reads of the levels the map can show, in the file's 
     ],
     repairs: 2,
   });
-  // the place counts from the file's list, past an entry that is no level, whose own line stands first
+  // the place counts from the file's list, past an entry that is no level, whose own line stands
+  // first
   const odd = JSON.stringify({ format: BUNDLE_FORMAT, levels: ["x", nowhere, levels[0]] });
   const some = await openBundle(odd);
   assert.deepEqual(
@@ -147,7 +148,8 @@ test("a bundle with no level the map can open is refused in one sentence, naming
   });
 });
 
-/** The PC recompilation's file: its mark, four bytes, the length of the rest, the name and the level. */
+/** The PC recompilation's file: its mark, four bytes, the length of the rest, the name and the
+    level. */
 function rlv(level, name, length = level.length) {
   const file = new Uint8Array(60 + level.length);
   file.set(bytes("RALV"));

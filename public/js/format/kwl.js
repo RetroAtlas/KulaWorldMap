@@ -253,13 +253,15 @@ export function roomFor(cell, far) {
   return axis === null ? null : SIDE - Math.max(cell[axis], far[axis]);
 }
 
-/** The run's room from a span's upper end to the last cell the game builds, null along no one axis. */
+/** The run's room from a span's upper end to the last cell the game builds, null along no one
+    axis. */
 export function innerRoomFor(cell, far) {
   const axis = spanAxis(cell, far);
   return axis === null ? null : SIDE - 1 - Math.max(cell[axis], far[axis]);
 }
 
-/** A platform's length held to its run's room: 1 below one block or with no room, else the most it holds. */
+/** A platform's length held to its run's room: 1 below one block or with no room, else the most it
+    holds. */
 export const heldLength = (length, room) => Math.max(1, Math.min(length, room));
 
 const FACE_KEY = /^-?\d+$/;

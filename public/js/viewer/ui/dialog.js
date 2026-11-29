@@ -11,7 +11,8 @@ let entries = 0;
 // moment later, and a dialog opened before then takes its entry once it has.
 let returning = false;
 
-/** Open `overlay` as the dialog; closing it gives the focus back to `opener`, or to whatever held it. */
+/** Open `overlay` as the dialog; closing it gives the focus back to `opener`, or to whatever held
+    it. */
 export function openDialog(overlay, opener = document.activeElement) {
   if (!entries) {
     document.addEventListener("keydown", keys);

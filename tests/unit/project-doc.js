@@ -84,8 +84,8 @@ export function nudged(p, k) {
     a cell past its far side on x, or a cell before its near side where the lattice ends too soon
     past the far side, a square footprint standing on the layer of its lowest blocks, or below it
     where the lattice above that layer is too short for it, laid from the top down, and a start on
-    the first laid block where no kept block carries one, so the kept blocks are what the two
-    share, the tower a shape unlike the shape of `p` that lies on few of its blocks at any offset. */
+    the first laid block where no kept block carries one, so the kept blocks are what the two share,
+    the tower a shape unlike the shape of `p` that lies on few of its blocks at any offset. */
 export function rebuilt(p, kept) {
   const least = [0, 1].map((i) => Math.min(...p.blocks.map((b) => b.cell[i])));
   const most = [0, 2].map((i) => Math.max(...p.blocks.map((b) => b.cell[i])));

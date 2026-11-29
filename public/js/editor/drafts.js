@@ -92,7 +92,8 @@ export const list = () =>
 
 export const get = (id) => store.drafts[id] ?? null;
 
-/** A new draft's id, or null where the store has none left to give; one read from a file names the file as `saved`, since the file is the record. */
+/** A new draft's id, or null where the store has none left to give; one read from a file names the
+    file as `saved`, since the file is the record. */
 export function create(project, { saved = null } = {}) {
   if (!Number.isSafeInteger(store.next)) {
     toast(NUMBERED_OUT);
@@ -152,7 +153,8 @@ export const bundles = () =>
 
 export const bundle = (id) => store.bundles[id] ?? null;
 
-/** A new bundle's id, or null where the store has none left to give; its levels leave any other bundle. */
+/** A new bundle's id, or null where the store has none left to give; its levels leave any other
+    bundle. */
 export function createBundle({ title = "", author = "", notes = "", levels = [] } = {}) {
   if (!Number.isSafeInteger(store.next)) {
     toast(NUMBERED_OUT);
@@ -165,7 +167,8 @@ export function createBundle({ title = "", author = "", notes = "", levels = [] 
   return id;
 }
 
-/** Give the bundle the title, author, notes or levels `patch` carries; a level added leaves any other bundle. */
+/** Give the bundle the title, author, notes or levels `patch` carries; a level added leaves any
+    other bundle. */
 export function updateBundle(id, patch) {
   const b = store.bundles[id];
   if (!b) return;
@@ -184,7 +187,8 @@ export function removeBundle(id) {
   changed();
 }
 
-/** `levels` as bundle `id` keeps them: each a draft the store holds, named once and in no other bundle. */
+/** `levels` as bundle `id` keeps them: each a draft the store holds, named once and in no other
+    bundle. */
 function claimed(id, levels) {
   const kept = heldLevels(store.drafts, levels);
   takeOut(kept, id);
@@ -246,7 +250,8 @@ export function flush() {
   if (timer || waiting()) write();
 }
 
-/** Merge the store's text, another tab's copy, where it is not the one last read or written here. */
+/** Merge the store's text, another tab's copy, where it is not the one last read or written
+    here. */
 function absorb(text) {
   if (text === known) return false;
   known = text;

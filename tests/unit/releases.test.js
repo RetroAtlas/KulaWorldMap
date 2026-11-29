@@ -306,7 +306,8 @@ test("every release's objects carry the four readings its meshes are read with, 
   );
 });
 
-/** A model as objects.json ships one: its polygons name its vertices, each with a colour a corner. */
+/** A model as objects.json ships one: its polygons name its vertices, each with a colour a
+    corner. */
 function shaped(m, where) {
   const own = Object.keys(m).filter((k) => !["normals", "sorted", "blend"].includes(k));
   assert.deepEqual(own, ["box", "frames", "polys", "rgb", "flags"], where);

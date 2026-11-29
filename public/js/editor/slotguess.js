@@ -17,7 +17,8 @@ function stands(text, part) {
   return false;
 }
 
-/** The title the first number in `text` counts to, of the kind the word before the number names where that is one, else a plain level. */
+/** The title the first number in `text` counts to, of the kind the word before the number names
+    where that is one, else a plain level. */
 function counted(text) {
   const m = NUMBER.exec(text);
   if (!m) return null;
@@ -25,7 +26,10 @@ function counted(text) {
   return `${KINDS.includes(word) ? word : PLAIN} ${Number(m[0])}`;
 }
 
-/** The key of the slot `title` names among `listed`, pairs of key and title, the keys in `taken` left out, a word and a number it runs into read as spaced: the slot titled as the level is, else the one whose title stands in the level's title as whole words, the longest where several do, else the one its first number counts to, else null. */
+/** The key of the slot `title` names among `listed`, pairs of key and title, the keys in `taken`
+    left out, a word and a number it runs into read as spaced: the slot titled as the level is, else
+    the one whose title stands in the level's title as whole words, the longest where several do,
+    else the one its first number counts to, else null. */
 export function guessSlot(title, listed, taken = new Set()) {
   const wanted = normal(title);
   if (!wanted) return null;

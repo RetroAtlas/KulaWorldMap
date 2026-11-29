@@ -14,7 +14,8 @@ export const BACK = "back";
 export const ASKED = "asked";
 export const GONE = "gone";
 
-/** The part that stands once `what` has happened while `stood` stood, `own` where the level on screen is one of your own. */
+/** The part that stands once `what` has happened while `stood` stood, `own` where the level on
+    screen is one of your own. */
 export function partAfter(stood, what, own) {
   if (what === ASKED) return BUNDLE;
   if (what === BACK || what === GONE) return LIST;

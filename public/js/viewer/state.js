@@ -45,11 +45,13 @@ export const state = {
   // what framed the view, run again at every size the canvas takes; null once
   // the camera is moved on purpose
   framing: null,
-  // the frame the camera turns about, a rotation's columns in the world, or null; set as a new array
+  // the frame the camera turns about, a rotation's columns in the world, or null; set as a new
+  // array
   frame: null,
   // while set, the target holds where it was put as the view turns
   anchored: false,
-  // what a module parked as it took the view, the view as it was among it, or null; links carry that view
+  // what a module parked as it took the view, the view as it was among it, or null; links carry
+  // that view
   parked: null,
   // a lens a module hands to draw in perspective, { p: 1 / the eye's distance, dy: the middle's
   // drop }, or null
@@ -58,7 +60,8 @@ export const state = {
   view: { w: 0, h: 0, dpr: 1 },
   show: { ...SHOW_DEFAULTS },
   hiddenKinds: new Set(),
-  // by colour, and by the last key for the exits, the clock frames at which a panel turned each circuit over
+  // by colour, and by the last key for the exits, the clock frames at which a panel turned each
+  // circuit over
   presses: new Map(),
   hover: null,
   selected: null,
@@ -87,7 +90,8 @@ const inWorld = (f, v) => [
   v[0] * f[2] + v[1] * f[5] + v[2] * f[8],
 ];
 
-/** The view's basis: the orbit's basis at the yaw and pitch, turned about `state.frame` where set. */
+/** The view's basis: the orbit's basis at the yaw and pitch, turned about `state.frame` where
+    set. */
 export function camera() {
   const { yaw, pitch } = state.cam;
   const { frame } = state;

@@ -153,7 +153,8 @@ function seeded(store) {
   drafts.load();
 }
 const written = () => JSON.parse(kept.get(KEY));
-/** Another tab's copy of the store, `change` applied, put into storage ahead of this tab's write. */
+/** Another tab's copy of the store, `change` applied, put into storage ahead of this tab's
+    write. */
 function elsewhere(change) {
   const copy = written();
   change(copy);

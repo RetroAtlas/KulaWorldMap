@@ -213,7 +213,8 @@ function readVarint(buf, pos) {
   }
 }
 
-/** The Adler-32 a byte at a time, so the writer's Adler-32 is checked against something not itself. */
+/** The Adler-32 a byte at a time, so the writer's Adler-32 is checked against something not
+    itself. */
 function slowAdler32(data) {
   let a = 1;
   let b = 0;

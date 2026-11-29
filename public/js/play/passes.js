@@ -224,8 +224,8 @@ export function glowOf(counter, { gain, from }, turn) {
 /** The glow's counter stepped as the ball's draw steps it: by the table's step, round its round. */
 export const glowStep = (counter, { step, round }) => (counter + step) % round;
 
-// The blink's spells run on from the word's end, off first, the first spell at the table's own length,
-// and the flag stays off after the last.
+// The blink's spells run on from the word's end, off first, the first spell at the table's own
+// length, and the flag stays off after the last.
 export function blinking(w, { times, frames }) {
   const b = w.blink;
   b.left -= 1;

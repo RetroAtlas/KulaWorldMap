@@ -194,7 +194,8 @@ test("opening a file makes a saved draft out of what it holds, or refuses it wit
     "That file is not one of the map's level files.",
   ]);
   await expect(rows).toHaveCount(3);
-  // the gate goes by the count alone, so a crowd with no device, which the writer writes, is refused as one with a switch is
+  // the gate goes by the count alone, so a crowd with no device, which the writer writes, is
+  // refused as one with a switch is
   const crowd = Array.from({ length: 2049 }, (_, i) => ({
     cell: [1 + (i % 32), 1 + (Math.floor(i / 32) % 32), 1 + Math.floor(i / 1024)],
     kind: 6,

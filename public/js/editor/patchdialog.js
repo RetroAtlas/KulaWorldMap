@@ -257,7 +257,8 @@ function build() {
 
 // --- the rows ------------------------------------------------------------------------------
 
-/** A row for the draft with this id, put under the others: its parts, and what the box works out for it. */
+/** A row for the draft with this id, put under the others: its parts, and what the box works out
+    for it. */
 function newRow(id) {
   const u = {
     name: el("p", { className: "name" }),
@@ -300,7 +301,8 @@ function newRow(id) {
 /** The disc image the box holds read, { file, release }, or null while it holds none. */
 export const heldImage = () => (d?.disc ? { file: d.file, release: d.release } : null);
 
-/** Open the dialog for the draft with this id, with a row for it where none holds it, the bar on the disc the map shows until one is pressed or an image locks it. */
+/** Open the dialog for the draft with this id, with a row for it where none holds it, the bar on
+    the disc the map shows until one is pressed or an image locks it. */
 export function openPatchDialog(id) {
   if (!drafts.get(id)) return;
   ui ??= build();
@@ -530,7 +532,8 @@ function layoutFits() {
 
 // --- the image -----------------------------------------------------------------------------
 
-// The packs of the image's own directory, which stand in for the layout where it could not be loaded.
+// The packs of the image's own directory, which stand in for the layout where it could not be
+// loaded.
 async function packsOf(disc) {
   const out = [];
   for (const path of PACKS) {

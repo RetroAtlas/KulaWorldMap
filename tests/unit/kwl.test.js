@@ -1052,7 +1052,8 @@ test("a platform's length that runs past the edge is cut to what fits, and the w
         }),
       ],
     );
-  // the run's upper end is 6, so 27 blocks reach the last cell the game builds and 28 the lattice's last cell
+  // the run's upper end is 6, so 27 blocks reach the last cell the game builds and 28 the lattice's
+  // last cell
   for (const [length, held] of [
     [32767, 27],
     [29, 27],

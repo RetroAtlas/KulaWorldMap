@@ -125,7 +125,8 @@ const BREAK = motion.kinds["6"].shake;
 
 const THUD = motion.types["30"].fall.shake;
 
-/** The least and the greatest shift along each axis over `seen`, the shifts a shake's steps gave. */
+/** The least and the greatest shift along each axis over `seen`, the shifts a shake's steps
+    gave. */
 const reach = (seen) =>
   [0, 1].map((i) => [Math.min(...seen.map((s) => s[i])), Math.max(...seen.map((s) => s[i]))]);
 
@@ -605,7 +606,8 @@ test("a key starts two effects, its HUD kind at the key's icon, which the map ha
   );
   // the HUD effects stand in the list and draw no particle the frame places
   assert.ok(particlesOf(glass).some((p) => p.icon === "clock"));
-  // fifteen standing, a key's take fills the sixteenth slot with its HUD kind and its burst is refused
+  // fifteen standing, a key's take fills the sixteenth slot with its HUD kind and its burst is
+  // refused
   const full = begin(level(row(2, 18), [start(), pickup(16, KEY)]));
   const at = [17 * UNIT, 10 * UNIT, 17 * UNIT];
   for (let i = 0; i < EFFECTS.most - 1; i++) assert.ok(startEffect(full, world, at));

@@ -182,7 +182,8 @@ export function takes(live) {
 
 export const ROOMS = play.simon;
 
-/** A room of the Copycat pack: the row with the start and no key, so it plays in the game's mode. */
+/** A room of the Copycat pack: the row with the start and no key, so it plays in the game's
+    mode. */
 export const room = (blocks = row(10, 18), records = [start()]) => ({
   ...level(blocks, records, 99, false),
   pack: objects.skins.copycat,

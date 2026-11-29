@@ -66,7 +66,8 @@ const select = (page, cell) =>
 const PLATFORM = { kind: 5, far: [18, 21, 17], length: 2, speed: 30 };
 const LASER = { kind: 8, far: [22, 18, 17], colour: 2 };
 
-/** A new draft, editing on with the Select tool, the form wired, and its block selected on its top. */
+/** A new draft, editing on with the Select tool, the form wired, and its block selected on its
+    top. */
 async function fresh(page) {
   await page.goto(EDIT);
   await settle(page);
@@ -573,7 +574,8 @@ test("the swatch row is labelled by what it chooses, a coin's worth shown on eac
   await field(page, "thing").selectOption("t11");
   await expect(label).toHaveText("Phase");
   await expect(swatches).toHaveText(["0", "1", "2", "3"]);
-  // the palette's moving spikes have no phase, which reads as the first, and pressing it writes none
+  // the palette's moving spikes have no phase, which reads as the first, and pressing it writes
+  // none
   expect(blockAt(await doc(page), HOME).faces[1]).toEqual({ type: 11 });
   await expect(field(page, "variant-0")).toHaveAttribute("aria-pressed", "true");
   const unphased = await steps(page);

@@ -28,8 +28,8 @@ function segmentOf(l) {
   return null;
 }
 
-/** Decode the level `hash` carries and hold it for the link to open, once for a segment;
-    a segment that carries none the map can show is refused with the one sentence the toast shows. */
+/** Decode the level `hash` carries and hold it for the link to open, once for a segment; a segment
+    that carries none the map can show is refused with the one sentence the toast shows. */
 export async function prepare(hash) {
   const segment = segmentIn(hash);
   if (segment === null) throw new Error(UNREAD);

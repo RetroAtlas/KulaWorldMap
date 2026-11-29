@@ -128,7 +128,8 @@ const curved = (page) =>
     return curves;
   });
 
-/** A draft of the start's block and a block beside it, and another across a gap, shown without editing. */
+/** A draft of the start's block and a block beside it, and another across a gap, shown without
+    editing. */
 async function draft(page) {
   await page.goto(LEVEL);
   await settle(page);
@@ -217,7 +218,8 @@ test("r turns the planner on without keeping it, clicks add stops the strip coun
   expect(errors).toEqual([]);
 });
 
-/** How many pixels differ between two readings of a face, and how many of the second are the route's gold. */
+/** How many pixels differ between two readings of a face, and how many of the second are the
+    route's gold. */
 const differ = (before, after) => ({
   changed: after.filter((px, i) => px.some((v, ch) => Math.abs(v - before[i][ch]) > 24)).length,
   gold: after.filter(gold).length,
@@ -280,7 +282,8 @@ test("a face no roll reaches is joined by a leap, drawn dashed, and a draft's ed
   expect(leapt).toEqual({ strokes: 2, arcs: 0 });
   await expect.poll(() => linked(page)).toEqual(c);
 
-  // the block under the second stop goes: the stop is a ring, the roll onto it a leap, and nothing is pruned
+  // the block under the second stop goes: the stop is a ring, the roll onto it a leap, and nothing
+  // is pruned
   await laid(page, [18, 17, 17], null);
   await expect(page.locator("#chipLine")).toContainText("2 blocks");
   c = await route(page);

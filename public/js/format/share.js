@@ -47,7 +47,8 @@ export async function decodeSegment(segment) {
   return read;
 }
 
-/** The index a carried level opens under: a letter and FNV-1a 32 of its canonical text in base36. */
+/** The index a carried level opens under: a letter and FNV-1a 32 of its canonical text in
+    base36. */
 export function digestOf(text) {
   let h = FNV_OFFSET;
   for (let i = 0; i < text.length; i++) {

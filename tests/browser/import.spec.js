@@ -169,7 +169,8 @@ test("a pack asks which level to open, and opens it under its name in the world 
   expect(errors).toEqual([]);
 });
 
-/** The synthetic image booting `boot`, its HIRO.PAK one of twenty slots named for their places, over as many sectors as it takes. */
+/** The synthetic image booting `boot`, its HIRO.PAK one of twenty slots named for their places,
+    over as many sectors as it takes. */
 function imageWithSlots(boot) {
   const PAK_AT = SYNTHETIC_SECTORS;
   const names = Array.from({ length: 20 }, (_, i) => `SLOT ${i + 1}`);

@@ -113,7 +113,8 @@ function startOf() {
   return { station, heading: headingOn(s.face, markerHeading(s)) };
 }
 
-/** The heading at a course's end: the last step's heading, the start's heading on a course of the start alone, else any. */
+/** The heading at a course's end: the last step's heading, the start's heading on a course of the
+    start alone, else any. */
 function headingAt(c) {
   if (!c.steps.length) {
     const start = startOf();
@@ -175,7 +176,8 @@ function refuse(text) {
   return true;
 }
 
-/** Keep the route as it stands for Undo before the change `label` names, which leaves Redo nothing. */
+/** Keep the route as it stands for Undo before the change `label` names, which leaves Redo
+    nothing. */
 function record(label) {
   past.push({ route: course, label });
   future = [];
@@ -201,7 +203,8 @@ function redo() {
   say(`Redid ${label}.`);
 }
 
-/** The course a first click begins: from the level's start where it has one and the click is elsewhere. */
+/** The course a first click begins: from the level's start where it has one and the click is
+    elsewhere. */
 function opening(station) {
   const start = startOf();
   const first = start && !sameStation(start.station, station) ? start.station : station;
@@ -235,7 +238,8 @@ function flightTo(a, b) {
   return null;
 }
 
-/** Add a stop on `station`, joined to the last by the shortest roll, or by a jump where `jumping`. */
+/** Add a stop on `station`, joined to the last by the shortest roll, or by a jump where
+    `jumping`. */
 function add(station, jumping = false) {
   const from = course ? { course, heading } : opening(station);
   const c = {
@@ -319,7 +323,8 @@ function writeStore(change) {
   }
 }
 
-/** The key a route on `l` is kept under: its slot, and its disc where it is another disc's level. */
+/** The key a route on `l` is kept under: its slot, and its disc where it is another disc's
+    level. */
 const keyOf = (l) => (l.release ? `${slotOf(l)}@${l.release}` : slotOf(l));
 
 function remember() {
@@ -380,7 +385,8 @@ function sync() {
   if (!course) disarmClear();
 }
 
-/** Make `button` ask to be pressed again within a moment before it does `act`; returns what disarms it. */
+/** Make `button` ask to be pressed again within a moment before it does `act`; returns what disarms
+    it. */
 function twice(button, label, title, act) {
   let armed = 0;
   const disarm = () => {

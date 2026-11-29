@@ -23,7 +23,8 @@ const SAVE = "Save the bundle, every level of it in order, as one file";
 const levelName = (l) => nameOf(drafts.get(l).doc);
 
 // --- the save ------------------------------------------------------------------------------
-/** A button that saves bundle `id`, with what brings it up to date: greyed while the bundle holds no level, and wearing the dot while a level of it is not saved to a file. */
+/** A button that saves bundle `id`, with what brings it up to date: greyed while the bundle holds
+    no level, and wearing the dot while a level of it is not saved to a file. */
 export function saveButton(id) {
   const button = el("button", { type: "button", textContent: "save the bundle", title: SAVE });
   button.onclick = () => saveBundle(id);
@@ -126,7 +127,8 @@ export function buildBundleCard(id, box, choose) {
 }
 
 // --- the levels in order -------------------------------------------------------------------
-/** The rows for the levels in play order, built afresh, the name of the level `shown` on screen marked as the current one and the keyboard kept on the row it was on. */
+/** The rows for the levels in play order, built afresh, the name of the level `shown` on screen
+    marked as the current one and the keyboard kept on the row it was on. */
 function list(ol, id, b, shown, choose) {
   const active = document.activeElement;
   const was = ol.contains(active)

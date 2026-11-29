@@ -90,7 +90,8 @@ export async function stored(page, id) {
   return page.evaluate(() => JSON.parse(localStorage.getItem("kula.drafts")));
 }
 
-/** Write the store from a second tab of the same browser, which reaches the first as a storage event. */
+/** Write the store from a second tab of the same browser, which reaches the first as a storage
+    event. */
 export async function elsewhere(page, store) {
   const other = await page.context().newPage();
   await other.goto("/");

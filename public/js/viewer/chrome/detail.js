@@ -196,7 +196,8 @@ const placed = (m) => {
   return `${html}.</p>`;
 };
 
-/** Select a cell and show it in the panel; with `raise` off a hidden panel is rebuilt but left down. */
+/** Select a cell and show it in the panel; with `raise` off a hidden panel is rebuilt but left
+    down. */
 export function showCell(c, { raise = true } = {}) {
   const l = state.lvl;
   const key = cellKey(c.x, c.y, c.z);
@@ -295,7 +296,8 @@ export function showCell(c, { raise = true } = {}) {
   emit("selection-changed");
 }
 
-/** Rebuild the panel for the cell it shows, a hidden panel left down, so what it says of the cell holds. */
+/** Rebuild the panel for the cell it shows, a hidden panel left down, so what it says of the cell
+    holds. */
 export function refreshDetail() {
   if (state.selected) showCell(state.selected, { raise: false });
 }

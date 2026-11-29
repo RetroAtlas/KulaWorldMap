@@ -14,6 +14,7 @@ export function bootCommunity() {
   wirePanel();
 }
 
-/** Hold the level `hash` names, decoded from the link or built from the catalogue; throws the toast's sentence where it cannot be. */
+/** Hold the level `hash` names, decoded from the link or built from the catalogue; throws the
+    toast's sentence where it cannot be. */
 export const prepare = (hash) =>
   parseHash(hash).slot.startsWith(COMMUNITY) ? preparePanel(hash) : prepareLink(hash);

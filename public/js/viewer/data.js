@@ -8,7 +8,8 @@ let ann = { worlds: {}, kinds: {}, types: {}, levels: {} };
 export const setAnnotations = (a) => {
   ann = { worlds: {}, kinds: {}, types: {}, levels: {}, ...a };
 };
-/** An entry as the release shown reads it, its override for that release written over its own keys. */
+/** An entry as the release shown reads it, its override for that release written over its own
+    keys. */
 const forRelease = (e) => (e?.releases?.[current()] ? compose(e, e.releases[current()]) : e);
 const annotated = (table, key) => forRelease(ann[table][String(key)]);
 
@@ -328,7 +329,8 @@ export const holdsKey = (l) => {
 const circuitVariant = (circuit) =>
   forRelease(annotated("types", TYPE.SWITCH)?.variants?.[String(circuit)]);
 export const circuitColour = (circuit) => circuitVariant(circuit)?.colour ?? null;
-/** A circuit's word, the bracketed part of its switch's name, or null where the annotations have none. */
+/** A circuit's word, the bracketed part of its switch's name, or null where the annotations have
+    none. */
 export const circuitWord = (circuit) =>
   /\(([^)]*)\)/.exec(circuitVariant(circuit)?.name ?? "")?.[1].trim() || null;
 /** A circuit's word, or "circuit 2" where the annotations have none. */
@@ -340,7 +342,8 @@ export const circuitPhrase = (circuit, noun = null) => {
   if (word) return `${word} ${noun ?? "circuit"}`;
   return noun ? `${noun} of ${circuitName(circuit)}` : circuitName(circuit);
 };
-/** The circuit as a sentence's object, "the green circuit", or "circuit 2", which takes no article. */
+/** The circuit as a sentence's object, "the green circuit", or "circuit 2", which takes no
+    article. */
 export const theCircuit = (circuit) =>
   circuitWord(circuit) ? `the ${circuitPhrase(circuit)}` : circuitPhrase(circuit);
 // A teleporter names the one it sends the ball to by that one's record, times
@@ -370,7 +373,8 @@ const SHUT = 1;
 /** The form the exit is drawn in while the exits stand open, or null. */
 export const exitForm = (m) =>
   m.face !== null && m.type === TYPE.EXIT && exitsOpen() ? OPEN : null;
-/** Whether the record's face shows marked open, as the exit's face does while the exits stand open. */
+/** Whether the record's face shows marked open, as the exit's face does while the exits stand
+    open. */
 export const openFace = (r, face) =>
   exitsOpen() && r.on.some((o) => o.face === face && o.type === TYPE.EXIT);
 // The glass ball for a level the hidden flag marks, one of three for a level

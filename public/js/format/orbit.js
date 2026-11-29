@@ -61,7 +61,8 @@ const text = (cell) => cell.join(", ");
 const carries = (b) => b.type >= BLOCK_KINDS || (b.items ?? []).some((it) => it && it.id > 0);
 const isWord = (v) => Number.isInteger(v) && v >= 0 && v <= EMPTY;
 
-/** A value as a word of the file: an empty one where it is null, and reported where it is no word. */
+/** A value as a word of the file: an empty one where it is null, and reported where it is no
+    word. */
 function word(v, what, report) {
   if (v == null) return EMPTY;
   if (isWord(v)) return v;
@@ -313,7 +314,8 @@ function unbase64(param) {
   }
 }
 
-/** { project, report, repairs } for a shared level's link, or its level parameter, read in the world given unless the link names one of the disc's worlds. */
+/** { project, report, repairs } for a shared level's link, or its level parameter, read in the
+    world given unless the link names one of the disc's worlds. */
 export async function readOrbitLink(text, world = WORLDS[0]) {
   const parts = linkParts(text);
   if (!parts) throw new Error(NOT_LINK);

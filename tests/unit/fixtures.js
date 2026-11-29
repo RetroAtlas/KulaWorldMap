@@ -19,7 +19,8 @@ export const levelKey = (l) => `${l.pack}#${l.index}`;
 export const TRAILER_KIND = 666;
 export const UNPLACED_KIND = 9;
 
-// A link and where it puts four cells on an 800 by 600 canvas, which every later version reproduces.
+// A link and where it puts four cells on an 800 by 600 canvas, which every later version
+// reproduces.
 export const PINNED_LINK = "#INCA/11/30,20/1.50/17,12,17/0.5,-0.25/33";
 export const PINNED_CELLS = [
   [
@@ -40,6 +41,7 @@ export const PINNED_CELLS = [
   ],
 ];
 
-/** The most an hourglass scores under a release's rules, nothing where its points or its second is null. */
+/** The most an hourglass scores under a release's rules, nothing where its points or its second is
+    null. */
 export const most = ({ from, second, points }) =>
   second === null || points === null ? 0 : points * Math.floor(from / second);

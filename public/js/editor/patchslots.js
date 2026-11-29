@@ -115,7 +115,8 @@ export function retarget(d, layout, errors) {
 
 // --- the slot lists, whose place a level takes and the clashes -----------------------------
 
-/** The slots of every pack, grouped by world with the Simon rooms last, or null where neither the layout nor the image is read. */
+/** The slots of every pack, grouped by world with the Simon rooms last, or null where neither the
+    layout nor the image is read. */
 function optionGroups(d, layout) {
   const packs = layout?.packs ?? d.packs;
   if (!packs) return null;

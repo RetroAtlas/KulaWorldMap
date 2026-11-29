@@ -75,7 +75,8 @@ const lay = (page, cell, kind) =>
     [cell, kind],
   );
 
-/** A fresh draft, editing, zoomed out with the grid on, so that runs across the floor stay on the canvas. */
+/** A fresh draft, editing, zoomed out with the grid on, so that runs across the floor stay on the
+    canvas. */
 async function fresh(page) {
   await page.goto(EDIT);
   await settle(page);

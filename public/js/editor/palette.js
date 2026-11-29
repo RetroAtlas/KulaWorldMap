@@ -36,7 +36,8 @@ const markerFor = (type, variant) => ({
 /** Whether the legend tells a type's rows apart by a field. */
 const split = (type) => objectId({ type, f: NO_WORDS }).includes("/");
 
-/** The legend's key for a thing of the project's shape, every fruit under the row that stands for them. */
+/** The legend's key for a thing of the project's shape, every fruit under the row that stands for
+    them. */
 export const idOf = ({ type, variant }) => {
   const t = TYPE.FRUIT.includes(type) ? FRUIT_SHOWN : type;
   return split(t) ? `t${t}/${variant ?? 0}` : `t${t}`;

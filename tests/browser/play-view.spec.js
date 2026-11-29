@@ -209,7 +209,8 @@ test("out of an inner corner the ball climbs the wall ahead, and shows through t
   page,
 }) => {
   const errors = trackErrors(page);
-  // a floor ahead of the start, a wall on it, and a block beside the wall that stops the roll at its middle
+  // a floor ahead of the start, a wall on it, and a block beside the wall that stops the roll at
+  // its middle
   await drafted(page, {
     blocks: [
       [[17, 16, 17], { kind: 0 }],

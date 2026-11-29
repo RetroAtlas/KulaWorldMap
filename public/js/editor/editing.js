@@ -67,7 +67,8 @@ export function refuse(text) {
   return true;
 }
 
-/** Make `next` the draft's document as one step, announced as its label reads; false where it changes nothing. */
+/** Make `next` the draft's document as one step, announced as its label reads; false where it
+    changes nothing. */
 export function commit(id, next, label) {
   const took = edit(id, next, label);
   status("");

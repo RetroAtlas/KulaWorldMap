@@ -177,7 +177,8 @@ test("a world's atlas the level shown asks for and loses is asked for once more 
 }) => {
   const asked = record(page);
   const haze = () => asked.filter((p) => p === "/tex/HAZE.png");
-  // the other worlds wait until the level shown has lost its own, so that the fetch ahead finds it failed
+  // the other worlds wait until the level shown has lost its own, so that the fetch ahead finds it
+  // failed
   let lost;
   const losing = new Promise((r) => (lost = r));
   await page.route("**/tex/*.png", async (route) => {
@@ -196,8 +197,8 @@ test("a world's atlas the level shown asks for and loses is asked for once more 
   await page.evaluate(() => {
     location.hash = "#HAZE/0/45,35/fit/33";
   });
-  // the level shown asks for its atlas and loses it; the fetch ahead passes the failed atlas and forgets it,
-  // so the level draws on and asks once more
+  // the level shown asks for its atlas and loses it; the fetch ahead passes the failed atlas and
+  // forgets it, so the level draws on and asks once more
   await expect.poll(() => haze().length).toBe(2);
   await page.evaluate(async () => {
     const { draw } = await import(new URL("js/viewer/draw/render.js", location.href).href);

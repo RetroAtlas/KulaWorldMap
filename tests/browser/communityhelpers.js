@@ -19,7 +19,8 @@ export const NO_SUCH = "The community levels hold no such level.";
 export const UNLOADED =
   "The community's levels could not be loaded, so that link could not be followed.";
 
-/** The document of the shipped level at `at` among the data's levels, titled and credited as `meta` says, as a player's own level: it names no slot it came from. */
+/** The document of the shipped level at `at` among the data's levels, titled and credited as `meta`
+    says, as a player's own level: it names no slot it came from. */
 const template = (at, meta) => {
   const doc = setMeta(fromLevel(mapData.levels[at]), meta);
   delete doc.from;
@@ -30,7 +31,8 @@ const INCA = mapData.levels.findIndex((l) => l.pack === "/INCA/INCA.PAK" && l.in
 export const SPIRAL = template(0, { title: "Spiral", author: "Ada", notes: "Mind the gap." });
 export const TOWER = template(INCA, { title: "Tower", author: "", notes: "" });
 
-/** A bundle document under `head` of `n` blank levels of HIRO titled `<name> 1` on, each credited as the bundle is. */
+/** A bundle document under `head` of `n` blank levels of HIRO titled `<name> 1` on, each credited
+    as the bundle is. */
 const bundleOf = (head, name, n) => ({
   format: BUNDLE_FORMAT,
   version: 1,
@@ -82,7 +84,8 @@ export async function opened(page, n) {
   await expect(page.locator("#communityTiles .tile")).toHaveCount(n);
 }
 
-/** How many pixels of the tile of record `id` are not the background; none where it has not been painted. */
+/** How many pixels of the tile of record `id` are not the background; none where it has not been
+    painted. */
 export const drawn = (page, id) =>
   page.evaluate((id) => {
     const cv = document.querySelector(`#communityTiles .tile[data-key="${id}"] canvas`);

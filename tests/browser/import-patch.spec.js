@@ -20,7 +20,8 @@ const inflate = async (bytes) => new Uint8Array(inflateSync(bytes));
 const toasts = (page) => page.locator("#toastStack .toast");
 /** The blocks the page's reader gives a level written from a project, in a world. */
 const blocksOf = (project, world) => readKwl(writeKwl(project), world).project.blocks;
-/** The synthetic image with a byte of the PPF's block check changed, so no patch of the image was made for it. */
+/** The synthetic image with a byte of the PPF's block check changed, so no patch of the image was
+    made for it. */
 function another() {
   const image = Uint8Array.from(IMAGE);
   image[BLOCK_AT + 512] ^= 0xff;

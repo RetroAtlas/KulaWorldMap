@@ -721,7 +721,8 @@ test("a wall met in the air is said on the frame it throws the ball back and dro
 });
 
 test("a block above and the floor ahead are asked about the cell the centre lies in, so a jump under a block three above its floor lands two blocks on, a hop under one rests, and a block two above still drops the ball on the seventh frame", () => {
-  // OBJ LEVEL's floor along y, with the laser's far end three above the second block of the jump's way
+  // OBJ LEVEL's floor along y, with the laser's far end three above the second block of the jump's
+  // way
   const floor = [];
   for (let y = 15; y <= 19; y++) floor.push([15, y, 17]);
   const high = lattice(...floor, [15, 18, 14]);

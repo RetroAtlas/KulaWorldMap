@@ -399,7 +399,8 @@ test("a lone crumbling block, reached by a jump, goes with a burst of dust where
   await listening(page);
   await frozen(page);
   const clock = await clockOf(page, play);
-  // Up held past the level's opening, whose frames sample it as the game's frames do, until the jump
+  // Up held past the level's opening, whose frames sample it as the game's frames do, until the
+  // jump
   await page.keyboard.down("ArrowUp");
   await page.keyboard.press(" ");
   const leapt = await stepUntil(page, { moving: true }, clock);

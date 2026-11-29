@@ -10,8 +10,8 @@ import { courseDriver } from "./drive.js";
 import { DONE_WHY, KEEPING, KEPT, NO_FIRST_STOP, ROUTE_STANDS, isFollowing } from "./phrases.js";
 import { routing, say, status } from "./strip.js";
 
-/** One more stop on the way the ball has come, joined by the roll or the jump that reaches it, or by
-    a leap where it was sent or where no step does. */
+/** One more stop on the way the ball has come, joined by the roll or the jump that reaches it, or
+    by a leap where it was sent or where no step does. */
 export function walked(live, station, leap = false) {
   const w = live.walk;
   const last = w.stations.at(-1);

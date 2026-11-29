@@ -190,7 +190,8 @@ test("a course driver holds Up through the stations a straight run of the course
   assert.equal(why, "end");
   assert.deepEqual(rests, [A, E]);
   assert.deepEqual(stationOf(run.ball), E);
-  // held until the ball is read on E, two blocks and a half on, and let go for the roll to its middle
+  // held until the ball is read on E, two blocks and a half on, and let go for the roll to its
+  // middle
   const read = framesTo((5 * BLOCK) / 2);
   const arrived = framesTo(3 * BLOCK);
   assert.deepEqual(runs(pads), [
@@ -198,7 +199,8 @@ test("a course driver holds Up through the stations a straight run of the course
     [0, arrived - read + 1],
   ]);
   assert.ok(!refused(frames));
-  // rolling on through a middle, a block takes the frames its length makes of the top speed, one more or one less by turns
+  // rolling on through a middle, a block takes the frames its length makes of the top speed, one
+  // more or one less by turns
   const two = framesTo(2 * BLOCK);
   assert.deepEqual([two - blockFrames, arrived - two].sort(), [
     Math.floor(BLOCK / table.rolling.top),

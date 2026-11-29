@@ -106,7 +106,8 @@ test("the list's order is each group's kept levels, group after group, then the 
   ];
   const loose = [RECORDS[3]];
   assert.deepEqual(listed(grouping(bundles, records, "").groups, loose), [3, 1, 2, 4]);
-  // a filter drops the levels it does not keep from the groups, and a group left with none adds nothing
+  // a filter drops the levels it does not keep from the groups, and a group left with none adds
+  // nothing
   assert.deepEqual(listed(grouping(bundles, records, "atlant").groups, []), [1]);
   assert.deepEqual(listed([], []), []);
 });

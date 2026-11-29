@@ -411,7 +411,8 @@ test("the panel folds to its title, and stays folded from block to block", async
 test("where a teleporter leads reads as a row of the panel, the cell and its face each whole", async ({
   page,
 }) => {
-  /** How the value of the leads-to row sits beside the row above it, with the panel `width` wide where one is given. */
+  /** How the value of the leads-to row sits beside the row above it, with the panel `width` wide
+      where one is given. */
   const row = (hash, width) =>
     page.evaluate(
       async ([hash, width]) => {

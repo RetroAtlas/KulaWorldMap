@@ -1,4 +1,5 @@
-// The three releases the game shipped on, each a disc the map knows by one shape, and the one shown.
+// The three releases the game shipped on, each a disc the map knows by one shape, and the one
+// shown.
 import { state } from "./state.js";
 
 export const BASE = "us";
@@ -18,7 +19,8 @@ export const discWord = (id) => WORDS[id] ?? releaseOf(id)?.region ?? id;
 export const nameOf = (r) =>
   `${r.name}, the ${discWord(r.id)} release${r.serial ? ` (${r.serial})` : ""}`;
 
-/** The release files in order, a failed load as null and left out; the base is built in where its file is missing. */
+/** The release files in order, a failed load as null and left out; the base is built in where its
+    file is missing. */
 export function setReleases(files) {
   entries = files.filter(Boolean);
   if (!releaseOf(BASE)) entries.unshift(FALLBACK);

@@ -421,7 +421,8 @@ test("a failed round gives the other player than the turn's player a point and r
   assert.equal(again.match.turn, 1, "the second player opens the second match");
   assert.deepEqual(roundOf(again.match), { round: 1, moves: 2 });
   assert.equal(again.game, game, "the game carried, its points standing");
-  // the second match: the opener falls off, which fails the round and gives the first player a point
+  // the second match: the opener falls off, which fails the round and gives the first player a
+  // point
   end(again, play.ending.lost, []);
   assert.deepEqual(conclude(again), { point: 0, won: null });
   assert.deepEqual(game.points, [2, 0]);

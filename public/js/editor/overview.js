@@ -37,7 +37,8 @@ function overview(l) {
   return out;
 }
 
-/** A finding's link holding the focus hands it to its namesake once the chip has placed the new note. */
+/** A finding's link holding the focus hands it to its namesake once the chip has placed the new
+    note. */
 function keepFocus(out) {
   const held = document.activeElement?.closest("#chipNote .there");
   if (!held) return;

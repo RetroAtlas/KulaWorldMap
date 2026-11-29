@@ -41,7 +41,8 @@ function choose(id) {
   reflect();
 }
 
-/** Build the bar from the releases that loaded, taking the kept choice where the link names no level. */
+/** Build the bar from the releases that loaded, taking the kept choice where the link names no
+    level. */
 export function wireRelease() {
   const stored = kept();
   if (stored && /^#?$/.test(location.hash)) setCurrent(stored);

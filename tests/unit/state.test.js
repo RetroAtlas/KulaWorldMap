@@ -279,7 +279,8 @@ test("framing a level for a small canvas with a slim margin keeps every corner i
   for (const [yaw, pitch] of TURNS) {
     Object.assign(state.cam, { yaw, pitch });
     for (const l of mapData.levels) {
-      // the view stands at another size under a frame while the framing is asked, which reads neither
+      // the view stands at another size under a frame while the framing is asked, which reads
+      // neither
       state.view = { w: 800, h: 600, dpr: 1 };
       state.frame = frameOf([0, 0, 1], FACE_NORMAL[1]);
       const { target, panX, panY, zoom } = framing(l, basisAt(yaw, pitch), w, h, margin);

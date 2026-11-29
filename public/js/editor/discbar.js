@@ -7,7 +7,8 @@ const LABEL = "The disc the patch is for";
 const fromLayout = (name) =>
   `The fits above are worked out for the ${name} disc until the image is given.`;
 
-/** What the status says of an image once it is read, the disc named where it is one of the three. */
+/** What the status says of an image once it is read, the disc named where it is one of the
+    three. */
 export const readAs = (name, r) =>
   r ? `${name} is read, an image of the ${r.name} disc.` : `${name} is read.`;
 
@@ -26,7 +27,8 @@ export function discBar(choose) {
   return { group, note: el("p", { id: "patchFor", className: "sub" }) };
 }
 
-/** The bar as the box's state has it: the chosen disc pressed, the rest disabled while a read image locks it, and the line while the fits come from a disc's layout other than the base's. */
+/** The bar as the box's state has it: the chosen disc pressed, the rest disabled while a read image
+    locks it, and the line while the fits come from a disc's layout other than the base's. */
 export function reflectDiscs({ group, note }, d) {
   for (const b of group.children) {
     const id = b.dataset.release;

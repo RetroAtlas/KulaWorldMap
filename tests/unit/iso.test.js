@@ -52,7 +52,8 @@ function image(sectors, rootAt, directory = new Uint8Array(0), rootSize = USER) 
   return raw;
 }
 
-/** A directory table of records so long, then one byte of length, as the Python tests build them. */
+/** A directory table of records so long, then one byte of length, as the Python tests build
+    them. */
 function table(lengths, tail) {
   const out = new Uint8Array(lengths.reduce((n, l) => n + l, 0) + 1);
   let at = 0;

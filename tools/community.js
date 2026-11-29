@@ -159,7 +159,8 @@ function admitted(raw, deps) {
   return { document: read.bundle, levels };
 }
 
-/** The entry for a record's document under `id`, or a thrown sentence naming the document it refuses. */
+/** The entry for a record's document under `id`, or a thrown sentence naming the document it
+    refuses. */
 export function recordOf(document, deps, id = 1) {
   return entryOf(id, admitted(document, deps).document);
 }
@@ -267,7 +268,8 @@ export function indexOf(records, ledger, deps) {
 
 const read = (path) => JSON.parse(readFileSync(path, "utf8"));
 
-/** The records under `root` by id, none where the directory is missing, a thrown sentence for a bad file. */
+/** The records under `root` by id, none where the directory is missing, a thrown sentence for a bad
+    file. */
 export function readRecords(root = ROOT) {
   const dir = join(root, RECORDS);
   if (!existsSync(dir)) return [];
@@ -316,7 +318,8 @@ function shippedLevels() {
   return discs;
 }
 
-/** Every level the discs ship, by the SHA-256 of its canonical file to the first slot that holds it. */
+/** Every level the discs ship, by the SHA-256 of its canonical file to the first slot that holds
+    it. */
 export function shippedDigests() {
   const out = new Map();
   for (const { slot, release, level } of shippedLevels()) {

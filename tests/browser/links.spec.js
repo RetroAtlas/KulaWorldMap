@@ -52,7 +52,8 @@ test("a permalink opens on the level and the camera it names, and drops the part
   expect(cam.zoom).toBeCloseTo(1.25, 5);
   expect(cam.slice).toBe(25);
   expect(cam.target).toEqual([18, 13, 17]);
-  // a zoom and a slice that cannot be read: the zoom lands positive and the slice on the whole level
+  // a zoom and a slice that cannot be read: the zoom lands positive and the slice on the whole
+  // level
   await page.goto("about:blank");
   await page.goto("/#HIRO/11/30,20/0/18,13,17/x/3.5");
   await settle(page);

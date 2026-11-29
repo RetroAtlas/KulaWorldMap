@@ -82,14 +82,16 @@ export const field = (text, control) => el("label", {}, el("span", { textContent
 const cut = (text) => [...text].slice(0, TITLE_LENGTH).join("");
 const unsaved = (d) => d.saved === null || d.edits > 0;
 export const bundleName = (b) => b.title || UNTITLED_BUNDLE;
-/** How many levels of the bundle are not saved to a file: never saved, or changed since their save. */
+/** How many levels of the bundle are not saved to a file: never saved, or changed since their
+    save. */
 export const unsavedIn = (b) =>
   b.levels.filter((l) => {
     const d = drafts.get(l);
     return d !== null && unsaved(d);
   }).length;
 
-/** Make `button` ask to be pressed again within a moment before it does `act`, carrying what it reads while it asks; returns what disarms it. */
+/** Make `button` ask to be pressed again within a moment before it does `act`, carrying what it
+    reads while it asks; returns what disarms it. */
 export function twice(button, label, title, act) {
   const asking = `${label}?`;
   let armed = 0;
@@ -162,7 +164,8 @@ function keepHow(open) {
 }
 
 // --- the form ------------------------------------------------------------------------------
-/** Write the draft to a file, as the map's own file or as the game's level file, and mark it saved. */
+/** Write the draft to a file, as the map's own file or as the game's level file, and mark it
+    saved. */
 function saveAs(id, game) {
   drafts.flush();
   const d = drafts.get(id);
@@ -176,7 +179,8 @@ function saveAs(id, game) {
 /** The bundle the draft is in, with its id, or null where it is in none. */
 const bundleOf = (id) => drafts.bundles().find((b) => b.levels.includes(id)) ?? null;
 
-/** Write bundle `bid` to a file, its levels' documents in its order, and mark each of them saved. */
+/** Write bundle `bid` to a file, its levels' documents in its order, and mark each of them
+    saved. */
 export function saveBundle(bid) {
   drafts.flush();
   const b = drafts.bundle(bid);
@@ -210,7 +214,8 @@ function reportFold({ lines, repairs }) {
   );
 }
 
-/** A row of a card's buttons as a group named by its caption, which stands in the fields' own column. */
+/** A row of a card's buttons as a group named by its caption, which stands in the fields' own
+    column. */
 export function captioned(id, caption, ...controls) {
   const row = el(
     "div",
@@ -223,7 +228,8 @@ export function captioned(id, caption, ...controls) {
   return row;
 }
 
-/** The card's form for draft `id` in `box`, with the reader's report on it, if any, `open`, which shows a draft the form makes, and `showBundle`, which stands a bundle's card. */
+/** The card's form for draft `id` in `box`, with the reader's report on it, if any, `open`, which
+    shows a draft the form makes, and `showBundle`, which stands a bundle's card. */
 export function buildForm(id, box, { imported, open, showBundle }) {
   box.textContent = "";
   const edit = (meta, label, merge = false) => {
@@ -576,7 +582,8 @@ function buildAdd() {
   return u;
 }
 
-/** Offer the bundles the level is not in, by title, and a new bundle, whose title field shows while it is the choice. */
+/** Offer the bundles the level is not in, by title, and a new bundle, whose title field shows while
+    it is the choice. */
 function offer(u, own) {
   const others = drafts.bundles().filter((b) => b.id !== own?.id);
   u.pick.replaceChildren(
@@ -587,7 +594,8 @@ function offer(u, own) {
   u.titleRow.hidden = u.pick.value !== NEW_BUNDLE;
 }
 
-/** Open the box for draft `id`, worded as an add or, where it is in a bundle, as a move that says which bundle it leaves: which bundle it goes to, or the title of a new one. */
+/** Open the box for draft `id`, worded as an add or, where it is in a bundle, as a move that says
+    which bundle it leaves: which bundle it goes to, or the title of a new one. */
 function addToBundle(id) {
   const d = drafts.get(id);
   if (!d) return;

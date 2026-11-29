@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { settle, frame, still, trackErrors, unmarking, uppermost } from "./helpers.js";
 
-/** The drawer opened over the map at a phone's width by `/`, the keyboard's focus in the search box. */
+/** The drawer opened over the map at a phone's width by `/`, the keyboard's focus in the search
+    box. */
 async function searching(page) {
   await page.setViewportSize({ width: 375, height: 700 });
   await page.goto("/#HIRO/0");

@@ -102,7 +102,8 @@ async function marked(source, sector, at) {
   return String.fromCharCode(...head) === MARK;
 }
 
-/** Whether the file is a disc image: whole sectors, with the volume descriptor's mark at sector 16. */
+/** Whether the file is a disc image: whole sectors, with the volume descriptor's mark at sector
+    16. */
 const isDisc = (source) => marked(source, SECTOR_RAW, PVD_AT);
 
 /** Whether the file is a disc image of 2048-byte sectors, the form the map does not read. */
@@ -197,7 +198,8 @@ async function readFromDisc(blob, world) {
   return read;
 }
 
-/** The image's disc, told by its boot line as the disc box tells it, or a thrown sentence where the file is no image. */
+/** The image's disc, told by its boot line as the disc box tells it, or a thrown sentence where the
+    file is no image. */
 async function releaseOfImage(image) {
   if (await isIso(image)) throw new Error(`${image.name} ${RAW_ONLY}.`);
   let disc;
@@ -277,7 +279,8 @@ function writable(read) {
   return read;
 }
 
-/** Why a bundle's level is left out, named by its place and its title, or null where it passes the gates a file's level passes. */
+/** Why a bundle's level is left out, named by its place and its title, or null where it passes the
+    gates a file's level passes. */
 function leftOut(read) {
   const where = `level ${read.at} (${read.project.title || UNTITLED})`;
   if (!WORLDS.includes(read.project.world)) return `${where} names a world the disc has not`;
@@ -285,7 +288,8 @@ function leftOut(read) {
   return why ? `${where} cannot be read as a level: ${why}` : null;
 }
 
-/** The refusal of a bundle none of whose levels passes: the first reason, with a count of the rest. */
+/** The refusal of a bundle none of whose levels passes: the first reason, with a count of the
+    rest. */
 function noneOpen(left) {
   if (!left.length) return `${NO_LEVELS}.`;
   const more = left.length - 1;

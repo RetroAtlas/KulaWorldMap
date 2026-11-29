@@ -313,7 +313,8 @@ test("a write inside the settle window carries the view it is given: a slice, a 
   const beneath = page.url();
   await page.goForward();
   await expect.poll(() => page.url()).toMatch(/#HIRO\/2\//);
-  // Back straight after a drag drops the write waiting: the entry gone back to stands, and nothing is written
+  // Back straight after a drag drops the write waiting: the entry gone back to stands, and nothing
+  // is written
   const before = await wrote();
   await script(["drag", "back"]);
   await expect.poll(() => page.url()).toBe(beneath);

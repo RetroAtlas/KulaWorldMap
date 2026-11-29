@@ -519,7 +519,8 @@ test("a Simon room's slot is listed last and names the room's world, a level tha
   await expect(reach).toHaveText(roomLine(0));
   await expect(mode).toHaveText("");
 
-  // an arcade level takes the first free slot of the worlds, and in a room's slot is played in Simon mode there
+  // an arcade level takes the first free slot of the worlds, and in a room's slot is played in
+  // Simon mode there
   const add = dialog.locator("#patchAdd");
   await add.selectOption(String(spiral));
   const second = level.nth(1);

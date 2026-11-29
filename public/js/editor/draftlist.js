@@ -110,13 +110,16 @@ function show(id, doc, opts, by = SHOWN) {
   road = SHOWN;
 }
 
-/** Show draft `id` as a press on its tile, its row or its name on a bundle's card does, which stands its card where it was on screen already too. */
+/** Show draft `id` as a press on its tile, its row or its name on a bundle's card does, which
+    stands its card where it was on screen already too. */
 function choose(id) {
   show(id, drafts.get(id).doc, { push: true });
   turn(CHOSEN);
 }
 
-/** Step from the draft on screen to the draft `delta` places on in the list's order, its tile or row brought into the sidebar's view and the keyboard kept on the Level card where it was there; whether a draft was on screen. */
+/** Step from the draft on screen to the draft `delta` places on in the list's order, its tile or
+    row brought into the sidebar's view and the keyboard kept on the Level card where it was there;
+    whether a draft was on screen. */
 function stepDraft(delta, push) {
   const id = state.lvl?.draft;
   if (id === undefined) return false;
@@ -135,7 +138,9 @@ function stepDraft(delta, push) {
   return true;
 }
 
-/** Open a copy of the level on screen: a draft as it is, a level that came with its document as that document, author and notes kept, or a shipped level as the game loads it, a copy of another disc's own level carrying that disc's label in its title. */
+/** Open a copy of the level on screen: a draft as it is, a level that came with its document as
+    that document, author and notes kept, or a shipped level as the game loads it, a copy of another
+    disc's own level carrying that disc's label in its title. */
 export function copyShown() {
   const l = state.lvl;
   if (l.draft !== undefined) {
@@ -167,7 +172,9 @@ async function openFile() {
   if (file) openRead(await readLevel(file, state.lvl.theme, heldImage()), file.name);
 }
 
-/** A level read from elsewhere becomes a draft marked saved, since the file is the record, shown with the reader's report on its card; the levels of one file become one each, the first shown, with the bundle's report where the file was a bundle. */
+/** A level read from elsewhere becomes a draft marked saved, since the file is the record, shown
+    with the reader's report on its card; the levels of one file become one each, the first shown,
+    with the bundle's report where the file was a bundle. */
 function openRead(read, name) {
   if (!read) return;
   const reads = readsOf(read);
@@ -258,14 +265,16 @@ function turn(what) {
   stand();
 }
 
-/** Stand the card of bundle `id`, saying which bundle's card it is, which the card's own name leaves out. */
+/** Stand the card of bundle `id`, saying which bundle's card it is, which the card's own name
+    leaves out. */
 function editBundle(id) {
   asked = id;
   turn(ASKED);
   if (part === BUNDLE) say(`${bundleCardName(bundleName(drafts.bundle(id)))}.`);
 }
 
-/** The bundle whose card stands, the card's form built for it and brought up to date, or null where no bundle's card stands, as none does once its bundle is gone. */
+/** The bundle whose card stands, the card's form built for it and brought up to date, or null where
+    no bundle's card stands, as none does once its bundle is gone. */
 function bundled() {
   if (part !== BUNDLE) return null;
   const b = drafts.bundle(asked);
@@ -281,7 +290,8 @@ function bundled() {
   return b;
 }
 
-/** Stand the part that stands, a bundle's card with its form up to date, and empty that form once the card stands no more. */
+/** Stand the part that stands, a bundle's card with its form up to date, and empty that form once
+    the card stands no more. */
 function stand() {
   const b = bundled();
   swap();
@@ -292,7 +302,8 @@ function stand() {
   $("bundleForm").textContent = "";
 }
 
-/** Show the part that stands and no other, and where that hides what held the keyboard's focus, bring the part into the sidebar's view and give it the focus. */
+/** Show the part that stands and no other, and where that hides what held the keyboard's focus,
+    bring the part into the sidebar's view and give it the focus. */
 function swap() {
   const active = document.activeElement;
   let from = null;
@@ -309,7 +320,9 @@ function swap() {
   else box.focus({ preventScroll: true });
 }
 
-/** What takes the focus in the list: from a bundle's card the opener of that card, else the level on screen, either with its group opened for it, else the On screen line, else the first opener. */
+/** What takes the focus in the list: from a bundle's card the opener of that card, else the level
+    on screen, either with its group opened for it, else the On screen line, else the first
+    opener. */
 function seat(from) {
   const g = from === BUNDLE ? folds.get(asked) : null;
   if (g && !g.fold.hidden) {
@@ -351,7 +364,8 @@ const recordOf = (d) => ({
   d,
 });
 
-/** The bundles' groups and the levels in no bundle as the list shows `all`, under the sort chosen and the filter typed. */
+/** The bundles' groups and the levels in no bundle as the list shows `all`, under the sort chosen
+    and the filter typed. */
 function arranged(all) {
   const query = $("draftFilter").value;
   const worlds = state.data.themes.map((t) => worldName(t.id));
@@ -390,7 +404,8 @@ function rows() {
   if (unread) box.after(unreadRow(unread));
 }
 
-/** Lay the groups out first, in the bundles' order, and the levels in no bundle under them, each as tiles or as rows. */
+/** Lay the groups out first, in the bundles' order, and the levels in no bundle under them, each as
+    tiles or as rows. */
 function layout(box, groups, loose) {
   const asTiles = viewNow() === "tiles";
   const focused = box.contains(document.activeElement) ? document.activeElement.dataset.id : null;
@@ -422,7 +437,9 @@ function layout(box, groups, loose) {
   if (focused) box.querySelector(`[data-id="${focused}"]`)?.focus();
 }
 
-/** The group of bundle `b`, made once and worded afresh: its title, how many levels it holds and whether all of them are saved to a file, its author, and under them the bar that saves the bundle and stands its card; opened as it comes to hold the level on screen. */
+/** The group of bundle `b`, made once and worded afresh: its title, how many levels it holds and
+    whether all of them are saved to a file, its author, and under them the bar that saves the
+    bundle and stands its card; opened as it comes to hold the level on screen. */
 function foldOf(b) {
   let g = folds.get(b.id);
   if (!g) {
@@ -480,7 +497,8 @@ function fill(g, kept, asTiles) {
   }
 }
 
-/** Open the group of the bundle the level on screen is in, as a world's fold opens for its level. */
+/** Open the group of the bundle the level on screen is in, as a world's fold opens for its
+    level. */
 function unfold() {
   const id = state.lvl?.draft;
   if (id === undefined) return;
@@ -513,7 +531,8 @@ const itemOf = ({ d, title, world }) => ({
   paint: (canvas) => paintDraft(canvas, d.id),
 });
 
-/** Paint the draft's picture, the level built from its document once per change, flat until its world's textures have landed; whether they were drawn. */
+/** Paint the draft's picture, the level built from its document once per change, flat until its
+    world's textures have landed; whether they were drawn. */
 function paintDraft(canvas, id) {
   const d = drafts.get(id);
   if (!d) return true;
@@ -544,7 +563,8 @@ function unreadRow(n) {
   );
 }
 
-/** Bring the Level card's form up to date with the shown draft, stand the part that stands, and empty the form once no draft is shown. */
+/** Bring the Level card's form up to date with the shown draft, stand the part that stands, and
+    empty the form once no draft is shown. */
 function card(id, d) {
   const box = $("draftForm");
   if (d) {

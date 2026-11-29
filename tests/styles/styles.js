@@ -97,7 +97,8 @@ async function read(name) {
 /** In the page: the texts a read kept for `paths`, null where it kept none. */
 const kept = ([name, paths]) => paths.map((path) => window.__styles[name].get(path) ?? null);
 
-/** In the page: each style rule of the linked stylesheets, and each selector of its list with the rule's id, with whether the page shows it. */
+/** In the page: each style rule of the linked stylesheets, and each selector of its list with the
+    rule's id, with whether the page shows it. */
 function shown() {
   const bare = (selectors) =>
     selectors.replace(
@@ -250,7 +251,8 @@ async function capture(browser, base, state, counting) {
   }
 }
 
-/** A state at both trees at once, the working tree first; one that fails at either fails the run. */
+/** A state at both trees at once, the working tree first; one that fails at either fails the
+    run. */
 const both = (browser, sides, state) =>
   Promise.all(
     sides.map(([side, base], i) =>

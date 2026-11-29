@@ -576,7 +576,8 @@ test("a turn pressed during a turn whose ramp a climb replaces fires as the clim
   assert.deepEqual(b.h, [1, 0, 0]);
   assert.deepEqual(b.n, [0, 1, 0]);
   assert.equal(moving(b), false);
-  // a Left asked during the climb's ramp is taken at its end, and the Right waits for the Left's ramp
+  // a Left asked during the climb's ramp is taken at its end, and the Right waits for the Left's
+  // ramp
   const { b: c, events: more } = played(PAD.left);
   assert.deepEqual(more.slice(3), [
     [34, { turned: LEFT }],
@@ -590,7 +591,8 @@ test("the shadow's height is the centre's height off the block under it, and not
   const probe = row(15, 18);
   const b = ballAt(RULES, [17, 18, 17], TOP, UP);
   assert.equal(clearance(b, probe), 100);
-  // over the hop the height is the centre's height while the shadow could show, and nothing above a block's height
+  // over the hop the height is the centre's height while the shadow could show, and nothing above a
+  // block's height
   const seen = new Set();
   for (let f = 1; f <= 30; f++) {
     run(b, probe, 1, f === 1 ? PAD.cross : 0);

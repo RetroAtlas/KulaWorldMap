@@ -225,8 +225,8 @@ export function writeHash(push = false) {
   emit("view-changed");
 }
 
-/** What the link writes for the level shown: the view a module parked, else the camera, the
-    target, whether the level is framed to fit and the slice as they stand, with the cell selected. */
+/** What the link writes for the level shown: the view a module parked, else the camera, the target,
+    whether the level is framed to fit and the slice as they stand, with the cell selected. */
 export function viewParts() {
   const s = state.selected;
   const { cam, target, fitted, slice } = state.parked ?? {
@@ -314,7 +314,9 @@ export function applyHash() {
 
 // What steps from a level that is not among the disc's levels.
 const steppers = [];
-/** Register what `stepLevel` asks on a level that is not among the disc's levels: given the step and whether to push, it steps where the level on screen is one of its own and answers whether it was. */
+/** Register what `stepLevel` asks on a level that is not among the disc's levels: given the step
+    and whether to push, it steps where the level on screen is one of its own and answers whether it
+    was. */
 export const stepWith = (fn) => steppers.push(fn);
 
 export function stepLevel(delta, push = true) {

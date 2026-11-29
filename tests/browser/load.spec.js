@@ -260,7 +260,8 @@ test("an editor whose boot throws leaves the map and its controls, which say so 
   expect((await shown(page)).li).toBe(0);
   expect(await toasts(page)).toEqual([UNLOADED]);
   expect(await page.evaluate(() => window.__boots)).toBe(1);
-  // each control says so again, once the last toast has gone, and none runs the boot again or does what it does
+  // each control says so again, once the last toast has gone, and none runs the boot again or does
+  // what it does
   for (const control of [() => page.keyboard.press("w"), () => page.locator("#draftNew").click()]) {
     await page.clock.runFor(3000 + 150);
     await expect(page.locator("#toastStack .toast")).toHaveCount(0);

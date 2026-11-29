@@ -172,7 +172,8 @@ test.describe("editing on a phone", () => {
   const EDIT = "/#HIRO/0/45,35/fit/33";
   const START = [17, 17, 17];
   const tap = (page, point) => page.touchscreen.tap(point.x, point.y);
-  /** A finger held still on a block, through the browser's own touch input, until the hold has selected it. */
+  /** A finger held still on a block, through the browser's own touch input, until the hold has
+      selected it. */
   const hold = async (page, point) => {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Input.dispatchTouchEvent", {

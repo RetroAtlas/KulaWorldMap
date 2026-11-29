@@ -15,10 +15,13 @@ export const readWith = (repairs) =>
 export const openedFrom = (n, name, bundled) =>
   `Opened ${n} level${n === 1 ? "" : "s"} from ${name}${bundled ? " as a bundle" : ""}`;
 
-/** What a file gave as a list: a patch's or a bundle's reads as they came, a bundle's head still on them, or one read in a list of one. */
+/** What a file gave as a list: a patch's or a bundle's reads as they came, a bundle's head still on
+    them, or one read in a list of one. */
 export const readsOf = (read) => (Array.isArray(read) ? read : [read]);
 
-/** What a file holds, read in `world`, a read or a patch's or a bundle's array of them, or null where it holds no level, which one toast says, or where the question a pack, an image or a patch asks is declined; `held` is the disc box's image for a patch to read over. */
+/** What a file holds, read in `world`, a read or a patch's or a bundle's array of them, or null
+    where it holds no level, which one toast says, or where the question a pack, an image or a patch
+    asks is declined; `held` is the disc box's image for a patch to read over. */
 export async function readLevel(file, world, held = null) {
   try {
     return await readLevelFile(file, file.name, world, held);
@@ -28,12 +31,14 @@ export async function readLevel(file, world, held = null) {
   }
 }
 
-/** Say a reader's report once: the line itself where there is one, the count of repairs where there are more. */
+/** Say a reader's report once: the line itself where there is one, the count of repairs where there
+    are more. */
 function said(report, repairs) {
   if (report.length) toast(report.length === 1 ? report[0] : `${readWith(repairs)}.`);
 }
 
-/** A draft marked saved out of a read, since the file is the record, with the reader's report as one toast; its id, or null where the store has none to give. */
+/** A draft marked saved out of a read, since the file is the record, with the reader's report as
+    one toast; its id, or null where the store has none to give. */
 export function draftOf(read) {
   const id = drafts.create(read.project, { saved: Date.now() });
   if (id === null) return null;
@@ -41,7 +46,9 @@ export function draftOf(read) {
   return id;
 }
 
-/** Drafts marked saved out of several reads of one file, as draftOf makes one, with how many opened from `name` as one toast, gathered into a bundle where the list carries a bundle's head, whose report is then said as a file's report is; their ids, as many as the store gives. */
+/** Drafts marked saved out of several reads of one file, as draftOf makes one, with how many opened
+    from `name` as one toast, gathered into a bundle where the list carries a bundle's head, whose
+    report is then said as a file's report is; their ids, as many as the store gives. */
 export function draftsOf(reads, name) {
   const head = reads.bundle ?? null;
   if (reads.length === 1 && !head) {

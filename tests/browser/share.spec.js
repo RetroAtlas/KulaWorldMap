@@ -31,7 +31,8 @@ const shaped = (page, blocks) =>
     );
     update(state.lvl.draft, { ...get(state.lvl.draft).doc, blocks });
   }, blocks);
-/** Open the page at `hash`, make a new level titled `title`, by `author` where one is given and of `blocks` where they are given, and open its share box. */
+/** Open the page at `hash`, make a new level titled `title`, by `author` where one is given and of
+    `blocks` where they are given, and open its share box. */
 async function sharing(
   page,
   { hash = EDIT, title = "Shared one", author = "", blocks = null } = {},
@@ -61,7 +62,8 @@ const opened = (page) =>
     };
   });
 const seeded = (seed) => () => (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 2 ** 32;
-/** `n` characters from the planes above the first, which deflate shortens little, drawn by a fixed rule so a length holds. */
+/** `n` characters from the planes above the first, which deflate shortens little, drawn by a fixed
+    rule so a length holds. */
 const wide = (n, next) =>
   Array.from({ length: n }, () =>
     String.fromCodePoint(0x10000 + Math.floor(next() * 0x100000)),

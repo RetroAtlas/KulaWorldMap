@@ -14,7 +14,8 @@ const parts = { cam, target: [17, 12, 17], fitted: false, slice: 20, picked: [17
 const templates = mapData.levels.map((l) => fromLevel(l));
 const hashOf = (link) => link.slice(ORIGIN.length);
 const seeded = (seed) => () => (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 2 ** 32;
-/** `n` characters drawn from the whole of the planes above the first, which deflate shortens little. */
+/** `n` characters drawn from the whole of the planes above the first, which deflate shortens
+    little. */
 const wide = (n, next) =>
   Array.from({ length: n }, () =>
     String.fromCodePoint(0x10000 + Math.floor(next() * 0x100000)),

@@ -199,7 +199,8 @@ test("the shadow the game paints into a coin's face goes with the coin as the ba
   expect(errors).toEqual([]);
 });
 
-/** The fills one frame makes for a hidden exit's polygons, which the game draws added at a quarter. */
+/** The fills one frame makes for a hidden exit's polygons, which the game draws added at a
+    quarter. */
 const hiddenExitFills = (page) =>
   page.evaluate(async () => {
     const { draw } = await import(new URL("js/viewer/draw/render.js", location.href).href);

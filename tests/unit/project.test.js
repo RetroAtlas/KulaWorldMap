@@ -394,7 +394,8 @@ test("the reader leaves out what the writer has no bytes for, and holds a word t
   ])
     assert.ok(found.includes(text), text);
   assert.ok(texts(validate(p, HIDES, NAMES), "warning").includes("speed -32768: the disc's is 30"));
-  // the one project the reader hands on that the writer refuses: records enough to outrun a link word
+  // the one project the reader hands on that the writer refuses: records enough to outrun a link
+  // word
   const crowd = Array.from({ length: 2049 }, (_, i) =>
     plain([1 + (i % 32), 1 + (Math.floor(i / 32) % 32), 1 + Math.floor(i / 1024)], 0, { 0: coin }),
   );
@@ -419,7 +420,8 @@ test("the reader leaves out what the writer has no bytes for, and holds a word t
     () => writeKwl(q),
     (e) => e.message === "a word of the block at 32,32,2 is outside the file's range",
   );
-  // the gate goes by the count alone, so a crowd with no device, which the writer writes, is refused too
+  // the gate goes by the count alone, so a crowd with no device, which the writer writes, is
+  // refused too
   const { project: r } = readProject(project(crowd.map((b) => ({ ...b, faces: { 0: coin } }))));
   assert.equal(recordOverflow(r), "2049 records: over the cap of 123");
   assert.ok(errors(r.blocks).includes("2049 records: over the cap of 123"));
@@ -689,7 +691,8 @@ test("the reader keeps three lines of a shape and counts the rest, where they fa
 test("every hostile document reads to the project and the report the Python reader gave, and writes its bytes", () => {
   assert.ok(hostile.cases.length >= 30);
   for (const c of hostile.cases) {
-    // the fixture holds the parsed document; a document that is itself text reaches the reader as its JSON
+    // the fixture holds the parsed document; a document that is itself text reaches the reader as
+    // its JSON
     const source = typeof c.input === "string" ? JSON.stringify(c.input) : structuredClone(c.input);
     if ("refusal" in c) {
       assert.throws(

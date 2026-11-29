@@ -110,7 +110,8 @@ const drag = async (page, from, to, { shift = false } = {}) => {
   if (shift) await page.keyboard.up("Shift");
 };
 
-/** The drag of a rectangle round the middles of `cells`, begun from whichever of its corners lies on no block. */
+/** The drag of a rectangle round the middles of `cells`, begun from whichever of its corners lies
+    on no block. */
 async function rectangle(page, cells) {
   const points = await Promise.all(cells.map((c) => middle(page, c)));
   const x0 = Math.min(...points.map((p) => p.x)) - 0.6 * SIDE;
@@ -385,7 +386,8 @@ test("a refused lift draws the map again, so the set's ghosts go", async ({ page
   });
   await expect(status(page)).toHaveText(selected(2));
   const before = await cells(page);
-  // one cell down the floor leaves the pointer on the pressed block's near side, so nothing else redraws
+  // one cell down the floor leaves the pointer on the pressed block's near side, so nothing else
+  // redraws
   await press(page, await top(page, B), await top(page, [B[0], B[1] + 1, B[2]]));
   expect(await move(page)).toMatchObject({ delta: [0, 1, 0], blocked: [1] });
   await page.evaluate(() => {
@@ -429,7 +431,8 @@ test("undo and redo let the set go, so no stale part of it stays selected", asyn
   const before = await cells(page);
   await marquee(page, [B, C]);
   await expect(status(page)).toHaveText(selected(2));
-  // a cell to the left puts the ice block where the other stood, a cell of the set that undo fills again
+  // a cell to the left puts the ice block where the other stood, a cell of the set that undo fills
+  // again
   await page.keyboard.press("Shift+ArrowLeft");
   await expect(said(page)).toHaveText("Moved 2 blocks by -1, 0, 0");
   const moved = [START, [18, 17, 17], [19, 17, 17], PLATFORM.cell, D];
@@ -588,7 +591,8 @@ test("a drag turns the level from a block outside the set, in any other tool, an
   expect(errors).toEqual([]);
 });
 
-/** Count, from now on, the pick's read-backs and its paints, the latter as saves on a canvas off the page. */
+/** Count, from now on, the pick's read-backs and its paints, the latter as saves on a canvas off
+    the page. */
 const countPick = (page) =>
   page.evaluate(() => {
     const proto = CanvasRenderingContext2D.prototype;

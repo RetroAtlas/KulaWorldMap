@@ -1,4 +1,5 @@
-// The editor's checks: what the game would make of a project, counted and judged as the loader would.
+// The editor's checks: what the game would make of a project, counted and judged as the loader
+// would.
 import { FACE_NORMAL, KIND, TYPE, COUNTED_KINDS, STARTS, cellsAlong } from "./lattice.js";
 import {
   BLOCK_KINDS,
@@ -177,7 +178,8 @@ const at = (cell, face) => {
 
 const facingOk = (v) => Number.isInteger(v) && v >= 1 && v <= 4;
 
-/** A platform's length as the loader walks it: the file's word, or the default where the value is none. */
+/** A platform's length as the loader walks it: the file's word, or the default where the value is
+    none. */
 const lengthOf = (b) => (inWord(b.length) ? b.length : DEFAULT_LENGTH);
 
 /** The cells a span covers: a platform's cells from its lower end to its upper end

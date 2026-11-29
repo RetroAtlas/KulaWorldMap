@@ -31,7 +31,8 @@ function record(cell, type, facing = -1) {
   return words;
 }
 
-/** A level file of the records and the plain blocks that ends at its records, its header counting count. */
+/** A level file of the records and the plain blocks that ends at its records, its header counting
+    count. */
 function untrailed(records, plain, count = records.length) {
   const out = new Uint8Array(GRID_BYTES + HEAD + RECORD * records.length);
   const view = new DataView(out.buffer);

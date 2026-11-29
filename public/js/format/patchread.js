@@ -124,7 +124,8 @@ export function ppfPatch(bytes) {
   return { description, block, stretches };
 }
 
-/** Whether the PPF's block check is the original's bytes at its address, read by one slice; null where it carries none. */
+/** Whether the PPF's block check is the original's bytes at its address, read by one slice; null
+    where it carries none. */
 export async function ppfCheck(original, patch) {
   const { block } = patch instanceof Uint8Array ? ppfPatch(patch) : patch;
   if (!block) return null;
@@ -331,7 +332,8 @@ export async function vcdiffStretches(source, patch) {
   return out;
 }
 
-/** The image with the stretches laid in: the original's own slices with the stretches between them. */
+/** The image with the stretches laid in: the original's own slices with the stretches between
+    them. */
 export function appliedImage(blob, stretches) {
   const parts = [];
   let at = 0;

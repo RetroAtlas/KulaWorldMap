@@ -16,11 +16,13 @@ const ORDERS = {
 /** The sorts, in the order the control offers them. */
 export const SORTS = Object.keys(ORDERS);
 
-/** The comparator of `sort` over `{ id, title, author, world }` records, `worlds` the worlds' names in the game's order. */
+/** The comparator of `sort` over `{ id, title, author, world }` records, `worlds` the worlds' names
+    in the game's order. */
 export const ordering = (sort, worlds = []) =>
   (Object.hasOwn(ORDERS, sort) ? ORDERS[sort] : ORDERS.newest)(worlds);
 
-/** Whether a record's title, author or world holds `query`, whatever the case; an empty query holds all. */
+/** Whether a record's title, author or world holds `query`, whatever the case; an empty query holds
+    all. */
 export function matches(record, query) {
   const q = query.trim().toLowerCase();
   return (

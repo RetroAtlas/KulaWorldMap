@@ -52,7 +52,8 @@ const drawnAt = (page) =>
     draw();
     return window.__scene.frame;
   });
-/** Register a source handing the frame whatever the page holds out, and a frame hook that keeps the scene. */
+/** Register a source handing the frame whatever the page holds out, and a frame hook that keeps the
+    scene. */
 const sourced = (page) =>
   page.evaluate(async () => {
     const { runWith, overlayWith } = await import(
@@ -188,7 +189,8 @@ test("a source hands the frame what travels, drawn and picked where it puts it a
       },
       [WHEEL, offset],
     );
-  /** The level's walkers laid anew and stepped to frame `n`, kept on the page: the wheel's frame, place and offset. */
+  /** The level's walkers laid anew and stepped to frame `n`, kept on the page: the wheel's frame,
+      place and offset. */
   const walked = (n) =>
     page.evaluate(async (n) => {
       const at = (p) => import(new URL(`js/${p}`, location.href).href);
@@ -213,7 +215,8 @@ test("a source hands the frame what travels, drawn and picked where it puts it a
   const rolled = await walked(ROLLED);
   expect(rolled.at).toBe(ROLLED);
   expect(rolled.offset[1]).toBeGreaterThan(1.5);
-  // handed with a frame well past the wheel's own frame, which a frame stepping it would bring it to
+  // handed with a frame well past the wheel's own frame, which a frame stepping it would bring it
+  // to
   await page.evaluate(async (frame) => {
     const { runWith } = await import(new URL("js/viewer/draw/render.js", location.href).href);
     window.__handed = { frame, travel: window.__travel };
@@ -240,7 +243,8 @@ test("a source hands the frame what travels, drawn and picked where it puts it a
   await hand(page, { frame: FAR });
   expect((await seen(page, await disc(far.offset))).cell).toEqual(handed.cell);
 
-  // taken away with Motion on, the frame lays its walkers anew at its own clock rather than keeping them where the handed frame stepped them
+  // taken away with Motion on, the frame lays its walkers anew at its own clock rather than keeping
+  // them where the handed frame stepped them
   await hold(page, true);
   await unsourced(page);
   const own = await clock(page);

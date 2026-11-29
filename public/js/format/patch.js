@@ -295,7 +295,8 @@ export async function verifyAll(disc, items, planned, inflate) {
     if (!check(raw)) throw new Error(`sector ${lba} does not check`);
 }
 
-/** The image with the sectors written: the original's own slices with the new sectors between them. */
+/** The image with the sectors written: the original's own slices with the new sectors between
+    them. */
 export function patchedImage(blob, writes) {
   const parts = [];
   let at = 0;
@@ -380,7 +381,8 @@ export async function ppf(original, writes, description) {
   return out;
 }
 
-/** An integer in base 128, most significant first, the continuation bit high on all but the last. */
+/** An integer in base 128, most significant first, the continuation bit high on all but the
+    last. */
 export function varint(n) {
   const out = [n % 128];
   for (n = Math.floor(n / 128); n > 0; n = Math.floor(n / 128)) out.push(0x80 | (n % 128));

@@ -39,7 +39,8 @@ let nothing = "";
 let unfolded = null;
 
 // --- the index ---------------------------------------------------------------------------
-/** The catalogue, fetched once and held; null where the index did not arrive, so the next call fetches again. */
+/** The catalogue, fetched once and held; null where the index did not arrive, so the next call
+    fetches again. */
 function load() {
   if (catalogue) return Promise.resolve(catalogue);
   return (loading ??= loadJson(INDEX_URL, null).then((raw) => {
@@ -54,7 +55,8 @@ function load() {
   }));
 }
 
-/** Fill the fold: fetch the index where none is held, say so in the fold where it did not arrive, list the levels. */
+/** Fill the fold: fetch the index where none is held, say so in the fold where it did not arrive,
+    list the levels. */
 export async function openPanel() {
   const failed = $("communityFailed");
   failed.hidden = true;
@@ -63,7 +65,8 @@ export async function openPanel() {
   if (got) sync();
 }
 
-/** Hold the level a link to the community's pack names, fetching the index where none is held; throws the toast's sentence where the link cannot be followed. */
+/** Hold the level a link to the community's pack names, fetching the index where none is held;
+    throws the toast's sentence where the link cannot be followed. */
 export async function prepare(hash) {
   const got = await load();
   if (!got) throw new Error(UNLOADED);
@@ -84,7 +87,8 @@ const isBundle = (e) => e.kind === "bundle";
 /** The place an entry opens at: a bundle's first level, and none for a level of its own. */
 const firstOf = (e) => (isBundle(e) ? 1 : undefined);
 
-/** The document of record `id`, or with `n` the level at that place in its bundle; null where the catalogue holds none. */
+/** The document of record `id`, or with `n` the level at that place in its bundle; null where the
+    catalogue holds none. */
 function documentAt(id, n) {
   const entry = entryAt(id);
   if (!entry) return null;
@@ -92,7 +96,8 @@ function documentAt(id, n) {
   return n === undefined ? entry.level : null;
 }
 
-/** The level of record `id`, or with `n` of the level at that place in its bundle, built once with its index; null where the catalogue holds none. */
+/** The level of record `id`, or with `n` of the level at that place in its bundle, built once with
+    its index; null where the catalogue holds none. */
 function heldAt(id, n) {
   const key = n === undefined ? id : `${id}-${n}`;
   let held = built.get(key);
@@ -107,7 +112,8 @@ function heldAt(id, n) {
 
 const levelAt = (id, n) => heldAt(id, n)?.l ?? null;
 
-/** The record's id and the place of the level on screen, where it is one of the community levels. */
+/** The record's id and the place of the level on screen, where it is one of the community
+    levels. */
 const shownAt = () => (state.lvl?.pack === COMMUNITY_PACK ? placeOf(slotOf(state.lvl)) : null);
 
 // --- the tiles ----------------------------------------------------------------------------
@@ -122,7 +128,8 @@ const recordOf = (e) => ({
 
 const onScreen = (id) => shownAt()?.[0] === id;
 
-/** What the line says of the record beside its author: a bundle's count of levels, a level's world. */
+/** What the line says of the record beside its author: a bundle's count of levels, a level's
+    world. */
 const whatOf = (e, world) => (isBundle(e) ? counted(e.levels.length, "level") : world);
 
 const itemOf = ({ e, title, author, world }) => ({
@@ -136,7 +143,8 @@ const itemOf = ({ e, title, author, world }) => ({
   paint: (canvas) => paint(canvas, e),
 });
 
-/** Paint the record's picture, for a bundle its first level, flat until its world's textures have landed; whether they were drawn. */
+/** Paint the record's picture, for a bundle its first level, flat until its world's textures have
+    landed; whether they were drawn. */
 function paint(canvas, e) {
   const held = heldAt(e.id, firstOf(e));
   if (!held) return true;
@@ -144,7 +152,8 @@ function paint(canvas, e) {
     .textured;
 }
 
-/** List the entries as tiles in the order and under the filter chosen, with the count and the lines. */
+/** List the entries as tiles in the order and under the filter chosen, with the count and the
+    lines. */
 function sync() {
   const entries = catalogue.entries;
   $("communityCount").textContent = entries.length ? String(entries.length) : "";
