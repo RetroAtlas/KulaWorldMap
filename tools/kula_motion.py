@@ -42,6 +42,7 @@ import kula_motion_things
 from kula_disc import BASE, RELEASES, open_release
 from kula_motion_blocks import (AHEAD, CRUMBLING, DWELL_LAID, LOAD_WALK, ORIGIN_STORES, blocks, platform, runs,
                                 standing)
+from kula_motion_calls import counted
 from kula_motion_code import BLOCK, GP_INIT, PHASES, RECORD_INIT, TURN, Code, Map, Readings, dispatch
 from kula_motion_effects import (EFFECT_HUD, EFFECT_TABLE, effect_places, effect_setup, effect_sine, effect_tables,
                                  effects)
@@ -256,6 +257,7 @@ def readings(code):
     out.update(pressed(code))
     out.update(afresh(code))
     out.update(alone(code, out))
+    out["sound.calls"] = counted(code, CHECKS)[0]
     moves(code, out)
     dispatch(code, code.named("TAKE_TYPES"), code.named("TAKE_CASES"), code.named("TAKE_TAIL"), "the contact walk")
     dispatch(code, code.named("LOADER_TYPES"), code.named("LOADER_CASES"), code.named("LOADER_PLAIN"), "the loader")
@@ -547,6 +549,8 @@ def show_readings(code, hz):
     for name, (at, _) in alone_calls(code.release).items():
         rows.append(("a failed Simon room" if name in FAILED_CALL else "the endings",
                      f"the vector the {name}'s call is handed, a still call's", at, f"0x{vectors[name]:08x}"))
+    for what, at, value in counted(code, CHECKS)[1]:
+        rows.append(("the silences", what, at, value))
     order = {g: i for i, g in enumerate(dict.fromkeys(r[0] for r in rows))}
     rows.sort(key=lambda r: (order[r[0]], r[2]))
     last = None

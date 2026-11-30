@@ -6,6 +6,8 @@ Every figure of the bank is measured on the discs with `tools/kula_sfx.py`, whic
 
 Every figure of the executable's is `tools/kula_motion_sound.py`'s or `tools/kula_motion_moments.py`'s, which `python3 tools/kula_motion.py` prints with the address each is read at, the US disc's unless `--release` names another, and composes into the motion table's `sound`, which the build ships for each disc ([tools.md](tools.md)).
 
+`tools/kula_motion_calls.py` counts the calls of the sound routine, a count the same run holds each disc to and prints and no table ships ("The silences" below).
+
 ```bash
 python3 tools/kula_sfx.py                        # each sample: its offset, blocks, note word, shape and seconds
 python3 tools/kula_sfx.py --release jp --check   # the Japanese disc's bank held to the readings, the summary alone
@@ -277,6 +279,12 @@ The time trial's prompt plays 30 at 7000 with no tag on a vector of nothing at `
 So the game plays nothing for a jump, a turn or a roll, and on the US and PAL discs nothing as the laser, acid or fire kills the ball, as it falls out of the lattice or as the clock runs out, the fire's loop cut with the other tagged voices on the outcome's first frame, those discs sounding a death only where it ends the game, later in its ending ("The game's end" below).
 
 The PAL disc's calls are the US ones; the Japanese disc adds two calls as a level ends, by its outcome, and one as a Simon room is failed (`SCPS_100.64`, `0x80041b6c`, `0x80041b98`, `0x800366d8`), so on that disc a way out and the clock's death are heard as the level ends ("The endings on the Japanese disc" below).
+
+The reader holds the routine to a call alone and to a count of its calls on each disc it is run against (`tools/kula_motion_calls.py`): it stops at a jump to the routine, at a word holding its address and at a lui with an addiu or an ori after it building it, the address taken with its top bit, as it is written here, and without it, as the executables' own code and data hold an address, and where its calls number other than 115 on the US disc, 116 on the PAL and 118 on the Japanese.
+
+In every routine where a call the readers read stands, a routine taken to run from one address a call is made to up to the next, it stops at a call of the sound routine that is neither read nor one it names, and it holds a named call's routine the same way.
+
+It names the calls of those routines that the readers leave unread, the call of the contact walk's case for type 27 ("The takes" above) and the game loop's call of the world-loading loop's sound (`0x80040338`), and three calls in routines of their own that the level's loop runs, the cheats' call as a sequence of presses is matched (`0x800475b8`), the pause's call as it closes (`0x80047b18`) and the time trial's prompt's call above; on the PAL and the Japanese discs it names the main routine's call of that sound as the game starts too (`SCES_010.00`, `0x80040910`; `SCPS_100.64`, `0x8003fcb8`), and on the Japanese disc the two calls of the level routine as a world loads ("The endings on the Japanese disc" below).
 
 ## Fire and ice under the ball
 

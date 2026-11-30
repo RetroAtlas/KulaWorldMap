@@ -15,6 +15,7 @@ from kula_disc import EXE_BASE, RELEASES  # noqa: E402
 from kula_motion import (ALONE_CHECKS, ALONE_IMMEDIATES, CHECKS, DIVISORS, GREYS, IMMEDIATES, MULTIPLIERS,  # noqa: E402
                          SCANS, table)
 from kula_motion_blocks import blocks  # noqa: E402
+from kula_motion_calls import UNREAD  # noqa: E402
 from kula_motion_code import PHASES, WALK, Code, Map, Readings  # noqa: E402
 from kula_motion_effects import effects  # noqa: E402
 from kula_motion_harms import harms  # noqa: E402
@@ -611,7 +612,7 @@ class Lists(unittest.TestCase):
                "screen.origin.x", "screen.origin.y", "sound.table", "sound.reverb", "sound.swaps", "sound.notes",
                "sound.root", "sound.hall", "heard.at", "heard.writes", "fire.count", "eye.index", "eye.view", "eye.turn",
                "heard.laid", "hum.loaded", "platform.laid", "platform.ahead", "clock.word", "clock.kept", "over.laid",
-               "heard.alone"}
+               "heard.alone", "sound.calls"}
 
     def test_the_six_lists_hold_their_counts_and_every_check_is_an_address_an_instruction_and_a_sentence(self):
         self.assertEqual([len(t) for t in (CHECKS, IMMEDIATES, MULTIPLIERS, DIVISORS, GREYS, SCANS)], [2846, 939, 73, 15, 7, 2])
@@ -621,7 +622,7 @@ class Lists(unittest.TestCase):
         self.assertEqual(sorted(set(LISTED) - self.BY_HAND), sorted(LISTED))
 
     def test_no_check_sentence_and_no_readings_meaning_names_an_address(self):
-        sentences = [check[2] for check in (*CHECKS, *SKIN_CHECKS)] + [check[0] for check in ALONE_CHECKS]
+        sentences = [check[2] for check in (*CHECKS, *SKIN_CHECKS)] + [check[0] for check in (*ALONE_CHECKS, *UNREAD)]
         sentences += [entry[2] for t in (IMMEDIATES, MULTIPLIERS, DIVISORS, GREYS, SCANS, SKIN_IMMEDIATES, ALONE_IMMEDIATES)
                       for entry in t]
         self.assertEqual([s for s in sentences if re.search(r"0x8[0-9a-f]{7}", s)], [])
