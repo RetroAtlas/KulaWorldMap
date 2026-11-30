@@ -2,11 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { annotations, levelKey, mapData, most, objects, releases } from "./fixtures.js";
 import { RULES, heldHops, travelling } from "./ball-lattice.js";
 import { HOURGLASS, TABLES, circuits, level, object, row, start } from "./rules-level.js";
 import { KIND, cellsAlong } from "../../public/js/format/lattice.js";
 import { beams, index, levelClock, levelTitle, platformAxis } from "../../public/js/viewer/data.js";
+import { blockPhase } from "../../public/js/viewer/motion.js";
 import { clockFilled, setReleases } from "../../public/js/viewer/release.js";
 import { levelCentre } from "../../public/js/viewer/state.js";
 import { hudOf } from "../../public/js/play/phrases.js";
@@ -724,6 +726,24 @@ test("viewer.md's lines on the level line and play's clock give the figure each 
 });
 
 const BLOCKS = { "a block": 1, "half a block": 0.5 };
+/** The cells of every platform's run and of every beam of `l`, as the loaders fill them. */
+const spans = (l) => [
+  ...l.records
+    .filter((x) => x.kind === KIND.PLATFORM)
+    .flatMap((x) => cellsAlong(x.f.slice(2, 5), x.f.slice(5, 8), platformAxis(x), x.length - 1)),
+  ...beams(l).flatMap(({ a, b, axis }) =>
+    cellsAlong(
+      a.map((v, i) => Math.min(v, b[i])),
+      a.map((v, i) => Math.max(v, b[i])),
+      axis,
+    ),
+  ),
+];
+/** The box round `cells`. */
+const boxOf = (cells) => ({
+  min: [0, 1, 2].map((i) => Math.min(...cells.map((c) => c[i]))),
+  max: [0, 1, 2].map((i) => Math.max(...cells.map((c) => c[i]))),
+});
 
 test("camera.md's lines on the box the start measures name the levels whose runs and beams reach past the lattice's own blocks on each disc, the US and PAL discs' HIDDEN 6 and no other level of the Japanese's among them, and how far along y the middle of the lattice's own box stands off the middle of that wider box on each", () => {
   const named =
@@ -745,24 +765,7 @@ test("camera.md's lines on the box the start measures name the levels whose runs
     mapData.levels
       .map((base) => r.levels[levelKey(base)] ?? base)
       .flatMap((l) => {
-        const cells = [
-          ...l.records
-            .filter((x) => x.kind === KIND.PLATFORM)
-            .flatMap((x) =>
-              cellsAlong(x.f.slice(2, 5), x.f.slice(5, 8), platformAxis(x), x.length - 1),
-            ),
-          ...beams(l).flatMap(({ a, b, axis }) =>
-            cellsAlong(
-              a.map((v, i) => Math.min(v, b[i])),
-              a.map((v, i) => Math.max(v, b[i])),
-              axis,
-            ),
-          ),
-        ];
-        const box = {
-          min: l.min.map((v, i) => Math.min(v, ...cells.map((c) => c[i]))),
-          max: l.max.map((v, i) => Math.max(v, ...cells.map((c) => c[i]))),
-        };
+        const box = boxOf([l.min, l.max, ...spans(l)]);
         const by = levelCentre(box).map((v, i) => v - levelCentre(l)[i]);
         return by.some((v) => v !== 0) ? [{ disc: r.id, title: levelTitle(l), by }] : [];
       }),
@@ -784,6 +787,61 @@ test("camera.md's lines on the box the start measures name the levels whose runs
       [0, along[w.title], 0],
       `${w.disc} ${w.title}`,
     );
+});
+
+const AXES = ["x", "y", "z"];
+const ABSENT = 0;
+
+test("camera.md's lines on the vanishing blocks the box leaves out name the phases each disc's cycle opens absent, the levels whose box narrows once the blocks of those phases are left out of the count, the same two on every disc, and how far along which axis the middle of the lattice's own box stands off the middle of that narrower box on each", () => {
+  const named =
+    /whose phase starts it absent, an `f2` under (\d+) \(.*?, so the box leaves those blocks out, which narrows it on (LEVEL \d+) and (FINAL \d+) on every disc\.$/m.exec(
+      camera,
+    );
+  assert.ok(named, "camera.md has no line on the levels the measure's box narrows on");
+  const off =
+    /^The lattice's own box takes in the vanishing blocks that start absent, so on (LEVEL \d+) and (FINAL \d+) the viewer's ending turns about a middle (a block|half a block) along ([xyz]) and (a block|half a block) along ([xyz]) off the game's middle on every disc /m.exec(
+      camera,
+    );
+  assert.ok(off, "camera.md has no line on the middle the viewer's box gives those two levels");
+  const titles = named.slice(2);
+  assert.deepEqual(off.slice(1, 3), titles, "the same two levels");
+  const along = Object.fromEntries(
+    titles.map((title, i) => [
+      title,
+      AXES.map((axis) => (axis === off[4 + 2 * i] ? BLOCKS[off[3 + 2 * i]] : 0)),
+    ]),
+  );
+  const vanishing = composed.map((m) => m.kinds[String(KIND.VANISHING)]);
+  const absent = (d, x) => blockPhase(vanishing[d], x, 0).state === ABSENT;
+  vanishing.forEach((entry, d) =>
+    assert.deepEqual(
+      entry.cycle.map((_, f2) => absent(d, { f: [f2] })),
+      entry.cycle.map((_, f2) => f2 < number(named[1])),
+      `${releases[d].id}: the phases that start absent`,
+    ),
+  );
+  const narrower = releases.flatMap((r, d) =>
+    mapData.levels
+      .map((base) => r.levels[levelKey(base)] ?? base)
+      .flatMap((l) => {
+        const there = [];
+        for (let k = 0; k < l.cells.length; k += 4) {
+          const x = l.records[l.cells[k + 3] - mapData.firstRecord];
+          if (x?.kind !== KIND.VANISHING || !absent(d, x)) there.push(l.cells.slice(k, k + 3));
+        }
+        const [every, counted] = [[l.min, l.max], there].map((cells) =>
+          boxOf([...cells, ...spans(l)]),
+        );
+        const by = levelCentre(counted).map((v, i) => v - levelCentre(l)[i]);
+        return isDeepStrictEqual(every, counted) ? [] : [{ disc: r.id, title: levelTitle(l), by }];
+      }),
+  );
+  assert.deepEqual(
+    narrower.map((n) => `${n.disc} ${n.title}`).sort(),
+    releases.flatMap((r) => titles.map((title) => `${r.id} ${title}`)).sort(),
+  );
+  for (const n of narrower)
+    assert.deepEqual(n.by.map(Math.abs), along[n.title], `${n.disc} ${n.title}`);
 });
 
 /** An hourglass under the ball as a `time`-second level on disc `i` starts again, taken where the

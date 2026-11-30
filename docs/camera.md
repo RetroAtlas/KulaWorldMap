@@ -135,9 +135,13 @@ The routine that lays the curve, `0x80033e94`, measures the lattice too: the box
 
 It counts every cell whose word is not −1 (`0x80033f88` to `0x80033f90`, `0x800340e4` to `0x800340ec`), and the start calls it after its load of the platforms (`0x80035d9c`, `0x800362bc`), which fills every cell of each run with its record's word ([motion.md](motion.md)), on the lattice the level's load has given both ends of every beam and the cells between ([level-format.md](level-format.md)), so the box takes in every run and every beam, past the lattice's own blocks on LEVEL 74, LEVEL 92 and the US and PAL discs' HIDDEN 6.
 
+The level's load has also run the vanishing block's loader (`0x80025cfc`, `0x80027138`), which writes −1 into the cell of every vanishing block whose phase starts it absent, an `f2` under 2 (`0x80028bd0`, `0x80028c60`, `0x80028c68`; [motion.md](motion.md)), and the draw alone steps a block's cycle (`0x8002a484`), on the loop's passes after the start (`0x8004101c`), so the box leaves those blocks out, which narrows it on LEVEL 80 and FINAL 16 on every disc.
+
 The distance is the library's table root of the furthest counted cell's squared distance from the middle in half blocks, times 256 (`0x800340ac` to `0x80034120`, `0x8003417c` to `0x800341c8`), so it is measured to that cell's middle and falls by half blocks.
 
 The PAL and Japanese starts call the same routine after their loads of the platforms, and it counts and measures the same way (`SCES_010.00`, `0x80036b14`, `0x800347ec`, `0x80034a24`; `SCPS_100.64`, `0x800365c8`, `0x8003441c`, `0x80034654`).
+
+The PAL and Japanese loads run the same loader of the vanishing block ahead of their starts, and it writes the same −1 by the same test (`SCES_010.00`, `0x800265c4`, `0x80027a08`, `0x800294a0`, `0x80029534`, `0x8002953c`; `SCPS_100.64`, `0x80026140`, `0x80027404`, `0x80028cc4`, `0x80028d50`, `0x80028d58`).
 
 The word is the ball's record plus 386 on every disc, the record standing at `0x800b9bbc` on the PAL disc and `0x800d2fa8` on the Japanese where the ball's routine takes it (`SCES_010.00`, `0x800370e4`; `SCPS_100.64`, `0x80036654`; here `0x8003688c`), which puts the word at `0x800b9d3e` and `0x800d312a`, each tested where this disc's is (`0x80034bbc`, `0x800347e8`; here `0x80034360`); the cheats that set it on this disc and the PAL disc are in [level-format.md](level-format.md).
 
@@ -158,3 +162,5 @@ The viewer stands the eye by the level's mode word in the three cases, the arcad
 Through the game's eye, Perspective on, the viewer stands its eye that far off the level's middle at the view in play's field, the level's radius, half its box's diagonal, standing in for the free camera's distance, whose margin past the furthest cell the table does not ship; in the flat view the zoom stands in for how large the level looks from the eye ([viewer.md](viewer.md)).
 
 The viewer's box is the lattice's own, so on LEVEL 74, LEVEL 92 and the US and PAL discs' HIDDEN 6 its ending turns about a middle 2.5 blocks, a block and half a block along y off the game's ([backlog item 41](../backlog/item-041-the-box-the-start-measures.md)).
+
+The lattice's own box takes in the vanishing blocks that start absent, so on LEVEL 80 and FINAL 16 the viewer's ending turns about a middle half a block along z and a block along y off the game's middle on every disc ([backlog item 41](../backlog/item-041-the-box-the-start-measures.md)).
