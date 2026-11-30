@@ -11,9 +11,10 @@ from kula_disc import EXE_BASE, RELEASES  # noqa: E402
 from kula_motion_code import Code, Map, Readings  # noqa: E402
 from kula_motion_light import spike_cycle  # noqa: E402
 from kula_motion_moments import (ALONE_IMMEDIATES, ALONE_MOMENTS, CLOCK_READ, CLOCK_TICKED, FAILED,  # noqa: E402
-                                 FALL, FALL_CALL, FIRST_CUT, FIRST_GATE, HEARD_AT, KEPT, LAID, LOAD_FROM, OUTCOME_READ,
-                                 OVER_LAID, START_CALL, TURN_AT, VIEW_BUILT, VIEW_INDEX, VIEW_TURNED, alone, clock_words,
-                                 handed, laid, loaded, moments, over_laid, still, turn, view, view_index)
+                                 FIRST_CUT, FIRST_GATE, HEARD_AT, KEPT, LAID, LOAD_FROM, OUTCOME_READ, OVER_AHEAD,
+                                 OVER_LAID, OVER_READ, OVER_RESET, START_CALL, START_READ, TURN_AT, VIEW_BUILT,
+                                 VIEW_INDEX, VIEW_TURNED, alone, clock_words, handed, laid, loaded, moments, over_laid,
+                                 still, turn, view, view_index)
 from motion_fixture import (AT, GAME, GAME_EU, GAME_JP, SIZE, addiu, finished, jal, lhu, lui, lw, sb,  # noqa: E402
                             sh, sw)
 
@@ -118,6 +119,29 @@ def japanese(change=None):
     if change is not None:
         struct.pack_into("<I", blob, change[0] - base, change[1])
     return Code.of("jp", bytes(blob), finished(data))
+
+
+def starting(change=None):
+    """An executable whose game's loop calls the US's routine just ahead of a level's start, that routine the end
+    screen's reset, and the reset storing nothing at the count the end screen reads, with the words `change` gives."""
+    count = COUNT - Code(b"").gp
+    return executable({OVER_AHEAD[0]: jal(OVER_AHEAD[1]), OVER_RESET[0]: jal(OVER_RESET[1]),
+                       OVER_LAID: sw("zero", "gp", count), OVER_READ: lw("v1", "gp", count), **(change or {})})
+
+
+def started(release, moved=None):
+    """The release's executable as its committed map's rows for a level's start's lay of the end screen's count lay
+    it, read through that map, the row of the base's `moved` and its word placed two instructions back where one is
+    given."""
+    data = Map.read(release)
+    rows, blob = dict(data["rows"]), bytearray(SIZE[release])
+    if moved is not None:
+        row = rows[f"0x{moved:08x}"]
+        rows[f"0x{moved:08x}"] = {**row, "at": f"0x{int(row['at'], 16) - 8:08x}"}
+    for us in (OVER_AHEAD[0], START_READ, OVER_RESET[0], OVER_LAID, OVER_READ):
+        row = rows[f"0x{us:08x}"]
+        struct.pack_into("<I", blob, int(row["at"], 16) - RELEASES[release]["base"], int(row["word"], 16))
+    return Code.of(release, bytes(blob), finished({**data, "rows": rows}))
 
 
 class Moments(unittest.TestCase):
@@ -302,11 +326,25 @@ class GameEnd(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     moments(Readings({**GAME, **change}))
 
-    def test_a_level_s_load_leaves_the_end_screen_s_count_at_the_floor_of_the_fall_its_draw_calls(self):
-        floor = sw("zero", "gp", COUNT - Code(b"").gp)
-        self.assertEqual(over_laid(executable({FALL_CALL: jal(FALL), OVER_LAID: floor})), 0)
-        with self.assertRaises(SystemExit):
-            over_laid(executable({FALL_CALL: jal(FALL + 0x6c), OVER_LAID: floor}))
+    def test_a_level_s_start_lays_the_end_screen_s_count_at_what_the_reset_its_routine_calls_stores_there(self):
+        self.assertEqual(over_laid(starting()), 0)
+        stored = {OVER_LAID - 4: addiu("v0", "zero", 256), OVER_LAID: sw("v0", "gp", COUNT - Code(b"").gp)}
+        self.assertEqual(over_laid(starting(stored)), 256)
+
+    def test_a_call_of_another_routine_or_a_store_to_another_word_than_the_count_stops_the_reading(self):
+        for change in ({OVER_AHEAD[0]: jal(OVER_AHEAD[1] + 8)}, {OVER_RESET[0]: jal(OVER_RESET[1] + 8)},
+                       {OVER_LAID: sw("zero", "gp", COUNT + 4 - Code(b"").gp)}):
+            with self.subTest(change):
+                with self.assertRaises(SystemExit):
+                    over_laid(starting(change))
+
+    def test_the_pal_and_the_japanese_starts_lay_it_at_nothing_where_their_maps_place_the_calls_and_the_store(self):
+        for release in ("eu", "jp"):
+            self.assertEqual(over_laid(started(release)), 0)
+            for moved in (OVER_AHEAD[0], OVER_RESET[0], OVER_LAID):
+                with self.subTest(release=release, moved=f"0x{moved:08x}"):
+                    with self.assertRaises(SystemExit):
+                        over_laid(started(release, moved))
 
 
 class Alone(unittest.TestCase):

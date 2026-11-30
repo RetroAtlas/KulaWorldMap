@@ -917,7 +917,10 @@ test("sound.md's game's end plays the number at the volume every disc's table sh
     "the fade",
   ).map(number);
   assert.deepEqual([over.rise, over.full, over.fall], [rise, full, fall]);
-  overLine(/^So a level the game loop loads opens with the count at nothing/m, "the count laid");
+  overLine(
+    /^Just ahead of a level's start the game loop calls a routine whose last call lays the end screen's state and its count at nothing .*?, so every level opens with the count at nothing/m,
+    "the count laid",
+  );
   assert.equal(over.laid, 0);
   const { ending } = objects.motion.play;
   const byCode = (a, b) => a - b;
@@ -950,32 +953,34 @@ test("sound.md's game's end plays the number at the volume every disc's table sh
   );
 });
 
-test("sound.md's game's end sounds on the passes of an ending the module gives from each disc's table, from a loaded level's count and from the menu's", () => {
+test("sound.md's game's end sounds on the passes of an ending the module gives from each disc's table, from the count a level's start lays and from the count the pause screen lays", () => {
   const { over } = moments;
   const { ending } = objects.motion.play;
   const deaths = Object.keys(over.lag).map(Number);
   const others = deaths.filter((code) => code !== ending.acid);
-  const [loaded, full, fallen, acid] = overLine(
-    /^So a level the game loop loads opens with the count at nothing .*?, and a game's end on it sounds on the ending's (\d+)th pass, the outcome's first the first, the fade full on the (\d+)rd and below nothing (\d+) passes on, and on the (\d+)th for the acid's\.$/m,
+  const [unpaused, full, fallen, acid] = overLine(
+    /^So a game's end on a level never paused since its start sounds on the ending's (\d+)th pass, the outcome's first pass the first, the fade full on the (\d+)rd and below nothing (\d+) passes on, and on the (\d+)th for the acid\.$/m,
     "the passes",
   ).map(number);
   for (const code of others) {
-    assert.deepEqual([fullOf(over, code), overOf(over, code)], [full, loaded], `${code}`);
+    assert.deepEqual([fullOf(over, code), overOf(over, code)], [full, unpaused], `${code}`);
     assert.equal(overOf(over, code) - fullOf(over, code), fallen);
   }
   assert.equal(overOf(over, ending.acid), acid);
-  const [menu, first] = overLine(
-    /^The menu that starts a game in the arcade lays the count at (\d+) .*? sounds the game's end on the ending's (\d+)th pass, the fade full on the first\.$/m,
-    "the menu's count",
+  const [paused, first] = overLine(
+    /^The pause screen lays the count at (\d+) .*?, so a game's end on a level paused since its start sounds on the ending's (\d+)th pass, the fade full on the first\.$/m,
+    "the pause screen's count",
   ).map(number);
-  const after = { ...over, laid: menu };
-  for (const code of deaths)
-    assert.deepEqual([fullOf(after, code), overOf(after, code)], [1, first], `${code}`);
-  const [palLoaded, palAcid] = overLine(
+  for (const table of [base, pal, japanese]) {
+    const after = { ...table.moments.over, laid: paused };
+    for (const code of deaths)
+      assert.deepEqual([fullOf(after, code), overOf(after, code)], [1, first], `${code}`);
+  }
+  const [palUnpaused, palAcid] = overLine(
     /^The PAL disc's end screen .*? its game's end sounds on the ending's (\d+)th pass, the acid's on the (\d+)th/m,
     "the PAL passes",
   ).map(number);
-  for (const code of others) assert.equal(overOf(pal.moments.over, code), palLoaded, `${code}`);
+  for (const code of others) assert.equal(overOf(pal.moments.over, code), palUnpaused, `${code}`);
   assert.equal(overOf(pal.moments.over, ending.acid), palAcid);
   for (const code of deaths)
     assert.equal(overOf(japanese.moments.over, code), overOf(over, code), `${code}`);

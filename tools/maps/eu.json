@@ -1,6 +1,7 @@
 {
  "release": "eu",
  "rows": {
+  "0x80011480": {"at": "0x80012334", "word": "0x0c005937", "text": "jal 0x800164dc", "tier": "aligned"},
   "0x800114fc": {"key": "effect.slots.last", "at": "0x80012354", "word": "0x2411000b", "text": "addiu $s1, $zero, 11", "tier": "strict5", "pattern": "addiu $s1, $zero, {}", "us": 11, "value": 11, "by": "same"},
   "0x80011520": {"at": "0x80012378", "word": "0x2442fffc", "text": "addiu $v0, $v0, -4", "tier": "strict10"},
   "0x80011524": {"at": "0x8001237c", "word": "0x3c02000a", "text": "lui $v0, 0x000a", "tier": "strict10"},
@@ -198,6 +199,8 @@
   "0x80014ee8": {"at": "0x80015cfc", "word": "0x0c018524", "text": "jal 0x80061490", "tier": "strict10"},
   "0x80014ef0": {"at": "0x80015d04", "word": "0x0c018530", "text": "jal 0x800614c0", "tier": "strict10"},
   "0x80014f28": {"at": "0x80015d3c", "word": "0x0c0185d0", "text": "jal 0x80061740", "tier": "strict10"},
+  "0x800156d0": {"at": "0x800164e4", "word": "0xaf800100", "text": "sw $zero, 256($gp)", "tier": "strict10"},
+  "0x800156d4": {"at": "0x800164e8", "word": "0xaf802c04", "text": "sw $zero, 11268($gp)", "tier": "strict10"},
   "0x800156e4": {"at": "0x800164f8", "word": "0x8c63591c", "text": "lw $v1, 22812($v1)", "tier": "strict10"},
   "0x80015714": {"at": "0x80016528", "word": "0x00031023", "text": "subu $v0, $zero, $v1", "tier": "strict5"},
   "0x80015718": {"at": "0x8001652c", "word": "0x0460001c", "text": "bltz $v1, 0x800165a0", "tier": "strict5"},
@@ -3331,6 +3334,7 @@
   "0x800405fc": {"key": "simon.starter.flip", "at": "0x80040dd8", "word": "0x38840001", "text": "xori $a0, $a0, 1", "tier": "strict10", "pattern": "xori $a0, $a0, {}", "us": 1, "value": 1, "by": "same"},
   "0x80040604": {"at": "0x80040de0", "word": "0xac243348", "text": "sw $a0, 13128($at)", "tier": "strict10"},
   "0x80040608": {"at": "0x80040de4", "word": "0x0c00d94c", "text": "jal 0x80036530", "tier": "strict10"},
+  "0x80040610": {"at": "0x80040dec", "word": "0x0c0048c3", "text": "jal 0x8001230c", "tier": "strict10"},
   "0x80040618": {"at": "0x80040df4", "word": "0x8f8304e0", "text": "lw $v1, 1248($gp)", "tier": "strict10"},
   "0x80040620": {"at": "0x80040dfc", "word": "0x10600014", "text": "beq $v1, $zero, 0x80040e50", "tier": "strict10"},
   "0x80040624": {"key": "start.quit", "at": "0x80040e00", "word": "0x24020004", "text": "addiu $v0, $zero, 4", "tier": "strict10", "pattern": "addiu $v0, $zero, {}", "us": 4, "value": 4, "by": "same"},

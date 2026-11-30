@@ -152,4 +152,9 @@ PLACED = {
                              "a routine of the same shape the draw calls first lowers another word"),
     0x80015f70: (0x8001e710, "its test below nothing"),
     0x80015f78: (0x8001e718, "and its store of nothing"),
+    0x80011480: (0x8001e5fc, "the fifth and last call of the routine the game loop calls just ahead of a level's start, "
+                             "after the same four as on the US, this disc clearing a word through gp before the routine "
+                             "returns"),
+    0x800156d4: (0x8001e794, "the store of nothing to the end screen's count in the routine that call reaches, straight "
+                             "after its store to the state as on the US"),
 }

@@ -456,11 +456,17 @@ It writes the fade into the colour of both sprites of its word (`0x800161c4` to 
 
 The loader draws a death's word in the arcade 3 lines down the screen, and the word at index 12, the acid's and the last final's completion's, 50 lines down as it draws a way out's (`0x80015b38`, `0x80015b68` to `0x80015b74`, `0x80015e64`), so the fade lags the count by 1, and by 25 for the acid.
 
-A level's load calls the end screen with 2 just ahead of the level's reads, which lays the count and the fade at nothing (`0x80040300`, `0x8004d28c`, `0x80016000` to `0x80016010`), and the blank routine that draws LOADING! over the reads raises the count 3 a blank to 128 and, as the level's pack is read and its music started, takes 20 off it a blank after those 3, to nothing, where it holds, eight blanks from 128 (`0x8003feb4`, `0x80016350` to `0x80016364`, `0x800403c0` to `0x800403fc`, `0x8003fee8`, `0x80015f60` to `0x80015f78`).
+Just ahead of a level's start the game loop calls a routine whose last call lays the end screen's state and its count at nothing (`0x80040610`, `0x80011480`, `0x800156c8` to `0x800156d4`; `SCES_010.00`, `0x80040dec`, `0x80012334`, `0x800164dc` to `0x800164e8`; `SCPS_100.64`, `0x80040110`, `0x8001e5fc`, `0x8001e788` to `0x8001e794`), so every level opens with the count at nothing, a game's first level, a level started again after a death and the next level of a world alike.
 
-So a level the game loop loads opens with the count at nothing wherever its reads outlast those eight blanks, and a game's end on it sounds on the ending's 86th pass, the outcome's first the first, the fade full on the 43rd and below nothing 43 passes on, and on the 94th for the acid's.
+Nothing that counts the word ahead of that call reaches a level.
 
-The menu that starts a game in the arcade lays the count at 256 on every pass of its loop (`0x80048cdc`, `0x80043048`, `0x80015f84` to `0x80015f88`), and where the game opens on the world already loaded the game loop does not load it again (`0x80048d64` to `0x80048d88`, `0x800402f0` to `0x800402f8`), so a death on that first level, where any death ends the game, sounds the game's end on the ending's 44th pass, the fade full on the first.
+A world's load counts it: the load the game loop calls hands the end screen 2, which lays the count and the fade at nothing, and the blank routine that draws LOADING! over the reads raises the count 3 a blank to 128 and, as the level's pack is read and its music started, takes 20 off it a blank after those 3, to nothing (`0x800402e0` to `0x80040300`, `0x8004d28c`, `0x80016000` to `0x80016010`, `0x8003feb4`, `0x80016350` to `0x80016364`, `0x800403c0` to `0x800403fc`, `0x8003fee8`, `0x80015f60` to `0x80015f78`).
+
+The menu that starts a game lays it at 256 as it is drawn (`0x80048cdc`, `0x80043048`, `0x80015f84` to `0x80015f88`), and the ending of the level before counts it up on every pass.
+
+So a game's end on a level never paused since its start sounds on the ending's 86th pass, the outcome's first pass the first, the fade full on the 43rd and below nothing 43 passes on, and on the 94th for the acid.
+
+The pause screen lays the count at 256 on every pass the level's loop draws it over a level of a started game (`0x800411e8`, `0x80047834` to `0x80047864`, `0x80015f84` to `0x80015f88`; `SCES_010.00`, `0x800418f4`, `0x80047fa0` to `0x80047fd0`, `0x80016da0` to `0x80016da4`; `SCPS_100.64`, `0x80041004`, `0x80046c34` to `0x80046c64`, `0x8001e778` to `0x8001e77c`), and nothing lowers it before the level ends, so a game's end on a level paused since its start sounds on the ending's 44th pass, the fade full on the first.
 
 The tally's button held, ✕ or the Japanese disc's ○, lays the count at 256 and the fade at 128 and puts a game's end straight into state 3, so Game Over! stands at once and the call is never made (`0x8004abe0` to `0x8004abf8`, `0x80015f94` to `0x80015fdc`; `SCES_010.00`, `0x8004b370` to `0x8004b388`; `SCPS_100.64`, `0x80049850` to `0x8004985c`).
 
@@ -468,9 +474,9 @@ The PAL disc's end screen is the US one at addresses of its own, its call at `0x
 
 The Japanese disc's is the US one, its call at `0x80016a20` to `0x80016a30` on a vector of nothing at `0x8009f144` (`SCPS_100.64`).
 
-The reader holds the state a death starts to the one the fade comes full in, the state the fade falls in to the one it turns to there and the state it turns to below nothing to the one the loader letters Game Over! in, the fade's full to the value it is held at, short of the count's bound, the word a load hands the end screen to the one that lays its count at nothing, the word drawn lower to the last final's and the count's floor to the fall the load's draw calls.
+The reader holds the state a death starts to the one the fade comes full in, the state the fade falls in to the one it turns to there and the state it turns to below nothing to the one the loader letters Game Over! in, the fade's full to the value it is held at, short of the count's bound, the word a load hands the end screen to the one that lays its count at nothing, the word drawn lower to the one the last final's completion picks and the count's store at a level's start to the word the end screen counts and, through the reset it stands in, to the routine the game loop calls just ahead of the start's first read.
 
-The motion table ships it as the level's own `over` under `sound.moments`: its number and its volume, the count a loaded level opens with as its `laid`, the count's step as its `rise`, the fade's full as its `full`, its fall a pass as its `fall`, and how far the fade lags the count, by each death's outcome, as its `lag`.
+The motion table ships it as the level's own `over` under `sound.moments`: its number and its volume, the count a level's start lays as its `laid`, the count's step as its `rise`, the fade's full as its `full`, its fall a pass as its `fall`, and how far the fade lags the count, by each death's outcome, as its `lag`.
 
 Play sounds it on every disc as the game does, while no panel has a button for it and no pick plays it ("What the map plays" below).
 
@@ -556,7 +562,7 @@ It reads the run's total on the call's pass, long after the ending's step has se
 
 Play's ending runs one swing of the arcade's eye, longer on every disc than the passes the game's end waits for, so it sounds with Motion on unless a key cuts the ending short, and never with Motion off, whose ending stands until a key.
 
-Play takes every level as one the game loop has loaded, its count laid as the table's `laid` gives, so a death on a game's first level, which the game sounds sooner after its menu has laid the count at 256, sounds on the same pass as on any other, and play, having no tally, has no held button to turn the screen to Game Over! at once.
+Play opens every level with the count the table's `laid` gives, as the game's start lays it, and has no pause to raise it, so its game's end always sounds on the pass the game sounds it on a level never paused, and play, having no tally, has no held button to turn the screen to Game Over! at once.
 
 A landing on a block sounds only once the view has marked the ball live, which play's view, having no fly-in, does on the run's first frame after that frame's landings, with no teleporter's mark and the start's guard down, while a landing on a platform, a hop's end and a block met in the air sound whatever those hold.
 

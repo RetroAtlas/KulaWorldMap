@@ -41,7 +41,7 @@ The counts that would hold the reading to play, in DuckStation with frame advanc
 - The slide across ice ending at the first stone block's middle.
 - A crumbling block gone on the twentieth frame from the one the ball first stands on.
 - Through a teleport the body's turn, which the reading says is kept, the ball arriving turned within its new frame as it stood within the old rather than laid afresh as the start lays it.
-- The passes from a death that ends the game to the Game Over's sound, 86 on a level the game loop has loaded, where the reading takes the level's reads to outlast the eight blanks LOADING! takes to fade, and 44 on a game's first level on the world the title screen had loaded ("The game's end" in [docs/sound.md](../docs/sound.md)).
+- The passes from a death that ends the game to the Game Over's sound, 86 on a level never paused since its start, a game's first level among them, and 44 on a level paused before the death ("The game's end" in [docs/sound.md](../docs/sound.md)).
 - At the first frame that reads the pad, the 70th, every platform 100 units along its run from home, four steps of 25, and the clock 70 ticks down; on the PAL disc on the 71st, 120 units and 71 ticks, and on the Japanese disc on the 70th, 75 units, its load's run moving nothing, and 70 ticks.
 - On LEVEL 94 (`--level /ATLANT/ATLANT.PAK#3`), a hop in place on its moving platform boarding it again on the hop's 30th frame, the 27th on the PAL disc, a step of the platform on from where it left, with the landing's sound and squash.
 - On the same level, a jump along the run off a side of its platform under a block above rising into the block and landing two on, with neither the drop's sound nor its shudder, where a jump no ride has marked drops under one.

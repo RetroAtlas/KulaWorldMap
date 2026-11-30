@@ -538,8 +538,8 @@ def show_readings(code, hz):
     rows.append(("the clock's last seconds", f"the word that keeps the clock at 0x{run['clock.word']:08x}, the one the "
                  "clock's routine ticks, for the pass after, which this store alone writes", code.at(KEPT[1]),
                  f"0x{run['clock.kept']:08x}"))
-    rows.append(("the game's end", "the load's draw leaves the end screen's count at this as its fall ends",
-                 code.at(OVER_LAID), run["over.laid"]))
+    rows.append(("the game's end", "a level's start lays the end screen's count at this", code.at(OVER_LAID),
+                 run["over.laid"]))
     for group, key, what, _, where in ALONE_IMMEDIATES:
         if code.release in where:
             rows.append((group, what, where[code.release], run[key]))

@@ -304,7 +304,7 @@ CHECKS = [
     (0x800157c8, "bne $v0, $zero, 0x800157d4", "and where it stands at nothing"),
     (0x800157d0, "sw $v0, 256($gp)", "starts it"),
     (0x80015e64, "sh $s3, 21606($at)", "the loader lays the line the word is drawn on"),
-    (0x8004d28c, "jal 0x80015fe8", "a level's load calls the end screen"),
+    (0x8004d28c, "jal 0x80015fe8", "a world's load calls the end screen"),
     (0x80016004, "bne $s0, $v0, 0x80016014", "which, handed the load's word"),
     (0x8001600c, "sw $zero, 11156($gp)", "lays its count at nothing"),
     (0x80016010, "sw $zero, 260($gp)", "and its fade"),
@@ -312,6 +312,10 @@ CHECKS = [
     (0x80015f68, "addiu $v0, $v0, -20", "a blank at a time"),
     (0x80015f70, "bgez $v0, 0x80015f7c", "and below nothing"),
     (0x80015f78, "sw $zero, 11156($gp)", "holds it at nothing"),
+    (0x80040610, "jal 0x80011458", "just ahead of a level's start the game's loop calls a routine"),
+    (0x80011480, "jal 0x800156c8", "whose last call is the end screen's reset"),
+    (0x800156d0, "sw $zero, 256($gp)", "which lays its state"),
+    (0x800156d4, "sw $zero, 11156($gp)", "and its count at nothing"),
     (0x80016014, "lw $v1, 11156($gp)", "on each pass the count"),
     (0x80016030, "sw $v0, 11156($gp)", "rises"),
     (0x80016090, "lw $v1, 256($gp)", "and by the state"),
@@ -479,7 +483,7 @@ IMMEDIATES = [
      "addiu $s3, $zero, {}"),
     ("the game's end", "over.down.at", "and the word at this index", 0x80015b68, "addiu $v0, $zero, {}"),
     ("the game's end", "over.down.lower", "this many", 0x80015b74, "addiu $s3, $zero, {}"),
-    ("the game's end", "over.reset.load", "a level's load hands the end screen this", 0x8004d290, "addiu $a0, $zero, {}"),
+    ("the game's end", "over.reset.load", "a world's load hands the end screen this", 0x8004d290, "addiu $a0, $zero, {}"),
     ("the game's end", "over.reset", "which lays its count and its fade at nothing handed this", 0x80016000,
      "addiu $v0, $zero, {}"),
     ("the game's end", "over.bound", "the count rises on each pass while under this", 0x8001601c, "slti $v0, $v1, {}"),
@@ -536,8 +540,11 @@ HEARD_AT = {
 CLOCK_READ = (0x8004137c, 0x80041380)       # the level's loop's read of the clock for its last seconds
 CLOCK_TICKED = (0x8003b4b0, 0x8003b4b4)     # the clock's routine's store of the clock it ticks
 KEPT = (0x800413cc, 0x800414a8)             # the read of the clock the pass before, and the store that keeps it
-# The load's draw's call of the end screen's count's fall, the fall, and its store of the count where it falls below nothing.
-FALL_CALL, FALL, OVER_LAID = 0x8003fee8, 0x80015f60, 0x80015f78
+OVER_AHEAD = (0x80040610, 0x80011458)       # the game's loop's call just ahead of a level's start, and the routine it calls
+OVER_RESET = (0x80011480, 0x800156c8)       # that routine's call of the end screen's reset, and the reset
+START_READ = 0x80040618                     # a level's start's first read
+OVER_LAID = 0x800156d4                      # the reset's store of the end screen's count
+OVER_READ = 0x80016014                      # the end screen's read of its count
 
 # What a release alone calls, read at its own addresses: a check's sentence and text, or a reading's, each by release.
 ALONE_CHECKS = [
@@ -775,10 +782,16 @@ def clock_words(code):
 
 
 def over_laid(code):
-    """The count the load's draw leaves the end screen's at as the level is read, the floor its fall stores, which
-    stands in the routine the draw calls as it does on the base."""
-    if code.at(OVER_LAID) - code.immediate(FALL_CALL, "jal {}") != OVER_LAID - FALL:
-        sys.exit("the end screen's count is held at its floor outside the fall the load's draw calls")
+    """The end screen's count as a level's start lays it: what the end screen's reset stores at the word the end
+    screen counts, the reset called by the routine the game's loop calls just ahead of the start's first read, each
+    call and the store standing where it does on the base."""
+    ahead, reset = (code.immediate(call, "jal {}") for call, _ in (OVER_AHEAD, OVER_RESET))
+    count = code.gp + code.immediate(OVER_READ, "lw $v1, {}($gp)")
+    if code.at(START_READ) - code.at(OVER_AHEAD[0]) != START_READ - OVER_AHEAD[0] \
+            or code.at(OVER_RESET[0]) - ahead != OVER_RESET[0] - OVER_AHEAD[1] \
+            or code.at(OVER_LAID) - reset != OVER_LAID - OVER_RESET[1] \
+            or code.at(OVER_LAID) not in [a for a, _ in code.stores_to(count)]:
+        sys.exit("the end screen's count is not laid by the routine the game's loop calls just ahead of a level's start")
     return code.stored(OVER_LAID)
 
 
@@ -907,7 +920,7 @@ def moments(r):
             or len({r["over.counted"], r["over.falls"], r["over.falling"]}) != 1 or r["over.begun"] >= r["over.falling"]:
         sys.exit("the end screen's state does not run from the one a death starts through the fall to the game's end's")
     if r["over.reset"] != r["over.reset.load"] or r["over.down.at"] != r["words.final"]:
-        sys.exit("a level's load hands the end screen another word than the one that lays its count at nothing, or the "
+        sys.exit("a world's load hands the end screen another word than the one that lays its count at nothing, or the "
                  "word drawn lower is not the one the last final's completion picks")
     if r["over.full.gate"] != r["over.full"] + 1 or r["over.full.turn"] != r["over.full"] or r["over.rise"] <= 0 \
             or r["over.fall"] >= 0 or r["over.full"] + max(lags(r).values()) >= r["over.bound"]:
