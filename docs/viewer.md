@@ -886,7 +886,7 @@ A module may ask `js/viewer/draw/atlas.js` whether a world's textures have lande
 
 Beside the worlds' atlases under `tex/` the build lays the sheet of the seven sprites the game's effects draw, for play alone, which the page does not preload.
 
-A disc's sound bank under `sfx/`, the game's own as the disc stores it and named by the disc's sound table, is fetched the first time a sound of that disc is pressed, picked or played in play and never on a plain visit or where the browser cannot play sound, the US and PAL discs sharing one.
+A disc's sound bank under `sfx/`, the game's own as the disc stores it and named by the disc's sound table, is fetched the first time a sound of that disc is pressed, picked or played in play, where the fetch ahead has not brought it already, and never where the browser cannot play sound, the US and PAL discs sharing one.
 
 A bank that does not arrive, or does not hold to its disc's sound table as it lands, is said once in a toast and fetched again only by Play sound or by turning Sound effects on, never by play, a pick, the fetch ahead or a change of disc meanwhile.
 

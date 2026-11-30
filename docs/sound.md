@@ -598,7 +598,7 @@ The hall rings on as the SPU's does once the voices sent to it are cut, as a lev
 
 The sounds run through a master gain of a half, for headroom, into a limiter, so sounds that add up past full scale are held under it rather than clipped, as the SPU clamps its sum.
 
-A disc's bank is fetched the first time a press, a pick or play wants one of its sounds and never on a plain visit, the US and the PAL discs sharing theirs, held as it lands to its table's `sound.samples`, its count and each sample's note word and shape, and a sample is decoded the first time it plays.
+A disc's bank is fetched the first time a press, a pick or play wants one of its sounds, where the fetch ahead has not brought it already, the US and the PAL discs sharing theirs, held as it lands to its table's `sound.samples`, its count and each sample's note word and shape, and a sample is decoded the first time it plays.
 
 A bank that does not land, does not hold to its table or holds a sample that does not decode is said once and forgotten, and only Play sound or the switch turned on asks for it again, so neither play, a pick nor the fetch ahead asks for it meanwhile.
 

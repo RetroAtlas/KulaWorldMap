@@ -176,6 +176,8 @@ A test of a browser with no Web Audio takes it from the page through `unheard` i
 
 A test that wants Sound effects on keeps it on through `soundOn` before the page loads, awaits the bank through `banked` where a pick or a press must not wait on it, since such a sound is dropped past half a second, and picks a thing at the point `pickable` finds, where the pick reads the thing's own face.
 
+Sound effects stands on by default, so a test whose premise is the switch off, a visit that asks for no bank, a pick that plays nothing or a bank held back or lost, keeps it off through `soundOff` before the page loads, since a bank fetched ahead would disturb it.
+
 A test that lets one sound end before its next press waits through `quiet` in `soundhelpers.js`, which fails where anything still sounds past its deadline rather than leave the test to run out its time.
 
 The test that turning Sound effects off hushes the sound playing reads what sounds, turns the switch off and reads again in one evaluate, through `hushing` at the head of `sounds.spec.js`, since a sound that ended by itself over Playwright's round trips between those steps would leave the test passing whatever the switch did.
