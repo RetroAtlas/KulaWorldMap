@@ -114,6 +114,8 @@ The motion reader's tests run over a hand-typed fixture of the readings, `motion
 
 `test_kula_motion.py` composes the whole table over each of the three and holds the ball's breath in it, the cap the time is taken against, its divisor and the ticks of a second, to the figures the release files under `public/releases/` ship for that executable, the base's `public/objects.json` where a release ships no entry of its own, so a figure that moves in the fixture or in a shipped file fails there.
 
+The same file holds what each of the three makes of the table's `sound`, of its `play`, of the moving platform's kind and of the ball's type to what the site ships for that executable, the release's committed motion laid over the base's table by the build's own `kept`, with the bank, the rate and the samples the build adds to the sound left out, so a figure of those parts that moves in the fixture, in a reader or in a shipped file fails there, naming where the two tables part.
+
 The places of the registry's names the fixture carries for a release are read off its map whatever the map has pending, since the fixture's readings are typed by hand and not read through the map.
 
 What holds the readers to an executable is each tool's own run against its disc, `python3 tools/kula_motion.py --release <id>` and `python3 tools/kula_skins.py --release <id>` with that release's disc variable set, which stop at the first instruction that is not the one expected, and the tool's table against the disc, which the build compares.

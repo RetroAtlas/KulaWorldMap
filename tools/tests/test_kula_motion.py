@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from kula_build import NESTED, kept, with_bank  # noqa: E402
 from kula_disc import EXE_BASE, RELEASES  # noqa: E402
 from kula_motion import (ALONE_CHECKS, ALONE_IMMEDIATES, CHECKS, DIVISORS, GREYS, IMMEDIATES, MULTIPLIERS,  # noqa: E402
                          SCANS, table)
@@ -466,6 +467,14 @@ def tabled(game):
     return r
 
 
+def apart(ours, theirs, path):
+    """The dotted paths at which a table is not another, a key one of the two lacks among them."""
+    if isinstance(ours, dict) and isinstance(theirs, dict):
+        return [p for k in sorted(set(ours) | set(theirs))
+                for p in (apart(ours[k], theirs[k], f"{path}.{k}") if k in ours and k in theirs else [f"{path}.{k}"])]
+    return [] if ours == theirs else [path]
+
+
 class Table(unittest.TestCase):
     def test_the_table_carries_a_program_per_phase_and_the_platform_scaled(self):
         r = tabled(GAME)
@@ -600,6 +609,20 @@ class Table(unittest.TestCase):
                 self.assertEqual((breathe["full"], breathe["over"], breathe["tick"]), figures)
                 types = shipped["objects"]["motion"].get("types", {})
                 self.assertEqual(breathe, types["30"]["breathe"] if "30" in types else base)
+
+    def test_each_executables_readings_make_the_sound_the_play_the_platform_and_the_ball_the_site_ships_for_it(self):
+        base = json.loads((PUBLIC / "objects.json").read_text())["motion"]
+        banked = set(with_bank({"sound": {}}, None, ())["sound"])      # what the build adds to a sound from its bank
+        for release, game in (("us", GAME), ("eu", GAME_EU), ("jp", GAME_JP)):
+            with self.subTest(release):
+                file = json.loads((PUBLIC / "releases" / f"{release}.json").read_text())
+                shipped = kept(release, "motion", file["objects"]["motion"], base, NESTED)
+                made = json.loads(json.dumps(table(Readings(tabled(game)), 30, file["rules"]["hz"])))
+                sound = {k: v for k, v in shipped["sound"].items() if k not in banked}
+                pairs = (("sound", made["sound"], sound), ("play", made["play"], shipped["play"]),
+                         ("kinds.5", made["kinds"]["5"], shipped["kinds"]["5"]),
+                         ("types.30", made["types"]["30"], shipped["types"]["30"]))
+                self.assertEqual([p for under, ours, theirs in pairs for p in apart(ours, theirs, under)], [])
 
 
 class Lists(unittest.TestCase):
