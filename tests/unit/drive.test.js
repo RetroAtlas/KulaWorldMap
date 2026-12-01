@@ -32,8 +32,8 @@ import {
   pack,
   unpack,
 } from "../../public/js/play/drive.js";
-import { frame, restart, startRun } from "../../public/js/play/rules.js";
-import { TABLES as RUN, circuits, level, play, start } from "./rules-level.js";
+import { frame, heeds, restart, startRun } from "../../public/js/play/rules.js";
+import { TABLES as RUN, circuits, level, play, room, start } from "./rules-level.js";
 
 setObjects(objects);
 setAnnotations(annotations);
@@ -49,6 +49,12 @@ const TABLES = {
   skins: objects.skins,
 };
 const RULES = { table, turn: objects.motion.turn, unit: objects.block, jump: objects.jump };
+const JP = releases.find((r) => r.id === "jp").objects.motion;
+/** The run's tables with the Japanese disc's play table and its own ball's table. */
+const OWN = {
+  ...RUN,
+  motion: { ...RUN.motion, play: JP.play, types: { ...RUN.motion.types, ...JP.types } },
+};
 const TOP = 0;
 const BLOCK = objects.block;
 /** A run over a level of the cells given, bare blocks all, its ball still to be stood: the world
@@ -144,6 +150,26 @@ const tap = (keys, bit) => {
 };
 /** The words the next `n` frames that read the pad take from `keys`. */
 const padsOf = (keys, n) => Array.from({ length: n }, () => keys.pad(true));
+/** `course` driven through the rules to its driver's end: the words, reads, first turn and why. */
+function followed(live, course, most = 400) {
+  const driver = courseDriver(course);
+  const pads = [];
+  const read = [];
+  let turned = null;
+  let why = false;
+  for (let f = 0; f < most && !why; f++) {
+    pads.push(driver.pad(live));
+    read.push(heeds(live));
+    if (frame(live, pads[f]).some((e) => e.turned)) turned ??= f;
+    why = driver.done();
+  }
+  return { pads, read, turned, why };
+}
+/** The frame from `live`'s next on which `pad` held on first turns the ball, null past `most`. */
+function turnsHeld(live, pad, most = 100) {
+  for (let f = 0; f < most; f++) if (frame(live, pad).some((e) => e.turned)) return f;
+  return null;
+}
 
 test("a course driver turns about, holds the roll to the next station, turns the shorter way and rolls on, and is done at the end", () => {
   const run = runOver(A.cell, B.cell, C.cell);
@@ -468,11 +494,6 @@ test("a course opening on a jump leaves its station after a restart under the Ja
 test("a course opening on a jump leaves its station under the Japanese disc's table with Hold to hop off, giving nothing in place of Up and Cross on the frame after they did not take so that the next is a new press, and with it on, or under the US disc's table, gives the words it gave", () => {
   const l = level([A.cell, D.cell], [start()]);
   const course = { stations: [A, D], steps: [{ k: SOUTH, o: JUMP, d: 0 }], marks: new Set([0, 1]) };
-  const jp = releases.find((r) => r.id === "jp").objects.motion;
-  const OWN = {
-    ...RUN,
-    motion: { ...RUN.motion, play: jp.play, types: { ...RUN.motion.types, ...jp.types } },
-  };
   /** The course driven through the rules from a fresh start, Hold to hop off where `hold` is false:
       the frame it leaves on and the words given. */
   const leaving = (tables, hold = true) => {
@@ -495,6 +516,89 @@ test("a course opening on a jump leaves its station under the Japanese disc's ta
     own.pads.every((p, f) => p === 0 || own.pads[f + 1] !== p),
     "Up and Cross never given on two frames running",
   );
+});
+
+test("a course opening on a turn leaves its station from a fresh start under the Japanese disc's table, where a turn held from the first frame never takes: the driver gives nothing in the turn's place on the frame after it did not take, so that the first turn a frame reads is a new press, and under the US disc's table it holds the turn as a held key does", () => {
+  const side = top(18, 18, 17);
+  const l = level([A.cell, side.cell], [start()]);
+  const course = {
+    stations: [A, side],
+    steps: [{ k: toward(TOP, X), o: 0 }],
+    marks: new Set([0, 1]),
+  };
+  const fresh = (tables) => startRun(l, index(l), tables, circuits());
+  assert.equal(turnsHeld(fresh(OWN), PAD.right), null, "held on, the turn is no press");
+  const own = followed(fresh(OWN), course);
+  assert.equal(own.why, "end");
+  const taken = own.pads.findIndex((p, f) => own.read[f] && p === PAD.right);
+  assert.equal(own.turned, taken, "the first turn given to a frame that reads the pad takes");
+  assert.ok(taken <= own.read.indexOf(true) + 1, `turned on frame ${taken}`);
+  assert.ok(
+    own.pads.every((p, f) => p !== PAD.right || own.pads[f + 1] !== p),
+    "the turn never given on two frames running",
+  );
+  const us = followed(fresh(RUN), course);
+  assert.equal(us.why, "end");
+  assert.equal(us.turned, turnsHeld(fresh(RUN), PAD.right), "on the frame a held key's turn takes");
+  assert.deepEqual(us.pads.slice(0, us.turned + 1), Array(us.turned + 1).fill(PAD.right));
+});
+
+test("a course whose first step lies to the left of a ball that Left, kept past its turn's end, has turned leaves its station under the Japanese disc's table: the last frame's word being Left, the driver's first Left is no press, nothing is given in its place on the frame after and the Left after that turns the ball, and under the US disc's table it holds Left as a held key does", () => {
+  const left = top(17, 19, 17);
+  const l = level([A.cell, left.cell], [start()]);
+  const course = {
+    stations: [A, left],
+    steps: [{ k: toward(TOP, Y), o: 0 }],
+    marks: new Set([0, 1]),
+  };
+  /** A run past its opening, Left held from its first read to a frame past the turn's end. */
+  const kept = (tables) => {
+    const live = startRun(l, index(l), tables, circuits());
+    while (!heeds(live)) frame(live, 0);
+    frame(live, PAD.left);
+    while (live.ball.ramp) frame(live, PAD.left);
+    frame(live, PAD.left);
+    assert.deepEqual([live.ball.h, live.ball.state, live.words.pad], [[-1, 0, 0], REST, PAD.left]);
+    return live;
+  };
+  assert.equal(turnsHeld(kept(OWN), PAD.left), null, "held on, Left is no press");
+  const own = followed(kept(OWN), course);
+  assert.equal(own.why, "end");
+  assert.deepEqual([own.pads.slice(0, 3), own.turned], [[PAD.left, 0, PAD.left], 2]);
+  const us = followed(kept(RUN), course);
+  assert.equal(us.why, "end");
+  assert.equal(us.turned, turnsHeld(kept(RUN), PAD.left), "on the frame a held key's turn takes");
+  assert.deepEqual(us.pads.slice(0, us.turned + 1), Array(us.turned + 1).fill(PAD.left));
+});
+
+test("a course opening on a turn in a Simon room leaves its station under the Japanese disc's table as in the arcade: the driver gives nothing in the turn's place on the frame after it did not take, and the first turn it gives from the frame a held key turns the ball on takes, and under the US disc's table it holds the turn as a held key does", () => {
+  const side = top(18, 18, 17);
+  const l = room([A.cell, side.cell]);
+  const course = {
+    stations: [A, side],
+    steps: [{ k: toward(TOP, X), o: 0 }],
+    marks: new Set([0, 1]),
+  };
+  const fresh = (tables) => startRun(l, index(l), tables, circuits());
+  const held = turnsHeld(fresh(OWN), PAD.right);
+  assert.ok(held > 0, `a held key turns the ball on frame ${held}`);
+  const own = followed(fresh(OWN), course);
+  assert.equal(own.why, "end");
+  const taken = own.pads.findIndex((p, f) => f >= held && p === PAD.right);
+  assert.equal(
+    own.turned,
+    taken,
+    "the first turn given from the frame a held key turns the ball on takes",
+  );
+  assert.ok(taken <= held + 1, `turned on frame ${taken}`);
+  assert.ok(
+    own.pads.every((p, f) => p !== PAD.right || own.pads[f + 1] !== p),
+    "the turn never given on two frames running",
+  );
+  const us = followed(fresh(RUN), course);
+  assert.equal(us.why, "end");
+  assert.equal(us.turned, turnsHeld(fresh(RUN), PAD.right), "on the frame a held key's turn takes");
+  assert.deepEqual(us.pads.slice(0, us.turned + 1), Array(us.turned + 1).fill(PAD.right));
 });
 
 test("a jump the lattice no longer allows is a leap, as the planner draws it: the landing gone, with a block below it or none, or a block come into the arc, the ball still at rest on its station and asked nothing", () => {

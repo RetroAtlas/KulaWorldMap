@@ -6,12 +6,11 @@ import { PAD, REST, ROLLING, WRAPPING, aloft, blockUnder, faceUnder } from "./ba
 import { FACE_NORMAL } from "../format/lattice.js";
 import { JUMP, headingOn, jumpAt, outcomeAt, tangent } from "../viewer/walk.js";
 import { probeOf } from "./world.js";
-import { asksPress, guardWaits } from "./rules.js";
+import { asksPress, guardWaits, pressesOnce } from "./rules.js";
 
 const VERSION = 1;
 const UP_AND_CROSS = PAD.up | PAD.cross;
 
-const neg = (v) => v.map((x) => -x || 0);
 const add = (p, v, k = 1) => p.map((c, i) => c + v[i] * k);
 const sameCell = (a, b) => a.every((v, i) => v === b[i]);
 const same = (a, b) => a.face === b.face && sameCell(a.cell, b.cell);
@@ -75,11 +74,13 @@ function spared(probe, b, { cell, face }, k) {
 /** A driver that moves the ball along `course` from its station `i`: at rest on a station it
     asks the turn the next step wants, by the shorter way, a step behind the ball as Left and,
     once that quarter has run and the ball has settled, Left again, two quarter turns pressed one
-    after the other as a player turns about, or the roll, which it holds while the ball rolls and
-    the step on from each station it comes to is a roll the way it heads, so the ball comes to
-    rest only where the course turns, jumps, leaps or ends, or the jump, Up and Cross together
-    for the one frame that takes the ball off its station from rest, nothing in their place on
-    the frame after they did not take while the guard waits on a read or the rules ask a new
+    after the other as a player turns about, nothing in the turn's place on the frame after it
+    did not take where the rules say a turn held on presses once alone, so that the turn after
+    is a new press, or the roll, which it holds while the ball rolls and the step on from
+    each station it comes to is a roll the way it heads, so the ball comes to rest only
+    where the course turns, jumps, leaps or ends, or the jump, Up and Cross together for the
+    one frame that takes the ball off its station from rest, nothing in their place on the
+    frame after they did not take while the guard waits on a read or the rules ask a new
     press for the jump, so that the read clears the guard and the press after is new, after
     which it gives nothing and judges nothing while the ball is in the air, the block
     under a flying ball being none of the course's stations, and reads the landing as it reads
@@ -116,9 +117,8 @@ export function courseDriver(course, i = 0) {
     if (facing && jumps)
       return gave === UP_AND_CROSS && (guardWaits(live) || asksPress(live)) ? 0 : UP_AND_CROSS;
     if (facing) return PAD.up;
-    if (step.k === headingOn(here.face, neg(b.s))) return PAD.left;
-    if (step.k === headingOn(here.face, b.s)) return PAD.right;
-    return PAD.left;
+    const turn = step.k === headingOn(here.face, b.s) ? PAD.right : PAD.left;
+    return gave === turn && pressesOnce(live) ? 0 : turn;
   };
   return {
     pad(live) {

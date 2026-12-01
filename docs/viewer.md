@@ -1227,6 +1227,10 @@ A run's clock starts where the game's stands at its first read, the frames the g
 
 `js/play/rules.js` tells the route's driver too whether the coming frame asks a new press for the jump, through `asksPress`.
 
+`js/play/rules.js` tells the route's driver whether a turn held on presses once alone, through `pressesOnce`: the table of the disc shown counts no repeat for a held turn, as the Japanese disc's table counts none.
+
+`pressesOnce` answers by the table alone, so in a Simon room under the Japanese disc's table the driver gives a turn as a new press too; play takes a room's turn held under every table, so there the turn is taken a frame later at most than a turn held on would be.
+
 `js/play/contact.js` is that contact, pure too, the walk over the cells about the ball that takes a pickup within reach of its centre, each type by its own case, the key count, the last key's opening of the exits and the hourglass's turn of the clock by the disc's rules among them.
 
 `js/play/hazards.js` is what that routine runs under and about the ball, pure too:
@@ -1274,6 +1278,7 @@ The screen's shake is among its words too, which a break and the thud landing st
 
 - The keys as they are pressed, each press down on a frame of its own and read up for a frame first where the frame before had its key down, so that no two presses read as one key held on, a key down as a frame that does not read the pad runs sampled by that frame as the game's loop samples the pad on every frame, so that it is no press when the pad is read again, and a key tapped over such frames, which the game never sees, kept for the first that reads the pad, one a key.
 - A planned route followed, which reads the ball's block, face and heading off the ball each frame and, with the ball at rest and no turn asked or running, asks the turn the route's next step wants, by the shorter way, or the roll, which it holds while the ball rolls and the step on from the station it has come to is a roll the way it heads, so the ball rests only where the route turns, jumps, leaps or ends, and is done at the route's end, at a leap, which no roll or jump follows, a roll or a jump the lattice as it stands no longer allows counting as one, as the planner draws it, read through the probe the rules ask of the level, or where the ball stands on none of the route's stations.
+- A turn the route makes where the rules say a turn held on presses once alone, with nothing in the turn's place on the frame after it did not take, so that the frame after gives it as a new press: a turn first given to a frame that does not read the pad, as through a level's opening, or after a frame whose word held the same turn, is no press, and held on would never be one.
 - A jump the route makes, Up and Cross together for the one frame that takes the ball off its station from rest, with nothing in their place on the frame after they did not take while the guard waits on a read of the pad, so that the read clears it and the frame after asks the jump again.
 - A jump the route makes where the rules ask a new press for it, with nothing in place of Up and Cross on the frame after they did not take, so that the frame after gives them as a new press.
 - A jump the route makes judged as play makes it, the blocks over the ball's cell and over the cell ahead read as empty where a platform's leave has marked the ball, since from a station's middle no test of the jump meets them but the drop under a block above the mark spares, so it takes a jump the planner's search, which knows nothing of the mark, draws as a leap.

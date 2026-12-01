@@ -306,6 +306,9 @@ const laidOf = ({ ball, hold }) => (hold ? null : (ball.table.jump.laid ?? null)
     it otherwise. */
 export const asksPress = (live) => facesOf(live) !== null;
 
+/** Whether a turn held on presses once alone: no repeat is counted. */
+export const pressesOnce = (live) => live.ball.table.rolling.repeat === null;
+
 // The verdict becomes the ending, the exit's code for the sequence done and the rooms' own code
 // for a wrong move, with the rooms' wait, and is cleared; the sequence done passes the turn to the
 // other player.
