@@ -1,13 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { aboard, alight, ceiling, landings, leaving } from "../../public/js/play/landings.js";
-import { measure, upOf } from "../../public/js/play/measure.js";
+import { add, dot, measure, upOf } from "../../public/js/play/measure.js";
+import { FACE_NORMAL } from "../../public/js/format/lattice.js";
 import {
   FALL,
   HOP,
   JUMP,
   PAD,
   REST,
+  ROLLING,
   ballAt,
   cellOf,
   positionOf,
@@ -190,6 +192,81 @@ test("a platform's landing alone takes the ball onto a platform and never onto a
   const told = [];
   aboard(other.b, other.probe, told);
   assert.deepEqual(told, [{ rode: { key: "rail" } }, { at: "landed" }], "another platform's carry");
+});
+
+const LONE = [17, 18, 15];
+const RADIUS = table.rolling.resume;
+
+/** A ball falling with its normal out of `face`, its centre in the block `LONE`, `depth` over the
+    block's far face along the normal. */
+function sunk(face, depth) {
+  const b = ballAt(RULES, LONE, face, FACE_NORMAL[face][1] ? [0, 0, 1] : UP);
+  b.pos = add(
+    LONE.map((c) => c * UNIT),
+    b.n,
+    depth - UNIT / 2,
+  );
+  Object.assign(b, { state: FALL, v: table.fall.start });
+  return b;
+}
+
+/** How far over the middle of the block `LONE` the centre stands, along the normal. */
+const over = (b) => dot(add(b.pos, LONE, -UNIT), b.n);
+
+/** Whether the normal of `face` points the positive way along its axis. */
+const positive = (face) => FACE_NORMAL[face].some((v) => v > 0);
+
+test("a block's landing lifts the centre the radius along the normal and lays it the radius off the face plane nearest it, on the block's face where the lifted centre lies past the block's middle; where it lies short of the middle a face of the negative sign has it inside the block, the radius over its far face, and a face of the positive sign on the block's face", () => {
+  const middle = UNIT / 2 - RADIUS;
+  const [onFace, inside] = [UNIT / 2 + RADIUS, RADIUS - UNIT / 2];
+  FACE_NORMAL.forEach((_, face) => {
+    const deep = positive(face) ? onFace : inside;
+    const laid = (depth) => {
+      const b = sunk(face, depth);
+      const out = [];
+      landings(b, lattice(LONE), out);
+      assert.deepEqual([b.state, out], [REST, [{ at: "landed", down: table.fall.start }]]);
+      return over(b);
+    };
+    assert.equal(laid(UNIT / 2), onFace, `${face}: from the block's middle`);
+    assert.equal(laid(middle + 1), onFace, `${face}: lifted past the middle`);
+    assert.equal(laid(middle - 1), deep, `${face}: lifted short of the middle`);
+    assert.equal(laid(RADIUS + 1), deep, `${face}: from just over the far face`);
+  });
+});
+
+test("a ball a landing laid inside a block on a face of the negative sign is dropped on the frame after where no block lies under the cell it stood in, and falls out of the block to the floor beyond", () => {
+  FACE_NORMAL.forEach((n, face) => {
+    if (positive(face)) return;
+    const through = sunk(face, UNIT / 2 - RADIUS - 1);
+    const floor = add(LONE, n, -2);
+    const probe = lattice(LONE, floor);
+    const first = run(through, probe, 1, 0).map((e) => e.at);
+    assert.deepEqual([first, through.state, over(through)], [["landed"], REST, RADIUS - UNIT / 2]);
+    assert.deepEqual([run(through, probe, 1, 0), through.state], [[], FALL], `${face}`);
+    for (let f = 0; f < 60 && through.state === FALL; f++) run(through, probe, 1, 0);
+    assert.deepEqual(
+      [through.state, through.pos],
+      [REST, ballAt(RULES, floor, face, through.h).pos],
+      `${face}: on the floor`,
+    );
+  });
+});
+
+test("a ball a landing found deep in a block on a face of the positive sign stands on the block's face: the frame after drops it by the words read about the sunk centre, the fall lands it there again, and from then it rests with no landing said and rolls off at Up", () => {
+  FACE_NORMAL.forEach((_, face) => {
+    if (!positive(face)) return;
+    const kept = sunk(face, UNIT / 2 - RADIUS - 1);
+    const probe = lattice(LONE);
+    const stood = ballAt(RULES, LONE, face, kept.h).pos;
+    const landed = () => [run(kept, probe, 1, 0).map((e) => e.at), kept.state, kept.pos];
+    assert.deepEqual(landed(), [["landed"], REST, stood], `${face}: the landing`);
+    assert.deepEqual([run(kept, probe, 1, 0), kept.state], [[], FALL], `${face}: the drop`);
+    assert.deepEqual(landed(), [["landed"], REST, stood], `${face}: the landing after the drop`);
+    assert.deepEqual([run(kept, probe, 30, 0), kept.state, kept.pos], [[], REST, stood], `${face}`);
+    run(kept, probe, 1, PAD.up);
+    assert.equal(kept.state, ROLLING, `${face}: at Up`);
+  });
 });
 
 /** A jump on (17, 18, 17) heading -y, measured `change` short of the wall's progress then at it. */

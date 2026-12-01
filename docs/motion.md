@@ -388,6 +388,14 @@ The view pitches down after a ball that falls, and after a jump's last rows over
 
 The viewer runs the landings as the game does: after the move step, by the state the frame's state and move step left, the jump's in the arc's last rows, its wall and its block above, the hop's block above and the fall's platform and block, a fall that neither takes held off a wall, so a ball dropped from rest, from a roll or at a hop's end is landed on the frame it drops, and the words a landing's frame leaves for the next are read about the centre before it landed.
 
+The viewer lays a landing on a block as the game does but for one case (below), the centre lifted its radius along the normal and then laid its radius off the face plane nearest it, so a centre the landing finds deep in a block, lifted short of the block's middle, is laid inside the block, its radius over the block's far face, and the rest state drops it on the frame after where no block lies under the cell it stands in.
+
+Where the viewer drops it there on a face whose normal points the negative way along its axis, the ball falls out of the block, the point under its centre lying on the far face plane, which the lookup's rounding puts in the cell beyond (above).
+
+On a face whose normal points the positive way the rounding puts that point in the block, so by the game's instructions the landing takes the ball again where it lies, inside the block, on every frame the rest state drops it; the viewer does not lay it there, and stands a centre the landing finds that deep on that block's face, a block further along the normal ("Not settled" below).
+
+The frame after drops the ball the viewer stood there, the words it reads being about the centre before it landed, and the fall lands it on the face again, where it rests.
+
 The viewer's roll runs on past its drop as the game's does, the speed the drop put at nothing growing by the roll's gain, the centre moving on by it and the spin's speed taking it.
 
 The viewer hops the ball and lays it at rest as the game does:
@@ -1635,6 +1643,10 @@ Whether any level stands a captivator within reach of the start, which the reach
 Of the ball on a platform, whether a ball riding a platform can roll off its end onto a block the platform docks against, since the platform's lattice holds none of the level's blocks, is not read.
 
 Whether the game's ball is seen thrown back further off its platform's own block than a jump from a block is thrown, on the first frame of a forward jump begun as a hop boards the platform, which the word at 328, the ride's measure and the leave say ("The ball's roll" above), is for the emulator to show.
+
+Whether the game's ball is seen held inside a block, landed again where it lies on every frame, once a landing on a face whose normal points the positive way, +x, +y or the underside, finds its centre less than 156 over the far face of the block the point under it lies in, which the landing's lay, the rest state's drop, the frame's order and the lookup's rounding say ("The ball's roll" above), is for the emulator to show: it is read off the instructions and has not been counted on the console or an emulator, and the map does not follow it, standing that ball on the block's face.
+
+On the Japanese disc the landing's point lies a unit deeper (`SCPS_100.64`, `0x80030c8c` to `0x80030ca0`), in the cell beyond the block on a face of either sign, so no landing takes a ball dropped there, where the map stands the ball on the block's face on a face of the positive sign under that disc's table too.
 
 Whether a ball standing on a crumbling block is seen to drop two frames after the block goes, which the state's word and the order the frame runs in say ("The ball's roll" above), is for the emulator to show.
 

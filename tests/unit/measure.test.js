@@ -14,6 +14,7 @@ import {
   positionOf,
   progressOf,
   rowOf,
+  settle,
   upOf,
 } from "../../public/js/play/measure.js";
 
@@ -144,6 +145,23 @@ test("lay sets the centre at a progress into its cell along the heading, from th
         [17 * UNIT + 30, 16 * UNIT - 100, 17 * UNIT - 356].filter((_, k) => k !== i),
       );
     }
+  }
+});
+
+test("settle lays the centre along the normal off the face plane nearest it, a cell's middle taking the plane past it, by the distance given or by the ball's radius where none is, on a face of either sign, and leaves the other coordinates as they stood", () => {
+  const plane = 15 * UNIT + HALF;
+  for (const n of [TOP, [0, 0, 1]]) {
+    const laid = (z, off) => {
+      const b = { ...ballOf([17 * UNIT + 30, 16 * UNIT - 100, z], UP, n), radius: 100 };
+      settle(b, off);
+      assert.deepEqual(b.pos.slice(0, 2), [17 * UNIT + 30, 16 * UNIT - 100]);
+      return b.pos[2];
+    };
+    for (const from of [-HALF, -1, 0, 1, HALF - 1]) {
+      assert.equal(laid(plane + from, 14), plane + n[2] * 14, `${n} from ${from}`);
+      assert.equal(laid(plane + from), plane + n[2] * 100, `${n} from ${from}: by the radius`);
+    }
+    assert.equal(laid(plane + HALF, 14), plane + UNIT + n[2] * 14, `${n} from the next middle`);
   }
 });
 

@@ -1119,6 +1119,10 @@ The frame run clears the last frame's landing as it begins.
 
 The frame run says, on a landing on a block, the speed the ball came down at along the normal, which a landing on a platform leaves unsaid.
 
+The frame run lays a landing on a block the ball's radius off the face plane nearest the centre once it has lifted the centre its radius along the normal, as the game does, so a centre that lands deep in a block is laid inside it and dropped on the frame after where no block lies under its cell.
+
+On a face whose normal points the positive way along its axis the frame run stands a centre that lands that deep on the block's face, where the game's lay would hold it inside the block ([motion.md](motion.md)).
+
 The frame run says a hop's end on a block, and what the ball met where it throws a jump back off a wall, or off a way that differs, and where a block above drops it.
 
 The frame run holds the ball's state, its move and its landings still while the ball is frozen, a ramp, the look and the spin going on.
@@ -1173,7 +1177,7 @@ Placing the ball clears the mark of a platform's leave, and placing it with the 
 
 `js/play/landings.js` picks the landings the frame run tries by the state the frame has left, through `landings`: the jump's, a platform or a block in the arc's last rows, the wall and the block above, the hop's, a platform alone in its last rows and the block above, and the fall's, a platform and then a block, and the hold off a block at the ball's level where neither takes it.
 
-`js/play/measure.js` is what the ball's motion and its landings both read, pure too: the ball's states, the cell a point of the ball lies in, its centre in the level, with the platform's travel added while it rides one, how far into its cell the centre has come along its heading, its side and its normal, the game's measure of the centre in its cell, with the measure along the normal's rise since the last, the centre laid at a progress into its cell along the heading, the jump's rows as the long jump's word scales them, and the vector arithmetic they rest on.
+`js/play/measure.js` is what the ball's motion and its landings both read, pure too: the ball's states, the cell a point of the ball lies in, its centre in the level, with the platform's travel added while it rides one, how far into its cell the centre has come along its heading, its side and its normal, the game's measure of the centre in its cell, with the measure along the normal's rise since the last, the centre laid at a progress into its cell along the heading and off the face plane nearest it along the normal, the jump's rows as the long jump's word scales them, and the vector arithmetic they rest on.
 
 `js/play/ball.js` hands on what the modules over the ball read of those two, the states, the measures and `alight`, so they import the ball's motion from one module.
 

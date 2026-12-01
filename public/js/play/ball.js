@@ -21,6 +21,7 @@ import {
   positionOf,
   progressOf,
   rowOf,
+  settle,
 } from "./measure.js";
 import { alight, land, landings, leaving } from "./landings.js";
 
@@ -150,13 +151,6 @@ export const centreOf = (b) => positionOf(b).map((c) => c / b.unit + 0.5);
 export const moving = (b) => b.state !== REST || b.ramp !== null || b.turn !== 0 || b.look.word > 0;
 
 // --- the centre laid, the rest and the drop ------------------------------------------------
-
-/** Lay the centre `off` the face plane nearest it along the normal, its radius unless given. */
-function settle(b, off = b.radius) {
-  const i = axisOf(b.n);
-  const plane = Math.floor(b.pos[i] / b.unit) * b.unit + b.half;
-  b.pos[i] = plane + b.n[i] * off;
-}
 
 function stop(b, p) {
   lay(b, p);

@@ -12,6 +12,7 @@ import {
   measure,
   positionOf,
   progressOf,
+  settle,
 } from "./measure.js";
 
 /** Whether the ball's face lies along the run of the platform `p`. */
@@ -77,17 +78,21 @@ export const aboard = (b, probe, out) =>
 
 /** Land on a platform first, by the body landing and, where it finds nothing, the end landing,
     riding it, else where the point the radius under the centre lies in a block at a cell the probe
-    names no platform at: laid the radius off its face at rest, the speed the top where the roll is
-    asked, which a landing short of the middle's third with no jump asked asks itself, a request
-    the pad's reading replaces on the frame after, and the speed as the air left it otherwise,
-    for the roll asked next; the long jump's word is cleared, the ball measured where it landed,
-    and the landing says the speed the ball came down at. */
+    names no platform at: lifted the radius along the normal and laid the radius off the face plane
+    nearest it at rest, and on that block's face where that lays it inside the block on a face of
+    the positive sign, the speed the top where the roll is asked, which a landing short of the
+    middle's third with no jump asked asks itself, a request the pad's reading replaces on the
+    frame after, and the speed as the air left it otherwise, for the roll asked next; the long
+    jump's word is cleared, the ball measured where it landed, and the landing says the speed the
+    ball came down at. */
 export function land(b, probe, out) {
   if (aboard(b, probe, out)) return true;
   const block = cellOf(b, add(b.pos, b.n, -b.radius));
   if (!probe.solid(block) || probe.platform?.(block)) return false;
   const i = axisOf(b.n);
-  b.pos[i] = block[i] * b.unit + b.n[i] * (b.half + b.radius);
+  b.pos[i] += b.n[i] * b.radius;
+  settle(b);
+  if (b.n[i] > 0 && b.pos[i] < block[i] * b.unit) b.pos[i] += b.unit;
   const down = b.v;
   b.v = 0;
   b.landed = true;
