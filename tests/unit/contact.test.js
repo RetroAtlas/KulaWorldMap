@@ -19,6 +19,7 @@ import { PAD, REST, blockUnder } from "../../public/js/play/ball.js";
 import { startRun, frame, openingOf, restart } from "../../public/js/play/rules.js";
 import { drawnAt, viewOf } from "../../public/js/play/world.js";
 import { contact } from "../../public/js/play/contact.js";
+import { bounded } from "./rules-level.js";
 
 setObjects(objects);
 setAnnotations(annotations);
@@ -282,7 +283,7 @@ test("under a release's rules the hourglass turns the clock round from that disc
   const read = (rules) => {
     const live = restart(under(rules));
     let out = [];
-    while (!out.some((e) => e.took)) out = frame(live, 0);
+    for (const more = bounded(); !out.some((e) => e.took) && more();) out = frame(live, 0);
     const turned = out.find((e) => e.clock).clock;
     return { from: turned.from, left: turned.to, points: out.find((e) => e.took).took.points };
   };

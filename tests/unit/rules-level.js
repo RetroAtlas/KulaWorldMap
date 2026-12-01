@@ -167,6 +167,16 @@ export function until(live, pad, done, most = 400) {
   return false;
 }
 
+/** A loop's bound, called last in its condition: true for `most` turns and the test's failure on
+    the next, a count of its own since a run's frame stands still once an outcome stands. */
+export function bounded(most = 400) {
+  let turn = 0;
+  return () => {
+    assert.ok(turn++ < most, `a loop still running after ${most} turns`);
+    return true;
+  };
+}
+
 /** The passes a flash shows on after the one that starts it, its strength stepped once a pass
     and above nothing. */
 export const shows = ({ from, step }) => Math.ceil(from / step) - 1;

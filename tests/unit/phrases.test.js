@@ -10,6 +10,7 @@ import {
   ROOMS,
   TABLES,
   begin,
+  bounded,
   circuits,
   counted,
   level,
@@ -330,7 +331,7 @@ test("under a release's rules the HUD counts the time as that disc's HUD does, o
   assert.deepEqual(
     releases.map((r) => {
       const live = under(r);
-      while (!heeds(live)) frame(live, 0);
+      for (const more = bounded(); !heeds(live) && more();) frame(live, 0);
       frame(live, 0);
       return [hudOf(live.words, null, null, play, r.rules).clock, levelClock(l, r.id)];
     }),

@@ -30,6 +30,7 @@ import {
   UNIT,
   UP,
   begin,
+  bounded,
   level,
   motion,
   object,
@@ -111,7 +112,7 @@ function docked(records = [], keyed = true) {
 function riding(records = [], keyed = true) {
   const d = docked(records, keyed);
   const { live, w, home } = d;
-  while (!(w.pos[0] === home && w.dwell > 0)) frame(live, 0);
+  for (const more = bounded(); !(w.pos[0] === home && w.dwell > 0) && more();) frame(live, 0);
   const arrived = live.words.frame;
   frame(live, PAD.up | PAD.cross);
   const seen = steps(live, 40, 0);
@@ -123,7 +124,8 @@ test("the word for what the ball stands on is read between its state and its mov
   const live = begin(wall);
   live.words.wait = 0;
   let events = [];
-  while (!events.some((e) => e.face) && live.words.frame < 200) events = frame(live, PAD.up);
+  for (const more = bounded(200); !events.some((e) => e.face) && more();)
+    events = frame(live, PAD.up);
   assert.deepEqual(
     events.filter((e) => e.face),
     [{ face: "climb" }],
@@ -137,7 +139,8 @@ test("the word for what the ball stands on is read between its state and its mov
   const wrap = begin(ridge, { cell: [17, 10, 17], face: TOP, h: UP });
   wrap.words.wait = 0;
   events = [];
-  while (!events.some((e) => e.face) && wrap.words.frame < 200) events = frame(wrap, PAD.up);
+  for (const more = bounded(200); !events.some((e) => e.face) && more();)
+    events = frame(wrap, PAD.up);
   assert.deepEqual(
     events.filter((e) => e.face),
     [{ face: "wrap" }],
@@ -176,8 +179,9 @@ test("a landing on the exit writes the result at once, where a roll onto it take
   const key = { x: 17, y: 17, z: 17, kind: 0, on: [object(0, KEY)] };
   const exit = { x: 17, y: 15, z: 17, kind: 0, on: [object(0, EXIT)] };
   const live = begin(level(row(10, 18), [start(), key, exit], 99, false));
-  while (live.ball.state !== ROLLING) frame(live, PAD.up);
-  while (!(live.ball.state === REST && blockUnder(live.ball)[1] === 17)) frame(live, 0);
+  for (const more = bounded(); live.ball.state !== ROLLING && more();) frame(live, PAD.up);
+  const there = () => live.ball.state === REST && blockUnder(live.ball)[1] === 17;
+  for (const more = bounded(); !there() && more();) frame(live, 0);
   assert.equal(live.words.keys, 0, "the key taken on the way");
   frame(live, PAD.up | PAD.cross);
   assert.equal(live.ball.state, JUMP);
@@ -237,7 +241,8 @@ test("a level with no key marks the block under the ball once, skips the invisib
   const climbing = begin(wall);
   climbing.words.wait = 0;
   let out = [];
-  while (!out.some((e) => e.face) && climbing.words.frame < 200) out = frame(climbing, PAD.up);
+  for (const more = bounded(200); !out.some((e) => e.face) && more();)
+    out = frame(climbing, PAD.up);
   assert.ok(out.some((e) => e.face === "climb"));
   assert.deepEqual(
     out.filter((e) => e.marked).map((e) => e.marked.key),
@@ -423,7 +428,7 @@ test("a vanishing block drops the ball at rest on it two frames of the game's dr
   assert.ok(absent > drawnAt(live, 0), "solid as the run opens");
   assert.equal(live.words.standing, entry.standing);
   let dropped = null;
-  while (dropped === null && live.words.frame < 400) {
+  for (const more = bounded(); dropped === null && more();) {
     frame(live, 0);
     if (live.ball.state === FALL) dropped = drawnAt(live, live.words.frame - 1);
   }
@@ -436,11 +441,11 @@ test("a vanishing block drops the ball at rest on it two frames of the game's dr
   assert.notEqual(blockPhase(entry, r, dropped - 3).state, 0);
   assert.equal(live.ball.v, motion.types["30"].fall.start);
   assert.equal(live.words.standing, -1, "nothing under the ball since that read");
-  while (live.ball.state === FALL && live.words.frame < 400) frame(live, 0);
+  for (const more = bounded(); live.ball.state === FALL && more();) frame(live, 0);
   assert.equal(live.ball.state, REST);
   assert.deepEqual(blockUnder(live.ball), [17, 15, 19], "down on the block below");
   const back = entry.cycle[2].findIndex((s, i) => i > absent && s !== 0);
-  while (drawnAt(live) < back) frame(live, 0);
+  for (const more = bounded(); drawnAt(live) < back && more();) frame(live, 0);
   assert.equal(probeOf(live).solid([17, 15, 17]), false, "absent to the frame drawn absent last");
   frame(live, 0);
   assert.equal(probeOf(live).solid([17, 15, 17]), true, "in the lattice again as it fades in");
@@ -453,10 +458,10 @@ test("nothing refuses a roll onto a vanishing block about to go: the ball rolls 
   const cycle = motion.kinds[String(VANISHING)].cycle[2];
   const absent = cycle.indexOf(0);
   // a roll from rest enters the next cell on its eleventh frame
-  while (drawnAt(live) < absent - 12) frame(live, 0);
+  for (const more = bounded(); drawnAt(live) < absent - 12 && more();) frame(live, 0);
   let entered = null;
   const events = [];
-  while (live.ball.state !== FALL && drawnAt(live) < absent + 40) {
+  for (const more = bounded(60); live.ball.state !== FALL && more();) {
     events.push(...frame(live, PAD.up));
     if (entered === null && blockUnder(live.ball)[1] === 14)
       entered = drawnAt(live, live.words.frame - 1);
@@ -475,7 +480,7 @@ test("nothing refuses a roll onto a vanishing block about to go: the ball rolls 
     live.ball.progress >= ROLL.over[0] && live.ball.progress <= ROLL.over[1],
     String(live.ball.progress),
   );
-  while (live.ball.state === FALL && live.words.frame < 400) frame(live, 0);
+  for (const more = bounded(); live.ball.state === FALL && more();) frame(live, 0);
   assert.deepEqual(blockUnder(live.ball), [17, 14, 19]);
 });
 
@@ -584,7 +589,8 @@ test("the landings try a platform before a block: a jump that comes down on a pl
   assert.equal(probeOf(live).solid([17, 17, 17]), false, "the level's blocks are not the rider's");
 
   const away = docked();
-  while (!(away.w.pos[0] > away.home + UNIT && away.w.dwell > 0)) frame(away.live, 0);
+  const gone = () => away.w.pos[0] > away.home + UNIT && away.w.dwell > 0;
+  for (const more = bounded(); !gone() && more();) frame(away.live, 0);
   const p = probeOf(away.live);
   assert.equal(
     p.value([17, 15, 17]),
@@ -660,7 +666,7 @@ test("the contact walk takes nothing while the ball rides, the cells about it be
     squared(b.pos, p.at) < p.take.reach ** 2 + b.radius ** 2,
     "within reach of the centre, as the walk measures it",
   );
-  for (; w.dwell > 0;) seen.push(...frame(live, 0));
+  for (const more = bounded(); w.dwell > 0 && more();) seen.push(...frame(live, 0));
   assert.ok(!seen.some((e) => e.took || e.clock), "nothing taken");
   assert.equal(live.world.taken.size, 0);
 });

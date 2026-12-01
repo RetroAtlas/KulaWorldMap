@@ -20,6 +20,7 @@ import {
   TOP,
   UP,
   begin,
+  bounded,
   landed,
   level,
   motion,
@@ -263,7 +264,7 @@ test("the bouncy pill taken rolling holds the jump off: the word grows by one on
   assert.equal(b.state, ROLLING);
   assert.equal(w.pills[BOUNCY], BOUND.word);
   let rolled = 0;
-  while (b.state === ROLLING) {
+  for (const more = bounded(); b.state === ROLLING && more();) {
     const events = frame(live, 0);
     rolled += 1;
     assert.notEqual(b.state, JUMP, "no jump starts while the ball rolls");
@@ -288,7 +289,7 @@ test("Up held from the bouncy pill on bounds the ball forward two blocks at a ti
   assert.ok(until(live, PAD.up, () => b.state === REST));
   assert.deepEqual(blockUnder(b), [17, 16, 17]);
   const seen = [];
-  while (seen.filter((s) => s.landed).length < 3) {
+  for (const more = bounded(); seen.filter((s) => s.landed).length < 3 && more();) {
     const events = frame(live, PAD.up);
     seen.push({ state: b.state, block: blockUnder(b), landed: landed(events) });
   }
@@ -322,7 +323,7 @@ test("Up and Cross held under the bouncy pill arm the long jump, which lands thr
   assert.ok(until(live, PAD.up | PAD.cross, () => b.state === REST));
   assert.equal(b.long, LEAP.arm, "armed as the ball rolled on, both latches standing at the count");
   const seen = [];
-  while (seen.filter((s) => s.landed).length < 3) {
+  for (const more = bounded(); seen.filter((s) => s.landed).length < 3 && more();) {
     const events = frame(live, PAD.up | PAD.cross);
     seen.push({ state: b.state, long: b.long, block: blockUnder(b), landed: landed(events) });
   }

@@ -42,6 +42,7 @@ import {
   UNIT,
   UP,
   begin,
+  bounded,
   circuits,
   level,
   motion,
@@ -285,7 +286,7 @@ test("the opening holds the walkers and the hazards from its second frame to sho
   const star = [...live.world.walkers.values()][0];
   live.words.pills[LETHARGY] = play.start.wait;
   const ran = [];
-  while (!heeds(live)) {
+  for (const more = bounded(); !heeds(live) && more();) {
     const [pos, word] = [[...star.pos], live.words.pills[LETHARGY]];
     frame(live, 0);
     ran.push([star.pos.some((v, i) => v !== pos[i]), live.words.pills[LETHARGY] !== word]);
@@ -393,7 +394,7 @@ test("a Left pressed on a frame the pad is not read for, and still held as readi
   // a wait set as a teleporter sets one, from the turn's ramp to past its end
   live.words.wait = motion.types["30"].quarter.frames + 2;
   const unread = [];
-  while (!heeds(live)) unread.push(...frame(live, PAD.left));
+  for (const more = bounded(); !heeds(live) && more();) unread.push(...frame(live, PAD.left));
   assert.deepEqual(
     unread.filter((e) => e.turned),
     [],
@@ -482,7 +483,7 @@ test("on the Japanese disc the guard a restart sets outside the Simon rooms is n
   const firsts = (tables, held = () => false) => {
     const live = restarted(l, tables);
     const seen = { clear: null, marked: null, read: null };
-    for (let n = 0; seen.read === null; n++) {
+    for (let n = 0; n < 40 && seen.read === null; n++) {
       if (heeds(live)) seen.read = n;
       const events = frame(live, held(n) ? PAD.cross : 0);
       if (seen.clear === null && live.words.guard === 0) seen.clear = n;
@@ -503,7 +504,7 @@ test("on the Japanese disc the guard a restart sets outside the Simon rooms is n
 
 test("on the Japanese disc Cross first down on a restart's first read of the pad hops the ball there, its guard cleared the frame before", () => {
   const live = restarted(level(row(10, 18), [start()]), JAPANESE);
-  while (!heeds(live)) frame(live, 0);
+  for (const more = bounded(); !heeds(live) && more();) frame(live, 0);
   assert.deepEqual([live.words.guard, live.ball.state], [0, REST]);
   frame(live, PAD.cross);
   assert.equal(live.ball.state, HOP);
@@ -580,7 +581,7 @@ test("with Hold to hop off the Japanese table keeps a press made in the air and 
   frame(live, 0);
   frame(live, PAD.cross);
   assert.deepEqual([live.ball.state, live.words.pressed], [HOP, 1], "kept in the air");
-  while (live.ball.state === HOP) frame(live, 0);
+  for (const more = bounded(); live.ball.state === HOP && more();) frame(live, 0);
   frame(live, 0);
   assert.deepEqual([live.ball.state, live.words.pressed], [REST, 0], "let go and lost");
 });
