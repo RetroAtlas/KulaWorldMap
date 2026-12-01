@@ -620,6 +620,16 @@ test("a run starts with Hold to hop off, so under the Japanese table it asks a n
   assert.deepEqual([restart(live).hold, ...asks(live)], [true, false, false]);
 });
 
+test("with Hold to hop off a frame of Up under the Japanese table leaves the ball rolling, as far on and as fast as with it on", () => {
+  const rolled = (hold) => {
+    const live = ready(level(row(10, 18), [start()]), OWN, hold);
+    frame(live, PAD.up);
+    return [live.ball.state, live.ball.speed, live.ball.pos];
+  };
+  assert.equal(rolled(false)[0], ROLLING);
+  assert.deepEqual(rolled(false), rolled(true));
+});
+
 test("a wait holds the pad off and clears the ball's requests, and its ending becomes the result as it runs out", () => {
   const live = begin(level(row(10, 18), [start()]));
   const started = live.words.clock;
