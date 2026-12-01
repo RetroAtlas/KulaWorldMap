@@ -44,8 +44,8 @@ function ride(b, p, out) {
   else out.push({ rode: { key: p.key } }, { at: "landed" });
 }
 
-// The body landing: the cell a block under the centre is a platform's body now, the ball's face
-// lies across its run, the centre is at most the table's height off the face and lies within the
+// The body landing: the cell a block under the centre lies along a platform's run, the ball's face
+// lies across that run, the centre is at most the table's height off the face and lies within the
 // body along the run.
 function board(b, probe, out) {
   const under = cellOf(b, add(b.pos, b.n, -b.unit));
@@ -57,8 +57,8 @@ function board(b, probe, out) {
   return true;
 }
 
-// The end landing: the platform whose body the ball's own cell lies in, else the one the cell a
-// block under the centre lies in, with the ball's face along its run and the centre within the
+// The end landing: the platform whose run the ball's own cell lies along, else the one the cell a
+// block under the centre lies along, with the ball's face along its run and the centre within the
 // table's slack past either end face; the centre is laid along the run the rest height off the
 // end face the normal points out of.
 function dock(b, probe, out) {
