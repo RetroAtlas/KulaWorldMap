@@ -17,8 +17,11 @@ repeat, so the voice goes back to block 1 and plays on with the decoder's
 history carried, and a repeat decodes block 1 from what the last block left.
 
 The note word is the note a sample plays at against the sample note of
-0x2400 the loader at 0x8004da5c gives every sample, 256 to a semitone, so a
-sample's rate is 44100 * 2 ** ((note - 0x2400) / 3072) Hz.
+0x2400 the loader at 0x8004da5c gives every sample. Its high byte is the
+semitone and no word of the banks has a low byte, so a sample's rate by equal
+temperament is 44100 * 2 ** ((note - 0x2400) / 3072) Hz, which the listing and
+the WAVs go by. The US and the Japanese discs' voices play within a few hertz
+of it and the PAL disc's voice up to 0.9% under it.
 
     python3 tools/kula_sfx.py                         # every sample of the US disc's bank
     python3 tools/kula_sfx.py --release jp --check    # the Japanese disc's bank held to its shapes
@@ -70,7 +73,7 @@ class Sample:
 
 
 def rate(note):
-    """The rate in Hz a note word plays a sample at."""
+    """The rate in Hz a note word with no low byte plays a sample at, by equal temperament."""
     return RATE * 2 ** ((note - SAMPLE_NOTE) / OCTAVE)
 
 

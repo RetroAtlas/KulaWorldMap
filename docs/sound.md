@@ -48,7 +48,9 @@ The US bank's words are 0x0d00, 0x1900, 0x1f00, 0x2200 and 0x2400, whole semiton
 
 It stops at the first sample that does not hold, naming it and, where a block is at fault, the first such block, and otherwise prints one line saying the bank holds, with its count and its loops.
 
-`--wav` writes each sample as a 16-bit mono WAV, a loop as its first pass followed by one repeat, to listen to while naming them, at its note's rate by equal temperament, 44,100 × 2^((n − 0x2400) / 3072) Hz to the hertz for a word `n`, which lies within a few hertz of the rate the voice plays it at, and the printout gives each sample's seconds at the same rate.
+`--wav` writes each sample as a 16-bit mono WAV, a loop as its first pass followed by one repeat, to listen to while naming them, at its note's rate by equal temperament, 44,100 × 2^((n − 0x2400) / 3072) Hz to the hertz for a word `n`, which lies within a few hertz of the rate the voice plays it at on the US and the Japanese discs, and the printout gives each sample's seconds at the same rate.
+
+On the PAL disc the voice plays every word of the bank but 0x2400 slower than that, by up to 357 Hz, 0.9%, at 0x2200 ("The pitch" below), so the WAVs `--release eu` writes are that much sharp and the seconds it prints that much short.
 
 `--vectors` writes the decoder's vectors to the path it is given and reads no disc: runs of synthetic blocks through every range and every filter, the floors of the two products, both ends of the clamp and the history from block to block, each with the history it is decoded from, its samples and the history it leaves, a bank of two samples with its header read, and a one-shot and a loop whose block 1 has a filter as a voice plays them, every byte and every sample an integer, for the viewer's decoder to be held to ("What the map plays" below).
 
