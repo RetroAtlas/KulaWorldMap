@@ -10,6 +10,7 @@ import {
   PAD,
   REST,
   ROLLING,
+  WRAPPING,
   blockUnder,
   cellOf,
   positionOf,
@@ -37,6 +38,7 @@ import {
   row,
   start,
   steps,
+  until,
 } from "./rules-level.js";
 
 const CRUMBLING = 6;
@@ -701,4 +703,81 @@ test("relevel keeps a riding ball on its platform where the edited level still h
   assert.equal(b.travel, null);
   assert.deepEqual(b.pos, here, "set down where it was in the level");
   assert.deepEqual(positionOf(b), here);
+});
+
+test("relevel sets a riding ball down in the level where it stood, the carry a hop left it dropped, once the edit cuts its platform short of the block under it, so that it drops, and keeps a ball riding on a block the platform still holds, one rolling round the platform's end too, whose own cell lies off the body", () => {
+  const key = cellKey(17, 12, 17);
+  const rail = (length) =>
+    level([...row(14, 18), [17, 12, 17]], [start(), platform(17, 12, 17, [17, 10, 17], length)]);
+  const short = rail(1);
+  /** A ball let fall onto block `k` of the rail while it is two blocks long, riding it. */
+  const aboard = (k) => {
+    const live = opened(begin(rail(2)));
+    const b = live.ball;
+    const [, shift] = shiftOf(live.world, key);
+    b.pos = [17 * UNIT, (12 + k) * UNIT + shift, 17 * UNIT - UNIT / 2 - ROLL.resume - 300];
+    b.state = FALL;
+    b.v = motion.types["30"].fall.start;
+    assert.ok(
+      until(live, 0, (l) => l.ball.riding !== null, 60),
+      "come down on the platform",
+    );
+    return live;
+  };
+
+  const near = aboard(0);
+  assert.ok(
+    until(near, PAD.up, (l) => l.ball.state === WRAPPING, 40),
+    "rolling round the platform's end",
+  );
+  relevel(near, short, index(short));
+  assert.deepEqual(near.ball.riding, { key }, "the platform still holds the block it rolls round");
+
+  const far = aboard(1);
+  const b = far.ball;
+  frame(far, PAD.cross);
+  assert.ok(
+    until(far, 0, (l) => l.ball.state === REST, 60),
+    "a hop come down on the platform again",
+  );
+  assert.deepEqual([b.riding, b.carry], [{ key }, { key }], "the ride leaves the hop's carry");
+  const w = far.world.walkers.get(`${key}/null`);
+  assert.ok(
+    until(far, 0, () => w.pos[1] === 12 * UNIT && w.dwell > 0),
+    "the platform back at its cell, the ball clear of the one block the edit leaves the platform",
+  );
+  const here = positionOf(b);
+  const was = shiftOf(far.world, key);
+  relevel(far, short, index(short));
+  assert.notDeepEqual(shiftOf(far.world, key), was, "the platform laid where the start lays it");
+  assert.deepEqual([b.riding, b.travel, b.carry], [null, null, null]);
+  assert.deepEqual(b.pos, here, "set down where it stood in the level");
+  assert.ok(
+    until(far, 0, (l) => l.ball.state === FALL, 3),
+    "and dropped",
+  );
+});
+
+test("relevel keeps a ball riding on the far edge of its platform's body, where it holds the cell past the body, as the level is laid again unchanged", () => {
+  const key = cellKey(17, 12, 17);
+  const l = level([...row(14, 18), [17, 12, 17]], [start(), platform(17, 12, 17, [17, 10, 17])]);
+  const live = opened(begin(l));
+  const b = live.ball;
+  const w = live.world.walkers.get(`${key}/null`);
+  assert.ok(
+    until(live, 0, () => w.pos[1] < 12 * UNIT && w.dwell > 0),
+    "the platform dwelling at its run's far end",
+  );
+  const edge = 13 * UNIT + PLATFORM.ride.body.ends + shiftOf(live.world, key)[1];
+  b.pos = [17 * UNIT, edge, 17 * UNIT - UNIT / 2 - ROLL.resume - 300];
+  b.state = FALL;
+  b.v = motion.types["30"].fall.start;
+  assert.ok(
+    until(live, 0, () => b.riding !== null, 60),
+    "come down as far past the middle of the body's last block as the body landing reaches",
+  );
+  assert.ok(w.dwell > 0, "the platform still dwelling as the ball came down");
+  assert.equal(probeOf(live).solid(b.held), false, "the cell past the body under it");
+  relevel(live, l, index(l));
+  assert.deepEqual(b.riding, { key }, "the edit took no block from under it");
 });

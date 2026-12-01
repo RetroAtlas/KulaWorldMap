@@ -631,12 +631,16 @@ export function stand(live, { cell, face, h }) {
 
 /** The level edited under the run: the world laid anew from it, the walkers at the run's frame as
     the level's start lays them and the captivators' moves counted afresh, what was taken, marked,
-    broken and gone carried where it still names the same thing, the ball set down off a platform
-    the level no longer holds and a hop's carry by one dropped, a hop the platform still carries
-    moved, its saved centre with it, by the platform's change of place, as a riding ball's travel
-    follows its platform, and the keys and the blocks left counted again. */
+    broken and gone carried where it still names the same thing, the ball set down where it stood,
+    with no carry, off a platform the edit took away or from whose body it took the block under
+    the ball, a hop's carry by a platform the edit took away dropped, a hop the platform still
+    carries moved, its saved centre with it, by the platform's change of place, as a riding
+    ball's travel follows its platform, and the keys and the blocks left counted again. */
 export function relevel(live, l, idx) {
   const was = live.world;
+  const b = live.ball;
+  // a riding ball with no block of its platform's body under it has none for the edit to take
+  const stood = b.riding !== null && probeOf(live).solid(b.held);
   live.level = l;
   live.idx = idx;
   const fruit = live.game?.fruit ?? null;
@@ -650,10 +654,13 @@ export function relevel(live, l, idx) {
     if (world.crumbling.has(key)) world.breaking.set(key, size);
   for (const key of was.gone) if (world.crumbling.has(key)) fell(world, key);
   live.world = world;
-  const b = live.ball;
   if (b.riding) {
-    if (world.platforms.has(b.riding.key)) b.travel = shiftOf(world, b.riding.key);
-    else alight(b);
+    if (world.platforms.has(b.riding.key) && (!stood || probeOf(live).solid(b.held)))
+      b.travel = shiftOf(world, b.riding.key);
+    else {
+      alight(b);
+      b.carry = null;
+    }
   }
   if (b.carry && !world.platforms.has(b.carry.key)) b.carry = null;
   else if (b.carry && b.state === HOP) {

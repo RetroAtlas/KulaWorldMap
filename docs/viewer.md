@@ -759,6 +759,8 @@ While a level of your own is edited with the ball on it, play keeps the flat vie
 
 An edit that takes away the block the ball stands on, or the one it left while it is in the air, leaves play, but not while the ball rides a platform or a hop off one carries it, nor where that block's cell lies along a platform's run.
 
+An edit that takes a platform's block from under a ball riding it, cutting the platform short or taking it away, sets the ball down in the level where it stood, riding no longer: with nothing under it there play is left, or, where the cell under it lies along a platform's run, the ball drops, as any ball over nothing does.
+
 `Esc` leaves play with the view and the slice as they were before, or with the ball's view where the run has gone on to another level since, and choosing a level, opening a link, going to a find on another level or a click on the name a teleporter's panel gives for where it leads leaves play too, keeping the view it goes to; a find on the level shown selects its block while play goes on.
 
 With Motion on the level runs as the game's level does while the ball rests, and the view eases round behind the ball as play starts and back as it leaves; with Motion off the view cuts, the ball jumps from one block's middle to the next and the level waits between moves.
@@ -1231,7 +1233,9 @@ A run's clock starts where the game's stands at its first read, the frames the g
 
 A run started again after an ending takes such a station too, as `restart`'s `put`, where Play from here is pressed while the ending stands, so the clock face is judged under the ball there as it is where the press starts play.
 
-`js/play/rules.js` lays the level again under a run where a level of your own is edited with the ball on it, through `relevel`: the world laid anew from the edit, its walkers laid as the level's start lays them, at the game's frame the run stands at, and the captivators' moves counted afresh, while what was taken, marked, broken and gone stands where it still names the same thing, the ball rides on where its platform stands, a carry by a platform the edit took away is dropped, a hop the platform still carries is moved by the platform's change of place, its saved centre with it, as a riding ball's travel follows its platform, the opening's hold and the clock run on as they stood, and the keys and the blocks left are counted again.
+`js/play/rules.js` lays the level again under a run where a level of your own is edited with the ball on it, through `relevel`: the world laid anew from the edit, its walkers laid as the level's start lays them, at the game's frame the run stands at, and the captivators' moves counted afresh, while what was taken, marked, broken and gone stands where it still names the same thing, the ball rides on where the edit took neither its platform nor the block of the platform's body under it, a carry by a platform the edit took away is dropped, a hop the platform still carries is moved by the platform's change of place, its saved centre with it, as a riding ball's travel follows its platform, the opening's hold and the clock run on as they stood, and the keys and the blocks left are counted again.
+
+`relevel` sets a riding ball down in the level where it stood, the carry a hop that rode the platform again left it cleared, where the edit took its platform away or the probe no longer calls solid the block the ball holds under it.
 
 `js/play/rules.js` tells the route's driver and the frames that run with Motion off whether the guard waits on a read of the pad, standing in a mode the disc shown does not count it in, so that only a frame that reads the pad with Cross up clears it.
 
