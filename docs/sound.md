@@ -80,6 +80,8 @@ So a voice is at full the moment it is keyed on and stays there: its decay ends 
 
 SpuSetVoiceAttr sets every attribute of a record whose mask is nothing, writing the record's pitch word into the voice and then, over it, the pitch its note-to-pitch routine gives the note against the sample note (`0x8006c204`, `0x8006c248` to `0x8006c2a4`), so the note decides the pitch and the record's own pitch word is never heard.
 
+Every record's loop address is 0x10000 (`0x8004dc64`, `0x8004dc70`), which SpuSetVoiceAttr, the call's mask being nothing, writes to the voice's repeat address ahead of every key-on (`0x8004e064`, `0x8004e0b8`, `0x8006c498` to `0x8006c4a0`, `0x8004e0fc`), and no loop goes back to it: a written repeat address holds against the blocks' start flags only until the voice is keyed on, as the decoders of the SPU written against tests on the hardware have it, so a loop's block 1 sets the repeat address to itself as the voice plays it, and a one-shot's end sends the voice to 0x10000, inside sample 3, or to its own block 1 where that sets the flag, with its envelope at nothing.
+
 The PAL and the Japanese discs' loaders set the same figures, the Japanese one through a pointer to the record (`SCPS_100.64`, `0x80050ad4`), and their SpuSetVoiceAttr is the US one at addresses of its own.
 
 ## The pitch
