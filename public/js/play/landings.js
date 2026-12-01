@@ -12,7 +12,6 @@ import {
   measure,
   positionOf,
   progressOf,
-  upOf,
 } from "./measure.js";
 
 /** Whether the ball's face lies along the run of the platform `p`. */
@@ -157,15 +156,12 @@ function jumpBranch(b, probe, out) {
   const j = b.table.jump;
   if (b.count < j.catch && land(b, probe, out)) return;
   const advance = b.progress - b.last;
-  const cell = cellOf(b, b.pos);
-  const p = progressOf(b);
-  const ahead = add(cell, b.h);
-  const up = upOf(b);
-  if (p >= j.wall && advance >= 0) {
+  if (b.progress >= j.wall && advance >= 0) {
+    const ahead = add(cellOf(b, b.pos), b.h);
     const wall =
       probe.solid(ahead) ||
-      (up >= j.wall && probe.solid(add(ahead, b.n))) ||
-      (up < j.low && probe.solid(add(ahead, b.n, -1)));
+      (b.up >= j.wall && probe.solid(add(ahead, b.n))) ||
+      (b.up < j.low && probe.solid(add(ahead, b.n, -1)));
     if (wall || (b.way !== null && b.way.some((c, i) => c !== b.h[i]))) {
       b.pos = add(b.pos, b.h, -2 * advance);
       b.speed = -advance || 0;
