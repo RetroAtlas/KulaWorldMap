@@ -550,6 +550,8 @@ Play's walkers lay every dwell at the disc's count and take the routine's runs b
 
 On the Japanese disc play calls a platform's first hum as its run starts, from where the platform stands less the load's vector, both sides at nothing and a voice taken, ahead of the level's start, as the game's load's run calls it, and follows it from the first frame, leaving out the start's run's follow, which is heard from wherever the ball last stood.
 
+Where a level of your own is edited with the ball on it, the level is laid again under the run with every platform where the level's start lays it ([viewer.md](viewer.md)), and play cuts every hum on the first frame after the edit, so a platform is silent on the leg the edit starts it on, the Japanese load's call not made again, and hums again on the last frame of its next dwell.
+
 While play's opening holds the platforms and the captivators' moves, nothing of what moves sounds, the corkscrew's landings among them, its bounce standing with the moves, as the game's ball routine moves none of it through its fly-in ([motion.md](motion.md)).
 
 Play sounds the clock's last seconds as the level's loop does, after the moving spikes' calls and ahead of the cut on the outcome's first frame, the Japanese disc's endings and the game's end, by the figures of the disc shown: on a frame the run's clock, in the ticks the table's `play.clock` counts, stands under `below` and above nothing, its remainder by `every` at `past` or more where the clock the frame before had one under `before`, so each time it crosses a multiple of `every` as the HUD's count drops, and never once an outcome stands.

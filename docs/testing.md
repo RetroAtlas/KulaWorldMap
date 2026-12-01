@@ -26,6 +26,8 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-moving.test.js` holds a moving spike's rise to the hazards too, in each phase: the ball stood on the spikes the frame before their rise is caught on the frame after it, as the hazards read the frame before, and not on the frame of the rise.
 
+`play-sounds-moving.test.js` holds the hums through a level laid again under the run too, by `relevel` in `js/play/rules.js`: a humming platform the level laid again leaves out leaving no hum, the cut taking no other voice, and one whose record it moves humming under its tag as it now is, and under no other, from the last frame of its next dwell.
+
 `play-sounds-clock.test.js` holds the clock's last seconds over levels run down to them, on the US disc's table and the PAL disc's, each tick's frame read off the drops of the HUD's count through `secondsOf` in `js/play/phrases.js` by the release's own rules, and its number, volume and tag off `tickOf` in `js/play/sounds.js`.
 
 `play-sounds-endings.test.js` holds the Japanese disc's endings over levels ended and rooms played under that disc's sound table and rules, a way out at the end screen's perfect score and short of it, the lesson told by its pack's count, the clock run out and a Simon room done and lost, and the US and PAL discs' tables calling nothing at the same endings.

@@ -777,6 +777,8 @@ Each of those falls off with its distance from where the game hears it and leans
 
 The captivators fall silent while one of them holds the ball, as they stand still in the game, and while an ending's view turns the moving spikes are not heard, since the game hears them through that view, which is not read ([sound.md](sound.md)).
 
+An edit of a level of your own with the ball on it lays every platform again where the level's start puts it, and play's next frame cuts every hum, so a platform is silent from then until it next sets off.
+
 Play sounds the clock's last seconds too, a tick each time the HUD's count drops in them, louder as the time runs out and some a semitone low, as the game plays them on the disc shown, and none once the level has ended; the first ones are silent on the US and Japanese discs, as in the game.
 
 On the Japanese disc play sounds the level's ending as the game does, the moment the level ends: a way out a sound of its own, another where the end screen calls the way out Perfect!, the clock running out a third, and a Simon room the wrong move's as its round is lost; the US and PAL discs make none of those sounds as a level ends, and neither does play on them.
@@ -1284,6 +1286,8 @@ The screen's shake is among its words too, which a break and the thud landing st
 `js/play/sounds.js` sounds what moves from what travels as the rules step it, ahead of the hazards' calls: a platform's hum by its dwell, the fast star's whirr by its sway's angle, the corkscrew's landing by `lands` in `js/viewer/motion.js` over the captivators' moves and the wandering ball's dash by the frame its walker keeps for its shake's end, the captivators standing while a catch's ending stands and nothing of it while the opening holds the walkers or once the outcome stands, a hum the routine's runs before the first frame call called as the run starts, from where the platform stood less the vector the load hands the routine, and each other heard from the ball's centre as the frame began, a platform and the fast star where each stood as the frame began, before the rules stepped it, and a platform followed on the frame it arrives on before its cut.
 
 `js/play/sounds.js` sounds the moving spikes after the calls of the frame's events and ahead of the clock's last seconds, on the game's frames of their cycle the table gives their phase, heard from the game's view, which it builds through what the caller hands it with the frame on a frame they sound alone, and none while an ending's view turns.
+
+`js/play/sounds.js` keeps the run's world and tells a level laid again under the run, as `relevel` in `js/play/rules.js` lays it where a level is edited with the ball on it, by the world a frame finds being another: on that frame it cuts every hum left uncut, each platform laid afresh, so a platform the edit took away, or whose record it moved, leaves no hum behind, and lays the moving spikes it sounds again from the level as it now is.
 
 `js/play/sounds.js` marks each voice it calls as sent to the reverb where the lethargy pill's mode word stands as the game's call reads it: as the frame found it for the ball's routine's calls, standing from the pill's take on in the contact walk and for the moving spikes, and as the frame leaves it for the clock's last seconds, the endings and the game's end, the voice keeping the mark for its life.
 

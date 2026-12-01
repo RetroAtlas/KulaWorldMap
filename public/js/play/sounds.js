@@ -43,8 +43,8 @@ export function soundsOf(live, count) {
     walked: walkedOf(live),
     caught: live.words.ending === play.ending.captivator,
     verdict: live.words.verdict,
-    world: null,
-    spikes: [],
+    world: live.world,
+    spikes: null,
     clock: live.words.clock,
     screen: live.words.screen,
     sending: Boolean(live.words.screen),
@@ -239,19 +239,28 @@ function captivated(s, live, n) {
   });
 }
 
-/** The moving spikes of the run's level, each its block's cell and its phase, laid per world. */
-function spikesOf(s, live) {
-  if (s.world === live.world) return s.spikes;
-  const { idx } = live.world;
-  s.world = live.world;
-  s.spikes = [];
+/** The moving spikes of a world, each its block's cell and its phase. */
+function spikesOf({ idx }) {
+  const spikes = [];
   for (const [key, marks] of idx.markers) {
     const c = idx.cells.get(key);
     for (const m of marks)
       if (m.face !== null && m.type === TYPE.MOVING_SPIKES)
-        s.spikes.push({ cell: [c.x, c.y, c.z], phase: phaseField(m) });
+        spikes.push({ cell: [c.x, c.y, c.z], phase: phaseField(m) });
   }
-  return s.spikes;
+  return spikes;
+}
+
+// A level laid again under the run lays every platform afresh, so every hum is cut, and its
+// spikes are laid as a frame next asks for them.
+function relaid(s, live) {
+  const { number } = kindOf(s, KIND.PLATFORM).hum;
+  s.world = live.world;
+  s.spikes = null;
+  for (let i = 0; i < s.voices.length; i++) {
+    const v = s.voices[i];
+    if (v && v.cut === null && v.number === number) cut(s, i);
+  }
 }
 
 /** The moment a moving spike of `phase` sounds on frame `n`, its rise or its retraction, or
@@ -266,7 +275,8 @@ export function spikeMomentOf(motion, phase, n) {
 // which `eye` builds only then.
 function spikesMoved(s, live, eye, n) {
   let view = null;
-  for (const { cell, phase } of spikesOf(s, live)) {
+  s.spikes ??= spikesOf(live.world);
+  for (const { cell, phase } of s.spikes) {
     const moment = spikeMomentOf(live.tables.motion, phase, drawnAt(live, n));
     if (!moment) continue;
     view ??= eye();
@@ -346,6 +356,7 @@ export function sounded(s, live, out, eye = null) {
   reap(s);
   s.sending = found;
   failed(s, live);
+  if (s.world !== live.world) relaid(s, live);
   if (!s.outcome && !holds(live, n)) {
     for (const mover of live.world.walkers.values())
       if (mover.kind === KIND.PLATFORM) hummed(s, live, mover);

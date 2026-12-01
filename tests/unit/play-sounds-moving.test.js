@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { KIND, TYPE, cellKey } from "../../public/js/format/lattice.js";
 import { releases } from "./fixtures.js";
 import { positionOf } from "../../public/js/play/ball.js";
-import { frame, stand } from "../../public/js/play/rules.js";
+import { frame, relevel, stand } from "../../public/js/play/rules.js";
 import { pointOf } from "../../public/js/play/hazards.js";
 import { drawnAt } from "../../public/js/play/world.js";
 import { gameView } from "../../public/js/play/eye.js";
@@ -15,6 +15,7 @@ import {
   spikeMomentOf,
   tagOf,
 } from "../../public/js/play/sounds.js";
+import { index } from "../../public/js/viewer/data.js";
 import { lands, phaseField } from "../../public/js/viewer/motion.js";
 import { followedOf, sidesOf } from "../../public/js/viewer/sounds.js";
 import {
@@ -32,7 +33,17 @@ import {
   standing,
   start,
 } from "./hazards-level.js";
-import { SOUND, called, eyeOf, kinds, sides, stepped, tagged, types } from "./play-sounds-run.js";
+import {
+  SOUND,
+  called,
+  calls,
+  eyeOf,
+  kinds,
+  sides,
+  stepped,
+  tagged,
+  types,
+} from "./play-sounds-run.js";
 
 /** `n` frames at rest: mover `w` after each, where it lay from the ball's centre as the frame began
     and where it stood then, and the voice, the cut voice and the call under `tag`. */
@@ -57,17 +68,17 @@ function moved(live, s, n, tag, w) {
   return out;
 }
 
+const RAIL = [
+  [17, 17, 17],
+  [17, 18, 17],
+  [17, 15, 17],
+];
+const runner = () => platform(17, 15, 17, [19, 15, 17]);
+
 /** A platform running two blocks along +x from the block ahead of the ball's, the ball standing,
     its opening over where `opened`, the walkers laid by `kinds`. */
 function railed(sound = SOUND, kinds = motion.kinds, opened = true) {
-  const l = level(
-    [
-      [17, 17, 17],
-      [17, 18, 17],
-      [17, 15, 17],
-    ],
-    [start(), platform(17, 15, 17, [19, 15, 17])],
-  );
+  const l = level(RAIL, [start(), runner()]);
   const tables = { ...TABLES, motion: { ...motion, kinds, sound } };
   const at = { cell: [17, 17, 17], face: TOP, h: UP };
   const live = opened ? standing(l, at, tables) : begin(l, at, tables);
@@ -153,6 +164,64 @@ test("a frame the opening holds makes none of what moves's calls: a platform its
   );
   assert.notDeepEqual(frames[to].at, frames[to].from, "moving once the hold is over");
   assert.deepEqual(sides(frames[to].voice), followedOf(hum, frames[to].from), "and followed");
+});
+
+/** A railed platform stepped until it moves with its hum, then the level laid again under the run
+    as the rail's blocks with `blocks` more and `records`: the run, its sound, the hum and the tag
+    it stands under. */
+function edited(records, blocks = []) {
+  const { live, hum, tag, w } = railed();
+  const s = soundsOf(live);
+  stepped(live, s, 300, 0, () => tagged(s, tag) && w.dwell === 0);
+  assert.ok(tagged(s, tag), "humming as the level is laid again");
+  const l = level([...RAIL, ...blocks], records);
+  relevel(live, l, index(l));
+  return { live, s, hum, tag };
+}
+
+const humming = (s, hum) => s.voices.filter((v) => v?.number === hum.number && v.cut === null);
+
+test("a level laid again under the run without its humming platform cuts the hum on the first frame after it and no other voice, and no hum is called or stands from there", () => {
+  const { live, s, hum } = edited([start()]);
+  const others = s.voices.filter((v) => v && v.number !== hum.number);
+  assert.ok(others.length, "another voice ringing as the level is laid again");
+  stepped(live, s, 1);
+  assert.deepEqual(humming(s, hum), [], "cut on the first frame after");
+  assert.ok(
+    others.every((v) => v.cut === null),
+    "and no other voice with it",
+  );
+  const frames = stepped(live, s, 300);
+  assert.ok(!calls(frames).some((c) => c.number === hum.number), "no hum called");
+  assert.deepEqual(
+    s.voices.filter((v) => v?.number === hum.number),
+    [],
+    "and none standing",
+  );
+});
+
+test("a level laid again under the run with a record ahead of its humming platform's record cuts the hum under the tag the platform had on the first frame after it, and the platform, laid as the level's start lays it, hums under its record's tag as it now is on the last frame of its next dwell, the one hum standing", () => {
+  const { live, s, hum, tag } = edited([start(), on(10, TYPE.COIN), runner()], [[17, 10, 17]]);
+  const now = tagOf(
+    hum,
+    live.level.records.findIndex((r) => r.kind === KIND.PLATFORM),
+  );
+  assert.notEqual(now, tag, "the platform's record moved");
+  stepped(live, s, 1);
+  assert.deepEqual(humming(s, hum), [], "cut on the first frame after");
+  const w = live.world.walkers.get(`${cellKey(17, 15, 17)}/null`);
+  const frames = stepped(live, s, 300, 0, () => w.dwell === hum.dwell);
+  assert.deepEqual(
+    frames.map((f) => f.calls.some((c) => c.number === hum.number)),
+    frames.map((_, n) => n === frames.length - 1),
+    "called on the last frame of its next dwell alone",
+  );
+  stepped(live, s, 1);
+  assert.deepEqual(
+    humming(s, hum).map((v) => v.tag),
+    [now],
+    "one hum as the platform sets off, under the tag as it now is",
+  );
 });
 
 /** A level with `record` standing beside the ball's row, the ball standing at the row's end. */
