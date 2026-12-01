@@ -1151,6 +1151,8 @@ The frame run measures the centre in its cell once its state has run and again w
 
 A bounce off a wall starts the ball's fall at the bounce's speed only where that measure has risen since the last, and leaves the fall's speed as it stood elsewhere, as the game's does.
 
+The frame run tries a jump for a wall, and for a way that differs, only where the centre's progress has changed by nothing or more since the last measure, and a bounce sets the ball back by twice that change and drops it at the change reversed, as the game's bounce does, so the first frame of a jump off a platform reads the change against the measure the ride took on the platform, and a way stands through a frame the wall is not tried on.
+
 The frame run marks the ball as the forward jump or the hop leaves a platform and drops no jump under a block above while the mark stands, the hop's test for one, the wall, the landings and the fall as they were, until a jump's end lands the ball on a block, which clears it, a landing on a platform there leaving it standing.
 
 The frame run throws a jump back as off a wall from the wall's progress where a way a caller set differs from its heading and clears the way where it lies along.

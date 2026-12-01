@@ -296,11 +296,23 @@ On the Japanese disc the hop's start, where the ball rides no platform, first la
 
 The table ships that height as the ball's `jump.laid`, null on the US and PAL discs, whose hops start where the centre stands.
 
-**A block met in the air bounces the ball back, and one above drops it.** Jumping, the landings try a platform and then a block only while the count is under 12, the arc's last nine rows (`0x80030648`, `0x80030684` to `0x800306a0`), and then a wall (`0x800306c0`): from a progress of 412, with a block ahead at the ball's level, or ahead and above where the centre is 412 or more into its cell along the normal, within its radius of the cell over its own, or in the floor ahead, the cell ahead one below the ball's own cell, where it is under 100 (`0x800307f4`, `0x80030810`, `0x80030828` to `0x80030858`), the ball is moved back twice the frame's advance and falls at that advance reversed, with the spin's speed at nothing (`0x80030934`, `0x80030968`, `0x800309b4`, `0x800309c4`).
+**A block met in the air bounces the ball back, and one above drops it.** Jumping, the landings try a platform and then a block only while the count is under 12, the arc's last nine rows (`0x80030648`, `0x80030684` to `0x800306a0`), and then a wall (`0x800306c0`): from a progress of 412, with a block ahead at the ball's level, or ahead and above where the centre is 412 or more into its cell along the normal, within its radius of the cell over its own, or in the floor ahead, the cell ahead one below the ball's own cell, where it is under 100 (`0x800307f4`, `0x80030810`, `0x80030828` to `0x80030858`), the ball is moved back twice the word at 328, the change of its progress since the last measure (below), and falls at that change reversed, with the spin's speed at nothing (`0x80030930`, `0x80030934`, `0x80030968`, `0x800309ac` to `0x800309c4`).
+
+The wall is tried only where the word at 328 is nothing or more: where it is below nothing the test returns as where it finds no wall, before it asks a cell or the arrow's flag ("The blocks under the ball" below, `0x80030800`, `0x80030808`).
 
 The bounce starts the fall down at −10 where the word at 326, the ball's rise since the last measure (below), is above nothing, and where it is not leaves the fall's speed at 310 as it stood, which the jump's rows never write (`0x80030990` to `0x800309a8`).
 
 The PAL and the Japanese bounces read the word at 326 and start the fall by it as this disc's does (`SCES_010.00`, `0x80031234` to `0x8003124c`; `SCPS_100.64`, `0x80030ac0` to `0x80030ad8`).
+
+The word at 328 is the change of the centre's progress, its measure into its cell along the heading, since the last measure: the measure routine keeps the progress at 336 (`0x80037af8` to `0x80037ba8`), the one before it at 344 (`0x80037af4`) and the change at 328 (`0x80037d20`, `0x80037d30` to `0x80037d44`), as it keeps the rise at 326 (below).
+
+On a row that follows another row of the jump the word is the row's own advance wherever the progress is 412 or more, the centre having stayed in its cell, and on the first row it is that advance too wherever the last measure was taken where the jump began.
+
+A ball that rides a platform is measured against the platform, its position words kept relative to it, and the leave lays the ball back in the level and measures nothing ("The blocks under the ball" below, `0x800334c0`, `0x80033810` to `0x8003392c`), so on the first frame of a jump off a platform the word is the centre's progress in the level less its progress on the platform, the row's advance only where the platform stands whole blocks from its home along the heading: where the word is below nothing the wall is not tried on that frame, and otherwise a wall met there throws the ball back by twice the whole of it.
+
+A roll the move step stops past the middle is set back by its speed once the frame has measured it ("The ball's moves" above), so a jump begun on the frame after reads its first row's advance less that speed.
+
+The PAL and the Japanese discs gate the wall on the word, throw the ball back by it and keep it as this disc does (`SCES_010.00`, `0x80031028`, `0x80031030`, `0x800311d4`, `0x80031250` to `0x80031268`, `0x800385a4`, `0x800385c8`; `SCPS_100.64`, `0x80030938`, `0x80030940`, `0x80030a64`, `0x80030adc` to `0x80030af4`, `0x80038410`, `0x80038430`).
 
 A block over the ball's own cell, or ahead and above from a progress of 412, or behind and above under 101, met with the centre 412 or more into its cell along the normal and the word at 326, its rise, nothing or more, drops the ball at that rise reversed, the centre set back by twice that rise along the normal and the speed and the spin's speed at nothing (`0x800307c0`, `0x800309f8`, `0x80030a00` to `0x80030a4c`, `0x80030aa0`, `0x80030aa4`, `0x80030ac4` to `0x80030ad4`, `0x80030af8`, `0x80030b04`, `0x80030b10`).
 
@@ -394,11 +406,13 @@ The viewer turns the ball's body as the game does:
 - Round an edge the frame's four turns of −256 about the side fall on the body one frame behind the arc, with no spin step on those frames, so it comes round the edge with the ball and meets the new face as its frame does.
 - In a fall it grows the spin's speed by the fall's own gain while Up is held, to the roll's top, and lets it wane by the fall's own step otherwise, each a reading of its own beside the roll's gain.
 
-The viewer throws the ball back off a wall met in the air and drops it under a block above as the game does: the frame that meets the wall sets the centre back by twice its advance along the heading, with the speed at that advance reversed, and the frame that meets the block sets it back by twice its rise along the normal, with the speed at nothing, for the jump and for the hop alike, and either puts the spin's speed at nothing, so the ball ends the frame as far back as it would have come on, or as far below as it would have risen, and falls from there, the body standing until Up is held.
+The viewer throws the ball back off a wall met in the air and drops it under a block above as the game does: the frame that meets the wall sets the centre back by twice the change of its progress since the last measure, along the heading, with the speed at that change reversed, and the frame that meets the block sets it back by twice its rise along the normal, with the speed at nothing, for the jump and for the hop alike, and either puts the spin's speed at nothing, so the ball ends the frame as far back as it had come on since that measure, or as far below as it had risen, and falls from there, the body standing until Up is held.
 
 The rise is the game's: the viewer measures the centre in its cell once the frame's state has run and again where a landing lays it, and tries the block above where the measure along the normal is the wall's 412 or more and has risen by nothing or more since the last measure, so at no rise, the PAL arc's apex among them, and on the frame the centre drops back out of the cell over its own, where a hop a platform carries into a block two over the run is thrown down through the platform as the game throws it.
 
 The viewer's bounce off a wall starts the fall at the bounce's −10 where the rise it measured is above nothing and leaves the fall's speed as it stood where it is not, as the game's does by the word at 326, so a bounce met falling, at no rise or on the frame the centre rises into the cell over its own, whose measure reads as nearly a block's fall, falls on from that speed.
+
+The viewer reads the change of the progress as the game does: it keeps the progress of the measure before, tries the wall, and a way that differs with it, only where the progress has changed by nothing or more since, and sets the ball back by twice that change, so the first frame of a jump off a platform reads the progress in the level against the progress the ride measured on the platform, as the game's word at 328 does.
 
 The viewer spares a jump that drop as the game's word at 488 does: the forward jump and the hop that leave a platform mark the ball, the jump's test for a block above runs only while no mark stands, the hop's test, the wall, the landings and the fall standing as they are, and the mark stands until a jump's end lands the ball on a block, so the ball rises into a block above, drawn inside it as the game draws it, and lands two on.
 
@@ -670,7 +684,9 @@ The table ships the chill and the cold as kind 2's `chill` and `cold`.
 
 The turn's request is left, so a ball on an arrow turns in place, and so is the jump's request, so Cross with Up against the arrow is the hop and not the forward jump.
 
-In the air over an arrow the air test sets a flag at `0x800a5e98` (`0x8003b548`, `0x8003b550`), cleared on the ground (`0x8003b55c`), and the wall test the jump runs reads it from a progress of 412 (`0x800308ac`, `0x800308b4`): where the heading differs from the arrow's way on any axis (`0x800308cc` to `0x800308fc`) the ball bounces as off a wall, back twice the frame's advance ("The ball's roll" above, `0x80030914`), and where it lies along the way the flag is cleared (`0x800309cc`).
+In the air over an arrow the air test sets a flag at `0x800a5e98` (`0x8003b548`, `0x8003b550`), cleared on the ground (`0x8003b55c`), and the wall test the jump runs reads it from a progress of 412 (`0x800308ac`, `0x800308b4`): where the heading differs from the arrow's way on any axis (`0x800308cc` to `0x800308fc`) the ball bounces as off a wall, back twice the word at 328 ("The ball's roll" above, `0x80030914`), and where it lies along the way the flag is cleared (`0x800309cc`).
+
+The wall test's gate on the word at 328 stands before the flag is read (`0x80030808`), so on a frame the progress has gone back since the last measure the ball is not thrown back off the way and the flag stands.
 
 **A crumbling block breaks the frame the ball first stands on it and is gone on the twentieth frame.** On a crumbling block, 96 at 356 ("The shadows" below, `0x8003afb8`), the hazards read the record's type word (`0x8003afd4`) and, where it is still 1, score 50 with a sound (`0x8003afdc` to `0x8003b00c`, and "What the ball takes" above), and write 2 into it on every frame the ball stands there (`0x8003b028`).
 
@@ -711,6 +727,8 @@ The leave lays the centre back in the level from the platform's position words a
 The landings' hop branch tries the platform's landing alone from a count under 12 (`0x8003078c` to `0x800307a8`), a landing that asks the ride at 486 and nothing else before its probes (`0x80033090`, `0x80033098`), and the body landing takes the ball at most 100 off the face, so from the rest height the 30th row alone, 14 under where the hop began, comes within it: the ball boards on the hop's 30th frame with the landing's sound and squash (`0x800330d0`, `0x800334b0`) and rides on at rest, the hop's end never reached.
 
 The body landing leaves the height as it stands (`0x800331c0` to `0x800331f8`), and a held Cross starts the next hop before the rest state lays the ball again, so held hops board with the hop's sink carried: the fourth starts 42 under the rest and its 29th row, 41 up, brings it to 99, so every fourth held hop boards on its 29th frame; and each boards a step on from the last, so held hops creep along the run a step a hop until the body test refuses the centre past an end face and the hop runs out over the run.
+
+A forward jump asked on the frame after the ball boards starts before the rest state has laid the ball too, so where the boarding left the centre under the rest height, 100, as a fall's last frame or a hop's sink does, the floor ahead is a wall to the jump's first row ("The ball's roll" above), and along the run, from 412 of progress in the level, the platform's own block ahead throws the ball back by twice the word at 328.
 
 A block over the run drops a carried hop as a block above drops any hop, and the drop putting the mark at nothing, the ball falls uncarried (`0x80030acc`).
 
@@ -1615,6 +1633,8 @@ Whether the acid's six frames roll the ball on is for play to show, as is the sw
 Whether any level stands a captivator within reach of the start, which the reach test, tried through the fly-in's flight ([camera.md](camera.md)), would let catch the ball before the keys are live, is not checked.
 
 Of the ball on a platform, whether a ball riding a platform can roll off its end onto a block the platform docks against, since the platform's lattice holds none of the level's blocks, is not read.
+
+Whether the game's ball is seen thrown back further off its platform's own block than a jump from a block is thrown, on the first frame of a forward jump begun as a hop boards the platform, which the word at 328, the ride's measure and the leave say ("The ball's roll" above), is for the emulator to show.
 
 Whether a ball standing on a crumbling block is seen to drop two frames after the block goes, which the state's word and the order the frame runs in say ("The ball's roll" above), is for the emulator to show.
 

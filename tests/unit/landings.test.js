@@ -1,8 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { aboard, alight, ceiling, landings, leaving } from "../../public/js/play/landings.js";
-import { upOf } from "../../public/js/play/measure.js";
-import { FALL, HOP, JUMP, ballAt, cellOf, positionOf } from "../../public/js/play/ball.js";
+import { measure, upOf } from "../../public/js/play/measure.js";
+import {
+  FALL,
+  HOP,
+  JUMP,
+  PAD,
+  REST,
+  ballAt,
+  cellOf,
+  positionOf,
+} from "../../public/js/play/ball.js";
 import {
   JUMPS,
   RIDDEN,
@@ -13,6 +22,7 @@ import {
   UP,
   fallen,
   lattice,
+  run,
   table,
 } from "./ball-lattice.js";
 
@@ -182,15 +192,27 @@ test("a platform's landing alone takes the ball onto a platform and never onto a
   assert.deepEqual(told, [{ rode: { key: "rail" } }, { at: "landed" }], "another platform's carry");
 });
 
-/** A jump on top of (17, 18, 17) heading -y past its arc's landing rows, at the wall's progress
-    before a block ahead at its level, risen `rise` since its last measure with the fall's speed at
-    `v`: the ball and what its landings say. */
-function walled(rise, v) {
+/** A jump on (17, 18, 17) heading -y, measured `change` short of the wall's progress then at it. */
+function jumped(change = 0) {
   const b = ballAt(RULES, [17, 18, 17], TOP, UP);
-  Object.assign(b, { state: JUMP, count: table.jump.catch, row: 10, rise, v });
-  b.pos[1] = 18 * UNIT + UNIT / 2 - table.jump.wall;
+  Object.assign(b, { state: JUMP, count: table.jump.catch, row: 10 });
+  const at = 18 * UNIT + UNIT / 2 - table.jump.wall;
+  for (const y of [at + change, at]) {
+    b.pos[1] = y;
+    measure(b);
+  }
+  return b;
+}
+
+const FLOOR = [17, 18, 17];
+const AHEAD = [17, 17, 16];
+
+/** That jump before a block ahead, risen `rise` with the fall's speed at `v`, and its landings. */
+function walled(rise, v) {
+  const b = jumped();
+  Object.assign(b, { rise, v });
   const out = [];
-  landings(b, lattice([17, 18, 17], [17, 17, 16]), out);
+  landings(b, lattice(FLOOR, AHEAD), out);
   return { b, out };
 }
 
@@ -207,4 +229,69 @@ test("a bounce off a wall starts the fall at the bounce's speed where the centre
   assert.equal(fell(-25, 0), 0, "falling");
   assert.equal(fell(-25, -30), -30, "falling, at the speed it stood at");
   assert.equal(fell(table.jump.wall - UNIT, 0), 0, "into the cell over its own");
+});
+
+test("a jump's wall is tried where the centre's progress has changed by nothing or more since the last measure, at no change as at one and not where it has gone back, where a way the caller set stands too, and a bounce sets the centre back by twice that change along the heading and drops it at the change reversed", () => {
+  const tried = (change, probe = lattice(FLOOR, AHEAD), way = null) => {
+    const b = jumped(change);
+    b.way = way;
+    const was = [...b.pos];
+    const out = [];
+    landings(b, probe, out);
+    return { b, was, out };
+  };
+  for (const change of [0, 1, table.jump.wall - table.rolling.middle]) {
+    const { b, was, out } = tried(change);
+    assert.deepEqual([out, b.state], [[{ met: "wall" }], FALL], `${change}`);
+    assert.deepEqual(
+      b.pos,
+      was.map((v, i) => v - 2 * change * b.h[i]),
+      `${change}`,
+    );
+    assert.equal(b.speed, 0 - change, `${change}`);
+  }
+  const back = tried(-1);
+  assert.deepEqual([back.out, back.b.state, back.b.pos], [[], JUMP, back.was]);
+  for (const way of [UP, [1, 0, 0]]) {
+    const { b, out } = tried(-1, lattice(FLOOR), way);
+    assert.deepEqual([out, b.state, b.way], [[], JUMP, way], `${way}`);
+  }
+});
+
+const ALONG = [1, 0, 0];
+
+/** Two frames of a jump along the run off a platform `travel` from home, `on` past its middle. */
+function leapt(travel, on, cells = []) {
+  const pos = [17 * UNIT + travel + on, 18 * UNIT, 17 * UNIT - 356 - 300];
+  const { b, probe } = fallen(lattice(...cells), TOP, ALONG, [[17, 18, 17]], [travel, 0, 0], pos);
+  assert.deepEqual([b.riding, b.state], [{ key: "rail" }, REST]);
+  return [1, 2].map(() => ({
+    said: run(b, probe, 1, PAD.up | PAD.cross),
+    pos: [...b.pos],
+    cell: cellOf(b, b.pos),
+    progress: b.progress,
+    last: b.last,
+    speed: b.speed,
+  }));
+}
+
+test("a jump off a platform reads its first frame's change of progress against the measure the ride took on the platform: where the platform has carried the ball on in its cell a wall throws it back by twice the whole change, more than the arc's row advanced it, and where the centre stands further back in its cell than it rode the wall is left untried on that frame and the next throws it back by its own change", () => {
+  const { wall } = table.jump;
+  const ahead = (frame) => frame.cell.map((c, i) => c + ALONG[i]);
+  const back = (frame, by) => frame.pos.map((v, i) => v - 2 * by * ALONG[i]);
+
+  const [carried] = leapt(110, 0);
+  const whole = carried.progress - carried.last;
+  assert.ok(carried.progress >= wall && whole > -JUMPS.rows[0][2], "more than the row's advance");
+  const [thrown] = leapt(110, 0, [ahead(carried)]);
+  assert.deepEqual(thrown.said, [{ alit: { key: "rail" } }, { met: "wall" }]);
+  assert.deepEqual([thrown.pos, thrown.speed], [back(carried, whole), -whole]);
+
+  const [behind, next] = leapt(-92, 222);
+  assert.ok(behind.progress >= wall && behind.progress < behind.last, "further back than it rode");
+  const [untried, met] = leapt(-92, 222, [ahead(behind)]);
+  assert.deepEqual(untried, behind);
+  const own = next.progress - next.last;
+  assert.deepEqual(met.said, [{ met: "wall" }]);
+  assert.deepEqual([met.pos, met.speed], [back(next, own), -own]);
 });

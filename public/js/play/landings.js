@@ -12,7 +12,6 @@ import {
   measure,
   positionOf,
   progressOf,
-  rowOf,
   upOf,
 } from "./measure.js";
 
@@ -153,30 +152,23 @@ export function leaving(b, probe, out) {
   alight(b);
 }
 
-/** The jump's advance along the heading on the row this frame laid. */
-function advanceOf(b) {
-  const now = rowOf(b, b.row - 1);
-  const was = b.row > 1 ? rowOf(b, b.row - 2) : [0, 0, 0];
-  return was[2] - now[2];
-}
-
 // A platform or a block in the arc's last rows, a wall, and a block above unless a leave marks.
 function jumpBranch(b, probe, out) {
   const j = b.table.jump;
   if (b.count < j.catch && land(b, probe, out)) return;
-  const advance = advanceOf(b);
+  const advance = b.progress - b.last;
   const cell = cellOf(b, b.pos);
   const p = progressOf(b);
   const ahead = add(cell, b.h);
   const up = upOf(b);
-  if (p >= j.wall) {
+  if (p >= j.wall && advance >= 0) {
     const wall =
       probe.solid(ahead) ||
       (up >= j.wall && probe.solid(add(ahead, b.n))) ||
       (up < j.low && probe.solid(add(ahead, b.n, -1)));
     if (wall || (b.way !== null && b.way.some((c, i) => c !== b.h[i]))) {
       b.pos = add(b.pos, b.h, -2 * advance);
-      b.speed = -advance;
+      b.speed = -advance || 0;
       b.spinSpeed = 0;
       b.state = FALL;
       b.long = 0;
