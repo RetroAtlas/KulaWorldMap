@@ -154,7 +154,7 @@ The pad is the console's digital word, Up 16, Right 32, Down 64, Left 128, Cross
 
 A count at 364 runs while no turn does, and once it has passed 6 the last frame's pad is forgotten, so a held Left or Right presses again from the seventh frame after a turn ends (`0x80036c4c` to `0x80036c68`, `0x80036b10`), the 6 standing while the option at `0x800a33b4`, which the options menu toggles (`0x8004814c`, `0x80048154`), is set, and 0 otherwise, a held turn then repeating at once.
 
-On the Japanese disc the routine stores the wait at its head as here and reads it nowhere (`SCPS_100.64`, `0x80036d74`), clears the count at 364 and never counts it (`0x80036f7c`), and tells a new press from a held one once at its head, from the pad now and the pad before (`0x80036e54` to `0x80036e64`), the pad before never forgotten, so a held Left or Right presses once there and does not press again.
+On the Japanese disc the routine stores the wait at its head as here and reads it nowhere (`SCPS_100.64`, `0x80036d74`), clears the count at 364 and never counts it (`0x80036f7c`), and tells a new press from a held one once at its head, from the pad now and the pad before (`0x80036e54` to `0x80036e64`), the pad before never forgotten, so a held Left or Right presses once there and does not press again, which is that disc's turn rule for a ball at rest alone: what its routine does with a press made away from rest is read under "Not settled" below.
 
 The map holds the repeat absent on that disc, the 6 at `0x80036d70` being the one the routine stores and never tests, so the Japanese table ships its ball no repeat and a held Left or Right turns once in play there.
 
@@ -350,6 +350,8 @@ On the PAL disc a hop from a block is thrown down neither way: a hop ends at the
 
 On the Japanese disc a hop's start lays the centre 100 off its face (above), so no string of hops sinks it, while a hop takes a turn, its branch tries the test on every row and the test reads those two cells as here (`SCPS_100.64`, `0x8002f830` to `0x8002f858`, `0x800308c8` to `0x800308fc`, `0x80030b68` to `0x80030b9c`), over this disc's arc ([ggi.md](ggi.md)).
 
+That disc's input routine asks no turn of a ball in a hop unless the bouncy pill is on ("Not settled" below), so without the pill no hop is turned in the air there, nor thrown down for a turn.
+
 Hopping, the landings try a platform alone while the count is under the jump's 12, never a block (`0x8003078c` to `0x800307a8`), and then that test for a block above on every row the count leaves (`0x800307b0` to `0x800307c0`), the mark at 488 asked nowhere on the way, so a hop off a platform is dropped under a block above as a hop from a block is ("The blocks under the ball" below).
 
 The test asks first after a platform overhead, which drops the ball as a block above does where the ball lies along the platform's body ("The blocks under the ball" below, `0x80030a1c`).
@@ -473,6 +475,8 @@ Under a table with a `jump.pressed`, as the Japanese release file ships its ball
 A key tapped over frames the pad is not read for, which the game never sees, the viewer keeps for the first frame that reads it, one a key, so that with Motion off a tap can carry the level through its opening, a deviation of the viewer's own.
 
 With Hold to hop turned on, the viewer asks the jump of a held Cross on every disc, the Japanese among them, its other deviation here, and the Japanese table's own jump and hop's lay stand unused; turning the switch takes effect from the next frame.
+
+The viewer's turn deviates as well: outside a Simon room it keeps a turn pressed until the ball can take it, under every table, and under the Japanese table it takes one pressed away from rest as it does under this disc's table, neither as the game does ("Not settled" below).
 
 ## What the ball takes
 
@@ -1677,6 +1681,20 @@ On the Japanese disc the landing's point lies a unit deeper (`SCPS_100.64`, `0x8
 Whether a ball standing on a crumbling block is seen to drop two frames after the block goes, which the state's word and the order the frame runs in say ("The ball's roll" above), is for the emulator to show.
 
 Whether the game's ball is seen thrown down through its floor on the eighth of a string of held hops before a block one high, and on the 20th frame of a hop turned in the air beside a block one above its level, which the measure, the hop's branch, the hop's turn and the test for a block above say ("The ball's roll" above), is for the emulator to show: both are read off the instructions and neither has been counted on the console or an emulator.
+
+On the Japanese disc the arcade's reading asks a turn only of a ball at rest with no turn running, or of one under the bouncy pill, its word at 552 not negative (`SCPS_100.64`, `0x80036ea8` to `0x80036ed0`, `0x80036fb4` to `0x80037008`), and away from rest asks none, the request at 92 left at nothing, where this disc's routine asks a new press's turn in any state while no turn runs (`0x80036c3c`, `0x80036ca4` to `0x80036cf4`).
+
+Away from rest that reading keeps a new press of Left or Right at 360 or 362 only where Up is not held, and drops one made with Up held (`0x80036ed4` to `0x80036f20`), where this disc's routine keeps one while a turn runs and at no other time, Up held or not ("The ball's roll" above).
+
+A press kept so is asked on the first frame at rest with no turn running, held then or not (`0x80036fc0` to `0x80037008`), unless the ball was in the fall, the hop or the jump with a press kept, which sets a word at `0x8009f4bc` (`0x80036f24` to `0x80036f64`): with the word set, that first frame lets both kept presses go, asks the turn only of a Left or Right held then and clears the word (`0x80036f70` to `0x80036fb0`).
+
+No routine but the input routine reads the kept presses, every other store to the request puts it at nothing, and the hop's intents read the request as on this disc (`0x8002f838` to `0x8002f858`), so without the pill a Japanese hop is never turned in the air, a turn pressed in the air with Up let go is asked at rest only where its key is still held, and Left or Right pressed with Up held, in the air, in a roll or while a turn runs, does nothing.
+
+The viewer does not follow that reading: under the Japanese table it takes a turn pressed away from rest as it does under this disc's table, so there a hop is turned in the air, a Left tapped in a jump turns the ball once it has landed, and a Left pressed in a roll with Up held stops the ball at the next middle and turns it; the table ships neither the queue's test of Up nor the word kept from the air ([backlog item 34](../backlog/item-034-what-play-leaves-to-read.md)).
+
+Outside a Simon room the viewer keeps a turn pressed until the ball can take it, under every table, so a Left tapped in a jump, or in a roll short of the middle, turns the ball at its next rest, where this disc's routine puts the request at nothing on every read (`0x80036b9c`) and such a tap is lost ("The ball's roll" above).
+
+The Japanese Simon rooms' case asks its turn, from the idle count's second gate, of a new press of Left or Right, where this disc's case asks it of a held one (`SCPS_100.64`, `0x80037488` to `0x80037494`, `0x800375c0` to `0x80037618`), so there a Left held on turns the ball once at most and one pressed short of the gate is lost; the viewer takes a room's turn held under every table.
 
 Of the effects: what the game's mode word at `0x800a33b0` means at 2, which skips a fruit's HUD burst and picks the key icon's table (`0x80038c14`, `0x80038958`), is not read; nor the code at `0x8001fd70`, which starts kind 0 at the five fruit icons in turn every tenth pass (`0x8001fd8c`, `0x8001fda4`) and once more at `0x80020054`, nor what it is for; whether the list's first light, let go by a HUD effect's end, is ever seen to flicker is for the emulator; and what the seven sprites show is [ggi.md](ggi.md)'s reading of the sheet, not play's reading.
 
