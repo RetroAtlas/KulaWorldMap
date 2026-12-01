@@ -2,16 +2,18 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { objects, mapData, annotations, releases, most } from "./fixtures.js";
 import { state } from "../../public/js/viewer/state.js";
-import { cellKey } from "../../public/js/format/lattice.js";
+import { FACE_NORMAL, cellKey } from "../../public/js/format/lattice.js";
 import {
   setObjects,
   setAnnotations,
   index,
+  layHeading,
   markerState,
   markerCircuit,
   LAST_KEY,
+  TANGENT,
 } from "../../public/js/viewer/data.js";
-import { apart, orbit } from "../../public/js/viewer/motion.js";
+import { apart, faceAxes, orbit, pose } from "../../public/js/viewer/motion.js";
 import { clockFilled } from "../../public/js/viewer/release.js";
 import { PAD, REST, blockUnder } from "../../public/js/play/ball.js";
 import { startRun, frame, openingOf, restart } from "../../public/js/play/rules.js";
@@ -106,6 +108,20 @@ function trace(live, n, pad, until = () => false) {
 }
 const taken = (live) => live.world.taken.size;
 const slot = (y, face = TOP) => `${cellKey(17, y, 17)}/${face}`;
+const gap = (a, b) => Math.hypot(...a.map((c, i) => c - b[i]));
+/** A run with the ball put on the row's block at `y`, the thing on its top and what the walk took
+    it by on the run's first frame. */
+function met(type, y, phase = null) {
+  const live = begin(level(row(10, 18), [start(), on(y, type)]), {
+    cell: [17, y, 17],
+    face: TOP,
+    h: UP,
+  });
+  const p = live.world.pickups.get(slot(y));
+  if (phase) p.phase = phase;
+  const [first] = trace(live, 1, 0);
+  return { live, p, took: first.events.find((e) => e.took)?.took };
+}
 
 test("a coin on the ball's own face is taken as its centre comes within reach, between 70 and 85 of progress coming in, and never from the block before", () => {
   const live = begin(level(row(10, 18), [start(), on(16, COIN)]));
@@ -381,16 +397,29 @@ test("the hedgehog is taken in its green form, where it circles, and in its brow
 });
 
 test("the hedgehog circles from the level's first frame, so on a run's first frame the contact walk finds it where its orbit has stepped through the frames play's opening leaves out, not at the angle it starts from", () => {
-  const l = level(row(10, 18), [start(), on(16, HEDGEHOG)]);
   const entry = motion.types[String(HEDGEHOG)];
-  const live = begin(l, { cell: [17, 16, 17], face: TOP, h: UP });
-  const p = live.world.pickups.get(slot(16));
+  apart(() => {
+    const green = [entry.form.past, 0, 0];
+    const { live, p, took } = met(HEDGEHOG, 16, green);
+    const first = drawnAt(live, 0);
+    assert.ok(first > 0);
+    const axes = faceAxes(FACE_NORMAL[TOP], layHeading(p.m) ?? TANGENT[TOP]);
+    const laid = ([across, forward]) =>
+      p.at.map((c, i) => c + axes[i][0] * across + axes[i][1] * forward);
+    const counted = orbit(motion, entry, "counted", first, p.phase, 0).offset;
+    const starts = orbit(motion, entry, "starts", 0, p.phase).offset;
+    assert.ok(gap(took.at, laid(counted)) < 1e-9, "where the count from the first frame has it");
+    assert.ok(gap(took.at, laid(starts)) > 1, "off the angle it starts from");
+  });
+});
+
+test("a coin bobs from the level's first frame, so on a run's first frame the contact walk takes it where its bob has stepped through the frames play's opening leaves out", () => {
+  const entry = motion.types[String(COIN)];
+  const { live, p, took } = met(COIN, 16);
   const first = drawnAt(live, 0);
   assert.ok(first > 0);
-  apart(() => {
-    trace(live, 1, 0);
-    const found = orbit(motion, entry, p.slot, first, p.phase).offset;
-    assert.deepEqual(found, orbit(motion, entry, "counted", first, p.phase, 0).offset);
-    assert.notDeepEqual(found, orbit(motion, entry, "asked", first, p.phase).offset);
-  });
+  const bobbed = (frame) =>
+    p.at.map((c, i) => c + FACE_NORMAL[TOP][i] * pose(motion, entry, p.m, frame, p.phase).bob);
+  assert.ok(gap(took.at, bobbed(first)) < 1e-9, "at the bob of the game's frame");
+  assert.ok(gap(took.at, bobbed(0)) > 1, "off the bob it starts from");
 });
