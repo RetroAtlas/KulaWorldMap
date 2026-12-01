@@ -585,14 +585,18 @@ export function frame(live, pad) {
 
 /** The level the game loads after an ending, this one again or `level` at `idx`: a fresh run of
     it with the guard set, so the pad is dead and the hazards off as the game opens a level that
-    follows another, the ball on the start or at `at`, the game carried on, or started afresh
-    where its total is below nothing, which is the game's end, and the match carried on where
-    the level had a way out, or reset where it had not, as the game's loop resets it after the
-    start, Hold to hop's choice carried on. */
-export function restart(live, at = live.at, { level = live.level, idx = live.idx } = {}) {
+    follows another, the ball on `put` where it is put there, else on the start or at `at`, the
+    game carried on, or started afresh where its total is below nothing, which is the game's end,
+    and the match carried on where the level had a way out, or reset where it had not, as the
+    game's loop resets it after the start, Hold to hop's choice carried on. */
+export function restart(
+  live,
+  at = live.at,
+  { level = live.level, idx = live.idx, put = null } = {},
+) {
   const game = live.game && live.game.total < 0 ? gameOf(level, live.tables) : live.game;
   const match = live.words.outcome > 0 ? live.match : null;
-  const next = startRun(level, idx, live.tables, live.circuits, at, game, match);
+  const next = startRun(level, idx, live.tables, live.circuits, at, game, match, put);
   next.words.guard = 1;
   next.hold = live.hold;
   return next;

@@ -1,10 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { drafted, drawn, frozen, onward, trackErrors } from "./helpers.js";
+import { drafted, drawn, frozen, onward, stepUntil, trackErrors } from "./helpers.js";
 import {
   TAKEN,
   ahead,
   at,
-  clockOf,
+  clockLine,
   frameAt,
   handed,
   line,
@@ -65,14 +65,16 @@ test("a right click selects while playing, Esc clears the selection before it le
   expect(errors).toEqual([]);
 });
 
-test("playing from another block leaves the level one ball, a start on a clock showing the clock alone, and the start's ball is back once the level has ended", async ({
+test("playing from another block leaves the level one ball, a start on a clock showing the clock alone, the start's ball is back once the level has ended, and the same press with the ending standing starts the level again with the clock it entered play with", async ({
   page,
 }) => {
   const errors = trackErrors(page);
+  // time enough for the HUD's clock to tell a ball off the clock face from one on it or an ending
+  const time = 3;
   await drafted(page, {
     blocks: [[[18, 17, 17], { kind: 0 }]],
     faces: [[[17, 17, 17], 0, { type: 29, facing: 3 }]],
-    time: 1,
+    time,
   });
   await expect
     .poll(() =>
@@ -98,15 +100,18 @@ test("playing from another block leaves the level one ball, a start on a clock s
   // the clock face's type, as the strip of a marker writes it
   const face = String(play.clock.face);
   const start = [17, 17, 17];
-  await page.evaluate(async () => {
-    const P = await import(new URL("js/play/play.js", location.href).href);
-    P.bootPlay();
-    P.playAt({ x: 18, y: 17, z: 17, face: 0 });
-  });
+  const beside = () =>
+    page.evaluate(async () => {
+      const P = await import(new URL("js/play/play.js", location.href).href);
+      P.bootPlay();
+      P.playAt({ x: 18, y: 17, z: 17, face: 0 });
+    });
+  await beside();
   await expect(page.locator("#play")).toBeVisible();
   expect((await probe(page)).station).toEqual(
     expect.objectContaining({ block: [18, 17, 17], face: 0, moving: false }),
   );
+  const entered = await clockLine(page).textContent();
   expect(await handed(page)).toBe(true);
   expect(await marked(page, "29")).toBe(1);
   expect(await marked(page, face)).toBe(1);
@@ -117,12 +122,17 @@ test("playing from another block leaves the level one ball, a start on a clock s
   await expect(page.locator("#detail")).toBeHidden();
   await page.mouse.move(2, 2);
   await frozen(page);
-  const clock = await clockOf(page, play);
   // with Motion off the level runs only while a key is held, so Left held runs the clock out
-  await page.keyboard.down("ArrowLeft");
-  await onward(page, clock);
-  await page.keyboard.up("ArrowLeft");
-  await expect(status(page)).toHaveText(/^TIME OUT!/);
+  const out = async () => {
+    await page.keyboard.down("ArrowLeft");
+    await stepUntil(page, { status: "^TIME OUT" }, time * play.clock.second);
+    await page.keyboard.up("ArrowLeft");
+    await expect(status(page)).toHaveText(/^TIME OUT!/);
+  };
+  await out();
+  await beside();
+  await expect(clockLine(page)).toHaveText(entered);
+  await out();
   expect(await handed(page)).toBe(false);
   expect(await marked(page, "29")).toBe(1);
   expect(await marked(page, face)).toBe(0);

@@ -1229,6 +1229,8 @@ A run's clock starts where the game's stands at its first read, the frames the g
 
 `js/play/rules.js` starts a run with the ball on the station it is put on, where Play from here puts it, before it reads the cells the clock face is judged by, the run keeping the level's start, or the station a level with none stood the ball on, as where it starts again.
 
+A run started again after an ending takes such a station too, as `restart`'s `put`, where Play from here is pressed while the ending stands, so the clock face is judged under the ball there as it is where the press starts play.
+
 `js/play/rules.js` lays the level again under a run where a level of your own is edited with the ball on it, through `relevel`: the world laid anew from the edit, its walkers laid as the level's start lays them, at the game's frame the run stands at, and the captivators' moves counted afresh, while what was taken, marked, broken and gone stands where it still names the same thing, the ball rides on where its platform stands, a carry by a platform the edit took away is dropped, a hop the platform still carries is moved by the platform's change of place, its saved centre with it, as a riding ball's travel follows its platform, the opening's hold and the clock run on as they stood, and the keys and the blocks left are counted again.
 
 `js/play/rules.js` tells the route's driver and the frames that run with Motion off whether the guard waits on a read of the pad, standing in a mode the disc shown does not count it in, so that only a frame that reads the pad with Cross up clears it.

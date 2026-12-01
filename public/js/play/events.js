@@ -283,8 +283,8 @@ function forgive(live, name) {
     or `onward` is off, this one again; the run goes on with the ball, or begins where its setting
     has come on since the ball was put down, the view comes back behind the ball, and a level with
     no start stands the ball on the first face it could, as entering does, or says that it has
-    none: whether the ball stands. */
-export function startOver(live, { onward = true } = {}) {
+    none: whether the ball stands. The ball starts on `put` where it is put there. */
+export function startOver(live, { onward = true, put = null } = {}) {
   const from = viewNow();
   const went = onward && goOn(live, live.ended?.next);
   const l = went ? state.lvl : live.level;
@@ -297,7 +297,7 @@ export function startOver(live, { onward = true } = {}) {
     return false;
   }
   live.run.game = gameFor(l, live.run.tables, live.run.game);
-  live.run = restart(live.run, where, { level: l, idx });
+  live.run = restart(live.run, where, { level: l, idx, put });
   live.level = l;
   live.idx = idx;
   live.probe = liveProbe(live.run);

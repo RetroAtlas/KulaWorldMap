@@ -337,24 +337,30 @@ test("a run's clock starts where the game's stands at its first read of the pad,
   assert.equal(begin(level(row(10, 18), [start()], 1)).words.clock, play.clock.tick);
 });
 
-test("a run put on a station judges the clock's exception where it is put rather than at the level's start, and starts again from the level's start: put on a clock face it keeps a full clock, and put off the start's clock face it ticks the opening's ticks off", () => {
+test("a run put on a station, as it starts or as it starts again after an ending, judges the clock's exception where it is put rather than at the level's start, and starts again from the level's start: put on a clock face it keeps a full clock, and put off the start's clock face it ticks the opening's ticks off", () => {
   const full = 99 * play.clock.second;
   const ticks = openingOf(play).behind * play.clock.tick;
-  const put = (l, at) => startRun(l, index(l), TABLES, circuits(), null, null, null, at);
   const away = { cell: [17, 12, 17], face: TOP, h: UP };
   const clocked = level(row(10, 18), [
     start(),
     { x: 17, y: 12, z: 17, kind: 0, on: [object(0, play.clock.face)] },
   ]);
-  const there = put(clocked, away);
-  assert.deepEqual([blockUnder(there.ball), there.words.standing], [away.cell, play.clock.face]);
-  assert.equal(there.words.clock, full, "put on a clock face");
-  assert.equal(begin(clocked).words.clock, full - ticks, "the level's own start");
-  assert.equal(there.at, null);
-  assert.deepEqual(blockUnder(restart(there).ball), [17, 18, 17], "started again on the start");
   const onStart = level(row(10, 18), [start(29)]);
-  assert.equal(put(onStart, away).words.clock, full - ticks, "put off the start's clock face");
+  assert.equal(begin(clocked).words.clock, full - ticks, "the level's own start");
   assert.equal(begin(onStart).words.clock, full, "the start's own clock face");
+  const ways = {
+    "as it starts": (l) => startRun(l, index(l), TABLES, circuits(), null, null, null, away),
+    "as it starts again": (l) => restart(begin(l), undefined, { put: away }),
+  };
+  for (const [way, put] of Object.entries(ways)) {
+    const there = put(clocked);
+    const stands = [blockUnder(there.ball), there.words.standing];
+    assert.deepEqual(stands, [away.cell, play.clock.face], way);
+    assert.equal(there.words.clock, full, `put on a clock face ${way}`);
+    assert.equal(there.at, null, way);
+    assert.deepEqual(blockUnder(restart(there).ball), [17, 18, 17], `started again, put ${way}`);
+    assert.equal(put(onStart).words.clock, full - ticks, `put off the start's clock face ${way}`);
+  }
 });
 
 test("Left held from a level's first frame turns on the 26th frame, the opening's wait plus the repeat count, the frames before having seen it held", () => {

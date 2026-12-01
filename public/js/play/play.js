@@ -560,7 +560,7 @@ export function playAt(c) {
     enter(at);
     return;
   }
-  if (live.ended) startOver({ onward: false });
+  if (live.ended) startOver({ onward: false, put: at });
   put(at);
   const s = live.still;
   say(STANDS(s.face, s.block, s.h));
