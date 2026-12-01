@@ -490,7 +490,9 @@ test("a hop off a moving platform is carried a step ahead of where it left and, 
 
 test("a carried hop's shadow falls on the platform's own block under it, at its leading end too, where the hop runs a step ahead of the body as it is drawn", () => {
   const { b, probe, frame } = travelling(SPEED, RIDDEN, [], 19);
-  while (b.travel[0] + 2 * SPEED < UNIT / 2) frame(0);
+  const there = () => b.travel[0] + 2 * SPEED >= UNIT / 2;
+  for (let f = 0; f < 40 && !there(); f++) frame(0);
+  assert.ok(there(), "carried to within two steps of the body's next cell");
   let shadowed = 0;
   for (let f = 1; f <= 40 && !(f > 1 && b.riding); f++) {
     frame(f === 1 ? PAD.cross : 0);

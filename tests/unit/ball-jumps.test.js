@@ -52,7 +52,9 @@ function hopOnce() {
   const b = ballAt(RULES, [17, 18, 17], TOP, UP);
   const from = b.pos[2];
   let frames = 0;
-  while (frames === 0 || b.state === HOP) run(b, probe, 1, frames++ === 0 ? PAD.cross : 0);
+  while ((frames === 0 || b.state === HOP) && frames < 60)
+    run(b, probe, 1, frames++ === 0 ? PAD.cross : 0);
+  assert.notEqual(b.state, HOP, "the hop ends");
   return { frames, sink: b.pos[2] - from };
 }
 

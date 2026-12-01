@@ -567,9 +567,9 @@ test("a course whose first step lies to the left of a ball that Left, kept past 
   /** A run past its opening, Left held from its first read to a frame past the turn's end. */
   const kept = (tables) => {
     const live = startRun(l, index(l), tables, circuits());
-    while (!heeds(live)) frame(live, 0);
+    for (let f = 0; f < 400 && !heeds(live); f++) frame(live, 0);
     frame(live, PAD.left);
-    while (live.ball.ramp) frame(live, PAD.left);
+    for (let f = 0; f < 60 && live.ball.ramp; f++) frame(live, PAD.left);
     frame(live, PAD.left);
     assert.deepEqual([live.ball.h, live.ball.state, live.words.pad], [[-1, 0, 0], REST, PAD.left]);
     return live;
