@@ -47,6 +47,15 @@ export function die(live, out, cause, how = {}) {
   return true;
 }
 
+/** The way of the arrow under the ball, on the ground or in the air, or null where none is. */
+export function arrowWay(live) {
+  const b = live.ball;
+  if (live.words.standing !== TYPE.ARROW) return null;
+  const under = add(cellOf(b), b.n, -1);
+  const m = (live.idx.markers.get(cellKey(...under)) ?? []).find((o) => o.face === faceUnder(b));
+  return m?.type === TYPE.ARROW ? (layHeading(m) ?? TANGENT[m.face]).map((c) => c || 0) : null;
+}
+
 // The arrow under the ball, on the ground or in the air, lets the forward request stand along its
 // way alone, said where the ball is at rest and no jump is asked, and ice makes the request,
 // dropping a turn's request and the refusal the pad's reading said; the arrow's way, where one is
@@ -54,17 +63,10 @@ export function die(live, out, cause, how = {}) {
 function steered(live, out) {
   const w = live.words;
   const b = live.ball;
-  let way = null;
-  if (w.standing === TYPE.ARROW) {
-    const under = add(cellOf(b), b.n, -1);
-    const m = (live.idx.markers.get(cellKey(...under)) ?? []).find((o) => o.face === faceUnder(b));
-    if (m?.type === TYPE.ARROW) {
-      way = (layHeading(m) ?? TANGENT[m.face]).map((c) => c || 0);
-      if (differs(b.h, way)) {
-        if (b.forward && !b.wantJump && b.state === REST) out.push({ refused: "arrow" });
-        b.forward = false;
-      }
-    }
+  const way = arrowWay(live);
+  if (way && differs(b.h, way)) {
+    if (b.forward && !b.wantJump && b.state === REST) out.push({ refused: "arrow" });
+    b.forward = false;
   }
   if (w.standing === standingOf(live.tables.motion, KIND.ICE)) {
     b.forward = true;

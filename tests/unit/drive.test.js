@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { objects, mapData, annotations, releases } from "./fixtures.js";
 import { state } from "../../public/js/viewer/state.js";
-import { cellKey } from "../../public/js/format/lattice.js";
-import { setObjects, setAnnotations, index } from "../../public/js/viewer/data.js";
+import { TYPE, cellKey } from "../../public/js/format/lattice.js";
+import { setObjects, setAnnotations, index, layHeading } from "../../public/js/viewer/data.js";
 import {
   JUMP,
   jumpAt,
@@ -33,7 +33,17 @@ import {
   unpack,
 } from "../../public/js/play/drive.js";
 import { frame, heeds, restart, startRun } from "../../public/js/play/rules.js";
-import { TABLES as RUN, circuits, level, play, room, start } from "./rules-level.js";
+import {
+  TABLES as RUN,
+  circuits,
+  level,
+  object,
+  opened,
+  play,
+  room,
+  row,
+  start,
+} from "./rules-level.js";
 
 setObjects(objects);
 setAnnotations(annotations);
@@ -101,6 +111,7 @@ const E = top(17, 15, 17);
 const Y = [0, 1, 0];
 const MINUS_Y = [0, -1, 0];
 const X = [1, 0, 0];
+const MINUS_X = [-1, 0, 0];
 const SOUTH = toward(TOP, MINUS_Y);
 
 /** Drive `run`'s ball by `driver` until it is done or `most` frames have run: the pad words
@@ -150,20 +161,22 @@ const tap = (keys, bit) => {
 };
 /** The words the next `n` frames that read the pad take from `keys`. */
 const padsOf = (keys, n) => Array.from({ length: n }, () => keys.pad(true));
-/** `course` driven through the rules to its driver's end: the words, reads, first turn and why. */
+/** `course` driven through the rules to its driver's end, frame by frame, and why it ended. */
 function followed(live, course, most = 400) {
   const driver = courseDriver(course);
   const pads = [];
   const read = [];
+  const frames = [];
   let turned = null;
   let why = false;
   for (let f = 0; f < most && !why; f++) {
     pads.push(driver.pad(live));
     read.push(heeds(live));
-    if (frame(live, pads[f]).some((e) => e.turned)) turned ??= f;
+    frames.push(frame(live, pads[f]));
+    if (frames[f].some((e) => e.turned)) turned ??= f;
     why = driver.done();
   }
-  return { pads, read, turned, why };
+  return { pads, read, frames, turned, why };
 }
 /** The frame from `live`'s next on which `pad` held on first turns the ball, null past `most`. */
 function turnsHeld(live, pad, most = 100) {
@@ -620,6 +633,63 @@ test("a jump the lattice no longer allows is a leap, as the planner draws it: th
     assert.equal(run.ball.state, REST, label);
     assert.equal(driver.pad(run), 0, label);
   }
+});
+
+test("a step off an arrow against its way is a leap, though the planner draws it: a route rolled across the arrow, or jumped off it, lets Up go as the ball is read on the arrow's block and is done with the ball at rest at its middle, nothing more asked of it and nothing refused, whether the arrow points back along the route or to either side of it, and a route that crosses an arrow along its way, or turns on it to leave its way, runs to its end", () => {
+  const F = top(17, 14, 17);
+  const G = top(18, 16, 17);
+  const arrowOnD = (way, blocks = row(13, 18)) => {
+    const points = (f) => layHeading(object(TOP, TYPE.ARROW, f)).join() === way.join();
+    const [x, y, z] = D.cell;
+    const arrow = { x, y, z, kind: 0, on: [object(TOP, TYPE.ARROW, [1, 2, 3, 4].find(points))] };
+    const l = level(blocks, [start(), arrow]);
+    return { live: opened(startRun(l, index(l), RUN, circuits())), planned: planProbe(index(l)) };
+  };
+  const roll = { k: SOUTH, o: 0 };
+  const rolled = shortestWalk(arrowOnD(Y).planned, A, F, [SOUTH]);
+  assert.deepEqual(rolled.stations, [A, B, D, E, F], "the planner rolls on across the arrow");
+  assert.deepEqual(rolled.steps, [roll, roll, roll, roll]);
+  assert.equal(jumpAt(arrowOnD(Y).planned, D, SOUTH), 0, "and jumps off it");
+  const jumped = {
+    stations: [A, B, D, F],
+    steps: [roll, roll, { k: SOUTH, o: JUMP, d: 0 }],
+    marks: new Set([0, 3]),
+  };
+  const readOnD = framesTo((3 * BLOCK) / 2);
+  const atMiddleOfD = framesTo(2 * BLOCK);
+  for (const [label, course] of [
+    ["rolled", rolled],
+    ["jumped", jumped],
+  ]) {
+    for (const way of [Y, X, MINUS_X]) {
+      const said = `${label} off an arrow that points ${way}`;
+      const { live } = arrowOnD(way);
+      const { pads, frames, why } = followed(live, course);
+      assert.equal(why, "leap", said);
+      assert.deepEqual([stationOf(live.ball), live.ball.state], [D, REST], said);
+      assert.equal(live.ball.progress, table.rolling.middle, `${said}: at the arrow's middle`);
+      assert.deepEqual(
+        runs(pads),
+        [
+          [PAD.up, readOnD],
+          [0, atMiddleOfD - readOnD + 1],
+        ],
+        `${said}: Up until the ball is read on the arrow's block, nothing for the roll to its middle`,
+      );
+      assert.ok(!refused(frames), `${said}: nothing refused`);
+    }
+    const along = arrowOnD(MINUS_Y).live;
+    assert.equal(followed(along, course).why, "end", `${label} along the arrow's way`);
+    assert.deepEqual(stationOf(along.ball), F, label);
+  }
+  const turned = {
+    stations: [A, B, D, G],
+    steps: [roll, roll, { k: toward(TOP, X), o: 0 }],
+    marks: new Set([0, 3]),
+  };
+  const { live } = arrowOnD(X, [...row(13, 18), G.cell]);
+  assert.equal(followed(live, turned).why, "end", "turned on the arrow to leave its way");
+  assert.deepEqual(stationOf(live.ball), G);
 });
 
 test("the planner's jump is the stepper's jump: over a plate, with the landing gone and a block one, two or three below or none, and with a block in each of the five cells the arc flies through, jumpAt lands the ball where Up and Cross from rest bring it to rest", () => {

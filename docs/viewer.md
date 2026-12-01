@@ -634,6 +634,8 @@ Keep on the strip hands the way the ball has come to the planner as the level's 
 
 While a route stands, Follow rolls the ball along it as a player would, coming to rest only where the route turns or jumps, and stops at the route's end or at a leap, which no roll or jump follows; an arrow, Space, the pad or the button again takes the ball back.
 
+Where the route leaves an arrow's block any way but the way the arrow points, by a roll or a jump, Follow stops there as at a leap, the ball at rest on the arrow, since the planner draws a route across an arrow whichever way it points.
+
 Follow takes a jump under a block above that the planner draws as a leap where the game would take it, the ball having come off a platform since a jump last ended on a block, and stops there otherwise, as it does after putting the ball on the route's first stop.
 
 Follow stops on a moving platform: at a jump the route makes straight off it, which it judges by the platform's own blocks while the ball rides, and as soon as the platform carries the ball off the stop the way kept on it ([backlog item 42](../backlog/item-042-routes-off-a-moving-platform.md)).
@@ -1282,6 +1284,7 @@ The screen's shake is among its words too, which a break and the thud landing st
 - A jump the route makes, Up and Cross together for the one frame that takes the ball off its station from rest, with nothing in their place on the frame after they did not take while the guard waits on a read of the pad, so that the read clears it and the frame after asks the jump again.
 - A jump the route makes where the rules ask a new press for it, with nothing in place of Up and Cross on the frame after they did not take, so that the frame after gives them as a new press.
 - A jump the route makes judged as play makes it, the blocks over the ball's cell and over the cell ahead read as empty where a platform's leave has marked the ball, since from a station's middle no test of the jump meets them but the drop under a block above the mark spares, so it takes a jump the planner's search, which knows nothing of the mark, draws as a leap.
+- A step the route makes off an arrow against its way, a roll or a jump, counted as a leap, by the way `arrowWay` in `js/play/hazards.js` gives for the arrow under the ball, against which the hazards drop the forward request on every frame, so that Up held there would roll nothing and Up and Cross would hop the ball where it stands.
 - A recording replayed.
 - The recorder that keeps a recording, run-length coded.
 

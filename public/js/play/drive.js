@@ -7,6 +7,7 @@ import { FACE_NORMAL } from "../format/lattice.js";
 import { JUMP, headingOn, jumpAt, outcomeAt, tangent } from "../viewer/walk.js";
 import { probeOf } from "./world.js";
 import { asksPress, guardWaits, pressesOnce } from "./rules.js";
+import { arrowWay } from "./hazards.js";
 
 const VERSION = 1;
 const UP_AND_CROSS = PAD.up | PAD.cross;
@@ -71,6 +72,12 @@ function spared(probe, b, { cell, face }, k) {
   return { ...probe, solid: (c) => !passed.some((p) => sameCell(p, c)) && probe.solid(c) };
 }
 
+/** Whether the arrow under the ball drops the forward request of a step along `k` on `face`. */
+function barred(live, face, k) {
+  const way = arrowWay(live);
+  return way !== null && !sameCell(way, tangent(face, k));
+}
+
 /** A driver that moves the ball along `course` from its station `i`: at rest on a station it
     asks the turn the next step wants, by the shorter way, a step behind the ball as Left and,
     once that quarter has run and the ball has settled, Left again, two quarter turns pressed one
@@ -86,8 +93,9 @@ function spared(probe, b, { cell, face }, k) {
     under a flying ball being none of the course's stations, and reads the landing as it reads
     any station; done at the course's end, at a leap, which no roll or jump follows, a roll or a
     jump the lattice as it stands no longer allows counting as one, the jump judged as play makes
-    it, past the blocks a platform's leave spares, or where the ball stands on none of the
-    course's stations, strayed. */
+    it, past the blocks a platform's leave spares, and a step against the way of the arrow under
+    the ball counting as one, or where the ball stands on none of the course's stations,
+    strayed. */
 export function courseDriver(course, i = 0) {
   const { stations, steps } = course;
   let why = false;
@@ -107,6 +115,7 @@ export function courseDriver(course, i = 0) {
     const jumps = step?.o === JUMP;
     const holds =
       !!step &&
+      !barred(live, here.face, step.k) &&
       (jumps
         ? jumpAt(spared(probeOf(live), b, here, step.k), here, step.k) === step.d
         : outcomeAt(probeOf(live), here, step.k) === step.o);
