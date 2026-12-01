@@ -290,6 +290,8 @@ On the eighth, 112 in, the centre's cell is the block's own cell, and over a lon
 
 That frame's read of the cells came before the landing, about the centre inside the block, so on the frame after the word under the ball reads nothing, and where Cross is let go and no hop starts, the rest state drops the ball by it and the landings take it on that frame too, at −10, a second landing with its squash and its sound.
 
+With a block beside the ball at its level the eighth hop's 30th frame can throw the ball down through the block under it before the hop ends, by the test for a block above (below).
+
 On the PAL disc the hop's count falls to nothing the same way (`SCES_010.00`, `0x800308b8`, `0x800308bc`), so its 27th frame reads the row past the section's 27, a height of nothing ([ggi.md](ggi.md)), and the hop ends at the face's level, held hops sinking the ball by nothing; and a hop over nothing falls at the last frame's change along the normal, the word at 326 stored at 310 as it is (`0x800309f4`, `0x80030a14`), 56 a frame from that row, where this disc's starts at −30.
 
 On the Japanese disc the hop's start, where the ball rides no platform, first lays the centre 100 off the face plane nearest it, calling the lay the rest state calls (`SCPS_100.64`, `0x80032798` to `0x800327a0`), which a ride's leave jumps past (`0x80032790`), so a hop that starts on the frame after another's end starts from the face and held hops never sink there; and since that disc asks a new press for each jump (above), hops follow one another without a rest only where a press made in the air is held through the hop's end.
@@ -322,9 +324,31 @@ The ball's routine measures once its state has run (`0x80036848`), and a landing
 
 So the test runs at no rise as at one, and on the frame the centre drops back out of the cell over its own into its own, where the measure comes back near the cell's top from near the bottom of the cell over it and reads as a rise of nearly a block: on the hop's 20th frame the centre drops from 7 into the cell over its own to 499 into its own, a rise of 492, and a block over its own cell then sets it back 984, through the cell under its own, and drops it at −492, which the fall takes to its top of −66 on the frame after; the jump drops back so on its 21st frame.
 
-The cells that test reads then are, over a hop's centre, the cell it has just come down out of, and over a jump's, cells it has just passed through or the wall test has read, so only a block the centre came into in the air meets it there, as a hop a platform carries can ("The blocks under the ball" below).
+The cells that test reads then are the cell the centre has just come down out of, which only a block it came into in the air fills, as a hop a platform carries can come into one ("The blocks under the ball" below), and with it, from a progress of 412, the cell ahead of that one, or under 101 the cell behind it.
+
+Over a jump's centre those two are cells it has just passed through or the wall test has read; a hop from a block moves along its normal alone and enters neither, and where it keeps its heading its way up tried both at the same progress, on the frames the centre stood 412 or more into its own cell, the 6th frame to the 9th frame from the rest height.
+
+A hop takes a turn (`0x8002f450` to `0x8002f478`), and the view routine swaps the ball's frame for it later in the frame the turn is asked on, once the landings have run (above, `0x80036898`, `0x800368dc`), so the test first reads the turned heading on the frame after.
+
+So a hop turned in the air reads those two cells by a heading its way up never tried them by: where the ball stands 156 or more off its cell's middle across its heading and the turn is asked from the hop's 9th frame to its 19th frame, the 20th frame finds the centre 412 or more into its cell along the turned heading, or under 101, and a block one above the ball's level in the cell the ball then faces, or in the cell behind it, sets it back 984, into the block under it, and drops it at −492, out through that block's underside on the frame after.
+
+A turn asked sooner is read on the way up, where that block drops the ball at the frame's own rise reversed and the ball lands on its floor, and a turn asked from the 20th frame on is read with the centre back in its own cell and falling, where the test does not run.
+
+A ball stands so far off its cell's middle across its heading where a jump from a roll has landed it that far along its cell (above) and a turn in place has turned it, the centre staying where it is.
+
+The measure reads a rise of nearly a block too where the centre sinks out of its own cell into the cell of the block under it, as the eighth of a string of held hops sinks it on its 30th frame (above): the centre comes from 43 into its own cell to 500 into the block's cell, a rise of 457, and the cells the test reads are then the cell the ball stood in and, from a progress of 412, the cell ahead of it at the ball's level, or under 101 the cell behind it, which no row of a hop tries before, the hop's branch testing no wall.
+
+So where the ball rests 412 or more into its cell before a block at its level, a wall one block high, or under 101 with such a block behind it, that frame sets it back 914, through the block under it, and drops it at −457, where with no block beside it the eighth hop over a lone block ends in the fall and lands (above).
+
+A jump from a roll rests the ball before such a block on a face whose normal points the negative way along its axis: begun at a progress of 412 to 449 it lands at that progress two blocks on (above), 63 to 100 short of a block at its level in the cell after, and a jump begun from 450 meets that block as a wall first, its 30th row standing 38 short of the landing.
+
+On a face whose normal points the positive way the jump's landing fails there and the fall is held at 409 before that block (above), short of the 412 the test asks, so the eighth hop ends as over a lone block.
 
 On the PAL disc the arc's apex, 411 up on the jump's 14th and 15th frames and the hop's 13th and 14th, leaves the centre 511 into its cell, so the test runs at no rise on the jump's 15th frame and the hop's 14th, a block over the ball's own cell met there setting it back by nothing; the PAL and the Japanese discs gate the test, set the ball back and measure as this disc does (`SCES_010.00`, `0x800312ac`, `0x800312b4`, `0x80031340`, `0x80031398`, `0x80038370`, `0x80031614`, `0x80033d1c`; `SCPS_100.64`, `0x80030b38`, `0x80030b40`, `0x80030bcc`, `0x80030c24`, `0x800381dc`, `0x80030eb8`, `0x800338c0`).
+
+On the PAL disc a hop from a block is thrown down neither way: a hop ends at the face's level there, so a string of hops sinks the centre by nothing, and the arc's apex leaves the centre in its own cell (above).
+
+On the Japanese disc a hop's start lays the centre 100 off its face (above), so no string of hops sinks it, while a hop takes a turn, its branch tries the test on every row and the test reads those two cells as here (`SCPS_100.64`, `0x8002f830` to `0x8002f858`, `0x800308c8` to `0x800308fc`, `0x80030b68` to `0x80030b9c`), over this disc's arc ([ggi.md](ggi.md)).
 
 Hopping, the landings try a platform alone while the count is under the jump's 12, never a block (`0x8003078c` to `0x800307a8`), and then that test for a block above on every row the count leaves (`0x800307b0` to `0x800307c0`), the mark at 488 asked nowhere on the way, so a hop off a platform is dropped under a block above as a hop from a block is ("The blocks under the ball" below).
 
@@ -416,7 +440,11 @@ The viewer turns the ball's body as the game does:
 
 The viewer throws the ball back off a wall met in the air and drops it under a block above as the game does: the frame that meets the wall sets the centre back by twice the change of its progress since the last measure, along the heading, with the speed at that change reversed, and the frame that meets the block sets it back by twice its rise along the normal, with the speed at nothing, for the jump and for the hop alike, and either puts the spin's speed at nothing, so the ball ends the frame as far back as it had come on since that measure, or as far below as it had risen, and falls from there, the body standing until Up is held.
 
-The rise is the game's: the viewer measures the centre in its cell once the frame's state has run and again where a landing lays it, and tries the block above where the measure along the normal is the wall's 412 or more and has risen by nothing or more since the last measure, so at no rise, the PAL arc's apex among them, and on the frame the centre drops back out of the cell over its own, where a hop a platform carries into a block two over the run is thrown down through the platform as the game throws it.
+The rise is the game's: the viewer measures the centre in its cell once the frame's state has run and again where a landing lays it, and tries the block above where the measure along the normal is the wall's 412 or more and has risen by nothing or more since the last measure, so at no rise, the PAL arc's apex among them, on the frame the centre drops back out of the cell over its own, where a hop a platform carries into a block two over the run is thrown down through the platform as the game throws it, and on the frame a centre that held hops have sunk crosses down into the cell of the block under it.
+
+On either of those two frames the viewer reads the cell ahead of the cell the centre has just left from the wall's progress of 412, and the cell behind that cell to the ball's radius, as on any frame of the test, so it throws a ball down through its floor on the eighth of a string of held hops where the ball rests 412 or more into its cell before a block at its level, or its radius or less into its cell with such a block behind it, and in a hop turned in the air where the ball stands 156 or more off its cell's middle beside a block one above its level, as the game's instructions throw each.
+
+The viewer swaps the ball's frame as its intents take a turn, ahead of the frame's state and landings, where the game's view routine swaps it once they have run, so the viewer's test reads a turn on the frame it is asked and throws the ball for a turn asked from the hop's 10th frame to its 20th frame, where the game throws its ball for one asked from the 9th frame to the 19th frame.
 
 The viewer's bounce off a wall starts the fall at the bounce's −10 where the rise it measured is above nothing and leaves the fall's speed as it stood where it is not, as the game's does by the word at 326, so a bounce met falling, at no rise or on the frame the centre rises into the cell over its own, whose measure reads as nearly a block's fall, falls on from that speed.
 
@@ -1649,6 +1677,8 @@ Whether the game's ball is seen held inside a block, landed again where it lies 
 On the Japanese disc the landing's point lies a unit deeper (`SCPS_100.64`, `0x80030c8c` to `0x80030ca0`), in the cell beyond the block on a face of either sign, so no landing takes a ball dropped there, where the map stands the ball on the block's face on a face of the positive sign under that disc's table too.
 
 Whether a ball standing on a crumbling block is seen to drop two frames after the block goes, which the state's word and the order the frame runs in say ("The ball's roll" above), is for the emulator to show.
+
+Whether the game's ball is seen thrown down through its floor on the eighth of a string of held hops before a block one high, and on the 20th frame of a hop turned in the air beside a block one above its level, which the measure, the hop's branch, the hop's turn and the test for a block above say ("The ball's roll" above), is for the emulator to show: both are read off the instructions and neither has been counted on the console or an emulator.
 
 Of the effects: what the game's mode word at `0x800a33b0` means at 2, which skips a fruit's HUD burst and picks the key icon's table (`0x80038c14`, `0x80038958`), is not read; nor the code at `0x8001fd70`, which starts kind 0 at the five fruit icons in turn every tenth pass (`0x8001fd8c`, `0x8001fda4`) and once more at `0x80020054`, nor what it is for; whether the list's first light, let go by a HUD effect's end, is ever seen to flicker is for the emulator; and what the seven sprites show is [ggi.md](ggi.md)'s reading of the sheet, not play's reading.
 

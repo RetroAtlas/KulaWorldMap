@@ -1151,7 +1151,9 @@ The frame run lays the centre the height a caller gives off its face as a hop st
 
 The frame run drops a jump or a hop under a cell over the ball the probe names a platform at where the centre lies within the end landing's slack of the platform's body along its run, whatever the probe calls solid there, and under any other cell over the ball the probe calls solid.
 
-The frame run measures the centre in its cell once its state has run and again where a landing lays it, as the game does, and tries the block above only where the measure along the normal has risen by nothing or more since the last, setting the ball back by twice that rise, so a hop or a jump is tried at no rise and on the frame its centre drops back out of the cell over its own.
+The frame run measures the centre in its cell once its state has run and again where a landing lays it, as the game does, and tries the block above only where the measure along the normal has risen by nothing or more since the last, setting the ball back by twice that rise, so a hop or a jump is tried at no rise, on the frame its centre drops back out of the cell over its own, and on the frame a centre that held hops have sunk crosses down into the cell of the block under it.
+
+On those last two frames the frame run reads the cells ahead of and behind the cell the centre has just left as on any other frame, from the wall's progress and to the ball's radius, so the eighth held hop throws a ball down through its floor where the ball rests that far along its cell before a block at its level, and a hop turned in the air throws one that stands as far off its cell's middle beside a block one above its level, as the game's instructions do ([motion.md](motion.md)).
 
 A bounce off a wall starts the ball's fall at the bounce's speed only where that measure has risen since the last, and leaves the fall's speed as it stood elsewhere, as the game's does.
 

@@ -6,8 +6,10 @@ import {
   FALL,
   HOP,
   JUMP,
+  LEFT,
   PAD,
   REST,
+  RIGHT,
   ROLLING,
   ballAt,
   blockUnder,
@@ -55,6 +57,31 @@ function hopOnce() {
 }
 
 const ONE_HOP = hopOnce();
+
+/** What `b` says by frame under `pad(f)`, to a landing, the loss or, where `once`, a hop's end. */
+function played(b, probe, pad, once = false) {
+  const said = [];
+  let over = false;
+  for (let f = 1; f <= 600 && !over; f++)
+    for (const e of run(b, probe, 1, pad(f))) {
+      said.push(e.lost ? e : e.met ? [f, e, cellOf(b, b.pos)] : [f, e]);
+      over ||= e.lost || e.at === "landed" || (once && e.hopped);
+    }
+  return said;
+}
+
+/** The ball a jump from a roll lands on (17, 18, 17) from the wall's progress, beside `more`. */
+function landedShort(...more) {
+  const probe = row(10, 20, more);
+  const b = ballAt(RULES, [17, 20, 17], TOP, UP);
+  for (let f = 0; f < 60 && !(b.state === ROLLING && b.progress >= table.jump.wall); f++)
+    run(b, probe, 1, PAD.up);
+  run(b, probe, 1, PAD.up | PAD.cross);
+  rest(b, probe);
+  assert.deepEqual([b.state, blockUnder(b)], [REST, [17, 18, 17]]);
+  assert.ok(b.progress >= table.jump.wall, String(b.progress));
+  return { b, probe };
+}
 
 test("Space at rest hops the ball in place over the table's rows, back at rest where it stood", () => {
   const probe = row(10, 18);
@@ -758,6 +785,66 @@ test("a block above and the floor ahead are asked about the cell the centre lies
     if (d.state === FALL) hit = f;
   }
   assert.equal(hit, 7);
+});
+
+test("Cross held on a ball at rest the wall's progress or more into its cell before a block at its level, where a jump from a roll lands it, meets that block as one ahead and above on the eighth hop's last row, where the sunk centre crosses down into the cell of the block under it, and is set back through that block and lost, as is a ball its radius or less into its cell with such a block behind it, where a unit short of either the eighth hop ends in the fall and lands", () => {
+  const { frames } = ONE_HOP;
+  const { wall } = table.jump;
+  const radius = table.rolling.resume;
+  const hops = [1, 2, 3, 4, 5, 6, 7].map((k) => [frames * k, { hopped: true }]);
+  const lands = [...hops, [frames * 8, { at: "landed", down: table.fall.hop }]];
+  const thrown = [...hops, [frames * 8 - 1, { met: "ceiling" }, [17, 18, 18]], { lost: true }];
+  const ahead = [17, 17, 16];
+  const behind = [17, 19, 16];
+  const held = (progress, beside) => {
+    const b = ballAt(RULES, [17, 18, 17], TOP, UP);
+    b.pos[1] -= progress - table.rolling.middle;
+    return played(b, row(10, 20, [beside]), () => PAD.cross);
+  };
+  assert.deepEqual(held(wall, ahead), thrown);
+  assert.deepEqual(held(wall - 1, ahead), lands);
+  assert.deepEqual(held(radius, behind), thrown);
+  assert.deepEqual(held(radius + 1, behind), lands);
+  const { b, probe } = landedShort(ahead);
+  assert.deepEqual(
+    played(b, probe, () => PAD.cross),
+    thrown,
+  );
+});
+
+test("a hop turned in the air while its centre stands in the cell over its own meets a block one above the ball's level beside it on the frame the centre drops back into its own cell, the block ahead and above by the turned heading from the wall's progress or behind and above to the radius, and is set back into the block under it and lost: so a ball a jump from a roll landed before a wall two blocks high and a turn in place turned from it is lost whichever way it turns in its hop, where a unit nearer its cell's middle the hop ends on its block, as with no turn, and a hop that faces the block from its start is dropped under it on its way up and lands", () => {
+  const { frames } = ONE_HOP;
+  const { middle, resume } = table.rolling;
+  const heights = JUMPS.rows.map(([height]) => height);
+  const apex = heights.indexOf(Math.max(...heights));
+  const over = (k) => resume + heights[k] >= UNIT;
+  const back = heights.findIndex((_, k) => k > 0 && over(k - 1) && !over(k));
+  assert.ok(over(apex) && apex < back, "turned with the centre in the cell over its own");
+  const pad = (turn) => (f) => (f === 1 ? PAD.cross : f === apex ? turn : 0);
+  const thrown = [[back, { met: "ceiling" }, [17, 18, 17]], { lost: true }];
+  const ends = [[frames, { hopped: true }]];
+  const upper = [17, 17, 15];
+  const hop = (off, turn, h = [-1, 0, 0]) => {
+    const b = ballAt(RULES, [17, 18, 17], TOP, h);
+    b.pos[1] -= off;
+    return played(b, row(10, 20, [upper]), pad(turn), true);
+  };
+  const turns = [
+    [PAD.right, RIGHT, table.jump.wall - middle],
+    [PAD.left, LEFT, middle - resume],
+  ];
+  for (const [turn, dir, off] of turns) {
+    const asked = [apex, { turned: dir }];
+    assert.deepEqual(hop(off, turn), [asked, ...thrown]);
+    assert.deepEqual(hop(off - 1, turn), [asked, ...ends]);
+    assert.deepEqual(hop(off, 0), ends);
+    const { b, probe } = landedShort([17, 17, 16], upper);
+    run(b, probe, 1, PAD.left);
+    rest(b, probe);
+    assert.deepEqual(played(b, probe, pad(turn), true), [asked, ...thrown]);
+  }
+  const [[, met, cell], [, landed]] = hop(table.jump.wall - middle, 0, UP);
+  assert.deepEqual([met, cell, landed.at], [{ met: "ceiling" }, [17, 18, 16], "landed"]);
 });
 
 test("the view's word grows by a rate rising from 4 a frame over a fall, keeps its rate over a block met in the fall, and comes back by 18 once the ball is down", () => {
