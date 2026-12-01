@@ -611,6 +611,15 @@ test("Hold to hop turned off while Cross is held under the Japanese table stops 
   assert.equal(live.ball.state, HOP);
 });
 
+test("a run starts with Hold to hop off, so under the Japanese table it asks a new press for the jump until its caller sets the choice, and a restart carries the choice on, on or off", () => {
+  const l = level(row(10, 18), [start()]);
+  const live = startRun(l, index(l), OWN, circuits());
+  const asks = (run) => [asksPress(run), asksPress(restart(run))];
+  assert.deepEqual([live.hold, ...asks(live)], [false, true, true]);
+  live.hold = true;
+  assert.deepEqual([restart(live).hold, ...asks(live)], [true, false, false]);
+});
+
 test("a wait holds the pad off and clears the ball's requests, and its ending becomes the result as it runs out", () => {
   const live = begin(level(row(10, 18), [start()]));
   const started = live.words.clock;

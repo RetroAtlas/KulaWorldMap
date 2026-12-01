@@ -9,6 +9,7 @@ import {
   flipped,
   frameAt,
   IDENTITY,
+  LEVEL,
   line,
   opened,
   pixelAt,
@@ -21,9 +22,13 @@ import {
   station,
   status,
   table,
+  toggled,
 } from "./playhelpers.js";
 
 const PLAY_FILES = /\/js\/play\/[^/]+\.js$/;
+
+// LEVEL 1 on the Japanese disc
+const JAPANESE = `${LEVEL}/d-jp`;
 
 const sliced = (page, z) =>
   page.evaluate(async (z) => {
@@ -49,6 +54,19 @@ const openingTo = (page) =>
     ]);
     return openingOf(motionTable().play).to;
   });
+
+/** Hold Space on the frozen level, from its opening or from the ball's rest, through the hop it
+    asks and as many frames again, and let it go: whether the ball hopped again in them. */
+async function hopsAgain(page, hz) {
+  await page.keyboard.down(" ");
+  const lifted = await stepUntil(page, { moving: true }, hz);
+  expect(lifted.at(-1).station.moving).toBe(true);
+  const hop = await stepUntil(page, { moving: false }, hz);
+  expect(hop.at(-1).station.moving).toBe(false);
+  const after = await stepUntil(page, { moving: true }, hop.length);
+  await page.keyboard.up(" ");
+  return after.at(-1).station.moving;
+}
 
 test("p stands the ball on the start and takes its view, the arrows roll it, and Esc puts the view, the slice and the start's ball back", async ({
   page,
@@ -309,7 +327,7 @@ test("on the Japanese disc with Motion off a level started again runs its openin
   page,
 }) => {
   const errors = trackErrors(page);
-  await arcadeDraft(page, { hash: "/#HIRO/0/45,35/fit/33/d-jp", time: 2, motion: false });
+  await arcadeDraft(page, { hash: JAPANESE, time: 2, motion: false });
   await expect(page.locator("#chipLine .tag")).toHaveText(["Draft", "JP"]);
   const { hz, play } = await table(page);
   await startPlay(page);
@@ -327,5 +345,41 @@ test("on the Japanese disc with Motion off a level started again runs its openin
   await page.keyboard.press(" ");
   const lifted = await stepUntil(page, { moving: true }, hz);
   expect(lifted.at(-1).station.moving).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("on the Japanese disc a ball put down with Hold to hop on in Settings is hopped again by Space held as its hop ends", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await opened(page, { motion: false, hash: JAPANESE });
+  await expect(page.locator("#chipLine .tag")).toHaveText("JP");
+  await toggled(page, "playHold", "off by default");
+  await startPlay(page);
+  const { hz } = await table(page);
+  await frozen(page);
+  expect(await hopsAgain(page, hz)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("on the Japanese disc Hold to hop turned on in Settings while the ball is on the level lets Space held hop it again as its hop ends, where it hopped once before, and turned off again a held Space hops the ball once", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await opened(page, { motion: false, hash: JAPANESE });
+  await expect(page.locator("#chipLine .tag")).toHaveText("JP");
+  await startPlay(page);
+  const { hz } = await table(page);
+  await frozen(page);
+  // a tap of Space runs the level's opening out, so the press after its hop is read as a new one
+  await page.keyboard.press(" ");
+  await stepUntil(page, { moving: true }, hz);
+  await stepUntil(page, { moving: false }, hz);
+  expect(await hopsAgain(page, hz)).toBe(false);
+  await toggled(page, "playHold", "off by default");
+  expect(await hopsAgain(page, hz)).toBe(true);
+  await stepUntil(page, { moving: false }, hz);
+  await toggled(page, "playHold", "");
+  expect(await hopsAgain(page, hz)).toBe(false);
   expect(errors).toEqual([]);
 });
