@@ -335,7 +335,7 @@ test("on the Japanese disc with Motion off a level started again runs its openin
   await frozen(page);
   // with Motion off the level runs only while a key is held, so Up held runs the clock out
   await page.keyboard.down("ArrowUp");
-  await stepUntil(page, { status: "^TIME OUT" }, 2 * hz);
+  await stepUntil(page, { status: `^${play.words.time}` }, 2 * hz);
   await page.keyboard.up("ArrowUp");
   await page.keyboard.press(" ");
   await expect(status(page)).toHaveText("");
