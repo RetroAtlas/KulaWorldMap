@@ -267,13 +267,13 @@ function named(world, key) {
 }
 
 /** The platform whose run fills `cell` wherever its body stands, the later's where runs cross. */
-export function platformAlong(world, cell) {
+function platformAlong(world, cell) {
   const key = world.runs.get(cellKey(...cell));
   return key === undefined ? null : named(world, key);
 }
 
 /** The platform at `key` with the step its walker took this frame, or null where none stands. */
-export function carrierOf(world, key) {
+function carrierOf(world, key) {
   if (!world.platforms.has(key)) return null;
   const step = world.walkers.get(`${key}/null`)?.step ?? [0, 0, 0];
   return { ...named(world, key), step };
