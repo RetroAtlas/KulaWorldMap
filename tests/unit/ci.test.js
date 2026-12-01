@@ -22,3 +22,20 @@ test("no step of the workflow installs a browser, which the image carries", () =
   const installs = workflow.split("\n").filter((line) => /playwright install/.test(line));
   assert.deepEqual(installs, [], "no step runs playwright install");
 });
+
+test("every job the deploy waits on is stopped at a count of minutes, so a check that never ends fails its job", () => {
+  const jobs = new Map(
+    workflow
+      .slice(workflow.indexOf("\njobs:\n"))
+      .split(/^ {2}(?=[\w-]+:$)/m)
+      .slice(1)
+      .map((job) => [job.slice(0, job.indexOf(":")), job]),
+  );
+  const needs = jobs
+    .get("deploy")
+    .match(/^ {4}needs: \[(.+)\]$/m)[1]
+    .split(/,\s*/);
+  assert.ok(needs.length > 0, "the deploy waits on the checks");
+  const unstopped = needs.filter((job) => !/^ {4}timeout-minutes: [1-9]\d*$/m.test(jobs.get(job)));
+  assert.deepEqual(unstopped, [], "each names its timeout-minutes");
+});

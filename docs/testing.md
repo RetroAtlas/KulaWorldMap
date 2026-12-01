@@ -40,7 +40,7 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 The unit tests also hold the repo to its conventions: `imports.test.js` the layers, the preloads, the pure modules of play, the page's wiring to the boot and every module to parsing in older WebKit and in the Wayback Machine, `prose.test.js` the docs' one-point lines, `sizes.test.js` every module, stylesheet partial, spec, unit test, other script under `tests/` and tool to a size, and `stylesheet.test.js` the stylesheet's partials to the two pages' links.
 
-Of the other conventions, `docs.test.js`, `docs-releases.test.js`, `docs-sound.test.js`, `docs-sound-bank.test.js` and `counts.test.js` hold the README's and the docs' figures to the data, `hashes.test.js` that nothing cites a commit by its hash, `kinds.test.js` that every kind and type a script names is one `KIND` and `TYPE` hold, `site.test.js` what the site may say, `address.test.js` that the contact address stands whole in nothing the site serves, `backlog.test.js` the backlog's numbering and links, `ci.test.js` the image of CI's browser job to Playwright's pin, and `frame.test.js` the frame tool's parts to the functions the viewer defines.
+Of the other conventions, `docs.test.js`, `docs-releases.test.js`, `docs-sound.test.js`, `docs-sound-bank.test.js` and `counts.test.js` hold the README's and the docs' figures to the data, `hashes.test.js` that nothing cites a commit by its hash, `kinds.test.js` that every kind and type a script names is one `KIND` and `TYPE` hold, `site.test.js` what the site may say, `address.test.js` that the contact address stands whole in nothing the site serves, `backlog.test.js` the backlog's numbering and links, `ci.test.js` the image of CI's browser job to Playwright's pin and every job the deploy waits on to a time limit, and `frame.test.js` the frame tool's parts to the functions the viewer defines.
 
 `docs-sound.test.js` holds a figure of `docs/sound.md` that the map computes to what the module computing it gives over the shipped tables, the clock's ticks through `tickOf` and the game's end's passes through `fullOf` and `overOf` in `js/play/sounds.js`, the sides of a call made from where a platform stands through `sidesOf` in `js/viewer/sounds.js` and a level's starting clock through `clockFilled` in `js/viewer/release.js`, so it derives none of their arithmetic again.
 
@@ -73,6 +73,8 @@ One spec runs with its name after the command, `npm run test:browser -- play-hud
 CI runs the browser suite in Playwright's own container image at the version `package.json` pins `@playwright/test` to, which carries the browser build that version expects with Node and Python beside it, so the job installs none of them.
 
 CI draws the page in the image's fonts, WenQuanYi Zen Hei and its Mono face, so a browser test of layout and boxes can pass on a developer's machine and fail in CI.
+
+CI stops each job the deploy waits on at a count of minutes the workflow names, several times what the job takes, so a check that never ends fails its job where the host would let it run for six hours.
 
 `npm run pixels` renders the working tree and a ref, `HEAD` unless one is given, over the matrix in `tests/pixels/cases.js` with the clock held still, the ball stood on a level for the play cases, and names every capture that differs; it proves a change meant to draw as before, a move or a re-wiring, and is not run for one meant to draw differently.
 
