@@ -898,3 +898,51 @@ test("a hop's end takes no cell the probe names a platform at for a floor: over 
   assert.deepEqual([fell.said, fell.b.state, fell.b.v], [[], FALL, table.fall.hop]);
   assert.deepEqual(run(fell.b, fell.probe, 30, 0), [], "through the body");
 });
+
+test("a hop off the top of a platform that sinks under it is carried down with it, a step nearer its end face than the rows stand, and rides it again on the first row within the end landing's slack, as one begun on a dwell that ends in mid hop does, carried down from the frame the platform sets off", () => {
+  const rest = table.rolling.resume;
+  const within = (k, nearer) => rest + JUMPS.rows[k][0] - nearer <= RIDE.end.tolerance;
+  const hopped = (begins) => {
+    const { live, b, key, w } = waited(railed(LIFT), begins);
+    const said = hopOf(live);
+    const [k] = said.at(-1);
+    assert.deepEqual(said, [
+      [1, { alit: { key, carried: true } }],
+      [k, { rode: { key, again: true } }],
+      [k, { at: "landed", again: true }],
+    ]);
+    assert.equal(heightOf(b), rest, "laid the rest height off the end face");
+    return { k, step: w.step[2] };
+  };
+  const sinking = hopped((w) => w.step[2] > 0);
+  assert.ok(within(sinking.k, SPEED) && !within(sinking.k - 1, SPEED), `${sinking.k}`);
+  const setOff = hopped((w) => w.dir[2] > 0 && w.dwell === sinking.k >> 1);
+  assert.ok(within(setOff.k, 0) && !within(setOff.k - 1, 0), `${setOff.k}`);
+  assert.equal(setOff.step, SPEED, "sinking by the hop's end");
+});
+
+test("a hop off a platform that runs level keeps the step ahead its first frame took where the platform stops in mid hop, and takes none where it begins on a dwell that ends in mid hop, each riding again on the row a hop off a platform that never stops rides on", () => {
+  const [steady] = heldHops(travelling(SPEED), 1);
+  const hopped = (begins) => {
+    const { live, b, key, w } = waited(railed(SLED), begins);
+    const left = b.pos[1];
+    const said = hopOf(live);
+    assert.deepEqual(said, [
+      [1, { alit: { key, carried: true } }],
+      [steady.k, { rode: { key, again: true } }],
+      [steady.k, { at: "landed", again: true }],
+    ]);
+    return [b.pos[1] - left, w.step[1]];
+  };
+  const half = (steady.k >> 1) * SPEED;
+  assert.deepEqual(
+    hopped((w) => w.pos[1] - w.low <= half),
+    [-SPEED, 0],
+    "stopped, a step ahead",
+  );
+  assert.deepEqual(
+    hopped((w) => w.dir[1] > 0 && w.dwell === steady.k >> 1),
+    [0, SPEED],
+    "set off, where it left",
+  );
+});
