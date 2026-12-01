@@ -975,7 +975,7 @@ A guard at `0x800a5ed8`, which the ball's routine counts up by one while it stan
 
 On the Japanese disc the ball's routine reads the game's mode word straight after the clock's call and counts the guard in the Simon rooms' mode alone, passing over the count and the rooms' two verdicts in any other (`SCPS_100.64`, `0x8003660c` to `0x80036614`), where the US and PAL discs count it straight after the clock's call in every mode, so outside the rooms nothing clears that disc's guard but the input routine.
 
-The guard is set to 1 on every frame the loop runs the ending's routine in the ball's routine's place (`0x8004100c`, `0x80036aac`, `0x80036abc`), which it does while any of three words is set (`0x80040fcc` to `0x80040ff4`): the level's outcome; a word at `0x800a38a4`, which the ball's routine sets from a request at `0x800a53cc` while no outcome stands (`0x80036a68` to `0x80036a94`) and which reads as the pause; and a word at `0x800a57f8`, set at `0x800408a4` and `0x80041378` and cleared at `0x80040744` and `0x80040f40`, which the draw skips the ball on too (`0x80036994`) and whose meaning is not read ("Not settled" below).
+The guard is set to 1 on every frame the loop runs the ending's routine in the ball's routine's place (`0x8004100c`, `0x80036aac`, `0x80036abc`), which it does while any of three words is set (`0x80040fcc` to `0x80040ff4`): the level's outcome; a word at `0x800a38a4`, which the ball's routine sets from a request at `0x800a53cc` while no outcome stands (`0x80036a68` to `0x80036a94`) and which reads as the pause; and a word at `0x800a57f8`, set at `0x800408a4` and `0x80041378` and cleared at `0x80040744` and `0x80040f40`, which the draw skips the ball on too (`0x80036994`) and which holds a time trial's level until the press that answers its start prompt, the level's routine setting it only in the game's mode 2 with the word at `0x800a5928` at 2 and the prompt clearing it ("The silences" in [sound.md](sound.md)).
 
 So, where the fly-in does not hold them longer, a level that follows another opens with the guard at 1 and the hazards and the contact run from the 19th frame, and the first level since the game was switched on opens with them running.
 
@@ -1649,8 +1649,6 @@ Why the hop reads a row ahead of the jump is not traced, nor what the word at th
 What a jump over flat ground shows otherwise than the game's jump, the landing cell and the 31 frames being as in the game, is for play to show.
 
 What the fruit takes 200 off, a word by the world at `0x800a5584` that the level loop sets as a level starts and the menus read (`0x80038c88` onward, `0x800407f0`), is not read.
-
-The third of the three words the loop runs the ending's routine on, at `0x800a57f8`, is not read for what it means ("The level's clock and its end" above).
 
 How the finals are reached, by the flag at `0x800a3454`, which one routine writes from a table and another sets to 1 (`0x800462c8`, `0x8004910c`), is not read.
 
