@@ -45,6 +45,8 @@ The counts that would hold the reading to play, in DuckStation with frame advanc
 - At the first frame that reads the pad, the 70th, every platform 100 units along its run from home, four steps of 25, and the clock 70 ticks down; on the PAL disc on the 71st, 120 units and 71 ticks, and on the Japanese disc on the 70th, 75 units, its load's run moving nothing, and 70 ticks.
 - On LEVEL 94 (`--level /ATLANT/ATLANT.PAK#3`), a hop in place on its moving platform boarding it again on the hop's 30th frame, the 27th on the PAL disc, a step of the platform on from where it left, with the landing's sound and squash.
 - On the same level, a jump along the run off a side of its platform under a block above rising into the block and landing two on, with neither the drop's sound nor its shudder, where a jump no ride has marked drops under one.
+- On the same level, a hop in place begun within a step of its platform's leading end face boarding it again on the hop's 31st frame, the 28th on the PAL disc, where it left, and falling past the end face where the platform has stopped under it.
+- On LEVEL 149 (`--level /HELL/HELL.PAK#13`), a hop in place on the top of its platform as it rises boarding it again on the hop's 31st frame, the 28th on the PAL disc.
 - On the Japanese disc, an arcade level started again after a death with Cross held through its fly-in, the ball answering no key until Cross is let go, where the US disc's ball hops from the 70th frame on the same held Cross.
 
 Each count that differs corrects motion.md, and the ball on the map with it.

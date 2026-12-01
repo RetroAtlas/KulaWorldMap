@@ -1135,7 +1135,9 @@ The frame run comes down on a platform's body before a block where the probe nam
 
 The frame run carries a hop that leaves a platform by the step the probe names the platform taking this frame, added to the centre each row, its rows under the table's catch trying that platform alone, on its body or against its end and never on a block, and names the ride a landing there starts a ride again.
 
-The frame run lets a carried hop go at the hop's end, which stands the ball by the lattice as it stands, under a block above, whose drop falls uncarried, and at a jump's start.
+The frame run stands a hop's end on a block alone: where the rules have a ride and the probe names a platform at the cell under the ball's cell, whatever the probe calls solid there, it drops the ball as over nothing, and the frame's landings try it for the platform.
+
+The frame run lets a carried hop go where the hop's end stands the ball on a block, where it drops the ball once that frame's landings have run and ridden nothing, under a block above, whose drop falls uncarried, and at a jump's start.
 
 The frame run lays the centre the height a caller gives off its face as a hop starts where the ball rides no platform, as the Japanese disc's hop's start does, and lays nothing where none is given.
 
@@ -1179,7 +1181,7 @@ Placing the ball clears the mark of a platform's leave, and placing it with the 
 
 `js/play/world.js`'s probe names a platform by its key too, through `carrier`, with how far it has carried it and the step its walker took this frame, which is what a hop the platform carries is carried by.
 
-`js/play/world.js` lays a platform's run as the loader fills it, from the record's two ends and its count of blocks through `cellsAlong` in `js/format/lattice.js`, which the editor's checks lay a run by too, and the run names the platform to the landings and the test for a block above alone, an empty cell of it neither filled nor solid.
+`js/play/world.js` lays a platform's run as the loader fills it, from the record's two ends and its count of blocks through `cellsAlong` in `js/format/lattice.js`, which the editor's checks lay a run by too, and the run names the platform to the landings, the test for a block above and a hop's end alone, an empty cell of it neither filled nor solid.
 
 `js/play/world.js` gives the frame of the game's draw a run's frame stands at through `drawnAt`, the frames the game's first read comes after play's added from the run's `opening`, by which the probe, the hazards, the contact walk, the sounds and the frame drawn read what the draw steps, and `frameShown` is the last frame run, at that frame.
 

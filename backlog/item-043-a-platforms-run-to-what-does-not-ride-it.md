@@ -4,7 +4,7 @@
 
 The game's loader writes a platform's own word into every cell of its run, and the read of the cells about the ball keeps the word only over the ball and ahead of it where the body test passes, reading every other such cell empty, so a ball that does not ride never stands on a platform: the rest state, the roll and a hop's end drop it by the cell under it, and the landings board it on that frame ("The blocks under the ball" in [docs/motion.md](../docs/motion.md)).
 
-Play's probe names a platform along its run to the landings and the test for a block above alone and calls the body solid where it stands now to every other rule, so a ball that rolls onto a body from a block beside it rolls on over it as over stone, where the game's drops at 101 of progress and boards, as "The blocks under the ball" there says.
+Play's probe names a platform along its run to the landings, the test for a block above and a hop's end alone and calls the body solid where it stands now to every other rule, so a ball that rolls onto a body from a block beside it rolls on over it as over stone, where the game's drops at 101 of progress and boards, as "The blocks under the ball" there says.
 
 By the same probe a ball the map itself stands on a body, from a block's panel or by Forgive, stands there until the body moves off, where the game's would be dropped on the frame after and boarded.
 
@@ -47,7 +47,7 @@ EOF
 
 ## Sketch
 
-Answer a ball that does not ride as the game's read does: a platform's word over the ball and ahead of it alone, where the body test passes with the end landing's slack, and every other cell of a run empty, the body included, so the rest state, the roll and a hop's end drop the ball by it and the landings board it on that frame, through `platformAlong` in `public/js/play/world.js` and the body test the landings already ask.
+Answer a ball that does not ride as the game's read does: a platform's word over the ball and ahead of it alone, where the body test passes with the end landing's slack, and every other cell of a run empty, the body included, so the rest state and the roll drop the ball by it as a hop's end does, and the landings board it on that frame, through `platformAlong` in `public/js/play/world.js` and the body test the landings already ask.
 
 The probe's `filled` and `solid` answer the camera's cover, the shadow and the faces a block's panel can stand the ball on as well as the ball's rules, so each would be asked which answer it wants.
 

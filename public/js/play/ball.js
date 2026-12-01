@@ -415,8 +415,10 @@ function jumping(b, probe, out) {
 function hopping(b, probe, out) {
   countDown(b);
   if (b.count <= 0) {
-    b.carry = null;
-    if (probe.solid(add(cellOf(b, b.pos), b.n, -1))) {
+    const under = add(cellOf(b, b.pos), b.n, -1);
+    // a cell along a platform's run is no floor, so the frame's landings try the platform
+    if (probe.solid(under) && !(b.rules.ride && probe.platform?.(under))) {
+      b.carry = null;
       b.state = REST;
       b.landed = true;
       out.push({ hopped: true });
@@ -582,11 +584,14 @@ function spinning(b) {
     block, a landing on a platform there leaving the mark standing. The hop that leaves a
     platform `carry`s the ball with it, each row adding the step the probe's `carrier` names for
     the platform this frame, said as carried as it leaves; a hop's last rows try a platform
-    alone, and riding again the platform the carry names is said `again`; the hop's end, the
-    drop under a block above and the jump's start end the carry, and a ride leaves it. A hop's
-    end on a block is said as `hopped`, and the jump's throw back off a wall or the way, and the
-    drop under a block above, as what the ball `met`, a `wall` or the `ceiling`. A lost ball says
-    so and stays where it is. */
+    alone, and riding again the platform the carry names is said `again`; a hop's end takes no
+    cell the probe names a platform at for a floor, where the rules have a `ride`, and drops the
+    ball there as over nothing, for the frame's landings to try; the carry ends at a hop's end
+    on a block, where the landings of the frame a hop's end drops the ball on ride nothing, at
+    the drop under a block above and at the jump's start, and a ride leaves it. A hop's end on a
+    block is said as `hopped`, and the jump's throw back off a wall or the way, and the drop
+    under a block above, as what the ball `met`, a `wall` or the `ceiling`. A lost ball says so
+    and stays where it is. */
 export function run(b, probe, out) {
   b.landed = false;
   intents(b, probe, out);

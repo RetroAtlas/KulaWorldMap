@@ -197,7 +197,10 @@ function hopBranch(b, probe, out) {
 
 // A platform or a block, and where neither takes the ball, the hold off a block at its level.
 function fallBranch(b, probe, out) {
-  if (land(b, probe, out)) return;
+  const landed = land(b, probe, out);
+  // a hop's end leaves its carry for this try
+  if (!b.riding) b.carry = null;
+  if (landed) return;
   const f = b.table.fall;
   const cell = cellOf(b, b.pos);
   const p = progressOf(b);

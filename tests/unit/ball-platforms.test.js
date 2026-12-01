@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { objects, releases } from "./fixtures.js";
-import { cellKey } from "../../public/js/format/lattice.js";
+import { KIND, cellKey } from "../../public/js/format/lattice.js";
 import {
   FALL,
   HOP,
@@ -9,6 +9,7 @@ import {
   PAD,
   REST,
   ROLLING,
+  aloft,
   ballAt,
   blockUnder,
   cellOf,
@@ -22,6 +23,7 @@ import {
   run as runFrame,
   step,
 } from "../../public/js/play/ball.js";
+import { frame } from "../../public/js/play/rules.js";
 import {
   JUMPS,
   RIDDEN,
@@ -41,6 +43,7 @@ import {
   table,
   travelling,
 } from "./ball-lattice.js";
+import { begin, level, opened, start, until } from "./rules-level.js";
 
 /** `probe` with the blocks given slick, as ice is. */
 const slippery = (probe, ...cells) => {
@@ -764,4 +767,134 @@ test("the end landing lays the centre the rest height off the end face along the
   assert.deepEqual(tooFar.frames, [[]], "a unit beyond the slack, nothing");
   assert.deepEqual(run(tooFar.b, tooFar.probe, 1, 0), RODE);
   assert.equal(positionOf(tooFar.b)[0], farFace + rest);
+});
+
+/** A platform's record at (17, 12, 17), `length` blocks long, the axis word of its run `axis`, its
+    run from its cell to `far`, setting off there out of the face `type`. */
+const rail = (axis, type, far, length) => ({
+  x: 17,
+  y: 12,
+  z: 17,
+  kind: KIND.PLATFORM,
+  type,
+  f: [axis, 1, ...far, 17, 12, 17, -1, -1, -1],
+  length,
+});
+
+const LIFT = rail(5, 0, [17, 12, 5], 1);
+
+const SLED = rail(2, 3, [17, 4, 17], 2);
+
+/** A run of a level of the start's block and the platform `record`, past its opening, with its
+    ball, the platform's key and its walker, the ball let fall onto the top of the platform's
+    first block until it rides it at rest unless `aboard` is off, with `blocks` laid as well. */
+function railed(record, aboard = true, blocks = []) {
+  const cell = [record.x, record.y, record.z];
+  const live = opened(begin(level([[17, 18, 17], cell, ...blocks], [start(), record])));
+  const key = cellKey(...cell);
+  const [b, w] = [live.ball, live.world.walkers.get(`${key}/null`)];
+  if (aboard) {
+    b.pos = [w.pos[0], w.pos[1], w.pos[2] - UNIT / 2 - table.rolling.resume - 60];
+    b.state = FALL;
+    b.v = table.fall.start;
+    assert.ok(
+      until(live, 0, () => b.riding !== null, 40),
+      "comes down on the platform",
+    );
+    frame(live, 0);
+    assert.deepEqual([b.state, heightOf(b)], [REST, table.rolling.resume]);
+  }
+  return { live, b, key, w };
+}
+
+/** The run `r` stepped with nothing held until `holds` of its platform's walker, within a bound. */
+function waited(r, holds) {
+  for (let f = 0; f < 600 && !holds(r.w); f++) frame(r.live, 0);
+  return r;
+}
+
+/** A hop of the run's ball, Cross pressed on its first frame, to the frame that leaves the ball
+    out of the air: each event with the frame of the hop it came on. */
+function hopOf(live) {
+  const said = [];
+  let k = 0;
+  do said.push(...frame(live, ++k === 1 ? PAD.cross : 0).map((e) => [k, e]));
+  while (aloft(live.ball) && k < 60);
+  return said;
+}
+
+test("a hop off the top of a platform that rises under it, an end face, is left a step beyond the end landing's slack by its last row and rides the platform again on the frame its count runs out, the platform come that step nearer, laid the rest height off the face, and where the platform stops under the hop that frame's landings ride nothing, the ball falls uncarried and rides afresh on the frame after", () => {
+  const [[ends]] = hopOf(railed(LIFT, false).live);
+  const rest = table.rolling.resume;
+  const last = rest + JUMPS.rows[ends - 1][0];
+  const { tolerance } = RIDE.end;
+  assert.ok(last + SPEED > tolerance && last <= tolerance, "beyond the slack by the step alone");
+  const rising = railed(LIFT);
+  const { key } = rising;
+  const alit = [1, { alit: { key, carried: true } }];
+  assert.deepEqual(hopOf(rising.live), [
+    alit,
+    [ends, { rode: { key, again: true } }],
+    [ends, { at: "landed", again: true }],
+  ]);
+  assert.deepEqual([heightOf(rising.b), rising.b.carry], [rest, { key }]);
+  // half a hop short of its upper end, so that it stops in mid hop
+  const { live, b, w } = waited(railed(LIFT), (w) => w.pos[2] - w.low <= (ends >> 1) * SPEED);
+  assert.deepEqual(hopOf(live), [
+    alit,
+    [ends + 1, { rode: { key } }],
+    [ends + 1, { at: "landed" }],
+  ]);
+  assert.deepEqual([heightOf(b), b.carry, w.dwell > 0], [rest, null, true]);
+});
+
+test("a carried hop begun within a step of its platform's leading end face runs its last rows past the face, where the body test refuses it, and rides the platform again on the frame its count runs out, the platform come a step on under it: where it left along the run, with the hop's sink", () => {
+  const [[ends]] = hopOf(railed(SLED, false).live);
+  const { live, b, key } = railed(SLED);
+  const face = SLED.y * UNIT - UNIT / 2;
+  b.pos[1] = face + SPEED - 1;
+  assert.deepEqual(hopOf(live), [
+    [1, { alit: { key, carried: true } }],
+    [ends, { rode: { key, again: true } }],
+    [ends, { at: "landed", again: true }],
+  ]);
+  assert.equal(b.pos[1], face + SPEED - 1, "where it left along the run");
+  assert.equal(heightOf(b), table.rolling.resume + JUMPS.rows[ends - 1][0]);
+});
+
+test("a carried hop begun within a step of its platform's leading end face, where the platform stops under it, ends over the cell past the run's end: on a block that stands there at rest, said as hopped, its carry let go on that frame, and with none there in a fall past the end face, uncarried", () => {
+  const [[ends]] = hopOf(railed(SLED, false).live);
+  const past = [17, 3, 17];
+  const stopped = (blocks) => {
+    // half a hop short of its far end, so that it stops in mid hop
+    const r = waited(railed(SLED, true, blocks), (w) => w.pos[1] - w.low <= (ends >> 1) * SPEED);
+    r.b.pos[1] = SLED.y * UNIT - UNIT / 2 + SPEED - 1;
+    return { ...r, said: hopOf(r.live) };
+  };
+  const stood = stopped([past]);
+  const alit = [1, { alit: { key: stood.key, carried: true } }];
+  assert.deepEqual(stood.said, [alit, [ends, { hopped: true }]]);
+  assert.deepEqual([stood.b.state, blockUnder(stood.b)], [REST, past]);
+  assert.deepEqual([stood.b.riding, stood.b.carry, stood.w.dwell > 0], [null, null, true]);
+  const fell = stopped([]);
+  assert.deepEqual(fell.said, [alit]);
+  assert.deepEqual([fell.b.state, fell.b.riding, fell.b.carry], [FALL, null, null]);
+  assert.ok(fell.b.pos[1] < fell.w.pos[1] - UNIT / 2, "past the end face");
+});
+
+test("a hop's end takes no cell the probe names a platform at for a floor: over a body's first cell as drawn, its centre a unit past the end face, the hop runs out and the ball falls through the body, where rules with no ride stand it there as on stone", () => {
+  const ended = (rules) => {
+    const b = ballAt(rules, [16, 15, 17], TOP, UP);
+    b.pos[0] = 17 * UNIT - 300 - RIDE.body.ends - 1;
+    const probe = carried(lattice(), RAIL, () => [-300, 0, 0], b);
+    const said = run(b, probe, 1, PAD.cross);
+    for (let f = 0; f < 40 && b.state === HOP; f++) said.push(...run(b, probe, 1, 0));
+    return { b, probe, said };
+  };
+  const stone = ended(RULES);
+  assert.deepEqual([stone.said, stone.b.state], [[{ hopped: true }], REST]);
+  const fell = ended(RIDDEN);
+  assert.equal(fell.probe.solid([16, 15, 17]), true, "the body as drawn under the ball");
+  assert.deepEqual([fell.said, fell.b.state, fell.b.v], [[], FALL, table.fall.hop]);
+  assert.deepEqual(run(fell.b, fell.probe, 30, 0), [], "through the body");
 });
