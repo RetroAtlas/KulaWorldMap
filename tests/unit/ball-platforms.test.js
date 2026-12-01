@@ -611,6 +611,27 @@ test("a carried hop whose platform has gone from under it by its last rows runs 
   assert.deepEqual([b.state, b.v, b.riding, b.carry], [FALL, table.fall.hop, null, null]);
 });
 
+test("a jump off a platform a carried hop has ridden again lets the carry go as it starts: Up with Cross says the ball alit and carries nothing on, the carry empty from that frame, and a hop from the block the jump comes down on stays where it began along the run, the platform travelling on", () => {
+  const ledge = [18, 19, 20, 21].map((x) => [x, 13, 17]);
+  const ride = travelling(SPEED, RIDDEN, ledge);
+  const { b, frame } = ride;
+  heldHops(ride, 1);
+  assert.deepEqual([b.riding, b.carry], [{ key: "rail" }, { key: "rail" }], "the hop's carry");
+  assert.deepEqual(frame(PAD.up | PAD.cross), [{ alit: { key: "rail" } }]);
+  assert.deepEqual([b.state, b.riding, b.carry], [JUMP, null, null]);
+  const said = [];
+  for (let f = 0; f < 40 && b.state !== REST; f++) said.push(...frame(0));
+  assert.deepEqual(said, [{ at: "landed", down: 0 }], "on a block of the level");
+  assert.deepEqual([b.riding, b.carry], [null, null]);
+  const along = b.pos[0];
+  const hop = [];
+  for (let f = 1; f <= 40 && (f === 1 || b.state !== REST); f++) {
+    hop.push(...frame(f === 1 ? PAD.cross : 0));
+    assert.equal(b.pos[0], along, `no step added on frame ${f}`);
+  }
+  assert.deepEqual(hop, [{ hopped: true }]);
+});
+
 test("the body landing measures the centre along the run alone, against the platform's position: a ball coming down on the top of a platform's body rides with its centre between the end faces or at either, where it stands, and falls through the body's cell as drawn with its centre a unit past either end face, while a landing on a block is as it was", () => {
   const { ends } = RIDE.body;
   // carried 300 toward -x the body's cells are drawn a block before their home, so the first
