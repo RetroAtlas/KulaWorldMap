@@ -425,6 +425,7 @@ function hopping(b, probe, out) {
       return;
     }
     b.state = FALL;
+    b.speed = 0;
     // with no constant in the table the fall starts at the last frame's change along the normal
     b.v = b.table.fall.hop ?? b.jump.rows[b.row][0] - b.jump.rows[b.row - 1][0];
     return;

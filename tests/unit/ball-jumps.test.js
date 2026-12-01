@@ -365,6 +365,43 @@ test("a jump landing leaves the speed at the top for the roll asked next, where 
   assert.deepEqual([c.state, c.speed], [ROLLING, table.rolling.gain]);
 });
 
+test("a hop's end over nothing puts the speed along the heading at nothing, so the speed a jump's landing left is gone at the eighth held hop's landing over a lone row, and after a ninth hop the roll grows its speed from the roll's gain", () => {
+  const probe = row(10, 18);
+  const b = ballAt(RULES, [17, 18, 17], TOP, UP);
+  run(b, probe, 30, PAD.up | PAD.cross);
+  run(b, probe, 1, 0);
+  assert.deepEqual([b.state, b.speed], [REST, table.jump.speed]);
+  const { frames } = ONE_HOP;
+  const eight = run(b, probe, frames * 8, PAD.cross);
+  assert.deepEqual(eight.at(-1), { at: "landed", down: table.fall.hop });
+  assert.deepEqual([b.state, b.speed], [REST, 0]);
+  assert.deepEqual(run(b, probe, frames, PAD.cross), [{ hopped: true }]);
+  assert.deepEqual([b.state, b.speed], [REST, 0]);
+  run(b, probe, 1, PAD.up);
+  assert.deepEqual([b.state, b.speed], [ROLLING, table.rolling.gain]);
+});
+
+test("a hop's end over nothing puts a speed back at nothing as well, so a ball a wall throws back on its jump's first row, which lands on the frame after with the bounce's speed back still standing, has no speed along the heading at the eighth held hop's landing, and after a ninth hop the roll grows its speed from the roll's gain", () => {
+  const probe = row(13, 18, [[17, 13, 16]]);
+  const b = ballAt(RULES, [17, 14, 17], TOP, UP);
+  run(b, probe, 6, PAD.up);
+  assert.deepEqual(run(b, probe, 1, PAD.up | PAD.cross), [{ met: "wall" }]);
+  assert.deepEqual(
+    run(b, probe, 1, PAD.cross).map((e) => e.at),
+    ["landed"],
+  );
+  assert.equal(b.state, REST);
+  assert.ok(b.speed < 0, String(b.speed));
+  const { frames } = ONE_HOP;
+  const eight = run(b, probe, frames * 8, PAD.cross);
+  assert.deepEqual(eight.at(-1), { at: "landed", down: table.fall.hop });
+  assert.deepEqual([b.state, b.speed], [REST, 0]);
+  assert.deepEqual(run(b, probe, frames, PAD.cross), [{ hopped: true }]);
+  assert.deepEqual([b.state, b.speed], [REST, 0]);
+  run(b, probe, 1, PAD.up);
+  assert.deepEqual([b.state, b.speed], [ROLLING, table.rolling.gain]);
+});
+
 test("the long jump's word scales every row's three halfwords three halves over, the odd half dropped toward nothing, counts the rows to 31 and lands three blocks on, 687 up at its apex and 1536 along, the landing clearing the word", () => {
   const probe = row(10, 18);
   const b = ballAt(RULES, [17, 18, 17], TOP, UP);

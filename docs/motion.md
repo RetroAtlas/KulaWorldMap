@@ -383,6 +383,7 @@ The viewer hops the ball and lays it at rest as the game does:
 - The hop puts the spin's speed at nothing on each frame of its rows, so a ball hopping after a jump does not turn.
 - The rest state lays the centre its radius off the face plane nearest it along the normal, so hops strung together under a held Cross sink it 14 a hop and the first frame without Cross brings it back to its face.
 - A hop's end asks after the block under the cell the centre stands in, by the lattice as it stands rather than by the last frame's read, so over a lone block the eighth held hop ends in the fall, which the landings take on that frame at the hop's fall start, laying the ball at its radius, and over a deeper floor the sink goes on for as long as Cross is held.
+- A hop's end over nothing puts the speed along the heading at nothing as it starts the fall, so the speed a jump's landing left standing is gone at the eighth held hop's landing, and a roll asked after a ninth hop grows its speed from the roll's gain.
 - The eighth hop's landing leaves the word under the ball as the frame read it about the centre inside the block, so the first frame without Cross drops the ball by it and the landings take it again at once, at the fall's start.
 - Under the Japanese table with Hold to hop off in Settings, a hop the ball starts riding no platform first lays the centre the table's `jump.laid` off its face, as that disc's hop's start does, so hops strung by presses made in the air start from the face and never sink.
 
