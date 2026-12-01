@@ -80,8 +80,8 @@ const PAL = {
   jump: eu.jump,
 };
 
-/** A run of `l` under `tables`, past its opening, with Hold to hop on unless `hold` is false. */
-function ready(l, tables, hold = true) {
+/** A run of `l` under `tables`, past its opening, with Hold to hop on where `hold`. */
+function ready(l, tables, hold = false) {
   const live = opened(startRun(l, index(l), tables, circuits()));
   live.hold = hold;
   return live;
@@ -548,18 +548,18 @@ test("with Hold to hop off the Japanese table hops the ball once for Cross held 
     const live = ready(l, tables, hold);
     return { said: steps(live, 3 * SPAN, PAD.cross), pos: live.ball.pos, asks: asksPress(live) };
   };
-  const on = { hops: hops(OWN), us: held(TABLES), pal: held(PAL) };
-  assert.deepEqual([on.hops, asksPress(ready(l, OWN))], [hops(TABLES), false]);
+  const on = { hops: hops(OWN, true), us: held(TABLES, true), pal: held(PAL, true) };
+  assert.deepEqual([on.hops, asksPress(ready(l, OWN, true))], [hops(TABLES), false]);
   assert.ok(on.hops > 1);
-  assert.deepEqual([hops(OWN, false), asksPress(ready(l, OWN, false))], [1, true]);
-  assert.deepEqual([held(TABLES, false), held(PAL, false)], [on.us, on.pal]);
+  assert.deepEqual([hops(OWN), asksPress(ready(l, OWN))], [1, true]);
+  assert.deepEqual([held(TABLES), held(PAL)], [on.us, on.pal]);
 });
 
 test("with Hold to hop off the Japanese table keeps a press made in the air and hops the ball on the frame after the hop's end where Cross is held then, from the face, so hops strung so end at one height where with it on they sink a hop's sink each, and a press let go before the end is lost", () => {
   const l = level(row(10, 18), [start()]);
   const again = (k) => (k === 1 ? 0 : PAD.cross);
-  const sunk = hopped(ready(l, OWN), 3 * SPAN, again);
-  const strung = hopped(ready(l, OWN, false), 3 * SPAN, again);
+  const sunk = hopped(ready(l, OWN, true), 3 * SPAN, again);
+  const strung = hopped(ready(l, OWN), 3 * SPAN, again);
   assert.equal(strung.ends.length, 3);
   assert.deepEqual(strung.starts, sunk.starts, "the frame after each end, as Cross held hops");
   assert.deepEqual(
@@ -575,7 +575,7 @@ test("with Hold to hop off the Japanese table keeps a press made in the air and 
     sunk.ends.map((e) => e.height),
     sunk.ends.map((_, i) => ROLL.resume - (i + 1) * (ROLL.resume - first.height)),
   );
-  const live = ready(l, OWN, false);
+  const live = ready(l, OWN);
   frame(live, PAD.cross);
   frame(live, 0);
   frame(live, PAD.cross);
@@ -592,15 +592,15 @@ test("with Hold to hop off a Japanese Simon room latches Cross on a new press al
     return live.words.index;
   };
   const held = Array(ASKS).fill(PAD.cross);
-  assert.deepEqual([moves(TABLES, held), moves(OWN, held)], [1, 1]);
+  assert.deepEqual([moves(TABLES, held, true), moves(OWN, held, true)], [1, 1]);
   assert.deepEqual(
-    [moves(OWN, held, false), moves(OWN, [...held, 0, ...held], false), moves(TABLES, held, false)],
+    [moves(OWN, held), moves(OWN, [...held, 0, ...held]), moves(TABLES, held)],
     [0, 1, 1],
   );
 });
 
 test("Hold to hop turned off while Cross is held under the Japanese table stops the hops from the next frame, the hop under way running to its end, and turned on again lets the held Cross hop the ball from the frame after", () => {
-  const live = ready(level(row(10, 18), [start()]), OWN);
+  const live = ready(level(row(10, 18), [start()]), OWN, true);
   frame(live, PAD.cross);
   assert.equal(live.ball.state, HOP);
   live.hold = false;
