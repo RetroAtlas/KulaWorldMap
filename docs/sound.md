@@ -30,6 +30,8 @@ A block's flags are the SPU's, bit 0 an end, bit 1 repeat and bit 2 a loop's sta
 
 The SPU decodes a block's nibbles in order: a nibble `t`, sign-extended, gives `(t << 12) >> range`, to which `(old * f0) >> 6` and `(older * f1) >> 6` are added, two arithmetic shifts with nothing added to round them, and the sum clamped to −32768 to 32767 is the sample, `older` taking `old` and `old` the sample; `(f0, f1)` is (0, 0), (60, 0), (115, −52), (98, −55) or (122, −60) by the filter, and the history runs on from one block into the next.
 
+That form is read off no disc: the decoders of the SPU written against tests on the hardware shift each product down on its own, while nocash's psx-spx gives the SPU no formula of its own and defers to its line for the CD's XA audio, which rounds the two products as one sum, `(old * f0 + older * f1 + 32) / 64`; with its division floored, that line differs from the two shifts on about three in four of the 16-bit samples the banks decode to, by 89 steps at most, some 45 dB under the signal.
+
 Every sample opens on a block of sixteen bytes of nothing, which decodes to 28 samples of nothing and leaves the history at nothing, so the blocks after it decode the same whatever the voice held before.
 
 27 of the 33 samples are one-shots, which end on two blocks: one flagged 1, an end without repeat, which the SPU plays and then drops the voice's envelope to nothing, so it is the last block heard, and a last one flagged 7, end, repeat and start, which the voice never reaches; every block before them is flagged 0.
