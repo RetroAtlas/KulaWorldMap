@@ -14,6 +14,7 @@ const sound = readFileSync(fileURLToPath(new URL("../../docs/sound.md", import.m
 const number = (s) => Number(s.replace(/,/g, "").replace("\u2212", "-"));
 const list = (s) => s.split(/, | and /);
 const WORDS = { one: 1, two: 2, three: 3 };
+const NTH = "zeroth first second third fourth fifth sixth seventh eighth ninth".split(" ");
 const base = objects.motion.sound;
 const [, pal, japanese] = releases.map((r) => ({ ...base, ...r.objects.motion.sound }));
 const line = (pattern, what) => {
@@ -145,6 +146,8 @@ test("sound.md's sound call gives the table's bound and its none, the voices, th
     "the voices",
   ).map(number);
   assert.deepEqual([base.voices, base.voices - 1, base.voices], [voices, under, after]);
+  const [kept] = line(/^Play keeps the game's (\d+) voices/m, "play's voices").map(number);
+  assert.equal(kept, base.voices);
   const [over, options] = line(
     /over (\d+), toward nothing, so the options' level of (\d+) leaves the volume as it is/m,
     "the level",
@@ -452,6 +455,8 @@ test("sound.md's fire holds its loop by the count the table ships, and a tagged 
     "the fire's count",
   ).map(number);
   assert.equal(kinds[KIND.FIRE].burn.hold, hold);
+  const [nth] = line(/the loop is cut on the (\w+) frame after the ball leaves fire/m, "the cut");
+  assert.equal(NTH.indexOf(nth), hold);
   line(/^A voice is untagged whose tag is nothing, .*?`sound\.tag\.none`/m, "the untagged voices");
   assert.equal(base.tag.none, 0);
   const tagged = [...momentsIn(types), ...momentsIn(kinds)].filter((s) => "tag" in s);
