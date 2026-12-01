@@ -551,6 +551,15 @@ const runOn = (l, i, at = null) =>
     circuits(),
     at,
   );
+const TURNS = 400;
+/** Steps `live` to its first read of the pad, `each` given every frame's events, and fails where
+    no read has come in `TURNS` frames. */
+function toRead(live, each = () => {}) {
+  for (let turn = 0; !heeds(live); turn++) {
+    assert.ok(turn < TURNS, `no read of the pad in ${TURNS} frames`);
+    each(frame(live, 0));
+  }
+}
 const WORDED = { second: 2, four: 4 };
 /** A line's figures, a figure written as a word read as its number. */
 const worded = (doc, pattern, what) => {
@@ -597,12 +606,12 @@ test("motion.md's game opening and play's held to it: by the game's first read t
   );
   const live = runOn(l, 0);
   const w = [...live.world.walkers.values()].find((v) => v.kind === 5);
-  while (!heeds(live)) frame(live, 0);
+  toRead(live);
   const moved = (10 * objects.block - w.pos[1]) / composed[0].kinds["5"].speed;
   assert.equal(moved, runs, "the platform's runs by play's read");
   const clocks = [0, 1, 2].map((i) => {
     const run = runOn(l, i);
-    while (!heeds(run)) frame(run, 0);
+    toRead(run);
     frame(run, 0);
     return run.words.clock;
   });
@@ -633,7 +642,7 @@ test("motion.md's line on what play draws at gives the frames the game's draw is
   const l = level(row(10, 18), [start()]);
   const reads = composed.map((m, i) => {
     const live = runOn(l, i);
-    while (!heeds(live)) frame(live, 0);
+    toRead(live);
     assert.equal(frameShown(live), drawnAt(live) - 1, `disc ${i}: the frame drawn before`);
     return drawnAt(live) + 1;
   });
@@ -651,12 +660,12 @@ test("sound.md's line on the short level's ticks in play gives the calls play's 
     const live = runOn(arctic, i);
     const s = soundsOf(live);
     const ticks = [];
-    while (!heeds(live)) {
-      sounded(s, live, frame(live, 0));
+    toRead(live, (events) => {
+      sounded(s, live, events);
       for (const v of s.voices)
         if (v?.start === s.time && v.number === composed[i].sound.moments.clock.number)
           ticks.push([live.words.frame, live.words.clock, v.left, v.right]);
-    }
+    });
     return { ticks, start: live.words.clock + live.words.frame };
   });
   assert.deepEqual(
@@ -667,7 +676,8 @@ test("sound.md's line on the short level's ticks in play gives the calls play's 
   const crossed = [0, 1].map((i) => {
     const { sound, play } = composed[i];
     let before = clockFilled(arctic.time, releases[i].rules) - play.clock.tick;
-    while (!tickOf(before - play.clock.tick, before, sound)) before -= play.clock.tick;
+    while (before > 0 && !tickOf(before - play.clock.tick, before, sound))
+      before -= play.clock.tick;
     return before;
   });
   assert.deepEqual(crossed, [usCrossed, palCrossed]);
@@ -708,7 +718,7 @@ test("viewer.md's lines on the level line and play's clock give the figure each 
     Number(hudOf(live.words, null, null, composed[i].play, releases[i].rules).clock.slice(5));
   const moved = (i) => {
     const live = runOn(l, i);
-    while (!heeds(live)) frame(live, 0);
+    toRead(live);
     frame(live, 0);
     return hud(live, i);
   };
@@ -853,7 +863,8 @@ function firstTake(i, time = 99) {
   const live = restart(runOn(l, i, { cell: [17, 16, 17], face: 0, h: [0, -1, 0] }));
   const heeded = [];
   let out = [];
-  while (!out.some((e) => e.took)) {
+  for (let turn = 0; !out.some((e) => e.took); turn++) {
+    assert.ok(turn < TURNS, `nothing taken in ${TURNS} frames`);
     heeded.push(heeds(live));
     out = frame(live, 0);
   }
