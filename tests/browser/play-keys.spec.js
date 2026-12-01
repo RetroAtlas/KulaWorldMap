@@ -1,11 +1,13 @@
 import { test, expect } from "@playwright/test";
 import { frozen, onward, stepUntil, trackErrors } from "./helpers.js";
 import {
+  ahead,
   arcadeDraft,
   ballOver,
   betweenFrames,
   flatView,
   flipped,
+  frameAt,
   IDENTITY,
   line,
   opened,
@@ -35,6 +37,17 @@ const flushed = (page) =>
   page.evaluate(async () => {
     const { settle } = await import(new URL("js/viewer/chrome/navigate.js", location.href).href);
     settle();
+  });
+
+/** The run's frame, from 0, after those its opening holds, as the page's table gives it. */
+const openingTo = (page) =>
+  page.evaluate(async () => {
+    const at = (p) => import(new URL(`js/${p}`, location.href).href);
+    const [{ openingOf }, { motionTable }] = await Promise.all([
+      at("play/rules.js"),
+      at("viewer/data.js"),
+    ]);
+    return openingOf(motionTable().play).to;
   });
 
 test("p stands the ball on the start and takes its view, the arrows roll it, and Esc puts the view, the slice and the start's ball back", async ({
@@ -292,7 +305,7 @@ test("Space hops the ball in place and jumps it two blocks on while it rolls", a
   expect(errors).toEqual([]);
 });
 
-test("on the Japanese disc with Motion off a level started again runs its opening by itself, its guard waiting on a read, and a tap of Space after it hops the ball", async ({
+test("on the Japanese disc with Motion off a level started again runs its opening by itself while its guard waits, to the frame that clears it, and a tap of Space after it hops the ball", async ({
   page,
 }) => {
   const errors = trackErrors(page);
@@ -300,6 +313,7 @@ test("on the Japanese disc with Motion off a level started again runs its openin
   await expect(page.locator("#chipLine .tag")).toHaveText(["Draft", "JP"]);
   const { hz, play } = await table(page);
   await startPlay(page);
+  const to = await openingTo(page);
   await frozen(page);
   // with Motion off the level runs only while a key is held, so Up held runs the clock out
   await page.keyboard.down("ArrowUp");
@@ -307,8 +321,9 @@ test("on the Japanese disc with Motion off a level started again runs its openin
   await page.keyboard.up("ArrowUp");
   await page.keyboard.press(" ");
   await expect(status(page)).toHaveText("");
-  // no key is down, and the opening's first read clears the guard the level starts again with
+  // no key is down: the level runs to the frame that clears its guard, and no further
   await onward(page, play.start.wait);
+  expect(await frameAt(page)).toBe(to + (await ahead(page)));
   await page.keyboard.press(" ");
   const lifted = await stepUntil(page, { moving: true }, hz);
   expect(lifted.at(-1).station.moving).toBe(true);

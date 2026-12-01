@@ -985,7 +985,11 @@ So, where the fly-in does not hold them longer, a level that follows another ope
 
 The input routine clears the guard as soon as it runs with Cross up, and with Cross held reads nothing while the guard stands (`0x80036bd4` to `0x80036bec`), which keeps the press that closed the pause menu from jumping the ball.
 
-On the Japanese disc the input routine reads nothing while the guard stands with any of the four face buttons held, not Cross alone (`SCPS_100.64`, `0x80036e38` to `0x80036e58`), so an arcade level that follows another runs its hazards and its contact walk from the first frame the input routine runs with no face button held, and not while one is held, however long.
+On the Japanese disc the input routine reads nothing while the guard stands with any of the four face buttons held, not Cross alone (`SCPS_100.64`, `0x80036e38` to `0x80036e58`), so an arcade level that follows another runs its hazards from the first frame the input routine runs with no face button held, and not while one is held, however long.
+
+On the Japanese disc that first frame is the 69th at the earliest, a frame before the ball is live: the input routine tests the guard before it asks whether the ball is live (`SCPS_100.64`, `0x80036e98`, `0x80036ea0`) and first runs on the 69th frame, the flight's last frame having put the wait at 1 (`0x80034a88`, `0x80034a8c`, `0x80036820` to `0x80036850`), and the view marks the ball live only after the contact walk's place in the routine (`0x80036ba4`), so with no face button held then the hazards, called later in that frame where the guard is clear (`0x800369f0` to `0x80036a00`), run from the 69th frame and the contact walk, which asks the ball live too (`0x80036b74` to `0x80036b94`), from the 70th frame.
+
+On that disc a ball that stands on a boost button as an arcade level that follows another opens is never launched, and the guard stands to the level's end: the ball's routine, the input routine's one caller, passes over the call while the word at 356 reads type 10 (`SCPS_100.64`, `0x8003683c` to `0x80036850`), which the read of the cells about the ball writes on every frame, the flight's frames among them (`0x80036b08`, `0x800380d8` to `0x800380f0`), and the hazards routine, which the guard holds off, makes the launch (`0x8003b6d8` to `0x8003b770`).
 
 The table ships the two counts as `play`'s `start`, with the mode the guard is counted in alone as its `counted`, the Simon rooms' mode on the Japanese disc and null on the US and PAL discs, which count it in every mode.
 
@@ -999,7 +1003,7 @@ The game's contact walk runs only while the ball is live at 460 (`0x800368ac`, `
 
 Play holds its contact walk the same way, through `openingOf` in `public/js/play/rules.js`, which follows the live word through the game's countdown and play's: the walk runs on play's first frame, where the guard is clear, and from its 20th, its first read of the pad, so a thing within reach as the level opens is taken on the first frame or not before the first read.
 
-On the Japanese disc the viewer counts the guard in the Simon rooms alone, as that disc does, so outside them a level that starts again or follows another runs the hazards from the first frame that reads the pad with Cross up rather than from the 19th, and the contact walk from that frame too, the first read where Cross is up there, and Cross held keeps both off until it is let go.
+On the Japanese disc the viewer counts the guard in the Simon rooms alone, as that disc does, and outside them clears it on the 19th frame, which stands for the game's 69th frame, where Cross is up on it and the ball stands off a boost button, the pad unread, and else on the first frame that reads the pad with Cross up, so a level that starts again or follows another runs the hazards from the 19th frame, as on the other discs, and the contact walk from the first read, and Cross held from the 19th frame keeps both off until it is let go.
 
 The fly-in's flight is left undrawn, a choice in the flat view and an open question through the game's eye, the view easing from where it stood to the ball's view over 600 ms in the flight's place with Motion on and cutting to it without ([camera.md](camera.md)), and the pad's longer wait goes with it.
 

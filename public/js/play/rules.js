@@ -294,7 +294,7 @@ const counts = ({ words, tables }) => {
   return counted === null || words.mode === counted;
 };
 
-/** Whether the guard stands uncounted, so that only a read of the pad with Cross up clears it. */
+/** Whether the guard stands uncounted, so that only a frame with Cross up can clear it. */
 export const guardWaits = (live) => live.words.guard !== 0 && !counts(live);
 
 // The table's own jump, a new press of its face buttons, and its hop's lay stand while the run's
@@ -523,7 +523,12 @@ export function frame(live, pad) {
   };
   const heard = heeds(live);
   tick(live, out, clock.tick);
-  if (w.guard && counts(live)) w.guard = (w.guard + 1) % start.guard;
+  // the game's input routine tests the guard on the frame after its flight's hold, the pad unread
+  if (w.guard) {
+    if (counts(live)) w.guard = (w.guard + 1) % start.guard;
+    else if (w.frame === live.opening.to && w.standing !== TYPE.BOOST_BUTTON && !(pad & PAD.cross))
+      w.guard = 0;
+  }
   if (judged(live)) judge(live);
   if (w.wait > 0) waiting(live, out);
   if (w.rolled > 0) rolled(live);

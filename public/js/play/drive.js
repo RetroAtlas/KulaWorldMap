@@ -87,8 +87,8 @@ function barred(live, face, k) {
     each station it comes to is a roll the way it heads, so the ball comes to rest only
     where the course turns, jumps, leaps or ends, or the jump, Up and Cross together for the
     one frame that takes the ball off its station from rest, nothing in their place on the
-    frame after they did not take while the guard waits on a read or the rules ask a new
-    press for the jump, so that the read clears the guard and the press after is new, after
+    frame after they did not take while the guard waits or the rules ask a new press for the
+    jump, so that a frame with Cross up clears the guard and the press after is new, after
     which it gives nothing and judges nothing while the ball is in the air, the block
     under a flying ball being none of the course's stations, and reads the landing as it reads
     any station; done at the course's end, at a leap, which no roll or jump follows, a roll or a
