@@ -260,13 +260,17 @@ A test that lets one sound end before its next press waits through `quiet` in `s
 
 The test that turning Sound effects off hushes the sound playing reads what sounds, turns the switch off and reads again in one evaluate, through `hushing` at the head of `sounds.spec.js`, since a sound that ended by itself over Playwright's round trips between those steps would leave the test passing whatever the switch did.
 
-A test of what the toasts say keeps each as it appears, through `keepingToasts` at the head of `sounds.spec.js`, which counts a toast said again while it shows as its bar starts afresh, rather than counting the toasts standing, since each leaves on a timer of its own.
+A test of what the toasts say keeps each as it appears, through `keepingToasts` in `soundhelpers.js`, which counts a toast said again while it shows as its bar starts afresh, rather than counting the toasts standing, since each leaves on a timer of its own.
 
 A browser test of play's sounds, in `play-sounds.spec.js`, reads play's bus through `voices` and the audio graph through the same spy, awaits the bank through `banked` before it steps the game to a one-shot it reads, or to a loop that must sound before play's frames stand, since a one-shot play calls while the bank is on its way is dropped and a loop waits for it, and steps the game through the shared helpers with the page's clock held.
 
 `firstTwo` at the head of `play-sounds.spec.js` steps the held clock itself, a game frame at a time, and reads a sound's voice on the frame it first sounds and on the frame after, since a short sound can end between two of Playwright's round trips, and fails where it does not sound within the frames it is given.
 
 `mostAtOnce` at the head of `play-sounds.spec.js` steps the held clock the same way and counts the most voices of one sound on play's bus at once, from the frame the sound first sounds through the frames it is given, for a sound a run of frames must call once, since a voice leaves the page's list as its sample ends in real time, whatever the held clock says.
+
+The test of a bank lost in play sets the browser to save data before the page loads, as the tests of `boot.spec.js` that want nothing fetched ahead do, since with Sound effects on a plain visit asks for the bank at the page's idle, and the ask the test counts is to be the one play makes.
+
+That test draws the frames that must not ask again only once the toast of the lost bank is said, awaited through a poll of `toastsSaid`, since until its request fails the bank is on its way and no frame would ask again whatever the page did.
 
 The suite runs in Chromium, where Playwright grants the page activation, so no browser test holds the unlock a press makes in a browser that starts a page's sound only from a press, nor the press on the window that wakes a context the switch wants; `js/viewer/ui/audio.js` keeps the unlock within the press, before anything is awaited.
 

@@ -3,11 +3,13 @@ import { frozen, onward, stepUntil, trackErrors } from "./helpers.js";
 import { arcadeDraft, flatView, opened, startPlay, station, status, table } from "./playhelpers.js";
 import {
   banked,
+  keepingToasts,
   listening,
   momentOf,
   soundOff,
   soundOn,
   started,
+  toastsSaid,
   unheard,
 } from "./soundhelpers.js";
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
@@ -289,15 +291,22 @@ test("with Sound effects on, a fire block under the ball in play sounds the fire
   expect(errors).toEqual([]);
 });
 
-test("a bank that does not land is asked for once while play's fire loop stands, and not again as play draws", async ({
+test("a bank that does not land is asked for once by play, and not again while play's fire loop stands", async ({
   page,
 }) => {
   const asked = [];
   page.on("request", (r) => r.url().endsWith("/sfx/HIRO.sfx") && asked.push(r.url()));
   await page.route("**/sfx/HIRO.sfx", (route) => route.abort());
+  // set to save data, so that no bank is fetched ahead and only play asks
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", { value: { saveData: true } });
+  });
+  await keepingToasts(page);
   await soundOn(page);
   await restedOnFire(page);
-  await expect(page.locator("#toastStack .toast")).toHaveText(/sounds could not be loaded/);
+  await expect
+    .poll(() => toastsSaid(page))
+    .toEqual([expect.stringMatching(/sounds could not be loaded/)]);
   for (let i = 0; i < 3; i++) await onward(page, 10);
   expect(asked).toHaveLength(1);
 });

@@ -3,6 +3,7 @@ import { drafted, settle, trackErrors } from "./helpers.js";
 import {
   banked,
   firstSounds,
+  keepingToasts,
   listening,
   momentOf,
   panelOn,
@@ -11,6 +12,7 @@ import {
   soundOff,
   soundOn,
   started,
+  toastsSaid,
   unheard,
 } from "./soundhelpers.js";
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
@@ -39,28 +41,6 @@ const hushing = (page) =>
     document.getElementById("soundEffects").click();
     return [playing, voices()];
   });
-
-/** Keep each toast the page says from before it loads, again as one still showing is said anew. */
-const keepingToasts = (page) =>
-  page.addInitScript(() => {
-    window.__toasts = [];
-    new MutationObserver((records) => {
-      for (const r of records) {
-        const made = [...r.addedNodes].filter((n) => n.classList?.contains("toast"));
-        const bar = r.target.classList?.contains("toast-bar");
-        const again = bar && r.oldValue?.includes("animation") ? [r.target.parentElement] : [];
-        for (const el of [...made, ...again]) window.__toasts.push(el.textContent);
-      }
-    }).observe(document, {
-      childList: true,
-      subtree: true,
-      attributeFilter: ["style"],
-      attributeOldValue: true,
-    });
-  });
-
-/** The toasts the page has said, as `keepingToasts` kept them. */
-const toastsSaid = (page) => page.evaluate(() => window.__toasts);
 
 /** Press Play sound on LEVEL 1's coin, Sound effects off, with its bank held back until `land`: the
     button and `land`. */

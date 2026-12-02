@@ -1,6 +1,7 @@
 // What the specs of the game's sounds share: a spy on the sources the page starts, Sound effects
 // kept on or off, a page with no Web Audio, the bank's landing, what the page's sound says is
-// sounding, a moment as the page's model reads it, and the panel opened or a pick made on a thing.
+// sounding, the toasts the page says, a moment as the page's model reads it, and the panel opened
+// or a pick made on a thing.
 
 /** Keep Sound effects on, as a visit before left it, from before the page loads. */
 export const soundOn = (page) =>
@@ -62,6 +63,28 @@ export const quiet = (page, ms = 3000) =>
       await new Promise(requestAnimationFrame);
     }
   }, ms);
+
+/** Keep each toast the page says from before it loads, again as one still showing is said anew. */
+export const keepingToasts = (page) =>
+  page.addInitScript(() => {
+    window.__toasts = [];
+    new MutationObserver((records) => {
+      for (const r of records) {
+        const made = [...r.addedNodes].filter((n) => n.classList?.contains("toast"));
+        const bar = r.target.classList?.contains("toast-bar");
+        const again = bar && r.oldValue?.includes("animation") ? [r.target.parentElement] : [];
+        for (const el of [...made, ...again]) window.__toasts.push(el.textContent);
+      }
+    }).observe(document, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ["style"],
+      attributeOldValue: true,
+    });
+  });
+
+/** The toasts the page has said, as `keepingToasts` kept them. */
+export const toastsSaid = (page) => page.evaluate(() => window.__toasts);
 
 /** The moment `name` of a thing of `type` on the disc shown, by its number, the sample the table
     takes it to and the gain it plays at, as the page's model reads them. */
