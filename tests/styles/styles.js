@@ -193,6 +193,9 @@ async function readings(page, counting) {
   return { reads, seen };
 }
 
+/** Whether what a state opened stands on its page. */
+const standing = (page, state) => page.locator(state.stands).first().isVisible();
+
 /** Open a state on a page, settle it and stop its clock; whether what it opened still stands. */
 async function stopped(page, base, state, doing) {
   doing("opening the page");
@@ -212,7 +215,7 @@ async function stopped(page, base, state, doing) {
   // the clock cannot stop at a time it has passed; once stopped, no timer and no frame runs
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
   await page.evaluate(() => document.getAnimations().forEach((animation) => animation.finish()));
-  return page.locator(state.stands).first().isVisible();
+  return standing(page, state);
 }
 
 /** One state at one tree on a page of its own, read with what it opened still standing. */
@@ -230,21 +233,25 @@ async function capture(browser, base, state, counting) {
       const page = await context.newPage();
       page.on("pageerror", (e) => errors.push(`page error: ${e.message}`));
       page.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text()}`));
+      // what leaves by a timer of its own leaves ahead of the stop where the machine stalls
+      let left = "had left when the clock stopped";
       if (await stopped(page, base, state, (what) => (doing = what))) {
         const { reads, seen } = await readings(page, counting);
-        return {
-          reads,
-          seen,
-          errors,
-          kept: (name, paths) => page.evaluate(kept, [name, paths]),
-          close: () => context.close(),
-        };
+        if (await standing(page, state))
+          return {
+            reads,
+            seen,
+            errors,
+            kept: (name, paths) => page.evaluate(kept, [name, paths]),
+            close: () => context.close(),
+          };
+        // what leaves by a clock the stop does not hold leaves under the reads
+        left = "left while it was read";
       }
-      // what leaves by a timer of its own leaves ahead of the stop where the machine stalls
       await context.close();
-      const left = `${state.stands} had left when the clock stopped`;
-      if (tries === 1) throw new Error(left);
-      console.error(`opening "${state.name}" again: ${left}`);
+      const why = `${state.stands} ${left}`;
+      if (tries === 1) throw new Error(why);
+      console.error(`opening "${state.name}" again: ${why}`);
     }
   } catch (e) {
     throw Object.assign(new Error(`${doing}: ${e.message.split("\n")[0]}`), { errors });

@@ -154,6 +154,10 @@ The stopped clock does not hold a sound, which runs on the audio context's clock
 
 A state is read only where its selector still stands once the clock has stopped: one whose selector has left by then, as the note of a save has where the machine stalled for a second, is opened again, and fails the run the third time.
 
+The selector is looked for once more after the reads, and a state whose selector left under them, by a clock the stop does not hold, is opened again within the same three tries, so its loss fails the run by the state's name the third time and does not show as a difference between the trees.
+
+That look is made as the last read leaves the page, with hover, focus and active forced on every element, so a state's selector is one that stands under them too.
+
 Each state is read as it stands under reduced motion, then with motion allowed and every animation held at its first frame, so the transitions and animations reduced motion switches off are compared too, and then with hover, focus and active forced on every element.
 
 Hover, focus and active are forced one at a time and then all at once, the focus both as a click leaves it and with `:focus-visible` as a key gives it: forced alone, a rule under one of them is held wherever its element stands, where forced only together a later rule of equal weight under another would hide it, and forced all at once they show which of their rules stands over the rest.
