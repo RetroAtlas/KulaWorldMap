@@ -290,6 +290,8 @@ Of a level's other calls on the US disc, two are the fire's and the ice's loops 
 
 The time trial's prompt plays 30 at 7000 with no tag on a vector of nothing at `0x800a3898` on a new press of ✕, while the word at `0x800a57f8` is 1, which the level routine sets only in the game's mode 2 with the word at `0x800a5928` at 2 and the prompt clears with its call (`0x80040880` to `0x800408a4`, `0x8004133c` to `0x80041378`, `0x8004a000` to `0x8004a03c`), so such a trial's level, which the start's call passes over, sounds its start as ✕ is pressed.
 
+The cheats' routine, which the level's loop calls on every pass after its read of the pad and nothing else calls (`0x80040d34`), plays 109 at 8000 with no tag where the last eight new presses match one of its nine sequences while the pause's word at `0x800a38a4` is clear and the word at `0x800a3438` is not nothing, as it is through a started game ("The ball and the level" above, `0x800474c8` to `0x800475b8`), a call of an unpaused level that play has no input for, every sequence taking a button play's pad has not.
+
 So the game plays nothing for a jump, a turn or a roll, and on the US and PAL discs nothing as the laser, acid or fire kills the ball, as it falls out of the lattice or as the clock runs out, the fire's loop cut with the other tagged voices on the outcome's first frame, those discs sounding a death only where it ends the game, later in its ending ("The game's end" below).
 
 The PAL disc's calls are the US ones; the Japanese disc adds two calls as a level ends, by its outcome, and one as a Simon room is failed (`SCPS_100.64`, `0x80041b6c`, `0x80041b98`, `0x800366d8`), so on that disc a way out and the clock's death are heard as the level ends ("The endings on the Japanese disc" below).
