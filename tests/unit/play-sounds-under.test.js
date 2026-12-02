@@ -95,6 +95,26 @@ test("ice under the ball on the ground calls the ice's loop under its tag, which
   assert.equal(frames[off].voice, null, "cut on the first frame off ice");
 });
 
+test("in the air over ice the ice's loop is not called: a jump from a plain block onto ice calls nothing while the ball is in the air over it, and the loop on the first frame it is over ice on the ground", () => {
+  const ice = [15, 14, 13, 12].map((y) => [17, y, 17, KIND.ICE]);
+  const l = level([...row(16, 18), ...ice, ...row(8, 11)], [start()]);
+  const live = standing(l, { cell: [17, 16, 17], face: TOP, h: UP });
+  const s = soundsOf(live);
+  const frames = [
+    ...underfoot(live, s, 1, PAD.up | PAD.cross, slide.tag),
+    ...underfoot(live, s, 60, PAD.up, slide.tag),
+  ];
+  const over = frames.findIndex((f) => f.under === ICE);
+  const lands = frames.findIndex((f, i) => i > over && !f.up);
+  assert.ok(over > 0 && frames[over].up && lands > over, "over ice in the air first");
+  assert.ok(
+    frames.slice(0, lands).every((f) => !f.voice),
+    "not called in the air",
+  );
+  assert.equal(frames[lands].under, ICE);
+  assert.deepEqual(called(frames[lands].voice), called(slide), "called on the ground");
+});
+
 test("through the opening's hold, where the hazards are not run, fire's count and ice's flag stand: a ball that starts on ice or on fire calls its loop on the run's first frame, and stood onto the other inside the hold keeps that loop and calls no other until the first frame past the hold", () => {
   const l = level([...row(10, 12), [17, 13, 17, KIND.ICE], [17, 14, 17], [17, 15, 17, KIND.FIRE]]);
   const at = (y) => ({ cell: [17, y, 17], face: TOP, h: UP });
