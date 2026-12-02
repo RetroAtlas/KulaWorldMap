@@ -592,6 +592,11 @@ test("a moving spike's block is heard from its centre, the cell's own point by t
   assert.deepEqual(fromEye(turned, [1, 2, 3], sound), [1536, -513, 1024]);
 });
 
+test("what moves is heard from where it stands less the ball's centre along each of the level's axes, in whole units", () => {
+  assert.deepEqual(fromBall([8704, 8192, 7680], [9216, 8192, 7168]), [512, 0, -512]);
+  assert.deepEqual(fromBall([0.6, -0.6, 2.3], [3, 3, 3]), [2, 4, 1]);
+});
+
 test("a moving spike's moment is its rise or its retraction on the frame of its phase's cycle the table gives each, round after round, and nothing on any other frame", () => {
   const spikes = String(TYPE.MOVING_SPIKES);
   const rise = { frames: [3, 4] };

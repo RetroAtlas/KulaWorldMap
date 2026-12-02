@@ -48,6 +48,8 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-moving.test.js` holds `fromEye` itself the same way: a cell is heard from its block's centre, the cell's own point by the table's shift as the view turns and moves it, in whole units.
 
+`play-sounds-moving.test.js` holds `fromBall` itself by places of the test's own: a thing is heard from where it stands less the ball's centre along each of the level's axes, in whole units.
+
 `play-sounds-moving.test.js` holds the hums through a level laid again under the run too, by `relevel` in `js/play/rules.js`: a humming platform the level laid again leaves out leaving no hum, the cut taking no other voice, and one whose record it moves humming under its tag as it now is, and under no other, from the last frame of its next dwell.
 
 `play-sounds-moving.test.js` holds the moving spikes through a level laid again the same way: a spike the edit adds sounds its rise and its retraction through its next cycle, and one the edit takes away sounds no more.

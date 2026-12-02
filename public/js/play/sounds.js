@@ -186,7 +186,11 @@ function momentOf(s, live, e, n) {
 }
 
 /** Where `p` lies from the ball's centre `centre`, in whole units along the level's axes. */
-export const fromBall = (centre, p) => p.map((v, i) => Math.round(v - centre[i]));
+export const fromBall = (centre, p) => [
+  Math.round(p[0] - centre[0]),
+  Math.round(p[1] - centre[1]),
+  Math.round(p[2] - centre[2]),
+];
 
 /** Where the game's eye `view` hears the block at `cell`, its centre turned and moved by the view,
     in whole units. */
