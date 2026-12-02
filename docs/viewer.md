@@ -1389,6 +1389,7 @@ Beside those stand Keep and Follow as the route stands, the pad, shown on a touc
 
 - It makes a leap of the way the ball has come where the ball is sent.
 - It keeps the last two stations the ball rested on, so with Forgive pressed the ball is put back where it last rested or on the rest before where it died standing there.
+- A ball that jumps onto spikes with Up held and starts to roll dies moving on the block it last rested on, is put back there and dies again on every frame while Up is held, which is left so.
 - It hands the walk to the planner through an export of its chrome that takes a route where none stands or where the one standing is the last it took, so the route grows under the ball as the walk is handed over again at each station.
 
 ### What the game's events do on the map
