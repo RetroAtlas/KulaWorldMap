@@ -475,6 +475,36 @@ test("the moving spikes sound their rise and their retraction untagged on the fr
   assert.equal(heardOn.length, 2 * 2 * spikes.length, "each spike rose and retracted twice");
 });
 
+test("a moving spike's block is heard from its centre, the cell's own point by the table's shift, as the game's view turns and moves it, in whole units", () => {
+  const sound = { from: { eye: { shift: 9 } } };
+  assert.deepEqual(
+    fromEye((p) => p, [17, 16, 15], sound),
+    [8704, 8192, 7680],
+  );
+  const turned = ([x, y, z]) => [z + 0.4, -x - 0.6, y];
+  assert.deepEqual(fromEye(turned, [1, 2, 3], sound), [1536, -513, 1024]);
+});
+
+test("a moving spike's moment is its rise or its retraction on the frame of its phase's cycle the table gives each, round after round, and nothing on any other frame", () => {
+  const spikes = String(TYPE.MOVING_SPIKES);
+  const rise = { frames: [3, 4] };
+  const retract = { frames: [5, 1] };
+  const table = {
+    types: { [spikes]: { cycle: [Array(8), Array(6)] } },
+    sound: { types: { [spikes]: { rise, retract } } },
+  };
+  const on = (phase, n, moment) =>
+    [...Array(n).keys()].filter((k) => spikeMomentOf(table, phase, k) === moment);
+  for (const [phase, n, rises, retractions] of [
+    [0, 16, [3, 11], [5, 13]],
+    [1, 12, [4, 10], [1, 7]],
+  ]) {
+    assert.deepEqual(on(phase, n, rise), rises, `phase ${phase}`);
+    assert.deepEqual(on(phase, n, retract), retractions, `phase ${phase}`);
+    assert.equal(on(phase, n, null).length, n - rises.length - retractions.length);
+  }
+});
+
 test("a moving spike's rise sounds on the frame its spikes turn deadly, so the ball stood on them the frame before is caught on the frame after, as the hazards read the frame before, in each of its phases", () => {
   const { rise } = types[TYPE.MOVING_SPIKES];
   const caught = (f) => f.events.some((e) => e.dying?.type === TYPE.MOVING_SPIKES);

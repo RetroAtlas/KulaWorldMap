@@ -34,6 +34,10 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-moving.test.js` holds a moving spike's rise to the hazards too, in each phase: the ball stood on the spikes the frame before their rise is caught on the frame after it, as the hazards read the frame before, and not on the frame of the rise.
 
+`play-sounds-moving.test.js` holds `spikeMomentOf` itself over a small table of the test's own, the retraction's frame with the rise's: a spike's moment is its rise or its retraction on the frame of its phase's cycle the table gives each, round after round, and nothing on any other frame.
+
+`play-sounds-moving.test.js` holds `fromEye` itself the same way: a cell is heard from its block's centre, the cell's own point by the table's shift as the view turns and moves it, in whole units.
+
 `play-sounds-moving.test.js` holds the hums through a level laid again under the run too, by `relevel` in `js/play/rules.js`: a humming platform the level laid again leaves out leaving no hum, the cut taking no other voice, and one whose record it moves humming under its tag as it now is, and under no other, from the last frame of its next dwell.
 
 `play-sounds-moving.test.js` holds what moves through an ending the same way, the run ended on the frame a platform's hum, a corkscrew's landing, a wandering ball's dash or a fast star's whirr is called: no pass of the ending calls anything, though the walkers stand where that frame left them.
