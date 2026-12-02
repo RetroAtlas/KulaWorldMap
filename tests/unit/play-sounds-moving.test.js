@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { KIND, TYPE, cellKey } from "../../public/js/format/lattice.js";
 import { releases } from "./fixtures.js";
 import { positionOf } from "../../public/js/play/ball.js";
-import { frame, relevel, stand } from "../../public/js/play/rules.js";
+import { end, frame, relevel, stand } from "../../public/js/play/rules.js";
 import { pointOf } from "../../public/js/play/hazards.js";
 import { drawnAt } from "../../public/js/play/world.js";
 import { gameView } from "../../public/js/play/eye.js";
@@ -29,12 +29,14 @@ import {
   object,
   on,
   platform,
+  play,
   row,
   standing,
   start,
 } from "./hazards-level.js";
 import {
   SOUND,
+  begun,
   called,
   calls,
   eyeOf,
@@ -230,15 +232,16 @@ function beside(record, blocks = [[record.x, record.y, record.z]]) {
   return standing(l, { cell: [17, 18, 17], face: TOP, h: UP });
 }
 
+const STAR = {
+  x: 19,
+  y: 18,
+  z: 17,
+  kind: 0,
+  on: [object(TOP, TYPE.CAPTIVATOR_QUICK, { facing: 2 })],
+};
+
 test("the fast star sounds under its entry's tag on the frames its sway's angle stands at an angle the table ships, at the sides it is heard at from where the frame's step laid it less the ball's centre as the frame began, silent ones too, and follows its voice at half on every other frame from there", () => {
-  const star = {
-    x: 19,
-    y: 18,
-    z: 17,
-    kind: 0,
-    on: [object(TOP, TYPE.CAPTIVATOR_QUICK, { facing: 2 })],
-  };
-  const live = beside(star);
+  const live = beside(STAR);
   const { sway } = types[TYPE.CAPTIVATOR_QUICK];
   const entry = live.world.captivators.findIndex((c) => c.m.type === TYPE.CAPTIVATOR_QUICK);
   const tag = tagOf(sway, entry);
@@ -293,18 +296,17 @@ test("the corkscrew sounds its landing untagged on the frames its move lands it,
   }
 });
 
+const WANDERER = {
+  x: 19,
+  y: 15,
+  z: 17,
+  kind: 0,
+  on: [object(TOP, TYPE.CAPTIVATOR_WANDERING, { facing: 4 })],
+};
+const WALK = [12, 13, 14, 15, 16, 17, 18].map((y) => [19, y, 17]);
+
 test("the wandering ball sounds its dash untagged on the frame its shake ends, at the sides it is heard at from where it stands less the ball's centre", () => {
-  const wanderer = {
-    x: 19,
-    y: 15,
-    z: 17,
-    kind: 0,
-    on: [object(TOP, TYPE.CAPTIVATOR_WANDERING, { facing: 4 })],
-  };
-  const live = beside(
-    wanderer,
-    [12, 13, 14, 15, 16, 17, 18].map((y) => [19, y, 17]),
-  );
+  const live = beside(WANDERER, WALK);
   const { dash } = types[TYPE.CAPTIVATOR_WANDERING];
   const w = live.world.walkers.get(live.world.captivators[0].slot);
   const frames = moved(live, soundsOf(live), 260, SOUND.tag.none, w);
@@ -322,21 +324,14 @@ test("the wandering ball sounds its dash untagged on the frame its shake ends, a
 });
 
 test("the captivators stand while a catch's ending stands, so a fast star caught on the frame it sounds at its sway's end is not heard again", () => {
-  const star = {
-    x: 19,
-    y: 18,
-    z: 17,
-    kind: 0,
-    on: [object(TOP, TYPE.CAPTIVATOR_QUICK, { facing: 2 })],
-  };
   const { sway } = types[TYPE.CAPTIVATOR_QUICK];
   const swaying = (s) => s.voices.filter((v) => v?.number === sway.number).length;
-  const twin = beside(star);
+  const twin = beside(STAR);
   const ahead = soundsOf(twin);
   let at = 0;
   while (!swaying(ahead) && twin.words.frame < motion.turn)
     at = stepped(twin, ahead, 1) && twin.words.frame - 1;
-  const live = beside(star);
+  const live = beside(STAR);
   const s = soundsOf(live);
   stepped(live, s, at);
   const events = frame(live, 0);
@@ -347,6 +342,43 @@ test("the captivators stand while a catch's ending stands, so a fast star caught
   stepped(live, s, 8);
   assert.ok(sway.angles.includes(w.theta), "the star standing at its sway's end");
   assert.equal(swaying(s), 1, "and not called again");
+});
+
+/** A run of `make()` ended by a way out on the frame `moment` is first called with the ball at
+    rest: that frame's calls, and those of as many passes of the ending after it as the table has
+    voices, each handed what builds the game's view only where `eyed`. */
+function endedOn(make, moment, eyed = false) {
+  const twin = make();
+  const t = soundsOf(twin);
+  const sounds = () => begun(t).some((c) => c.number === moment.number);
+  const at = stepped(twin, t, motion.turn, 0, sounds).length - 1;
+  const live = make();
+  const s = soundsOf(live);
+  stepped(live, s, at);
+  const events = frame(live, 0);
+  end(live, play.ending.exit, events);
+  sounded(s, live, events, eyeOf(live));
+  const first = begun(s);
+  const after = [];
+  for (let pass = 0; pass < SOUND.voices; pass++) {
+    sounded(s, live, [], eyed ? eyeOf(live) : null);
+    after.push(...begun(s));
+  }
+  return { first, after };
+}
+
+test("once an outcome stands nothing that moves is called again, though the walkers stand where its frame left them: an outcome on the frame a platform stands on its hum's count, a corkscrew lands, a wandering ball's shake ends or a fast star's sway stands at its angle calls that sound once, and no pass of the ending after it calls anything", () => {
+  const cases = [
+    [() => railed().live, kinds[KIND.PLATFORM].hum],
+    [() => beside(on(15, CORKSCREW, { colour: 3 }), []), types[CORKSCREW].bounce],
+    [() => beside(WANDERER, WALK), types[TYPE.CAPTIVATOR_WANDERING].dash],
+    [() => beside(STAR), types[TYPE.CAPTIVATOR_QUICK].sway],
+  ];
+  for (const [make, moment] of cases) {
+    const { first, after } = endedOn(make, moment);
+    assert.deepEqual(first, [called(moment)], `${moment.number}: on the outcome's frame`);
+    assert.deepEqual(after, [], `${moment.number}: on the passes after`);
+  }
 });
 
 test("the moving spikes sound their rise and their retraction untagged on the frames of their cycle the table ships for their phase, counted by the game's draw, heard from the game's eye at their block's centre, louder on the side of the screen they stand on", () => {
@@ -404,6 +436,16 @@ test("a moving spike's rise sounds on the frame its spikes turn deadly, so the b
     assert.deepEqual(rising.calls, [called(rise)], `phase ${phase}`);
     assert.deepEqual([caught(rising), caught(after)], [false, true], `phase ${phase}`);
   }
+});
+
+test("the module calls no moving spike once an outcome stands, whatever it is handed: an ending's passes handed what builds the game's view, which play hands none of them, call no rise after an outcome on the frame of one, though the draw's count stands on that frame", () => {
+  const spike = { x: 18, y: 17, z: 17, kind: 0, on: [object(TOP, TYPE.MOVING_SPIKES)] };
+  const l = level([...row(17, 18), [18, 17, 17]], [start(), spike]);
+  const { rise } = types[TYPE.MOVING_SPIKES];
+  const make = () => standing(l, { cell: [17, 18, 17], face: TOP, h: UP });
+  const { first, after } = endedOn(make, rise, true);
+  assert.deepEqual(first, [called(rise)], "on the outcome's frame");
+  assert.deepEqual(after, [], "on the passes after");
 });
 
 test("a silent call takes a voice as a heard one does, so a level with more moving spikes than voices fills every voice as they rise together and the rest find none", () => {

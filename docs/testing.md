@@ -24,11 +24,17 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-under.test.js` holds both loops through the opening's hold too, where the hazards are not run: a ball that starts on ice or on fire calling its loop on the run's first frame and, stood onto the other inside the hold by `stand` in `js/play/rules.js` with the sound told through `restood`, keeping that loop and calling no other until the first frame past the hold, which `holds` in `js/play/rules.js` gives.
 
+`play-sounds-under.test.js` holds the two loops through an ending too, the run ended by `end` in `js/play/rules.js` on the frame that first leaves fire or ice under the ball and the ending's passes sounded as play sounds them, with no frame of the rules run: no pass calls the loop, which nothing would cut.
+
 `play-sounds-moving.test.js` holds what moves the same way, its calls, follows and cuts from what travels as the rules step it, each frame handed what builds the game's view through `gameView` in `js/play/eye.js` as play hands it, the view built only on a frame the moving spikes sound, the sides read through `sidesOf` and `followedOf` in `js/viewer/sounds.js`, the frames through the walkers and `lands` in `js/viewer/motion.js`, the tags, where each is heard from and the spikes' moments through `tagOf`, `fromBall`, `fromEye` and `spikeMomentOf` in `js/play/sounds.js`, the hums of the platforms' runs before the first frame off the walker's `early` and the frames the opening holds off the run's `opening`, so nothing of the call's arithmetic is derived again in the test.
 
 `play-sounds-moving.test.js` holds a moving spike's rise to the hazards too, in each phase: the ball stood on the spikes the frame before their rise is caught on the frame after it, as the hazards read the frame before, and not on the frame of the rise.
 
 `play-sounds-moving.test.js` holds the hums through a level laid again under the run too, by `relevel` in `js/play/rules.js`: a humming platform the level laid again leaves out leaving no hum, the cut taking no other voice, and one whose record it moves humming under its tag as it now is, and under no other, from the last frame of its next dwell.
+
+`play-sounds-moving.test.js` holds what moves through an ending the same way, the run ended on the frame a platform's hum, a corkscrew's landing, a wandering ball's dash or a fast star's whirr is called: no pass of the ending calls anything, though the walkers stand where that frame left them.
+
+`play-sounds-moving.test.js` holds the module's own side of the moving spikes through an ending, each pass handed what builds the game's view, which play hands none of them: no rise is called after an outcome on the frame of one.
 
 `play-sounds-clock.test.js` holds the clock's last seconds over levels run down to them, on the US disc's table and the PAL disc's, each tick's frame read off the drops of the HUD's count through `secondsOf` in `js/play/phrases.js` by the release's own rules, and its number, volume and tag off `tickOf` in `js/play/sounds.js`.
 

@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { KIND } from "../../public/js/format/lattice.js";
 import { releases } from "./fixtures.js";
 import { PAD, aloft } from "../../public/js/play/ball.js";
-import { frame, holds, restart, stand } from "../../public/js/play/rules.js";
+import { end, frame, holds, restart, stand } from "../../public/js/play/rules.js";
 import { restood, sounded, soundsOf } from "../../public/js/play/sounds.js";
 import { bounded } from "./rules-level.js";
 import { TOP, UP, begin, level, motion, play, row, standing, start } from "./hazards-level.js";
-import { FIRE, burn, called, kinds, tagged } from "./play-sounds-run.js";
+import { FIRE, SOUND, burn, called, kinds, tagged } from "./play-sounds-run.js";
 
 const ICE = motion.kinds[String(KIND.ICE)].standing;
 const { slide } = kinds[KIND.ICE];
@@ -123,5 +123,28 @@ test("through the opening's hold, where the hazards are not run, fire's count an
     ];
     const cut = past.indexOf(null);
     assert.equal(cut, first === burn ? burn.hold - 1 : 0, "cut as on a frame the hazards run");
+  }
+});
+
+test("fire or ice first under the ball on the frame an outcome comes calls no loop on the passes of the ending after it, which nothing would cut", () => {
+  for (const [kind, word, loop] of [
+    [KIND.FIRE, FIRE, burn],
+    [KIND.ICE, ICE, slide],
+  ]) {
+    const l = level([...row(17, 18), [17, 16, 17, kind], ...row(10, 15)], [start()]);
+    const twin = begin(l);
+    const on = underfoot(twin, soundsOf(twin), 120, PAD.up, loop.tag).findIndex((f) => f.voice);
+    assert.ok(on > 0, `${kind}: its loop called in a run that plays on`);
+    const live = begin(l);
+    const s = soundsOf(live);
+    underfoot(live, s, on - 1, PAD.up, loop.tag);
+    const events = frame(live, PAD.up);
+    end(live, play.ending.exit, events);
+    sounded(s, live, events);
+    assert.equal(live.words.standing, word, `${kind}: the word the outcome's frame leaves`);
+    for (let pass = 0; pass < SOUND.voices; pass++) {
+      sounded(s, live, []);
+      assert.equal(tagged(s, loop.tag), null, `${kind}: pass ${pass}`);
+    }
   }
 });
