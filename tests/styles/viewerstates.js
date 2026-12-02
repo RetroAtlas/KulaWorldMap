@@ -1,6 +1,6 @@
 // The interface states of the plain viewer and of the page for a missing path.
 import { top } from "../browser/playhelpers.js";
-import { unheard } from "../browser/soundhelpers.js";
+import { keepingContext, unheard } from "../browser/soundhelpers.js";
 import {
   LESSON,
   NARROW,
@@ -12,9 +12,11 @@ import {
   missing,
   on,
   unnamed,
+  visible,
 } from "./statehelpers.js";
 
 const FITTED = "#corner:not([hidden]) #fitBtn.fitted";
+const PLAYING = "#detail:not([hidden]) .sound button.playing";
 
 export const viewerStates = [
   ...on(WIDE, [
@@ -61,8 +63,14 @@ export const viewerStates = [
     {
       name: "the panel on a pill, its sound playing",
       link: `${LESSON}/13,20,17`,
-      steps: (page) => page.locator("#detail .sound button").first().click(),
-      stands: "#detail:not([hidden]) .sound button.playing",
+      stub: keepingContext,
+      async steps(page) {
+        await page.locator("#detail .sound button").first().click();
+        await visible(page, PLAYING);
+        // the mark leaves as the sound ends, and no sound ends in a suspended context
+        await page.evaluate(() => window.__context.suspend());
+      },
+      stands: PLAYING,
     },
     {
       name: "the panel on a key, its sound on its way",

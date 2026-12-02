@@ -150,6 +150,8 @@ A new state goes in the list of the surface it shows, and one that shows surface
 
 The page's clock is stopped before a state is read and every running animation put at its end, since a toast, an armed button and the note of a save leave by themselves; a state that drives the ball holds the game's clock before its first step, as a browser test of play does.
 
+The stopped clock does not hold a sound, which runs on the audio context's clock, and the panel takes the playing mark off a sound's button as the sound ends, so the state whose sound is playing keeps the page's audio context as it is made, through `keepingContext` in `tests/browser/soundhelpers.js`, and suspends it once the mark stands.
+
 A state is read only where its selector still stands once the clock has stopped: one whose selector has left by then, as the note of a save has where the machine stalled for a second, is opened again, and fails the run the third time.
 
 Each state is read as it stands under reduced motion, then with motion allowed and every animation held at its first frame, so the transitions and animations reduced motion switches off are compared too, and then with hover, focus and active forced on every element.
@@ -271,6 +273,8 @@ A browser test of play's sounds, in `play-sounds.spec.js`, reads play's bus thro
 The test of a bank lost in play sets the browser to save data before the page loads, as the tests of `boot.spec.js` that want nothing fetched ahead do, since with Sound effects on a plain visit asks for the bank at the page's idle, and the ask the test counts is to be the one play makes.
 
 That test draws the frames that must not ask again only once the toast of the lost bank is said, awaited through a poll of `toastsSaid`, since until its request fails the bank is on its way and no frame would ask again whatever the page did.
+
+A test that suspends the page's sound keeps the page's audio context as it is made, through `keepingContext` in `soundhelpers.js`, and suspends and resumes it from the page, since `js/viewer/ui/audio.js` hands its context to nothing.
 
 The suite runs in Chromium, where Playwright grants the page activation, so no browser test holds the unlock a press makes in a browser that starts a page's sound only from a press, nor the press on the window that wakes a context the switch wants; `js/viewer/ui/audio.js` keeps the unlock within the press, before anything is awaited.
 

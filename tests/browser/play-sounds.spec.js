@@ -3,6 +3,7 @@ import { frozen, onward, stepUntil, trackErrors } from "./helpers.js";
 import { arcadeDraft, flatView, opened, startPlay, station, status, table } from "./playhelpers.js";
 import {
   banked,
+  keepingContext,
   keepingToasts,
   listening,
   momentOf,
@@ -30,16 +31,6 @@ const convolving = (page) =>
       const node = make.call(this);
       window.__convolvers.push(node);
       return node;
-    };
-  });
-
-/** Keep the page's audio context as it is made, from before the page loads. */
-const keepingContext = (page) =>
-  page.addInitScript(() => {
-    const make = BaseAudioContext.prototype.createGain;
-    BaseAudioContext.prototype.createGain = function () {
-      window.__context ??= this;
-      return make.call(this);
     };
   });
 

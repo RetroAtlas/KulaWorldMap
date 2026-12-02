@@ -1,7 +1,4 @@
-// What the specs of the game's sounds share: a spy on the sources the page starts, Sound effects
-// kept on or off, a page with no Web Audio, the bank's landing, what the page's sound says is
-// sounding, the toasts the page says, a moment as the page's model reads it, and the panel opened
-// or a pick made on a thing.
+// What the specs of the game's sounds share.
 
 /** Keep Sound effects on, as a visit before left it, from before the page loads. */
 export const soundOn = (page) =>
@@ -41,6 +38,16 @@ export const listening = (page) =>
 
 /** How many sources the page has started since it loaded. */
 export const started = (page) => page.evaluate(() => window.__started);
+
+/** Keep the page's audio context as it is made, as `window.__context`, from before it loads. */
+export const keepingContext = (page) =>
+  page.addInitScript(() => {
+    const make = BaseAudioContext.prototype.createGain;
+    BaseAudioContext.prototype.createGain = function () {
+      window.__context ??= this;
+      return make.call(this);
+    };
+  });
 
 /** What sounds on the first frame on which anything does, as the page's sound reads it, or
     nothing where nothing has sounded within `ms`. Begin it before what starts the sound it is to
