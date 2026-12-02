@@ -25,6 +25,11 @@ export async function banked(page) {
   });
 }
 
+/** Wait out the idle time the page's own work leaves, in which what it left for its idle would have
+    run. */
+export const idled = (page) =>
+  page.evaluate(() => new Promise((done) => requestIdleCallback(() => requestIdleCallback(done))));
+
 /** Count every source the page starts, from before it loads. */
 export const listening = (page) =>
   page.addInitScript(() => {

@@ -12,6 +12,8 @@ Every check of the repo lives where what it checks is computed: a unit test for 
 
 `sounds.test.js` holds the pure module `js/viewer/sounds.js` to the shipped sound tables and banks: a number's sample, a note's rate, how long a voice sounds and what of its sample it plays when, a moment's level, its sides and a follow's, the moments a thing, a pick and a press play, a bank held to its table as it lands and the deadline a sound waits on its bank by, and what a draw does with a game's voice table through `voiced`, over voices the test lays.
 
+`sounds.test.js` also holds which levels ring in the hall through `ringsHall`: one with a lethargy pill on any of its blocks, and none for any other thing a face can hold.
+
 `audio.test.js` holds the wait `js/viewer/ui/audio.js` says through `waking` over a browser of the test's own, a clock it steps, the browser's word on whether it has counted a press, and a context that stands suspended and keeps each resume asked of it until the test turns its state: a press's resume waking the context until `WAKE` has passed, a press that asks again beginning no second wait, a change of state or a resume that settles ending it, and a resume asked before the browser has counted a press beginning none.
 
 The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a file, run levels the rules' builders lay through `play-sounds-run.js` beside them, which steps each frame through the rules and then the sound as play does and reads the calls the frame made, every number and volume read from the shipped sound table.
@@ -275,6 +277,10 @@ A browser test of play's sounds, in `play-sounds.spec.js`, reads play's bus thro
 `firstTwo` at the head of `play-sounds.spec.js` steps the held clock itself, a game frame at a time, and reads a sound's voice on the frame it first sounds and on the frame after, since a short sound can end between two of Playwright's round trips, and fails where it does not sound within the frames it is given.
 
 `mostAtOnce` at the head of `play-sounds.spec.js` steps the held clock the same way and counts the most voices of one sound on play's bus at once, from the frame the sound first sounds through the frames it is given, for a sound a run of frames must call once, since a voice leaves the page's list as its sample ends in real time, whatever the held clock says.
+
+The tests of the hall's lay in `play-sounds.spec.js` keep every convolver the page makes through `convolving` at its head, and through `bounding` beside it how the page asked for the callback each was made in, at its idle or on a timer, with the bound it gave, which they hold under the wait a level opens with as the page's table gives its frames; `bounding` with its `idle` off takes the idle callback from the page, as a browser without one has none.
+
+The test that a level with no lethargy pill has no hall laid draws a frame that would ask for one and then waits out the page's idle through `idled` in `soundhelpers.js` before it reads that no convolver was made, since an idle callback asked after the page's own runs after it.
 
 The test of a bank lost in play sets the browser to save data before the page loads, as the tests of `boot.spec.js` that want nothing fetched ahead do, since with Sound effects on a plain visit asks for the bank at the page's idle, and the ask the test counts is to be the one play makes.
 

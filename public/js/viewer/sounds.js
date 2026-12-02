@@ -154,6 +154,10 @@ export function voiced(seen, table, { on, landed, running, waking, held }, sound
   return out;
 }
 
+/** Whether level `l` holds a lethargy pill, whose take alone sends a game's voices to the hall. */
+export const ringsHall = (l) =>
+  l.records.some((r) => r.on.some((o) => o.type === TYPE.LETHARGY_PILL));
+
 const audible = (entry, sound) =>
   Object.entries(entry ?? {})
     .map(([name, moment]) => ({ name, ...moment }))

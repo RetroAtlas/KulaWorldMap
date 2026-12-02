@@ -972,6 +972,8 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `voiced` starts nothing for a voice that carries no tag and stands at both sides nothing, a call the game plays silent that no follow can raise, so the page builds no source for it and decodes no sample; a voice under a tag starts at whatever its sides are, nothing among them, since a follow may raise it.
 
+`js/viewer/sounds.js` also says whether a level rings in the hall through `ringsHall`, which is whether it holds a lethargy pill, the one thing whose take sends voices there ([sound.md](sound.md)).
+
 `js/viewer/sounds.js` also says what a pick plays, read off the index the panel reads, the moment of the thing on the face picked that `meetingOf` gives, its first or a switch's next throw, else the first of the block's kind, and what a press of the panel's button plays, a switch's throw from its state and the last key's as the exits open.
 
 `js/viewer/sounds.js` also holds a bank as it lands to its disc's table through `bankOf`, its count and each sample's note word and shape, and keeps a sound waiting on its bank: `LATE`, how long a pick's or a button's sound may wait, `deadlineOf`, the deadline a sound asked keeps, raised where a later ask of the same moment may wait longer, and `inTime`, whether it still starts.
@@ -1008,7 +1010,13 @@ A press that asks again of a context that has not run begins no second wait, so 
 
 `js/viewer/chrome/sound.js` starts a voice the table marks as sent to the reverb into the hall as well, a send of `js/viewer/ui/audio.js` whose response it makes through `js/viewer/reverb.js` from the shown disc's table, every disc's the same, and turning the switch off fades the hall out with the voices.
 
-`js/viewer/chrome/sound.js` lays the hall at the page's idle once a game's voices can sound, the switch on, the bank landed and the context running, so the first voice sent to it does not build it within a frame, and where one is sent sooner the send is laid then.
+`js/viewer/chrome/sound.js` lays the hall ahead of the first voice sent to it, once a game's voices can sound, the switch on, the bank landed and the context running, where the level shown holds a lethargy pill, and where a voice is sent sooner the send is laid then, in that voice's frame.
+
+`js/viewer/chrome/sound.js` lays none ahead on a level with no lethargy pill, where nothing rings in the hall, which it reads off the level as the viewer holds it through `ringsHall` in `js/viewer/sounds.js`, once each time a level is installed and not on every draw, so a pill laid on the level in play is met on the next draw.
+
+Laying the hall is one piece of work on the page's main thread, the formula run to its floor, its response taken to the context's rate and a convolver given it, and no frame is drawn while it runs, a few frames' time on a desktop and several times that at a phone's speed.
+
+The lay is therefore asked for at the page's idle with a bound of a twentieth of a second, or on a timer of that length where the browser has no `requestIdleCallback`, so that it falls about the wait a level opens with, the ball standing, where play is entered with its sounds ready, and not on the frame of the pill's take.
 
 `js/viewer/chrome/sound.js` moves a sounding voice's gains with `setTargetAtTime` on a draw that finds the table has set its sides again since, as a follow does.
 

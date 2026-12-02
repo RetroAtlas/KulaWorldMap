@@ -24,6 +24,7 @@ import {
   inTime,
   pickedMoment,
   rateOf,
+  ringsHall,
   sampleOf,
   voiced,
 } from "../sounds.js";
@@ -37,6 +38,8 @@ const LOOP_FADE = 0.1;
 // a held loop fades over
 const KEY_OFF = 0.005;
 const HELD = 0.03;
+// milliseconds the page is given to idle before the hall is laid whether it has or not
+const HALL_BY = 50;
 const UNLOADED = "The game's sounds could not be loaded.";
 
 const banks = new Map();
@@ -54,8 +57,11 @@ const games = new Map();
 const sounding = new Set();
 // the game's voice table, its bus and whether its frames are held, as the last draw handed them
 let game = null;
-// whether the hall is laid, or waits on the page's idle to be
+// whether the hall is laid, or waits to be
 let hallLaid = false;
+// the index of the level last looked through for what rings in the hall, and whether it rings
+let looked = null;
+let rings = false;
 
 /** Run `fn` once the page is idle, or in two seconds where the browser cannot say when. */
 const idle = (fn) => (globalThis.requestIdleCallback ?? ((then) => setTimeout(then, 2000)))(fn);
@@ -205,12 +211,22 @@ function hall(rate) {
   };
 }
 
-/** Lay the hall at the page's idle while sound is on, so the first voice sent to it does not build
-    it in a frame. */
+/** Whether the level shown rings in the hall, looked for once as each level is installed. */
+function levelRings() {
+  if (looked !== state.idx) {
+    looked = state.idx;
+    rings = ringsHall(state.lvl);
+  }
+  return rings;
+}
+
+/** Lay the hall while sound is on, at the page's idle or `HALL_BY` on, whichever is sooner, so the
+    first voice sent to it does not build it in its frame. */
 function layHall() {
-  if (hallLaid) return;
   hallLaid = true;
-  idle(() => (hallLaid = Boolean(state.show.sound) && laySend(hall)));
+  const lay = () => (hallLaid = Boolean(state.show.sound) && laySend(hall));
+  if (globalThis.requestIdleCallback) requestIdleCallback(lay, { timeout: HALL_BY });
+  else setTimeout(lay, HALL_BY);
 }
 
 /** Start a game's voice as the draw decided, on `bus` and into the hall where it rings there;
@@ -264,7 +280,7 @@ export function voicing(table, bus, held = false) {
   for (const v of fades) stopped(v, HELD);
   for (const { v, gains } of moves) sided(v, gains);
   for (const start of starts) if (!begun(bank, start, bus)) seen.set(start.v, null);
-  if (table && on && bank && now.running) layHall();
+  if (!hallLaid && table && on && bank && now.running && levelRings()) layHall();
 }
 
 /** Cut the previews' bus, a game's every voice and the hall, and drop a preview on its way. */

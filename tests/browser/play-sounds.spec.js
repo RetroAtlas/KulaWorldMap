@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { frozen, onward, settle, stepUntil, trackErrors } from "./helpers.js";
+import { faced, frozen, laid, onward, settle, stepUntil, trackErrors } from "./helpers.js";
 import {
   LEVEL,
   arcadeDraft,
@@ -13,6 +13,7 @@ import {
 import {
   banked,
   firstSounds,
+  idled,
   keepingContext,
   keepingToasts,
   listening,
@@ -28,6 +29,12 @@ import { KIND, TYPE } from "../../public/js/format/lattice.js";
 const FIRE = [17, 16, 17];
 const PILL = FIRE;
 const SPIKED = [17, 15, 17];
+// a lethargy pill a block ahead of the start, and the hall's convolver as `convolvers` reads it
+const PILLED = {
+  blocks: [[PILL, { kind: KIND.PLAIN }]],
+  faces: [[PILL, 0, { type: TYPE.LETHARGY_PILL }]],
+};
+const HALL = { normalize: false, channels: 4, atRate: true };
 // the block ahead of the start's and to its right, and one a block further right, a platform's
 const SPIKES = [18, 16, 17];
 const RAIL = [19, 16, 17];
@@ -43,6 +50,36 @@ const convolving = (page) =>
       return node;
     };
   });
+
+/** Keep how the page asked for the callback each convolver is made in, at its idle or on a timer,
+    with the bound it gave, the idle callback's timeout or the timer's delay, from before it loads;
+    with `idle` off the page has no idle callback. */
+const bounding = (page, { idle = true } = {}) =>
+  page.addInitScript((idle) => {
+    window.__asked = [];
+    let asked = null;
+    const noting =
+      (how, ms, run) =>
+      (...args) => {
+        asked = [how, ms];
+        try {
+          return run(...args);
+        } finally {
+          asked = null;
+        }
+      };
+    const timer = window.setTimeout.bind(window);
+    window.setTimeout = (run, ms, ...rest) => timer(noting("timer", ms, run), ms, ...rest);
+    const idling = window.requestIdleCallback.bind(window);
+    window.requestIdleCallback = idle
+      ? (run, options) => idling(noting("idle", options?.timeout, run), options)
+      : undefined;
+    const make = BaseAudioContext.prototype.createConvolver;
+    BaseAudioContext.prototype.createConvolver = function () {
+      window.__asked.push(asked);
+      return make.call(this);
+    };
+  }, idle);
 
 /** Have the page's audio context say it is suspended, leave its resume unsettled and tell of no
     change of state, as one a press has asked to run stands until it runs, from before the page
@@ -166,6 +203,27 @@ async function playBeside(page, more) {
   await startPlay(page);
   await frozen(page);
 }
+
+/** Play beside a lethargy pill the ball does not reach, the clock held, until the hall is laid: how
+    the page asked for the callback that laid it, and the bound it gave it. */
+async function laidAhead(page, idle) {
+  await convolving(page);
+  await bounding(page, { idle });
+  await soundOn(page);
+  const bank = banked(page);
+  await playBeside(page, PILLED);
+  await bank;
+  await onward(page, 1);
+  await expect.poll(() => convolvers(page)).toEqual([HALL]);
+  const [asked] = await page.evaluate(() => window.__asked);
+  return asked ?? [];
+}
+
+/** The milliseconds of the wait a level opens with, as the page's table gives its frames. */
+const startsWait = async (page) => {
+  const { hz, play } = await table(page);
+  return (1000 * play.start.wait) / hz;
+};
 
 /** Play LEVEL 1, the clock held, the ball rested a block on and the roll onto its coin asked. */
 async function towardCoin(page) {
@@ -476,10 +534,7 @@ test("with Sound effects on, the lethargy pill the ball takes in play sounds its
   await convolving(page);
   await soundOn(page);
   const bank = banked(page);
-  await playBeside(page, {
-    blocks: [[PILL, { kind: KIND.PLAIN }]],
-    faces: [[PILL, 0, { type: TYPE.LETHARGY_PILL }]],
-  });
+  await playBeside(page, PILLED);
   await bank;
   const { hz } = await table(page);
   await stepUntil(page, { eased: true }, hz);
@@ -487,7 +542,7 @@ test("with Sound effects on, the lethargy pill the ball takes in play sounds its
   const { number } = await momentOf(page, TYPE.LETHARGY_PILL, "take");
   const [take] = await firstTwo(page, number, 2 * hz);
   expect(take).toMatchObject({ bus: "play", number, reverb: true });
-  expect(await convolvers(page)).toEqual([{ normalize: false, channels: 4, atRate: true }]);
+  expect(await convolvers(page)).toEqual([HALL]);
   expect(errors).toEqual([]);
 });
 
@@ -501,7 +556,23 @@ test("with no Web Audio and Sound effects on, play fetches no bank", async ({ pa
   expect(asked).toEqual([]);
 });
 
-test("with Sound effects on, play lays the hall at the page's idle once its sounds can start, before any voice rings in it", async ({
+test("with Sound effects on, play lays the hall ahead on a level that holds a lethargy pill, before any voice rings in it, at the page's idle and within the wait the level opens with", async ({
+  page,
+}) => {
+  const [how, bound] = await laidAhead(page, true);
+  expect(how).toBe("idle");
+  expect(bound).toBeLessThan(await startsWait(page));
+});
+
+test("in a browser with no idle callback, play lays the hall ahead on a timer shorter than the wait the level opens with", async ({
+  page,
+}) => {
+  const [how, bound] = await laidAhead(page, false);
+  expect(how).toBe("timer");
+  expect(bound).toBeLessThan(await startsWait(page));
+});
+
+test("with Sound effects on, play lays no hall on a level that holds no lethargy pill, until one is laid on it", async ({
   page,
 }) => {
   await convolving(page);
@@ -510,9 +581,12 @@ test("with Sound effects on, play lays the hall at the page's idle once its soun
   await playBeside(page, {});
   await bank;
   await onward(page, 1);
-  await expect
-    .poll(() => convolvers(page))
-    .toEqual([{ normalize: false, channels: 4, atRate: true }]);
+  await idled(page);
+  expect(await convolvers(page)).toEqual([]);
+  await laid(page, PILL, { kind: KIND.PLAIN });
+  await faced(page, PILL, 0, { type: TYPE.LETHARGY_PILL });
+  await onward(page, 1);
+  await expect.poll(() => convolvers(page)).toEqual([HALL]);
 });
 
 test("with Sound effects off, play sounds nothing", async ({ page }) => {

@@ -654,7 +654,9 @@ A convolver takes its response at the context's own rate, so the map interpolate
 
 The SPU takes the reverb's input down to 22,050 Hz through the same taps, which the map leaves to the response, since it holds nothing above half the reverb's rate for an input to reach.
 
-The convolver, its normalisation off, is laid at the page's idle once play's sounds can first start, with the switch on and the bank landed, or the first time a voice rings in the hall where that comes sooner, and kept, from the table of the disc shown, every disc laying the same hall, and joins the master at the depth as a gain of full scale, 0x7fff of 0x8000.
+The convolver, its normalisation off, is laid ahead on a level that holds a lethargy pill, at the page's idle or a twentieth of a second on where that is sooner, once play's sounds can first start there, with the switch on and the bank landed, or the first time a voice rings in the hall where that comes sooner, and kept, from the table of the disc shown, every disc laying the same hall, and joins the master at the depth as a gain of full scale, 0x7fff of 0x8000.
+
+A level that holds no lethargy pill has no hall laid ahead for it, since no sound played on it rings in the hall.
 
 The hall rings on as the SPU's does once the voices sent to it are cut, as a level ends or starts again or play is left, its tail running out by itself, and turning Sound effects off fades it out with them.
 

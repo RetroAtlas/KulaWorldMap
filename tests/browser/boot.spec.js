@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { trackErrors, settle, landed, textured, drawn, frame } from "./helpers.js";
-import { panelOn, soundOff, soundOn } from "./soundhelpers.js";
+import { idled, panelOn, soundOff, soundOn } from "./soundhelpers.js";
 import { TYPE } from "../../public/js/format/lattice.js";
 
 const WORLDS = 10;
@@ -88,10 +88,6 @@ test("with Sound effects off, a visit asks for no sound bank, a panel with a thi
   await expect.poll(() => textures(asked).length).toBeGreaterThan(1);
   expect(asked.filter((p) => p.startsWith("/sfx/"))).toEqual([]);
 });
-
-/** Wait out the idle time the page's own work leaves, in which a fetch ahead would be asked for. */
-const idled = (page) =>
-  page.evaluate(() => new Promise((done) => requestIdleCallback(() => requestIdleCallback(done))));
 
 test("a plain visit, Sound effects being on by default, fetches the disc's bank once the map has drawn its world's textures", async ({
   page,

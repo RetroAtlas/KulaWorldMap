@@ -31,6 +31,7 @@ import {
   pickedMoment,
   pressedMoment,
   rateOf,
+  ringsHall,
   rootOf,
   sampleOf,
   secondsOf,
@@ -395,6 +396,18 @@ test("a one-shot past its sound's end starts nothing, and with no table every vo
   voiced(seen, tableOf(voices), ALLOWED);
   assert.deepEqual(voiced(seen, null, ALLOWED).stops, voices);
   assert.equal(seen.size, 0);
+});
+
+test("a level rings in the hall where a lethargy pill stands on any of its blocks, and for nothing else a face can hold", () => {
+  const holding = (...types) => ({ on: types.map((type, face) => ({ face, type, f: [] })) });
+  const others = Object.values(TYPE)
+    .flat()
+    .filter((type) => type !== TYPE.LETHARGY_PILL);
+  assert.equal(ringsHall({ records: [] }), false);
+  assert.equal(ringsHall({ records: [holding(...others)] }), false);
+  assert.equal(ringsHall({ records: [holding(), holding(TYPE.COIN, TYPE.LETHARGY_PILL)] }), true);
+  assert.equal(ringsHall(levelAt("/HIRO/HIRO.PAK", 0)), false);
+  assert.equal(ringsHall(LESSON), true);
 });
 
 test("a thing's moments are its type's in the table's order, a key's take before its last, and a thing the game is silent for has none", () => {
