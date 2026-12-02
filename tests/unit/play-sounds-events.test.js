@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
 import { PAD, blockUnder } from "../../public/js/play/ball.js";
+import { frame } from "../../public/js/play/rules.js";
 import { sounded, soundsOf } from "../../public/js/play/sounds.js";
 import {
   CORKSCREW,
@@ -149,7 +150,7 @@ test("a jump's landing on a block and a hop's end call the landing on the frame 
   assert.deepEqual(calls(hop), [called(moments.land)]);
 });
 
-test("a landing on a block calls the landing once the view has marked the ball live, after the run's first frame, with no teleporter's mark and the start's guard down, where a landing on a platform, a hop's end and a block met in the air call it whatever those hold", () => {
+test("a landing on a block calls the landing on the frames the game's ball is live on, the run's first frame and every frame from the one its opening wakes the ball on, and in a Simon room on a frame an arcade level's ball sleeps on, with no teleporter's mark and the start's guard down, where a landing on a platform, a hop's end and a block met in the air call it whatever those hold", () => {
   const onBlock = [{ at: "landed", down: 0 }];
   const others = [
     [{ rode: { key: "rail" } }, { at: "landed" }],
@@ -157,23 +158,28 @@ test("a landing on a block calls the landing once the view has marked the ball l
     [{ met: "wall" }],
     [{ met: "ceiling" }],
   ];
-  const callsOn = (out, words = {}, frames = 1) => {
-    const live = begin(level(row(10, 18), [start()]));
-    Object.assign(live.words, { wait: 0, ...words });
+  const arcade = () => begin(level(row(10, 18), [start()]));
+  const callsOn = (out, n, words = {}, live = arcade()) => {
     const s = soundsOf(live);
-    for (let f = 1; f < frames; f++) sounded(s, live, []);
+    for (let f = 0; f <= n; f++) frame(live, 0);
+    Object.assign(live.words, words);
     sounded(s, live, out);
     return begun(s);
   };
+  const { asleep, wakes } = arcade().opening;
   const land = [called(moments.land)];
-  assert.deepEqual(callsOn(onBlock, {}, 2), land);
-  assert.deepEqual(callsOn(onBlock), [], "on the run's first frame");
-  assert.deepEqual(callsOn(onBlock, { marker: TYPE.TELEPORTER }, 2), [], "a teleporter's mark");
-  assert.deepEqual(callsOn(onBlock, { marker: TYPE.SWITCH }, 2), land, "a switch's mark");
-  assert.deepEqual(callsOn(onBlock, { guard: 1 }, 2), [], "the start's guard");
+  assert.ok(asleep > 0 && asleep < wakes, "the opening has frames before and in its sleep");
+  assert.deepEqual(callsOn(onBlock, asleep - 1), land, "the last frame before the ball sleeps");
+  assert.deepEqual(callsOn(onBlock, asleep), [], "the first frame the ball sleeps on");
+  assert.deepEqual(callsOn(onBlock, wakes - 1), [], "the last frame the ball sleeps on");
+  assert.deepEqual(callsOn(onBlock, wakes), land, "the frame the ball wakes on");
+  assert.deepEqual(callsOn(onBlock, asleep, {}, beginRun(room())), land, "a Simon room");
+  assert.deepEqual(callsOn(onBlock, wakes, { marker: TYPE.TELEPORTER }), [], "a teleporter's mark");
+  assert.deepEqual(callsOn(onBlock, wakes, { marker: TYPE.SWITCH }), land, "a switch's mark");
+  assert.deepEqual(callsOn(onBlock, wakes, { guard: 1 }), [], "the start's guard");
   for (const out of others) {
-    assert.deepEqual(callsOn(out), land, JSON.stringify(out));
-    assert.deepEqual(callsOn(out, { marker: TYPE.TELEPORTER, guard: 1 }, 2), land);
+    assert.deepEqual(callsOn(out, asleep), land, JSON.stringify(out));
+    assert.deepEqual(callsOn(out, wakes, { marker: TYPE.TELEPORTER, guard: 1 }), land);
   }
 });
 

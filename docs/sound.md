@@ -266,7 +266,13 @@ The hedgehog, type 42, is silent in both forms: its brown form's touch writes th
 
 ### The ball and the level
 
-The ball's landings all play 102: a landing, once the view has marked the ball live, with no teleporter's mark at 492 and the start's guard down (`0x80030c44` to `0x80030c7c`), a hop's end on a block (`0x800301c8`, `0x800301f4`, `0x80030204`), a block met in the air, from every path of the wall test, the arrow's among them (`0x80030840`, `0x8003085c`, `0x800308d0`, `0x80030904`, `0x80030914`), a block above dropping it, from both its paths (`0x80030a28`, `0x80030a74`, `0x80030a84`), and a landing on a platform or against its end (`0x800330c0`, `0x800330d0`, `0x80033240`, `0x80033250`).
+The ball's landings all play 102: a landing, while the ball is live at 460, with no teleporter's mark at 492 and the start's guard down (`0x80030c44` to `0x80030c7c`), a hop's end on a block (`0x800301c8`, `0x800301f4`, `0x80030204`), a block met in the air, from every path of the wall test, the arrow's among them (`0x80030840`, `0x8003085c`, `0x800308d0`, `0x80030904`, `0x80030914`), a block above dropping it, from both its paths (`0x80030a28`, `0x80030a74`, `0x80030a84`), and a landing on a platform or against its end (`0x800330c0`, `0x800330d0`, `0x80033240`, `0x80033250`).
+
+The live word is the one the contact walk asks, which the start leaves set and every frame of the fly-in takes from the ball ([motion.md](motion.md)).
+
+The landing reads the live word (`0x80030c4c`, `0x80030c54`) before the frame's view step writes it, the ball's routine calling the two routines that call the landing ahead of that step (`0x80036838`, `0x80036898`, `0x800368dc`), so outside a Simon room a landing on a block finds the ball live on a level's first frame and from its first read of the pad, and on no frame between.
+
+The PAL and Japanese discs' landings read the word the same way, each ahead of its disc's view step (`SCES_010.00`, `0x800314ec`, `0x80037134`; `SCPS_100.64`, `0x80030d78`, `0x80036ba4`).
 
 A block marked on a level with no key plays 116 at 5000, where the marking sets a mark rather than clearing one (`0x8002dd2c` to `0x8002dd58`).
 
@@ -590,7 +596,7 @@ With those play reads again the lethargy pill's screen's word and the blanks its
 
 A death that comes on the frame after a death Forgive undid calls no catch, so a ball put back where it dies again on every frame, as one that jumps onto spikes with a key held and is put back on them, sounds the catch once rather than once a frame until every voice holds it, and a death that follows a frame with none, or a ball put on a face, sounds its catch again.
 
-A landing on a block sounds only once the view has marked the ball live, which play's view, having no fly-in, does on the run's first frame after that frame's landings, with no teleporter's mark and the start's guard down, while a landing on a platform, a hop's end and a block met in the air sound whatever those hold.
+A landing on a block sounds only on a frame the game's ball is live on, which `awake` in `js/play/rules.js` answers for the landing as for the contact walk ([motion.md](motion.md)): a run's first frame and every frame from its first read of the pad, and every frame of a Simon room, with no teleporter's mark and the start's guard down, while a landing on a platform, a hop's end and a block met in the air sound whatever those hold.
 
 Play keeps the game's 24 voices in the game's frames whether the switch is on or not: a call whose number takes no sample takes no voice, a call with no voice free plays nothing, and a voice is freed the reaper's passes after its sound ends, the sound lasting its sample's heard samples at the rate its note plays at in the SPU's own time, so where the game's passes wait longer, under the lethargy pill's screen or a teleport's flash, a voice is freed in fewer frames.
 

@@ -1287,7 +1287,7 @@ A run started again after an ending takes such a station too, as `restart`'s `pu
 
 The screen's shake is among its words too, which a break and the thud landing start with the table's figures, its timer losing one a frame and its shift along each axis of its mask drawn from the game's dice, the draw less the magnitude times the timer over the frames added to the display's origin, the sum clamped at nothing and the origin taken off again, let go as the timer passes nothing.
 
-`js/play/sounds.js` is the game's sounds in play, pure too: each frame's sound calls, made from the frame's events and the run's words as the game makes them for every moment heard at the ball, a landing on a block only once the view has marked the ball live, with no teleporter's mark and the start's guard down, and the level's start as the run's sound is made, in the arcade's mode alone.
+`js/play/sounds.js` is the game's sounds in play, pure too: each frame's sound calls, made from the frame's events and the run's words as the game makes them for every moment heard at the ball, a landing on a block only on a frame the game's ball is live on, which `awake` in `js/play/rules.js` answers for as it does for the contact walk, with no teleporter's mark and the start's guard down, and the level's start as the run's sound is made, in the arcade's mode alone.
 
 `js/play/sounds.js` sounds the clock's last seconds after the moving spikes and ahead of the cut on the outcome's first frame, the endings and the game's end, from the run's clock weighed against the clock it kept the frame before, which a run starts at its level's own start, each tick tagged and its volume grown by the table's figures, and none once an outcome stands.
 

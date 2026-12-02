@@ -7,7 +7,7 @@ import { aloft, positionOf } from "./ball.js";
 import { pointOf } from "./hazards.js";
 import { blanksOf } from "./passes.js";
 import { FORM, MODE, perfectOf } from "./game.js";
-import { holds } from "./rules.js";
+import { awake, holds } from "./rules.js";
 import { drawnAt } from "./world.js";
 
 const of = (s, type) => s.sound.types[String(type)];
@@ -34,7 +34,6 @@ export function soundsOf(live, count) {
     voices: Array(sound.voices).fill(null),
     time: 0,
     next: blanksOf(live),
-    frames: 0,
     broken: new Set(),
     fire: kinds[String(KIND.FIRE)].standing,
     ice: kinds[String(KIND.ICE)].standing,
@@ -166,11 +165,12 @@ function broke(s, key) {
   return kindOf(s, KIND.CRUMBLING).break;
 }
 
-// The view marks the ball live on the run's first frame, after that frame's landings.
-const ballLive = (s, { words }) => s.frames > 1 && words.marker !== TYPE.TELEPORTER && !words.guard;
+// Whether a landing on a block sounds on the run's frame `n`, by the game's gate on its call.
+const landSounds = (live, n) =>
+  live.words.marker !== TYPE.TELEPORTER && awake(live, n) && !live.words.guard;
 
-/** The moment the game sounds for event `e` of the frame just run, or null. */
-function momentOf(s, live, e) {
+/** The moment the game sounds for event `e` of the run's frame `n`, or null. */
+function momentOf(s, live, e, n) {
   const { moments } = s.sound;
   if (e.took) return e.took.type === TYPE.KEY ? null : (of(s, e.took.type)?.take ?? null);
   if (e.keys) return of(s, TYPE.KEY)[e.keys.left === 0 ? "last" : "take"];
@@ -181,7 +181,7 @@ function momentOf(s, live, e) {
   if (e.dying)
     return s.revived || e.dying.type === undefined ? null : (of(s, e.dying.type)?.catch ?? null);
   if (e.marked) return moments.mark;
-  if (e.at === "landed") return e.down === undefined || ballLive(s, live) ? moments.land : null;
+  if (e.at === "landed") return e.down === undefined || landSounds(live, n) ? moments.land : null;
   if (e.hopped || e.met) return moments.land;
   return null;
 }
@@ -381,7 +381,6 @@ export function sounded(s, live, out, eye = null, spared = false) {
   const n = w.frame - 1;
   const outcome = spared ? 0 : w.outcome;
   const found = Boolean(s.screen);
-  s.frames += 1;
   s.time += s.next;
   reap(s);
   s.sending = found;
@@ -397,7 +396,7 @@ export function sounded(s, live, out, eye = null, spared = false) {
   for (const e of out) {
     taken ||= e.took?.type === TYPE.LETHARGY_PILL;
     s.sending = found || (taken && walked(e));
-    const moment = momentOf(s, live, e);
+    const moment = momentOf(s, live, e, n);
     if (moment) call(s, moment);
   }
   s.sending = found || taken;
