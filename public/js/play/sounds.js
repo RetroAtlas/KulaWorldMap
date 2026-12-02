@@ -391,8 +391,8 @@ export function sounded(s, live, out, eye = null, spared = false) {
     for (const mover of live.world.walkers.values())
       if (mover.kind === KIND.PLATFORM) hummed(s, live, mover);
     if (!s.caught) captivated(s, live, n);
+    if (!w.guard) underfoot(s);
   }
-  if (!s.outcome && !w.guard) underfoot(s);
   let taken = false;
   for (const e of out) {
     taken ||= e.took?.type === TYPE.LETHARGY_PILL;

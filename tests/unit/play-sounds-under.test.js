@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { KIND } from "../../public/js/format/lattice.js";
 import { releases } from "./fixtures.js";
 import { PAD, aloft } from "../../public/js/play/ball.js";
-import { frame, restart } from "../../public/js/play/rules.js";
-import { sounded, soundsOf } from "../../public/js/play/sounds.js";
+import { frame, holds, restart, stand } from "../../public/js/play/rules.js";
+import { restood, sounded, soundsOf } from "../../public/js/play/sounds.js";
+import { bounded } from "./rules-level.js";
 import { TOP, UP, begin, level, motion, play, row, standing, start } from "./hazards-level.js";
 import { FIRE, burn, called, kinds, tagged } from "./play-sounds-run.js";
 
@@ -92,4 +93,35 @@ test("ice under the ball on the ground calls the ice's loop under its tag, which
   );
   assert.ok(frames.slice(on, off).every((f) => f.voice === voice));
   assert.equal(frames[off].voice, null, "cut on the first frame off ice");
+});
+
+test("through the opening's hold, where the hazards are not run, fire's count and ice's flag stand: a ball that starts on ice or on fire calls its loop on the run's first frame, and stood onto the other inside the hold keeps that loop and calls no other until the first frame past the hold", () => {
+  const l = level([...row(10, 12), [17, 13, 17, KIND.ICE], [17, 14, 17], [17, 15, 17, KIND.FIRE]]);
+  const at = (y) => ({ cell: [17, y, 17], face: TOP, h: UP });
+  for (const [from, to, first, other] of [
+    [13, 15, slide, burn],
+    [15, 13, burn, slide],
+  ]) {
+    const live = begin(l, at(from));
+    const s = soundsOf(live);
+    const [{ voice }] = underfoot(live, s, 2, 0, first.tag);
+    assert.deepEqual([called(voice), tagged(s, other.tag)], [called(first), null]);
+    assert.ok(holds(live), "stood inside the hold");
+    stand(live, at(to));
+    restood(s, live);
+    const held = [];
+    for (const more = bounded(); holds(live) && more();) {
+      sounded(s, live, frame(live, 0));
+      held.push([tagged(s, first.tag), tagged(s, other.tag)]);
+    }
+    assert.ok(held.every(([kept, begun]) => kept === voice && begun === null));
+    const [next] = underfoot(live, s, 1, 0, other.tag);
+    assert.deepEqual(called(next.voice), called(other), "called on the first frame past the hold");
+    const past = [
+      tagged(s, first.tag),
+      ...underfoot(live, s, burn.hold, 0, first.tag).map((f) => f.voice),
+    ];
+    const cut = past.indexOf(null);
+    assert.equal(cut, first === burn ? burn.hold - 1 : 0, "cut as on a frame the hazards run");
+  }
 });

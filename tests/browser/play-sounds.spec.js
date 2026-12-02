@@ -63,6 +63,16 @@ const burnOf = (page) =>
     return { number: burn.number, sample: sampleOf(burn.number), gain: gainOf(burn) };
   });
 
+/** The frame of a run on which its opening lets the hazards go, as the page's model reads it. */
+const heldUntil = (page) =>
+  page.evaluate(async () => {
+    const at = (p) => import(new URL(`js/${p}`, location.href).href);
+    const [{ motionTable }, { openingOf }] = await Promise.all(
+      ["viewer/data.js", "play/rules.js"].map(at),
+    );
+    return openingOf(motionTable().play).to;
+  });
+
 /** Play a level of your own, the clock held, rolling the ball to rest on a fire block two on. */
 async function restedOnFire(page) {
   await arcadeDraft(page, { blocks: [[FIRE, { kind: KIND.FIRE }]] });
@@ -401,7 +411,7 @@ test("with Forgive pressed, a ball put back on the spikes it dies on again on ev
   await expect(status(page)).toHaveText(/^Forgiven/);
 });
 
-test("Play from here on a fire block sounds the fire's loop on play's bus on the ball's first frame there", async ({
+test("Play from here on a fire block, the opening's hold of the hazards over, sounds the fire's loop on play's bus on the ball's first frame there", async ({
   page,
 }) => {
   await soundOn(page);
@@ -409,7 +419,7 @@ test("Play from here on a fire block sounds the fire's loop on play's bus on the
   await playBeside(page, { blocks: [[FIRE, { kind: KIND.FIRE }]] });
   await bank;
   const { number } = await burnOf(page);
-  await onward(page, 3);
+  await onward(page, await heldUntil(page));
   expect((await onPlay(page)).map((v) => v.number)).not.toContain(number);
   await page.evaluate(async ([x, y, z]) => {
     const P = await import(new URL("js/play/play.js", location.href).href);
