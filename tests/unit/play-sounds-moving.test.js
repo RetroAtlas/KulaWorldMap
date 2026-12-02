@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { KIND, TYPE, cellKey } from "../../public/js/format/lattice.js";
 import { releases } from "./fixtures.js";
-import { positionOf } from "../../public/js/play/ball.js";
+import { PAD, positionOf } from "../../public/js/play/ball.js";
 import { end, frame, relevel, stand } from "../../public/js/play/rules.js";
 import { pointOf } from "../../public/js/play/hazards.js";
 import { drawnAt } from "../../public/js/play/world.js";
@@ -47,14 +47,16 @@ import {
   types,
 } from "./play-sounds-run.js";
 
-/** `n` frames at rest: mover `w` after each, where it lay from the ball's centre as the frame began
-    and where it stood then, and the voice, the cut voice and the call under `tag`. */
-function moved(live, s, n, tag, w) {
+/** `n` frames with `pad` held: mover `w` after each, where it lay from the ball's centre as the
+    frame began and where it stood then, the same two `late`, from the ball's centre as the frame
+    left it, and the voice, the cut voice and the call under `tag`. */
+function moved(live, s, n, tag, w, pad = 0) {
   const out = [];
   for (let i = 0; i < n; i++) {
     const centre = [...positionOf(live.ball)];
     const stood = [...w.pos];
-    sounded(s, live, frame(live, 0), eyeOf(live));
+    sounded(s, live, frame(live, pad), eyeOf(live));
+    const after = positionOf(live.ball);
     const call = s.voices.find((v) => v?.tag === tag && v.start === s.time);
     const cut = s.voices.find((v) => v?.tag === tag && v.cut !== null);
     out.push({
@@ -62,6 +64,7 @@ function moved(live, s, n, tag, w) {
       mover: { ...w },
       at: fromBall(centre, w.pos),
       from: fromBall(centre, stood),
+      late: { at: fromBall(after, w.pos), from: fromBall(after, stood) },
       voice: tagged(s, tag) && { ...tagged(s, tag) },
       cut: cut && { ...cut },
       call: call && { ...call },
@@ -69,6 +72,8 @@ function moved(live, s, n, tag, w) {
   }
   return out;
 }
+
+const same = (a, b) => a.every((v, i) => v === b[i]);
 
 const RAIL = [
   [17, 17, 17],
@@ -112,6 +117,31 @@ test("a platform hums under its record's tag on the last frame of its dwell, at 
     sides(frames[second].cut),
     followedOf(hum, frames[second].from),
     "followed first",
+  );
+});
+
+test("a platform's hum is called and followed from the ball's centre as each frame began: a ball rolling past the platform hears each from where the frame found the ball, not from where the frame left it", () => {
+  const record = platform(19, 15, 17, [21, 15, 17]);
+  const l = level([...row(6, 18), [19, 15, 17]], [start(), record]);
+  const live = standing(l, { cell: [17, 18, 17], face: TOP, h: UP });
+  const { hum } = kinds[KIND.PLATFORM];
+  const tag = tagOf(
+    hum,
+    l.records.findIndex((r) => r.kind === KIND.PLATFORM),
+  );
+  const w = live.world.walkers.get(`${cellKey(19, 15, 17)}/null`);
+  const frames = moved(live, soundsOf(live), 140, tag, w, PAD.up);
+  const from = frames.findIndex((f) => f.voice);
+  const to = frames.findIndex((f, i) => i > from && !f.voice);
+  assert.ok(from > 0 && to > from + 1, "hummed, moved and arrived");
+  const [first, ...followed] = frames.slice(from, to);
+  assert.deepEqual(sides(first.voice), sidesOf(hum, first.from));
+  assert.notDeepEqual(sidesOf(hum, first.late.from), sidesOf(hum, first.from), "the roll tells");
+  for (const f of followed)
+    assert.deepEqual(sides(f.voice), followedOf(hum, f.from), `frame ${f.frame}`);
+  assert.ok(
+    followed.some((f) => !same(followedOf(hum, f.late.from), followedOf(hum, f.from))),
+    "the roll tells on a follow",
   );
 });
 
@@ -270,6 +300,14 @@ function beside(record, blocks = [[record.x, record.y, record.z]]) {
   return standing(l, { cell: [17, 18, 17], face: TOP, h: UP });
 }
 
+/** The frame of a run of `make()` at rest on which `moment` is first called. */
+function firstOn(make, moment) {
+  const live = make();
+  const s = soundsOf(live);
+  const sounds = () => begun(s).some((c) => c.number === moment.number);
+  return stepped(live, s, motion.turn, 0, sounds).length - 1;
+}
+
 const STAR = {
   x: 19,
   y: 18,
@@ -327,20 +365,52 @@ test("two fast stars sound under a tag each, by their entries in the loader's or
   assert.ok(right.right > right.left && left.left > left.right, "each on its own side");
 });
 
-test("the corkscrew sounds its landing untagged on the frames its move lands it, at the sides it is heard at from where it stood as the frame began less the ball's centre", () => {
-  const live = beside(on(15, CORKSCREW, { colour: 3 }), []);
+test("a fast star's whirr is called and followed from the ball's centre as each frame began: a ball set rolling past the star just before it sounds hears it from where the frame found the ball, not from where the frame left it", () => {
+  const star = { ...STAR, y: 17 };
+  const { sway } = types[TYPE.CAPTIVATOR_QUICK];
+  const at = firstOn(() => beside(star), sway);
+  const roll = 13;
+  const live = beside(star);
+  const s = soundsOf(live);
+  const entry = live.world.captivators.findIndex((c) => c.m.type === TYPE.CAPTIVATOR_QUICK);
+  const tag = tagOf(sway, entry);
+  const w = live.world.walkers.get(live.world.captivators[entry].slot);
+  moved(live, s, at - roll, tag, w);
+  const [first, after] = moved(live, s, roll + 2, tag, w, PAD.up).slice(roll);
+  assert.ok(first.call, "called as the ball rolls");
+  assert.deepEqual(sides(first.call), sidesOf(sway, first.at));
+  assert.notDeepEqual(sidesOf(sway, first.late.at), sidesOf(sway, first.at), "the roll tells");
+  assert.deepEqual(sides(after.voice), followedOf(sway, after.at));
+  assert.notDeepEqual(followedOf(sway, after.late.at), followedOf(sway, after.at), "and again");
+});
+
+test("the corkscrew sounds its landing untagged on the frames its move lands it, at the sides it is heard at from where it stood as the frame began, not where its move left it, less the ball's centre as the frame began, the ball rolling by", () => {
+  const live = beside({
+    x: 18,
+    y: 13,
+    z: 17,
+    kind: 0,
+    on: [object(TOP, CORKSCREW, { colour: 3 })],
+  });
   const s = soundsOf(live);
   const { bounce } = types[CORKSCREW];
   const [c] = live.world.captivators;
   const calls = [];
   const landings = [];
   for (let n = 0; n < 400; n++) {
-    const centre = positionOf(live.ball);
-    sounded(s, live, frame(live, 0), eyeOf(live));
+    const centre = [...positionOf(live.ball)];
+    sounded(s, live, frame(live, PAD.up), eyeOf(live));
     const { moved } = live.world;
     if (lands(c.entry, c.m, moved)) landings.push(n);
+    const stood = pointOf(live, c, moved - 1);
     for (const v of s.voices.filter((v) => v?.start === s.time && v.number === bounce.number))
-      calls.push({ n, v, at: fromBall(centre, pointOf(live, c, moved - 1)) });
+      calls.push({
+        n,
+        v,
+        at: fromBall(centre, stood),
+        moved: fromBall(centre, pointOf(live, c, moved)),
+        late: fromBall(positionOf(live.ball), stood),
+      });
   }
   assert.equal(live.world.moved, 400, "moved on every frame");
   assert.ok(landings.length > 1, String(landings.length));
@@ -352,6 +422,10 @@ test("the corkscrew sounds its landing untagged on the frames its move lands it,
     assert.deepEqual([called(v), v.tag], [called(bounce), SOUND.tag.none]);
     assert.deepEqual(sides(v), sidesOf(bounce, at));
   }
+  const tells = (other) =>
+    calls.some((f) => !same(sidesOf(bounce, f[other]), sidesOf(bounce, f.at)));
+  assert.ok(tells("moved"), "its move tells on a landing");
+  assert.ok(tells("late"), "the ball's roll tells on a landing");
 });
 
 const WANDERER = {
@@ -363,11 +437,11 @@ const WANDERER = {
 };
 const WALK = [12, 13, 14, 15, 16, 17, 18].map((y) => [19, y, 17]);
 
-test("the wandering ball sounds its dash untagged on the frame its shake ends, at the sides it is heard at from where it stands less the ball's centre", () => {
+test("the wandering ball sounds its dash untagged on the frame its shake ends, at the sides it is heard at from where it stands less the ball's centre as the frame began, the ball rolling by", () => {
   const live = beside(WANDERER, WALK);
   const { dash } = types[TYPE.CAPTIVATOR_WANDERING];
   const w = live.world.walkers.get(live.world.captivators[0].slot);
-  const frames = moved(live, soundsOf(live), 260, SOUND.tag.none, w);
+  const frames = moved(live, soundsOf(live), 260, SOUND.tag.none, w, PAD.up);
   const dashes = frames.filter((f) => f.mover.dashed === drawnAt(live, f.frame));
   assert.ok(dashes.length >= 2, `${dashes.length} dashes`);
   const calls = frames.filter((f) => f.call?.number === dash.number);
@@ -379,6 +453,10 @@ test("the wandering ball sounds its dash untagged on the frame its shake ends, a
     assert.deepEqual(called(f.call), called(dash));
     assert.deepEqual(sides(f.call), sidesOf(dash, f.at));
   }
+  assert.ok(
+    calls.some((f) => !same(sidesOf(dash, f.late.at), sidesOf(dash, f.at))),
+    "the ball's roll tells on a dash",
+  );
 });
 
 test("the captivators stand while a catch's ending stands, so a fast star caught on the frame it sounds at its sway's end is not heard again", () => {
@@ -406,10 +484,7 @@ test("the captivators stand while a catch's ending stands, so a fast star caught
     rest: that frame's calls, and those of as many passes of the ending after it as the table has
     voices, each handed what builds the game's view only where `eyed`. */
 function endedOn(make, moment, eyed = false) {
-  const twin = make();
-  const t = soundsOf(twin);
-  const sounds = () => begun(t).some((c) => c.number === moment.number);
-  const at = stepped(twin, t, motion.turn, 0, sounds).length - 1;
+  const at = firstOn(make, moment);
   const live = make();
   const s = soundsOf(live);
   stepped(live, s, at);

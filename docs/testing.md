@@ -34,6 +34,10 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-moving.test.js` holds what the step is for over two platforms of one level and over two fast stars: each sounds under a tag of its own, each voice is followed from its own mover alone, and a platform's arrival cuts its own hum and leaves the other platform's hum ringing.
 
+`play-sounds-moving.test.js` holds what moves to the ball's centre as the frame began by a ball that rolls as it sounds, round the level's row or set rolling just before: a platform's hum and its follows, a fast star's whirr and its follow, the wandering ball's dash and the corkscrew's landing are each at the sides heard from where the frame found the ball, and each test holds that the sides heard from where the frame left the ball differ.
+
+`play-sounds-moving.test.js` holds the corkscrew's landing to where the move before left it the same way, the corkscrew beside the ball's row, where the sides heard from where its move leaves it differ.
+
 `play-sounds-moving.test.js` holds a moving spike's rise to the hazards too, in each phase: the ball stood on the spikes the frame before their rise is caught on the frame after it, as the hazards read the frame before, and not on the frame of the rise.
 
 `play-sounds-moving.test.js` holds `spikeMomentOf` itself over a small table of the test's own, the retraction's frame with the rise's: a spike's moment is its rise or its retraction on the frame of its phase's cycle the table gives each, round after round, and nothing on any other frame.
