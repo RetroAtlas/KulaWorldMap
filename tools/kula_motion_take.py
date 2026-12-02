@@ -216,7 +216,7 @@ CHECKS = [
     (0x80020734, "sw $v0, 13272($at)", "adds it to the scale across"),
     (0x8002073c, "subu $v0, $v0, $v1", "and takes it off"),
     (0x80020744, "sw $v0, 13280($at)", "the scale down"),
-    (0x80041ba8, "jal 0x80020238", "which the loop puts back as a level is left"),
+    (0x80041ba8, "jal 0x80020238", "which the loop puts back on an ending's first pass"),
     (0x80020240, "sw $v0, 13272($at)", "across"),
     (0x80020250, "sw $v0, 13280($at)", "and down"),
     (0x80020248, "sw $zero, 10228($gp)", "with the mode cleared"),
@@ -464,7 +464,7 @@ IMMEDIATES = [
     ("the view in play", "screen.rest.across", "the scale across is this plus the stretch", 0x8002072c,
      "addiu $v0, $v1, {}"),
     ("the view in play", "screen.rest.down", "and the scale down this less it", 0x80020738, "addiu $v0, $zero, {}"),
-    ("the view in play", "screen.reset.across", "which a level's leaving puts back to this", 0x80020238,
+    ("the view in play", "screen.reset.across", "which an ending's first pass puts back to this", 0x80020238,
      "addiu $v0, $zero, {}"),
     ("the view in play", "screen.reset.down", "and this", 0x80020244, "addiu $v0, $zero, {}"),
     ("the view in play", "screen.end", "the end's pass sets the fade's level at this", 0x8002051c,
@@ -652,7 +652,7 @@ def take(r):
     rest = (r["screen.rest.across"], r["screen.rest.down"])
     if rest != (r["screen.reset.across"], r["screen.reset.down"]) \
             or rest != (r["screen.load.across"], r["screen.load.down"]):
-        sys.exit("the stretch does not rest at the scales the executable loads and a level's leaving puts back")
+        sys.exit("the stretch does not rest at the scales the executable loads and an ending's first pass puts back")
     if r["glow.gate"] != UNHARMED or r["record"] + r["glow.gate.word"] != r["names"]["INVINCIBLE_WORD"]:
         sys.exit("the ball's draw does not gate its glow on the invincibility pill's word at rest")
     glow_round = 1 << r["glow.round.shift"]

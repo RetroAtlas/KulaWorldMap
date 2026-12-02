@@ -354,7 +354,8 @@ function gameEnded(s, live) {
 // once its case has written the mode word.
 const walked = (e) => e.took !== undefined || e.keys !== undefined;
 
-// What a frame reads of the ball as the frame before left it.
+// What a frame reads of the ball and the pill's screen as the frame before left them, and the
+// blanks it waits.
 function kept(s, live, outcome) {
   const w = live.words;
   s.under = w.standing;
@@ -362,6 +363,8 @@ function kept(s, live, outcome) {
   s.outcome = outcome;
   s.centre = [...positionOf(live.ball)];
   s.caught = w.ending === live.tables.motion.play.ending.captivator;
+  s.screen = w.screen;
+  s.next = blanksOf(live);
 }
 
 /** The ball stood again between frames: read afresh, and where it was `revived` from a death, a
@@ -399,7 +402,8 @@ export function sounded(s, live, out, eye = null, spared = false) {
   }
   s.sending = found || taken;
   if (!s.outcome && eye) spikesMoved(s, live, eye, n);
-  s.sending = Boolean(w.screen);
+  // the level's end has cleared the screen's word, which an ending undone puts back
+  s.sending = Boolean((spared ? w.cleared : w).screen);
   if (!outcome) ticked(s, w.clock);
   if (outcome && !s.outcome) {
     cutTagged(s);
@@ -407,8 +411,6 @@ export function sounded(s, live, out, eye = null, spared = false) {
   }
   s.ended = outcome ? s.ended + 1 : 0;
   gameEnded(s, live);
-  s.screen = w.screen;
-  s.next = blanksOf(live);
   kept(s, live, outcome);
   s.walked = walkedOf(live);
   s.revived = false;

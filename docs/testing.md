@@ -38,6 +38,10 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-hall.test.js` holds which voices play sends to the reverb, by the lethargy pill's mode word as each call reads it: a voice keeping the mark for its life and one keyed on once the word has cleared unmarked, the pill's own take sent where a call of the ball's routine before it on that frame is not, and on the frame the screen's fade clears the word the clock's last seconds unsent where the ball's routine's calls are sent.
 
+`play-sounds-hall.test.js` holds a level that ends under the pill's screen too, its clock run out by the rules: the ending's call and the game's end unsent where a call of the ball's routine on the outcome's first frame is sent, and the game's end a blank a pass on.
+
+`play-sounds-hall.test.js` holds a death undone under the pill's screen too, by `revive` in `js/play/rules.js` with the sound told through `restood`: the clock's tick on the frame of the death sent, and the frame after sending the ball's routine's calls and waiting the pill's blanks.
+
 `play-sounds-spared.test.js` holds an ending the ball is spared, each frame run as play runs it with every death undone by `revive` in `js/play/rules.js` and the frame's sound told of an ending undone: a fall off the level beside a running platform cutting no hum and skipping no call, held frame by frame to a run with no fall.
 
 `play-sounds-spared.test.js` holds the ball stood again between two frames too, by `revive` and by `stand` in `js/play/rules.js`, the sound told so through `restood` in `js/play/sounds.js`: a hum called and followed from where the ball is put back from the frame after a fall, either telling alone leaving that frame its calls, a corkscrew's landing on the frame after it catches the ball, and fire's loop on the first frame a ball put back or put on fire stands there.

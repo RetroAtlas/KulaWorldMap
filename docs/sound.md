@@ -198,7 +198,9 @@ The call's send is SpuSetReverbVoice at `0x8006b510`, which hands the voice's bi
 
 The call hands it 1 where the pill's mode word stands and nothing where it does not, with the voice's bit (`0x8004e110` to `0x8004e12c`), so a voice keyed on while the word stands is sent to the hall for as long as it sounds and one keyed on after it clears is not, however the hall still rings.
 
-The pill's own take rings in the hall, its case writing the mode word before its call ("The takes" below), and the word stands from that pass until the screen's fade clears it ([motion.md](motion.md)).
+The pill's own take rings in the hall, its case writing the mode word before its call ("The takes" below), and the word stands from that pass until the screen's fade clears it or the level ends ([motion.md](motion.md)).
+
+The outcome's first frame clears the word just after its cut of the tagged voices (`0x80041ba0`, `0x80041ba8`, `0x80020248`, [camera.md](camera.md)), ahead of the Japanese disc's endings' calls on that frame, so no ending's call, no game's end and nothing else called from there on is sent to the hall ("The endings on the Japanese disc" and "The game's end" below).
 
 ### The SPU's formula
 
@@ -584,6 +586,8 @@ Forgive is the map's own control and no part of the game, and play's sound reads
 
 Once Forgive has put the ball back, or Play from here or the route's first stop has put it on a face ([viewer.md](viewer.md)), play reads again what its next frame takes from the frame before, the word for what the ball stands on, whether it is in the air, whether a captivator holds it and its centre, so fire's and ice's loops and what moves are called and heard from where the ball now stands.
 
+With those play reads again the lethargy pill's screen's word and the blanks its next frame waits, and on the frame of an ending Forgive undoes it marks the clock's tick by the word that frame's end cleared, which the rules put back with the ball ([motion.md](motion.md)), so a death undone under the pill changes nothing of what play sends to the hall or of the pace its voices are timed at.
+
 A death that comes on the frame after a death Forgive undid calls no catch, so a ball put back where it dies again on every frame, as one that jumps onto spikes with a key held and is put back on them, sounds the catch once rather than once a frame until every voice holds it, and a death that follows a frame with none, or a ball put on a face, sounds its catch again.
 
 A landing on a block sounds only once the view has marked the ball live, which play's view, having no fly-in, does on the run's first frame after that frame's landings, with no teleporter's mark and the start's guard down, while a landing on a platform, a hop's end and a block met in the air sound whatever those hold.
@@ -604,7 +608,9 @@ A one-shot called while the switch is off, the bank is on its way or the page's 
 
 While play's frames stand, as with Motion off and the ball at rest or while an ending waits for a key, play's loops fade out over 30 ms and its one-shots ring on, and the loops sound again as the frames run.
 
-Play marks a voice as sent to the hall as it calls it where the lethargy pill's mode word stands as the game's call reads it, and the voice keeps the mark for its life: the word as the frame found it for the calls of the ball's routine, standing from the pill's own take on in its contact walk and for the moving spikes in the draw, and as the screen's step leaves it for the clock's last seconds, the Japanese disc's endings and the game's end ("The hall under the lethargy pill" above).
+Play marks a voice as sent to the hall as it calls it where the lethargy pill's mode word stands as the game's call reads it, and the voice keeps the mark for its life: the word as the frame found it for the calls of the ball's routine, standing from the pill's own take on in its contact walk and for the moving spikes in the draw, and as the frame leaves it for the clock's last seconds, the Japanese disc's endings and the game's end ("The hall under the lethargy pill" above).
+
+The frame a level's outcome is written on leaves the word at nothing, play's rules clearing the pill's screen at that frame's end, as the game's loop clears the mode word on the outcome's first frame ([motion.md](motion.md)), so play sends no ending's call and no game's end to the hall, and the game's end comes the ending's passes on at one blank each.
 
 Each draw, a voice so marked starts on play's bus and into the hall as well, its two sides into a convolver of the hall's response, and a preview never does.
 

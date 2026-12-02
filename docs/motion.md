@@ -574,9 +574,13 @@ The viewer takes what the ball rolls over as the game does:
 
 A fruit taken sets its bit in the pickups' word, which the run banks as the level ends ("The level's clock and its end" below), and while a run is on the fruit a level holds is placed as the level loads by that word, as the loader places it, the first of the five whose bit is clear or the level's own fruit where every bit is set, in play's index alone, the map drawing the level by its number where no run is on; the 200 a fruit takes off the word by the world ("Not settled" below) is not kept, nothing in the map reading it.
 
-The lethargy pill's mode word is kept as the game's screen routine runs it: the pill's own pass, the ghost while the pill's word is not negative, the end's pass as the hazards find the word at nothing, and the fade's level, laid from the table on that pass and falling by the table's step on each pass after until it is below nothing, which clears the mode. While the mode stands, or while a teleport's flash does ("The effects" below), the map's frame loop waits the table's blanks a pass instead of one, so the ball, the walkers, the clock and the ending's view run at half pace in real time as they do in the game.
+The lethargy pill's mode word is kept as the game's screen routine runs it: the pill's own pass, the ghost while the pill's word is not negative, the end's pass as the hazards find the word at nothing, and the fade's level, laid from the table on that pass and falling by the table's step on each pass after until it is below nothing, which clears the mode. While the mode stands, or while a teleport's flash does ("The effects" below), the map's frame loop waits the table's blanks a pass instead of one, so the ball, the walkers and the clock run at half pace in real time as they do in the game.
 
-Both words start at nothing with a run and with a restart, which is the map's choice, the game's clearing of the mode as a level loads being unread.
+The mode ends with the level: the frame an outcome is written on clears the mode and the fade's level once the draw has stepped them, as the game's loop clears the mode word on the ending's first pass ([camera.md](camera.md)), so the ending's view shows no ghost and its passes wait one blank each, or the flash's blanks while a teleport's flash still stands.
+
+The frame keeps what it clears, and a death Forgive undoes puts it back, so the screen stands on through such a death as the frame of the death left it, a pill taken or ended on that very frame included.
+
+Both words start at nothing with a run and with a restart, the game's mode word standing at nothing from an ending's first pass until a pill is next taken.
 
 The frame draws the screen from those words as the game's draw of the pass showed it, the flash, the ghost and the fade, and the view rolls by the pill's word, both as [camera.md](camera.md) reads them.
 

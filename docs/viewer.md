@@ -745,6 +745,8 @@ The ending lasts until Space, Enter or a tap on the pad, or the time one of the 
 
 With Motion off the view cuts to the level and stands, and the ending waits for the key.
 
+A lethargy pill's ghosted screen and its half pace end as the level does, as in the game, so the ending's view turns at its own pace with no ghost.
+
 A level of your own and a final start again from their own start after every ending, run or no run, as do the last world's last level and the bonus or hidden level it leads to, the game having no world to go on to.
 
 ### The view, leaving play and Motion
@@ -790,6 +792,8 @@ On the Japanese disc play sounds the level's ending as the game does, the moment
 On every disc play sounds the game's end as the game does, where a death with Play on through the levels on takes the run's total below nothing: a second and a half or so into the ending, as the game's end screen turns from the death's word to Game Over!, unless a key cuts the ending short first; with Motion off the ending stands and nothing sounds.
 
 While a lethargy pill lasts every sound play starts rings in the game's hall as well, the pill's own take among them, as the game's reverb takes it, and rings in it for as long as it sounds, while a sound started once the pill's screen has faded rings without it.
+
+A level's ending and the game's end ring without the hall, since the pill's screen ends as the level does ("The ending" above).
 
 What the game leaves silent stays silent: a jump, a turn and a roll, the hedgehog in both its forms, the slow star and the wheel as they move, and the laser, acid and fire as they kill the ball.
 
@@ -1230,6 +1234,12 @@ Placing the ball clears the mark of a platform's leave, and placing it with the 
 
 The module has every count and threshold read from the motion table, the clock's fill from the rules of the disc shown, Hold to hop's choice from the run, and no wall clock and nothing of the page's state in it, so a run of pad words replays frame for frame.
 
+`js/play/rules.js` ends the lethargy pill's screen with the level: a frame that writes the outcome clears the screen's mode and its fade last, once the draw has stepped them, as the game's loop clears the mode word on an ending's first pass, so the pill's take, the pill's end and the draw's step that follow an outcome written earlier in the frame all run first.
+
+An outcome written between frames, through `end`, clears them at once.
+
+`js/play/rules.js` keeps what that clears in the run's words, and `revive` puts it back where the ending it undoes had been written, so a death Forgive undoes leaves the pill's screen as the frame of the death left it, and a countdown undone, no outcome written, puts nothing back.
+
 `js/play/rules.js` holds a run's opening to the game's under the fly-in through `openingOf`, which runs the game's countdown frame by frame under the flight's table and play's under the start's wait alone: the walkers, what is under the ball, the pills' words and the devices stand on the frames from the opening's second to short of the frame before its first read of the pad, which the run keeps as its `opening` and `holds` answers for, so that by that read the platforms and the captivators have run as often as the game's by its own, and a Simon room, which opens with no flight, holds nothing.
 
 `js/play/rules.js` holds the contact walk on the frames of the opening the game's ball is not live on, which `openingOf` follows through the game's countdown and play's as the run's `asleep` and `wakes`, so the walk runs on a run's first frame and from its first read of the pad, as the game's runs on its first frame and from its own first read after the fly-in.
@@ -1299,9 +1309,13 @@ The screen's shake is among its words too, which a break and the thud landing st
 
 `js/play/sounds.js` takes afresh through `restood`, which its caller calls once the ball stands again between two frames, by `revive` or `stand` in `js/play/rules.js`, what the frame to come reads of the ball as the frame before left it: the outcome, whether a captivator holds it, the word for what it stands on, whether it is in the air and its centre.
 
+Through `restood` it takes afresh the pill's screen's word and the blanks the frame to come waits too, the frame's sound having read the screen cleared before `revive` put it back, and on a frame whose ending the ball is spared it marks the clock's tick by the word the frame's end cleared.
+
 Told through `restood` that the ball was spared a death, `js/play/sounds.js` calls no catch for a death on the frame to come, so a ball put back where it dies again on every frame sounds the catch of its first death alone, and a catch again only for a death that follows a frame with none or a ball put on a face.
 
 `js/play/sounds.js` marks each voice it calls as sent to the reverb where the lethargy pill's mode word stands as the game's call reads it: as the frame found it for the ball's routine's calls, standing from the pill's take on in the contact walk and for the moving spikes, and as the frame leaves it for the clock's last seconds, the endings and the game's end, the voice keeping the mark for its life.
+
+The frame a level's outcome is written on leaves that word cleared, by `js/play/rules.js`, so the endings and the game's end are never marked.
 
 `js/play/sounds.js` gives every call the sides the sound call gives it from where it is heard, the zero vector for what is heard at the ball, and a follow sets a voice's sides again, halved, a call that comes out silent taking its voice all the same.
 

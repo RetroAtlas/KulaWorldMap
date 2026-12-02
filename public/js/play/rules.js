@@ -231,6 +231,7 @@ export function startRun(
       send: -1,
       screen: SCREEN.off,
       fade: 0,
+      cleared: { screen: SCREEN.off, fade: 0 },
       flash: 0,
       flashing: null,
       effects: [],
@@ -258,12 +259,28 @@ export function startRun(
   return live;
 }
 
-/** The level's outcome, which ends the run. */
-export function end(live, code, out) {
+// The outcome written, which ends the run, the first to come standing.
+function ended(live, code, out) {
   const w = live.words;
   if (w.outcome) return;
   w.outcome = code;
   out.push({ ended: { code, score: w.score, clock: w.clock } });
+}
+
+// The level's end clears the lethargy pill's screen, and what it clears is kept for a death undone.
+function unscreened(w) {
+  w.cleared.screen = w.screen;
+  w.cleared.fade = w.fade;
+  w.screen = SCREEN.off;
+  w.fade = 0;
+}
+
+/** The level's outcome written between frames, which ends the run and the lethargy pill's screen
+    with it, as a frame that writes one ends the screen once its draw has stepped. */
+export function end(live, code, out) {
+  if (live.words.outcome) return;
+  ended(live, code, out);
+  unscreened(live.words);
 }
 
 // The clock stands on a clock face and in the Simon rooms.
@@ -272,7 +289,7 @@ function tick(live, out, ticks) {
   const { clock } = live.tables.motion.play;
   if (w.standing === clock.face || w.mode === SIMON) return;
   w.clock -= ticks;
-  if (w.clock <= 0) end(live, clock.out, out);
+  if (w.clock <= 0) ended(live, clock.out, out);
 }
 
 /** Whether the Simon rooms' verdict becomes the ending as the coming frame begins: one stands
@@ -338,7 +355,7 @@ function waiting(live, out) {
   b.turn = 0;
   counting(live);
   if (w.wait === 0) w.result = w.ending;
-  else if (w.wait === 1 && w.ending === ending.spikes) end(live, w.ending, out);
+  else if (w.wait === 1 && w.ending === ending.spikes) ended(live, w.ending, out);
 }
 
 // A self-roll asks the roll of the ball for the frames its count holds, the turn and the jump
@@ -400,7 +417,7 @@ function ground(live, out) {
     // the cells about a riding ball are its platform's cells, which hold none of the level's blocks
     if (!b.riding) mark(live, cellOf(b, add(b.pos, b.n, -(b.half + b.radius))), out);
     if (w.unmarked !== 0) return;
-    if (b.landed) end(live, ending.bonus, out);
+    if (b.landed) ended(live, ending.bonus, out);
     else if (w.wait === 0) Object.assign(w, { ending: ending.bonus, wait: wait.bonus });
     return;
   }
@@ -507,8 +524,10 @@ function held(live) {
     as the game's loop draws it before the level's routine, and is all the frame runs once the
     outcome stands, the draw's part going on in the ending's view; the frame the clock runs out
     on runs to its end, as the game's does, the crumbling blocks breaking up and the screen's
-    words stepping last as the draw runs them; the ending's view is the one the mode gives. A
-    block landing at the fall's top speed starts the shake with the ball's `fall.shake`. */
+    words stepping as the draw runs them, and a frame that writes the outcome ends the lethargy
+    pill's screen last, as the game's loop ends it on the outcome's first pass; the ending's view
+    is the one the mode gives. A block landing at the fall's top speed starts the shake with the
+    ball's `fall.shake`. */
 export function frame(live, pad) {
   const w = live.words;
   const b = live.ball;
@@ -556,7 +575,7 @@ export function frame(live, pad) {
   // the frame's word is kept, read or not, as what the next read judges a press against
   w.pad = pad;
   held(live);
-  if (w.result) end(live, w.result, out);
+  if (w.result) ended(live, w.result, out);
   movers(live);
   if (!w.guard && !holds(live)) hazards(live, out);
   if (w.pills[TYPE.INVINCIBILITY_PILL] < 0) catching(live, out);
@@ -581,9 +600,10 @@ export function frame(live, pad) {
     } else if (e.sent) startFlash(live, FLASH.teleport);
   }
   if (out.some((e) => e.pill?.type === TYPE.LETHARGY_PILL)) w.screen = SCREEN.flash;
-  if (out.some((e) => e.lost)) end(live, ending.lost, out);
+  if (out.some((e) => e.lost)) ended(live, ending.lost, out);
   crumble(live, out);
   drawn(live);
+  if (w.outcome) unscreened(w);
   w.frame += 1;
   return out;
 }
@@ -607,10 +627,11 @@ export function restart(
   return next;
 }
 
-/** The ending undone and the ball placed back at rest, on `at` or its last rest, the other words
-    kept. */
+/** The ending undone and the ball placed back at rest, on `at` or its last rest, the lethargy
+    pill's screen put back as the level's end found it and the other words kept. */
 export function revive(live, at = live.ball.rest) {
   const w = live.words;
+  if (w.outcome) Object.assign(w, w.cleared);
   Object.assign(w, {
     outcome: 0,
     result: 0,

@@ -5,7 +5,7 @@ import { cellKey } from "../../public/js/format/lattice.js";
 import { fieldIndex, index } from "../../public/js/viewer/data.js";
 import { dice } from "../../public/js/viewer/travel.js";
 import { PAD, blockUnder } from "../../public/js/play/ball.js";
-import { end, frame, relevel, restart, startRun } from "../../public/js/play/rules.js";
+import { end, frame, relevel, restart, revive, startRun } from "../../public/js/play/rules.js";
 import {
   FLASH,
   SCREEN,
@@ -396,7 +396,7 @@ test("with the display's origin down at 18, as the PAL disc lays it, the step's 
   assert.deepEqual([live.words.shake, live.words.shift], [null, [0, 0]]);
 });
 
-test("the draw's step alone, as the ending's view runs it, keeps the ghost standing with no hazards to end it, wanes the flash to nothing and runs an asked end through the fade", () => {
+test("the draw's step alone keeps the ghost standing with no hazards to end it, wanes the flash to nothing and runs an asked end through the fade", () => {
   const live = begin(level(row(2, 18), [start(), pill(16, Number(LETHARGY))]));
   const w = live.words;
   assert.ok(until(live, PAD.up, (_, events) => taken(events, Number(LETHARGY))));
@@ -413,6 +413,76 @@ test("the draw's step alone, as the ending's view runs it, keeps the ghost stand
   }
   assert.deepEqual(seen, FADING);
   assert.equal(blanksOf(live), 1);
+});
+
+/** The row with a lethargy pill two blocks on from its start. */
+const pillRow = () => level(row(2, 18), [start(), pill(16, Number(LETHARGY))]);
+
+/** A run of that row up to the frame the pill is taken on. */
+function pilled() {
+  const live = begin(pillRow());
+  assert.ok(until(live, PAD.up, (_, events) => taken(events, Number(LETHARGY))));
+  return live;
+}
+
+test("a level that ends while the lethargy pill's screen stands ends the screen on the frame its outcome is written, once the draw has stepped: the mode and the fade stand at nothing and a pass waits one blank from that frame on, through the ending's view's passes, where the pill is taken on that very frame too, and an outcome written between frames ends the screen at once", () => {
+  const live = pilled();
+  const w = live.words;
+  frame(live, 0);
+  assert.equal(w.screen, SCREEN.ghost);
+  assert.equal(blanksOf(live), LETHARGIC.blanks);
+  w.clock = play.clock.tick;
+  frame(live, 0);
+  assert.equal(w.outcome, play.clock.out, "the clock run out by the rules");
+  assert.deepEqual([w.screen, w.fade], [SCREEN.off, 0]);
+  for (let pass = 2; pass < 6; pass++) {
+    assert.equal(blanksOf(live), 1, `pass ${pass} of the ending`);
+    shaken(live);
+    drawn(live);
+    assert.deepEqual([w.screen, w.fade], [SCREEN.off, 0]);
+  }
+  const taking = pilled().words.frame;
+  const late = begin(pillRow());
+  for (let n = 1; n < taking; n++) frame(late, PAD.up);
+  late.words.clock = play.clock.tick;
+  assert.ok(taken(frame(late, PAD.up), Number(LETHARGY)), "the pill taken on that frame");
+  assert.equal(late.words.outcome, play.clock.out, "the clock run out on it");
+  assert.deepEqual([late.words.screen, late.words.fade], [SCREEN.off, 0]);
+  assert.equal(blanksOf(late), 1);
+  const between = pilled();
+  end(between, play.ending.exit, []);
+  assert.deepEqual([between.words.screen, between.words.fade], [SCREEN.off, 0]);
+  assert.equal(blanksOf(between), 1);
+});
+
+test("a death undone puts the lethargy pill's screen back as the frame of the death left it: the ghost at its pace, and the fade the pill's end laid on that frame, which runs out from there, while a countdown undone with no outcome written puts nothing back", () => {
+  const live = pilled();
+  const w = live.words;
+  end(live, play.ending.lost, []);
+  revive(live);
+  assert.deepEqual([w.outcome, w.screen, w.fade], [0, SCREEN.ghost, 0]);
+  assert.equal(blanksOf(live), LETHARGIC.blanks);
+  for (let i = 0; i < SLOWED; i++) frame(live, 0);
+  assert.deepEqual([w.screen, w.fade], [SCREEN.off, 0], "the pill run out");
+  Object.assign(w, { ending: play.ending.fire, wait: play.wait.fire });
+  revive(live);
+  assert.deepEqual([w.screen, w.fade], [SCREEN.off, 0], "a countdown undone");
+  const dying = pilled();
+  const d = dying.words;
+  Object.assign(d, { ending: play.ending.spikes, wait: 2 });
+  d.pills[LETHARGY] = 0;
+  frame(dying, 0);
+  assert.equal(d.outcome, play.ending.spikes, "the outcome written ahead of the pill's end");
+  assert.deepEqual([d.screen, d.fade], [SCREEN.off, 0]);
+  revive(dying);
+  const seen = [[d.screen, d.fade]];
+  for (let i = 1; i < FADING.length; i++) {
+    assert.equal(blanksOf(dying), LETHARGIC.blanks, `pass ${i} of the fade`);
+    frame(dying, 0);
+    seen.push([d.screen, d.fade]);
+  }
+  assert.deepEqual(seen, FADING);
+  assert.equal(blanksOf(dying), 1);
 });
 
 test("the view's roll is nothing while the pill's word is not positive, and over the word's passes never above the sine's one shifted down by the table's shift either way, which it reaches both ways", () => {

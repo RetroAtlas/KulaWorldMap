@@ -38,9 +38,13 @@ Each pass the loop draws the background, the level and the sun's flare, each fro
 
 Each copy reaches the coprocessor with its first row and its translation across times the word at `0x800a33d8` and its second row and its translation down times the word at `0x800a33e0`, each over 4096: the draws written by hand against the coprocessor load it so, the transform at `0x8005662c` (`0x80056680`, `0x800566b0`, `0x800566f4`) and the beams' draw at `0x80051754` (`0x800517a8`, `0x800517bc`, `0x8005181c`) among them, and the flare scales its copy itself (`0x80014d4c`, `0x80014d54`, `0x80014e70`, `0x80014e80`, `0x80014e88`, `0x80014eb8`, `0x80014ed0`) and loads it as the coprocessor's rotation and translation (`0x80014ee8`, `0x8006072c`, `0x80014ef0`, `0x80060754`) to put the world's sun on the screen (`0x80014f10` to `0x80014f2c`).
 
-The words load as 4096 and 3840 and are put back to those as a level is left (`0x80041ba8`, `0x80020238` to `0x80020250`), so at rest the scene is drawn 15 of 16 as high as the coprocessor projects it, which is what a game authored for 256 lines does with 240 ([motion.md](motion.md)).
+The words load as 4096 and 3840 and are put back to those on an ending's first pass (`0x80041ba8`, `0x80020238` to `0x80020250`), so at rest the scene is drawn 15 of 16 as high as the coprocessor projects it, which is what a game authored for 256 lines does with 240 ([motion.md](motion.md)).
+
+The routine that puts them back clears the lethargy pill's mode word between its two stores (`0x80020248`), and the loop calls it on that pass alone, just after its cut of the tagged voices (`0x80041ba0`), so the pill's screen ends as the level does: from the pass after, the screen's routine draws nothing and the loop waits one blank a pass again.
 
 On the PAL disc both words load as 4096 and are put back to it (`SCES_010.00`, `0x80020b10` to `0x80020b24`), and the pill's stretch takes its sine from 4096 as the scale down (`0x8002100c`), so that disc draws the scene as high as the coprocessor projects it; the Japanese disc keeps this disc's 3840 (`SCPS_100.64`, `0x8002570c`, `0x80021178`).
+
+The PAL and Japanese discs' loops do the same on that pass, each calling its disc's routine after its cut, and each routine clears its disc's mode word (`SCES_010.00`, `0x8004229c`, `0x800422a4`, `0x80020b14`; `SCPS_100.64`, `0x80041ac0`, `0x80041ac8`, `0x80025710`).
 
 The table ships the words as they load as `play.screen.scale`, which the map reads with the screen's height for how far down the view sees: the PAL disc's 256 lines unscaled see as far down as this disc's 240 at 3840, 77 degrees, so the start camera the map draws and play's view through the game's eye see as high on every disc.
 
@@ -58,7 +62,7 @@ On each pass after, while the pill works, a sprite of the other display buffer, 
 
 The screen routine's tail runs on every pass the mode stands (`0x800206c8`): the magnitude wanes by 5 (`0x800206d8`, `0x800206dc`) and while it is positive (`0x800206e0`) the second phase steps 213 modulo a turn (`0x800206f0`, `0x80020708`, `0x8002070c`) and its sine times the magnitude over 4096 (`0x80020710`, `0x80020720`, `0x80020728`) is added to 4096 as the scale across and taken from 3840 as the scale down (`0x8002072c`, `0x80020734`, `0x80020738` to `0x80020744`).
 
-So the scene is stretched wide as it is squashed tall and back, by the sine of the phase times a magnitude that is 775 of 4096 on the first pass and wanes 5 a pass, a cycle every 19 passes, to nothing over 155 passes, 5.2 s, after which the words stand within 5 of rest until the level is left.
+So the scene is stretched wide as it is squashed tall and back, by the sine of the phase times a magnitude that is 775 of 4096 on the first pass and wanes 5 a pass, a cycle every 19 passes, to nothing over 155 passes, 5.2 s, after which the words stand within 5 of rest until the level ends.
 
 On the PAL disc the idle phase steps 128 a pass, the magnitude wanes by 6 and the stretch's phase steps 256 (`SCES_010.00`, `0x80020c74`, `0x80020fac`, `0x80020fc4`), so the magnitude is 774 on the first pass, a cycle takes 16 passes and the stretch is gone over 129 passes, the same 5.2 s, the tint, the fade and the 780 the magnitude starts from unscaled.
 
@@ -67,6 +71,8 @@ On the pass the pill's word reaches nothing the hazards ask the end ([motion.md]
 The viewer rolls its view by the same word, the angle the table's scale and shift give the word the hazards leave, composed about the view's line of sight after its own yaw and pitch, a positive angle tipping its up to the left as in the game.
 
 Its frame draws the screen from the words as the game's draw of the pass showed it: a flash to white on the pill's own pass, the frame last drawn, tinted by the table's colour over its grey, at half strength over the scene on each pass the pill works and on the end's pass, the order over or under being unread ([motion.md](motion.md)), and the white glow at the fade's level on each pass after.
+
+The rules end the screen on the frame a level's outcome is written ([motion.md](motion.md)), so that frame is drawn without it, where the game's draw of that pass, which runs before the loop clears the mode word, still shows it.
 
 The scene is not stretched under the pill, which is recorded here as not drawn, and the shake a −66 landing starts is drawn, as "The ball's roll" and "The crumbling block" in [motion.md](motion.md) read it.
 
