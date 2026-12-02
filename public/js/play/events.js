@@ -269,7 +269,7 @@ function pickedLevel(live, pick) {
 function forgive(live, name) {
   const b = live.run.ball;
   revive(live.run, refuge(live));
-  restood(live.sound, live.run);
+  restood(live.sound, live.run, true);
   live.flash = 0;
   live.still = stateOf(b, live.probe);
   live.station = true;

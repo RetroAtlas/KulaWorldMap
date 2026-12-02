@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { frozen, onward, stepUntil, trackErrors } from "./helpers.js";
-import { arcadeDraft, flatView, opened, startPlay, table } from "./playhelpers.js";
+import { arcadeDraft, flatView, opened, startPlay, station, status, table } from "./playhelpers.js";
 import {
   banked,
   listening,
@@ -14,6 +14,7 @@ import { KIND, TYPE } from "../../public/js/format/lattice.js";
 
 const FIRE = [17, 16, 17];
 const PILL = FIRE;
+const SPIKED = [17, 15, 17];
 // the block ahead of the start's and to its right, and one a block further right, a platform's
 const SPIKES = [18, 16, 17];
 const RAIL = [19, 16, 17];
@@ -103,6 +104,34 @@ async function firstTwo(page, number, most) {
   );
   expect(first, `sound ${number} within ${most} frames`).not.toBeNull();
   return [first, next];
+}
+
+/** The most voices of sound `number` on play's bus at once, from the first held frame it sounds
+    within `most` through `frames` more. */
+async function mostAtOnce(page, number, most, frames) {
+  const top = await page.evaluate(
+    async ([number, most, frames]) => {
+      const at = (p) => import(new URL(`js/${p}`, location.href).href);
+      const [{ voices }, { draw }, { motionTable }] = await Promise.all(
+        ["viewer/chrome/sound.js", "viewer/draw/render.js", "viewer/data.js"].map(at),
+      );
+      const mine = () => voices().filter((v) => v.bus === "play" && v.number === number).length;
+      const step = () => {
+        window.__step(1000 / motionTable().hz);
+        draw();
+      };
+      for (let i = 0; i < most && !mine(); i++) step();
+      let top = mine();
+      for (let i = 0; top && i < frames; i++) {
+        step();
+        top = Math.max(top, mine());
+      }
+      return top;
+    },
+    [number, most, frames],
+  );
+  expect(top, `sound ${number} within ${most} frames`).toBeGreaterThan(0);
+  return top;
 }
 
 /** Play a level of your own laid with `blocks` and `faces` beside the start, the clock held. */
@@ -344,6 +373,32 @@ test("with Forgive pressed, a fall off the level leaves the hum of a platform un
   await page.keyboard.up("ArrowUp");
   await onward(page, 3);
   expect((await onPlay(page)).map((v) => v.number)).toContain(number);
+});
+
+test("with Forgive pressed, a ball put back on the spikes it dies on again on every frame sounds their catch once on play's bus", async ({
+  page,
+}) => {
+  await soundOn(page);
+  const bank = banked(page);
+  await playBeside(page, {
+    blocks: [
+      [FIRE, { kind: KIND.PLAIN }],
+      [SPIKED, { kind: KIND.PLAIN }],
+    ],
+    faces: [[SPIKED, 0, { type: TYPE.SPIKES }]],
+  });
+  await bank;
+  const { hz } = await table(page);
+  const { number } = await momentOf(page, TYPE.SPIKES, "catch");
+  await page.locator("#forgiveBtn").click();
+  // the jump comes down on the spikes, and Up, held on, rolls the ball into them from each rest
+  await page.keyboard.down("ArrowUp");
+  await page.keyboard.press(" ");
+  expect(await mostAtOnce(page, number, 2 * hz, 10)).toBe(1);
+  await page.keyboard.up("ArrowUp");
+  // a ball forgiven and still on the spikes died on every frame counted
+  expect((await station(page)).block).toEqual(SPIKED);
+  await expect(status(page)).toHaveText(/^Forgiven/);
 });
 
 test("Play from here on a fire block sounds the fire's loop on play's bus on the ball's first frame there", async ({

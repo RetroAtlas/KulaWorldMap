@@ -42,6 +42,8 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-spared.test.js` holds the ball stood again between two frames too, by `revive` and by `stand` in `js/play/rules.js`, the sound told so through `restood` in `js/play/sounds.js`: a hum called and followed from where the ball is put back from the frame after a fall, either telling alone leaving that frame its calls, a corkscrew's landing on the frame after it catches the ball, and fire's loop on the first frame a ball put back or put on fire stands there.
 
+`play-sounds-spared.test.js` holds the catch of a death that follows a death undone too: a jump onto spikes with a key held, a death on every frame, calling the catch once, and again only after a frame with no death or for a ball put there by `stand`.
+
 `reverb.test.js` holds the hall's response, the pure module `js/viewer/reverb.js`, to the registers the motion table ships: each side's first sound at the delay they give and at the shares of the volumes it passes, the decay a round of the same-side reflection on, the end at the floor with nothing at it a turn of the ring past, the ring's clamp, and the response at the SPU's own rate and at another.
 
 `community.test.js` holds the committed index of the community levels, `public/community/index.json`, to the records under `catalogue/levels/` and the ledger `catalogue/ids.json` through the functions of `tools/community.js`, the one tool under `tools/` whose check runs under `npm test` rather than the Python suite, every id the ledger has issued to exactly one of a record and a retired id, the tool's refusals to hostile documents built in the test, its command over a scratch root, and the lines of `docs/tools.md` and `docs/community.md` that count the tools and say what this one refuses.
@@ -217,6 +219,8 @@ A test of what the toasts say keeps each as it appears, through `keepingToasts` 
 A browser test of play's sounds, in `play-sounds.spec.js`, reads play's bus through `voices` and the audio graph through the same spy, awaits the bank through `banked` before it steps the game to a one-shot it reads, or to a loop that must sound before play's frames stand, since a one-shot play calls while the bank is on its way is dropped and a loop waits for it, and steps the game through the shared helpers with the page's clock held.
 
 `firstTwo` at the head of `play-sounds.spec.js` steps the held clock itself, a game frame at a time, and reads a sound's voice on the frame it first sounds and on the frame after, since a short sound can end between two of Playwright's round trips, and fails where it does not sound within the frames it is given.
+
+`mostAtOnce` at the head of `play-sounds.spec.js` steps the held clock the same way and counts the most voices of one sound on play's bus at once, from the frame the sound first sounds through the frames it is given, for a sound a run of frames must call once, since a voice leaves the page's list as its sample ends in real time, whatever the held clock says.
 
 The suite runs in Chromium, where Playwright grants the page activation, so no browser test holds the unlock a press makes in a browser that starts a page's sound only from a press, nor the press on the window that wakes a context the switch wants; `js/viewer/ui/audio.js` keeps the unlock within the press, before anything is awaited.
 

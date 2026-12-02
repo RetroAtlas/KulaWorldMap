@@ -694,6 +694,8 @@ Forgive on the strip, off until it is pressed and kept for the visit, undoes eac
 
 A death Forgive undoes cuts no voice as an ending would, a fall off the level too, so a platform under way hums on until it arrives and the clock's last seconds tick on through it.
 
+A ball Forgive puts back where it dies again on the next frame, as after a jump onto spikes with a key held, sounds the catch of its first death alone, until a frame passes with no death.
+
 ### What is under the ball
 
 What is under the ball acts as it does in the game:
@@ -1294,6 +1296,8 @@ The screen's shake is among its words too, which a break and the thud landing st
 `js/play/sounds.js` reads a frame's ending as none where its caller says the ball is spared it, an ending Forgive is to undo: it makes no cut, calls the clock's tick where one is due and keeps no outcome, so no call of the frame after is passed over for an outcome kept.
 
 `js/play/sounds.js` takes afresh through `restood`, which its caller calls once the ball stands again between two frames, by `revive` or `stand` in `js/play/rules.js`, what the frame to come reads of the ball as the frame before left it: the outcome, whether a captivator holds it, the word for what it stands on, whether it is in the air and its centre.
+
+Told through `restood` that the ball was spared a death, `js/play/sounds.js` calls no catch for a death on the frame to come, so a ball put back where it dies again on every frame sounds the catch of its first death alone, and a catch again only for a death that follows a frame with none or a ball put on a face.
 
 `js/play/sounds.js` marks each voice it calls as sent to the reverb where the lethargy pill's mode word stands as the game's call reads it: as the frame found it for the ball's routine's calls, standing from the pill's take on in the contact walk and for the moving spikes, and as the frame leaves it for the clock's last seconds, the endings and the game's end, the voice keeping the mark for its life.
 

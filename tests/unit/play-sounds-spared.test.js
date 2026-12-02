@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KIND } from "../../public/js/format/lattice.js";
+import { KIND, TYPE } from "../../public/js/format/lattice.js";
 import { PAD } from "../../public/js/play/ball.js";
 import { frame, revive, stand } from "../../public/js/play/rules.js";
 import { restood, sounded, soundsOf, tagOf } from "../../public/js/play/sounds.js";
@@ -51,7 +51,7 @@ function forgiven(live, s, n, pad = 0, how = {}) {
     out.push({ events, calls: begun(s), hum: heard(s, tag) });
     if (events.some((e) => e.dying || e.ended)) {
       revive(live, to);
-      if (stood) restood(s, live);
+      if (stood) restood(s, live, true);
     }
     if (until(events)) break;
   }
@@ -165,4 +165,28 @@ test("the frame after the ball stands again reads what is under it as it now sta
   stand(put, fire);
   restood(t, put);
   assert.deepEqual(stepped(put, t, 1)[0].calls, [called(burn)], "put on the fire");
+});
+
+test("a ball spared a death and put back where it dies again on every frame calls the spikes' catch for the first death alone, and again for a death that follows a frame with none and for one a ball put on the spikes dies", () => {
+  const spikes = { cell: [17, 16, 17], face: TOP, h: UP };
+  const live = standing(level(row(10, 18), [start(), on(16, TYPE.SPIKES)]), START);
+  const s = soundsOf(live);
+  const caught = [called(types[TYPE.SPIKES].catch)];
+  const spiked = (f) => f.events.some((e) => e.dying?.type === TYPE.SPIKES);
+  stepped(live, s, 1, JUMP);
+  const jump = forgiven(live, s, 60, PAD.up, { until: has("dying") });
+  assert.ok(spiked(jump.at(-1)), "the jump comes down on the spikes");
+  assert.deepEqual(jump.at(-1).calls, caught);
+  const held = forgiven(live, s, 40, PAD.up);
+  assert.ok(held.every(spiked), "a death on every frame the key is held");
+  assert.deepEqual(calls(held), [], "and no catch for them");
+  forgiven(live, s, 1, PAD.up, { to: START });
+  const roll = forgiven(live, s, 60, PAD.up, { until: has("dying") });
+  assert.ok(roll.length > 1 && spiked(roll.at(-1)), "rolled back onto the spikes");
+  assert.deepEqual(roll.at(-1).calls, caught, "after frames with no death");
+  stand(live, spikes);
+  restood(s, live);
+  const [put] = forgiven(live, s, 1);
+  assert.ok(spiked(put), "put on the spikes");
+  assert.deepEqual(put.calls, caught, "a ball put there is spared no death");
 });

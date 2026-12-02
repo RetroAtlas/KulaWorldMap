@@ -584,6 +584,8 @@ Forgive is the map's own control and no part of the game, and play's sound reads
 
 Once Forgive has put the ball back, or Play from here or the route's first stop has put it on a face ([viewer.md](viewer.md)), play reads again what its next frame takes from the frame before, the word for what the ball stands on, whether it is in the air, whether a captivator holds it and its centre, so fire's and ice's loops and what moves are called and heard from where the ball now stands.
 
+A death that comes on the frame after a death Forgive undid calls no catch, so a ball put back where it dies again on every frame, as one that jumps onto spikes with a key held and is put back on them, sounds the catch once rather than once a frame until every voice holds it, and a death that follows a frame with none, or a ball put on a face, sounds its catch again.
+
 A landing on a block sounds only once the view has marked the ball live, which play's view, having no fly-in, does on the run's first frame after that frame's landings, with no teleporter's mark and the start's guard down, while a landing on a platform, a hop's end and a block met in the air sound whatever those hold.
 
 Play keeps the game's 24 voices in the game's frames whether the switch is on or not: a call whose number takes no sample takes no voice, a call with no voice free plays nothing, and a voice is freed the reaper's passes after its sound ends, the sound lasting its sample's heard samples at the rate its note plays at in the SPU's own time, so where the game's passes wait longer, under the lethargy pill's screen or a teleport's flash, a voice is freed in fewer frames.

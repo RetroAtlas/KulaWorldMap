@@ -42,6 +42,7 @@ export function soundsOf(live, count) {
     centre: [...positionOf(live.ball)],
     walked: walkedOf(live),
     caught: live.words.ending === play.ending.captivator,
+    revived: false,
     verdict: live.words.verdict,
     world: live.world,
     spikes: null,
@@ -172,7 +173,8 @@ function momentOf(s, live, e) {
   if (e.sent) return of(s, TYPE.TELEPORTER).send;
   if (e.boosted) return of(s, TYPE.BOOST_BUTTON).launch;
   if (e.broke) return broke(s, e.broke.key);
-  if (e.dying) return e.dying.type === undefined ? null : (of(s, e.dying.type)?.catch ?? null);
+  if (e.dying)
+    return s.revived || e.dying.type === undefined ? null : (of(s, e.dying.type)?.catch ?? null);
   if (e.marked) return moments.mark;
   if (e.at === "landed") return e.down === undefined || ballLive(s, live) ? moments.land : null;
   if (e.hopped || e.met) return moments.land;
@@ -355,9 +357,11 @@ function kept(s, live, outcome) {
   s.caught = w.ending === live.tables.motion.play.ending.captivator;
 }
 
-/** The ball stood again between frames: what the frame to come reads of it is read afresh. */
-export function restood(s, live) {
+/** The ball stood again between frames: read afresh, and where it was `revived` from a death, a
+    death on the frame to come calls no catch. */
+export function restood(s, live, revived = false) {
   kept(s, live, live.words.outcome);
+  s.revived = revived;
 }
 
 /** One game frame of the run's sound after the rules ran it, the spikes heard from the game's view
@@ -400,6 +404,7 @@ export function sounded(s, live, out, eye = null, spared = false) {
   s.next = blanksOf(live);
   kept(s, live, outcome);
   s.walked = walkedOf(live);
+  s.revived = false;
   s.verdict = w.verdict;
   s.clock = w.clock;
 }
