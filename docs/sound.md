@@ -608,9 +608,19 @@ Play keeps the game's 24 voices in the game's frames whether the switch is on or
 
 The voices start afresh with each run, as the game cuts every voice once the level's loop returns.
 
-Each draw, `voiced` in `public/js/viewer/sounds.js` decides what play's voices do and the page carries it out: a voice new to the table starts on play's own bus at its two sides, each a gain of the full side, and at its sample's rate, as far into its sample as the frames since its call have taken, a loop's voice playing its first pass and then its repeat over and over, decoded as `public/js/viewer/adpcm.js` gives it; leaving play or starting the level again cuts what play's bus plays.
+Each draw, `voiced` in `public/js/viewer/sounds.js` decides what play's voices do and the page carries it out: a voice new to the table starts on play's own bus at its two sides, each a gain of the full side, and at its sample's rate, a loop as far into its sample as the frames since its call have taken, its voice playing its first pass and then its repeat over and over, decoded as `public/js/viewer/adpcm.js` gives it; leaving play or starting the level again cuts what play's bus plays.
 
-A voice started partway into its sample, as a loop sounding again or a sound that waited, rises from nothing with a time constant of 2 ms rather than start partway through a wave at its full level.
+A one-shot starts at its sample's beginning where the last frame of its draw comes fewer blanks after its call than the passes `sound.passes.ended` counts, and as far into its sample as the time since its call has taken where that frame comes later, or not at all once that time passes its sample's end.
+
+So a one-shot starts whole on the draw that runs the frame of its call and, at a blank a frame, on one that has run a frame more, as every draw has where the page draws at half the game's rate: a start a frame into its sample would skip the attack, which holds more than half of a landing's energy.
+
+The reaper sets the bound: it frees a one-shot's voice `sound.passes.ended` passes after its sound's end, each a blank or more after the pass before, so a one-shot begun whole fewer blanks late than there are such passes has sounded its whole length by the pass that frees its voice, where one begun whole later could be stopped short of its end.
+
+Under the lethargy pill's screen or a teleport's flash, where a frame waits two blanks, a one-shot called a frame before the last frame of its draw is two blanks late and starts that far into its sample.
+
+A draw comes at no fixed point of the game's frame, so the draw that stops a one-shot begun whole a frame late can come sooner in its frame than the draw that began it did, and take up to that much off the end of the sound: under a blank at a blank a frame, and under two blanks where the lethargy pill's screen or a teleport's flash begins a frame after its call, however the page draws.
+
+A voice started partway into its sample, as a loop sounding again or a one-shot whose draw came too late for its beginning, rises from nothing with a time constant of 2 ms rather than start partway through a wave at its full level.
 
 A voice gone from the table, or silenced by the reaper after its cut, stops, ramping down over 5 ms against the click the SPU's step to nothing would make, and a cut voice that is not sounding never starts.
 

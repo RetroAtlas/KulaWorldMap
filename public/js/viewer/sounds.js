@@ -104,6 +104,13 @@ export const gainsOf = ({ left, right }, sound = soundTable()) =>
 // A cut voice the reaper's passes have silenced, though its entry may stand in the table on.
 const silenced = (v) => v.cut !== null && v.cut <= 0;
 
+function startsAt(v, loops, table, sound) {
+  const late = table.time - v.start;
+  // begun whole this late, a one-shot still ends by the pass that frees its voice
+  if (!loops && late < sound.passes.ended) return 0;
+  return heardAt(v.sample, late / table.hz, v.tag, sound);
+}
+
 /** What a draw does with a game's voice table, `seen` keeping the gains each voice sounds at, or
     null. */
 export function voiced(seen, table, { on, landed, running, waking, held }, sound = soundTable()) {
@@ -129,7 +136,7 @@ export function voiced(seen, table, { on, landed, running, waking, held }, sound
       seen.set(v, now);
     } else {
       const due = can && !quiet && v.cut === null && (loops || !seen.has(v));
-      const at = due ? heardAt(v.sample, (table.time - v.start) / table.hz, v.tag, sound) : null;
+      const at = due ? startsAt(v, loops, table, sound) : null;
       const now = at === null ? null : gainsOf(v, sound);
       if (now)
         out.starts.push({

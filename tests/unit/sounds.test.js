@@ -236,16 +236,17 @@ const voiceOf = (sample, more = {}) => ({
 const tableOf = (voices, time = 0) => ({ voices, time, hz: HZ });
 const begins = (out) => out.starts.map((s) => [s.v, s.at]);
 
-test("a draw starts a voice new to the table at its gains and its sample's rate, as far into its sample as the table's frames since its call have taken, and once", () => {
+test("a draw starts a voice new to the table at its gains and its sample's rate, and once, a one-shot as far into its sample as the table's frames since its call have taken where those are as many as the passes that free a voice after its sound's end", () => {
   const v = voiceOf(SHOT, { left: 8000, right: 4000, tag: base.tag.over + 1 });
-  const table = tableOf([v, null], 3);
+  const late = base.passes.ended;
+  const table = tableOf([v, null], late);
   const seen = new Map();
   const out = voiced(seen, table, ALLOWED);
   assert.deepEqual(out, {
     starts: [
       {
         v,
-        at: heardAt(SHOT, 3 / HZ, v.tag),
+        at: heardAt(SHOT, late / HZ, v.tag),
         rate: rateOf(base.samples[SHOT].note, v.tag),
         gains: gainsOf(v),
       },
@@ -254,7 +255,26 @@ test("a draw starts a voice new to the table at its gains and its sample's rate,
     fades: [],
     moves: [],
   });
+  assert.notEqual(out.starts[0].at, 0);
   assert.deepEqual(voiced(seen, table, ALLOWED).starts, []);
+});
+
+test("a one-shot a frame past its call starts at its sample's beginning, as every one-shot does that stands fewer frames past its call than the passes that free a voice after its sound's end, where a loop as late starts as far into its sample as those frames have taken", () => {
+  assert.ok(base.passes.ended > 1, "a frame late");
+  for (let late = 1; late < base.passes.ended; late++) {
+    const shot = voiceOf(SHOT);
+    const loop = voiceOf(LOOP);
+    const out = voiced(new Map(), tableOf([shot, loop], late), ALLOWED);
+    assert.deepEqual(
+      begins(out),
+      [
+        [shot, 0],
+        [loop, heardAt(LOOP, late / HZ)],
+      ],
+      `${late} late`,
+    );
+    assert.notEqual(heardAt(LOOP, late / HZ), 0, `${late} late`);
+  }
 });
 
 test("a one-shot new to the table while the switch is off, the bank is on its way or the context neither runs nor is waking is never heard late, where a loop starts once all three allow, as far into its repeat as its frames have taken", () => {
