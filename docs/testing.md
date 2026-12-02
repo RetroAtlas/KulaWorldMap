@@ -38,6 +38,8 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-moving.test.js` holds the corkscrew's landing to where the move before left it the same way, the corkscrew beside the ball's row, where the sides heard from where its move leaves it differ.
 
+`play-sounds-moving.test.js` holds the order of the two calls on a frame a platform hums and a corkscrew lands on, run to the first such frame of a level that lays both: the hum takes the earlier voice.
+
 `play-sounds-moving.test.js` holds a moving spike's rise to the hazards too, in each phase: the ball stood on the spikes the frame before their rise is caught on the frame after it, as the hazards read the frame before, and not on the frame of the rise.
 
 `play-sounds-moving.test.js` holds `spikeMomentOf` itself over a small table of the test's own, the retraction's frame with the rise's: a spike's moment is its rise or its retraction on the frame of its phase's cycle the table gives each, round after round, and nothing on any other frame.

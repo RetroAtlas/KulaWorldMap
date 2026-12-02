@@ -479,6 +479,18 @@ test("the wandering ball sounds its dash untagged on the frame its shake ends, a
   );
 });
 
+test("on a frame a platform's hum and a captivator's call both fall on, the hum is called first and takes the earlier voice", () => {
+  const cork = { x: 19, y: 18, z: 17, kind: 0, on: [object(TOP, CORKSCREW, { colour: 2 })] };
+  const l = level([...RAIL, [19, 18, 17]], [start(), runner(), cork]);
+  const live = standing(l, { cell: [17, 17, 17], face: TOP, h: UP });
+  const s = soundsOf(live);
+  const both = [kinds[KIND.PLATFORM].hum, types[CORKSCREW].bounce];
+  const together = () => both.every((m) => begun(s).some((c) => c.number === m.number));
+  const frames = stepped(live, s, motion.turn, 0, together);
+  assert.ok(together(), "a frame both sound on");
+  assert.deepEqual(frames.at(-1).calls, both.map(called));
+});
+
 test("the captivators stand while a catch's ending stands, so a fast star caught on the frame it sounds at its sway's end is not heard again", () => {
   const { sway } = types[TYPE.CAPTIVATOR_QUICK];
   const swaying = (s) => s.voices.filter((v) => v?.number === sway.number).length;
