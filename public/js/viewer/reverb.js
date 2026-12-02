@@ -114,13 +114,14 @@ export function responseOf(hall, spu) {
     for (let t = turn * size; t < (turn + 1) * size; t++) {
       rings[0].pass(t === 0 ? 1 : 0, 0, sides[0]);
       rings[1].pass(0, t === 0 ? 1 : 0, sides[1]);
-      const [[ll, lr], [rl, rr]] = sides;
-      [ll, lr, rl, rr].forEach((v, k) => {
-        if (Math.abs(v) < FLOOR) return;
-        channels[k][t] = v;
-        loud = true;
-        end = t + 1;
-      });
+      for (let from = 0; from < 2; from++)
+        for (let to = 0; to < 2; to++) {
+          const v = sides[from][to];
+          if (Math.abs(v) < FLOOR) continue;
+          channels[2 * from + to][t] = v;
+          loud = true;
+          end = t + 1;
+        }
     }
   }
   return { rate: spu / DOWN, channels: channels.map((c) => c.slice(0, end)) };
@@ -129,12 +130,16 @@ export function responseOf(hall, spu) {
 // A channel interpolated to the SPU's rate by psx-spx's taps, at the level a convolution there
 // keeps.
 function doubled(c) {
+  const reach = TAPS.length;
+  // nothing laid either side, so that every tap reads a sample
+  const wide = new Float32Array(c.length + 2 * reach);
+  wide.set(c, reach);
   const out = new Float32Array(2 * c.length);
   for (let n = 0; n < c.length; n++) {
     out[2 * n] = (MIDDLE * c[n]) / FULL;
     let between = 0;
-    for (let k = 0; k < TAPS.length; k++)
-      between += TAPS[k] * ((c[n - k] ?? 0) + (c[n + 1 + k] ?? 0));
+    for (let k = 0; k < reach; k++)
+      between += TAPS[k] * (wide[n + reach - k] + wide[n + reach + 1 + k]);
     out[2 * n + 1] = between / FULL;
   }
   return out;

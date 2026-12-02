@@ -92,6 +92,32 @@ test("at the SPU's own rate every other sample of the response is its own at hal
   );
 });
 
+test("at the SPU's own rate each sample of the response lays the same taps either side of itself wherever it stands, the first and the last among them, and nothing past their reach", () => {
+  const LENGTH = 48;
+  const alone = (at) => {
+    const c = new Float32Array(LENGTH);
+    c[at] = 1;
+    return responseAt({ rate: SPU / DOWN, channels: [c] }, SPU)[0];
+  };
+  const [middle, last] = [LENGTH / 2, LENGTH - 1];
+  const mid = alone(middle);
+  const reach = mid.findLastIndex((v) => v !== 0) - 2 * middle;
+  assert.ok(reach > 1 && reach < middle);
+  assert.equal(
+    mid.findIndex((v) => v !== 0),
+    2 * middle - reach,
+  );
+  const [opening, closing] = [alone(0), alone(last)];
+  for (let d = 0; d <= reach; d++) {
+    assert.equal(mid[2 * middle - d], mid[2 * middle + d], `${d} either side`);
+    assert.equal(opening[d], mid[2 * middle + d], `${d} after the first`);
+    assert.equal(closing[2 * last - d], mid[2 * middle - d], `${d} before the last`);
+  }
+  assert.equal(closing[2 * last + 1], mid[2 * middle + 1]);
+  assert.ok(opening.slice(reach + 1).every((v) => v === 0));
+  assert.ok(closing.slice(0, 2 * last - reach).every((v) => v === 0));
+});
+
 test("at another rate the response follows the SPU rate's linearly, each sample taken by the rates' ratio", () => {
   const spu = responseAt(response, SPU);
   const twice = responseAt(response, 2 * SPU);
