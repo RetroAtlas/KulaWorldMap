@@ -86,11 +86,10 @@ function call(s, moment, tag = s.sound.tag.none, at = null) {
   };
 }
 
-// The follow sets the first voice under `tag` to the sides it is heard at from `at`, halved.
-function follow(s, tag, at) {
+// The follow sets the first voice under `tag` to the sides `place` is heard at, halved.
+function follow(s, tag, place) {
   const v = s.voices.find((v) => v?.tag === tag && v.cut === null);
-  if (!v) return;
-  [v.left, v.right] = followedOf(v, at, s.sound);
+  if (v) [v.left, v.right] = followedOf(v, fromBall(s.centre, place), s.sound);
 }
 
 // A cut keys a voice off, which sounds on until the table's passes silence it, its entry free after
@@ -211,9 +210,9 @@ function hummed(s, live, w) {
   const sets = w.dwell === hum.dwell;
   if (!sets && w.dwell !== 0 && w.dwell !== w.wait) return;
   const tag = humTag(s, live, w);
-  const at = fromBall(s.centre, stood(s, w));
-  if (sets) return call(s, hum, tag, at);
-  follow(s, tag, at);
+  const place = stood(s, w);
+  if (sets) return call(s, hum, tag, fromBall(s.centre, place));
+  follow(s, tag, place);
   if (w.dwell === w.wait) cutTag(s, tag);
 }
 
@@ -239,7 +238,7 @@ function captivated(s, live, n) {
       const { sway } = of(s, c.m.type);
       const tag = tagOf(sway, entry);
       if (sway.angles.includes(w.theta)) call(s, sway, tag, fromBall(s.centre, w.pos));
-      else follow(s, tag, fromBall(s.centre, w.pos));
+      else follow(s, tag, w.pos);
     } else if (c.m.type === TYPE.CAPTIVATOR_BOUNCING && lands(c.entry, c.m, moved))
       call(s, of(s, c.m.type).bounce, none, fromBall(s.centre, pointOf(live, c, moved - 1)));
     else if (c.m.type === TYPE.CAPTIVATOR_WANDERING && w.dashed === drawnAt(live, n))
