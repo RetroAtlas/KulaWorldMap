@@ -56,7 +56,11 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-endings.test.js` holds the Japanese disc's endings over levels ended and rooms played under that disc's sound table and rules, a way out at the end screen's perfect score and short of it, the lesson told by its pack's count, the clock run out and a Simon room done and lost, and the US and PAL discs' tables calling nothing at the same endings.
 
-`play-sounds-endings.test.js` holds the game's end the same way on every disc's table, a death taking a run's total below nothing on an ordinary level of the arcade sounding it on the pass of its ending `overOf` in `js/play/sounds.js` gives, and a death that leaves the total at or above nothing, a run with no game and a Simon room sounding none.
+`play-sounds-endings.test.js` holds the game's end the same way on every disc's table, a death taking a run's total below nothing on an ordinary level of the arcade sounding it on the pass of its ending `overOf` in `js/play/sounds.js` gives, the outcome's first frame the first whether the death comes on the run's first frame or after others, and a death that leaves the total above nothing or at exactly nothing and a run with no game sounding none.
+
+`play-sounds-endings.test.js` lays the total a death leaves at exactly nothing as that death's own penalty, read off what `conclude` in `js/play/game.js` settles on a run of its own, so it works no penalty out again.
+
+`play-sounds-endings.test.js` holds the game's end to the level's word and the game's mode word over states no run reaches, each laid with the total below nothing and ended by the same death: a level with no key, a hidden level and a Simon room sound none.
 
 `play-sounds-hall.test.js` holds which voices play sends to the reverb, by the lethargy pill's mode word as each call reads it: a voice keeping the mark for its life and one keyed on once the word has cleared unmarked, the pill's own take sent where a call of the ball's routine before it on that frame is not, and on the frame the screen's fade clears the word the clock's last seconds unsent where the ball's routine's calls are sent.
 
