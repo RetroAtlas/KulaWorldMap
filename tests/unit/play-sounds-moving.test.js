@@ -168,6 +168,44 @@ test("a frame the opening holds makes none of what moves's calls: a platform its
   assert.deepEqual(sides(frames[to].voice), followedOf(hum, frames[to].from), "and followed");
 });
 
+test("a hum's tag is the table's tag at a level's first record and the table's step more for each record on, and a fast star's whirr's tag the same by its entry", () => {
+  const { hum } = kinds[KIND.PLATFORM];
+  const { sway } = types[TYPE.CAPTIVATOR_QUICK];
+  for (const [moment, step] of [
+    [hum, hum.per.record],
+    [sway, sway.per.entry],
+  ]) {
+    assert.equal(tagOf(moment, 0), moment.tag);
+    for (let n = 0; n < SOUND.voices; n++)
+      assert.equal(tagOf(moment, n + 1) - tagOf(moment, n), step, `${moment.number}: ${n}`);
+  }
+});
+
+test("two platforms of one level hum under a tag each, and the hum of each is followed from its own platform and cut as that platform arrives, the other platform's hum ringing on", () => {
+  const second = platform(15, 17, 17, [15, 14, 17]);
+  const l = level([...RAIL, [15, 17, 17]], [start(), runner(), second]);
+  const { hum } = kinds[KIND.PLATFORM];
+  const [first, other] = [runner(), second].map(({ x, y, z }) => {
+    const live = standing(l, { cell: [17, 17, 17], face: TOP, h: UP });
+    const tag = tagOf(
+      hum,
+      l.records.findIndex((r) => r.x === x && r.y === y),
+    );
+    const w = live.world.walkers.get(`${cellKey(x, y, z)}/null`);
+    const frames = moved(live, soundsOf(live), 200, tag, w);
+    const from = frames.findIndex((f) => f.voice);
+    const to = frames.findIndex((f, i) => i > from && !f.voice);
+    assert.ok(from > 0 && to > from, `${tag}: hummed and arrived`);
+    assert.deepEqual(sides(frames[from].voice), sidesOf(hum, frames[from].at), `${tag}`);
+    for (const f of frames.slice(from + 1, to))
+      assert.deepEqual(sides(f.voice), followedOf(hum, f.from), `${tag}: frame ${f.frame}`);
+    assert.deepEqual(sides(frames[to].cut), followedOf(hum, frames[to].from), `${tag}: cut`);
+    return { tag, from, to };
+  });
+  assert.notEqual(first.tag, other.tag);
+  assert.ok(other.from < first.to && first.to < other.to, "the first cut as the other hums on");
+});
+
 /** A railed platform stepped until it moves with its hum, then the level laid again under the run
     as the rail's blocks with `blocks` more and `records`: the run, its sound, the hum and the tag
     it stands under. */
@@ -267,6 +305,26 @@ test("the fast star sounds under its entry's tag on the frames its sway's angle 
   const after = frames[calls[0].frame + 1];
   assert.notDeepEqual(after.at, after.from);
   assert.deepEqual(sides(after.voice), followedOf(sway, after.at));
+});
+
+test("two fast stars sound under a tag each, by their entries in the loader's order, and the voice of each follows its own star alone", () => {
+  const other = { ...STAR, x: 15, on: [object(TOP, TYPE.CAPTIVATOR_QUICK, { facing: 4 })] };
+  const l = level([...row(10, 18), [STAR.x, 18, 17], [other.x, 18, 17]], [start(), STAR, other]);
+  const { sway } = types[TYPE.CAPTIVATOR_QUICK];
+  const [right, left] = [0, 1].map((entry) => {
+    const live = standing(l, { cell: [17, 18, 17], face: TOP, h: UP });
+    const s = soundsOf(live);
+    const tag = tagOf(sway, entry);
+    const w = live.world.walkers.get(live.world.captivators[entry].slot);
+    let first = null;
+    for (let n = 0; n < motion.turn && !first?.call; n++) [first] = moved(live, s, 1, tag, w);
+    assert.ok(first.call, `${entry}: called under its own tag`);
+    assert.deepEqual(sides(first.call), sidesOf(sway, first.at), `${entry}`);
+    const [after] = moved(live, s, 1, tag, w);
+    assert.deepEqual(sides(after.voice), followedOf(sway, after.at), `${entry}: followed`);
+    return after.voice;
+  });
+  assert.ok(right.right > right.left && left.left > left.right, "each on its own side");
 });
 
 test("the corkscrew sounds its landing untagged on the frames its move lands it, at the sides it is heard at from where it stood as the frame began less the ball's centre", () => {

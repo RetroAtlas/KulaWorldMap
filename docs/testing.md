@@ -28,6 +28,10 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-moving.test.js` holds what moves the same way, its calls, follows and cuts from what travels as the rules step it, each frame handed what builds the game's view through `gameView` in `js/play/eye.js` as play hands it, the view built only on a frame the moving spikes sound, the sides read through `sidesOf` and `followedOf` in `js/viewer/sounds.js`, the frames through the walkers and `lands` in `js/viewer/motion.js`, the tags, where each is heard from and the spikes' moments through `tagOf`, `fromBall`, `fromEye` and `spikeMomentOf` in `js/play/sounds.js`, the hums of the platforms' runs before the first frame off the walker's `early` and the frames the opening holds off the run's `opening`, so nothing of the call's arithmetic is derived again in the test.
 
+`play-sounds-moving.test.js` holds `tagOf` itself to the table's words: a hum's tag is the table's `tag` at a level's first record and its `per.record` more for each record on, and a fast star's whirr's tag the same by its `per.entry`.
+
+`play-sounds-moving.test.js` holds what the step is for over two platforms of one level and over two fast stars: each sounds under a tag of its own, each voice is followed from its own mover alone, and a platform's arrival cuts its own hum and leaves the other platform's hum ringing.
+
 `play-sounds-moving.test.js` holds a moving spike's rise to the hazards too, in each phase: the ball stood on the spikes the frame before their rise is caught on the frame after it, as the hazards read the frame before, and not on the frame of the rise.
 
 `play-sounds-moving.test.js` holds the hums through a level laid again under the run too, by `relevel` in `js/play/rules.js`: a humming platform the level laid again leaves out leaving no hum, the cut taking no other voice, and one whose record it moves humming under its tag as it now is, and under no other, from the last frame of its next dwell.
