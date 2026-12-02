@@ -11,6 +11,7 @@ import { clearDetail, refreshDetail } from "../viewer/chrome/detail.js";
 import { burstDust, resetDust, travelDust } from "./dust.js";
 import { blockUnder, centreOf, faceUnder } from "./ball.js";
 import { restart, revive } from "./rules.js";
+import { restood } from "./sounds.js";
 import { conclude, gameOf, nextOf, perfectOf } from "./game.js";
 import {
   AT,
@@ -268,6 +269,7 @@ function pickedLevel(live, pick) {
 function forgive(live, name) {
   const b = live.run.ball;
   revive(live.run, refuge(live));
+  restood(live.sound, live.run);
   live.flash = 0;
   live.still = stateOf(b, live.probe);
   live.station = true;

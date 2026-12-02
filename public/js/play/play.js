@@ -46,7 +46,7 @@ import {
   startRun,
 } from "./rules.js";
 import { blanksOf } from "./passes.js";
-import { sounded, soundsOf } from "./sounds.js";
+import { restood, sounded, soundsOf } from "./sounds.js";
 import {
   DYING,
   LEFT_PLAY,
@@ -525,6 +525,7 @@ function relook() {
 function put(at) {
   retire(live);
   stand(live.run, at);
+  restood(live.sound, live.run);
   live.still = stateOf(live.run.ball, live.probe);
   walked(live, { cell: at.cell, face: at.face });
   keys.clear();

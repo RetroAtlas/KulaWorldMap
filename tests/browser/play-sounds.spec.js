@@ -346,6 +346,24 @@ test("with Forgive pressed, a fall off the level leaves the hum of a platform un
   expect((await onPlay(page)).map((v) => v.number)).toContain(number);
 });
 
+test("Play from here on a fire block sounds the fire's loop on play's bus on the ball's first frame there", async ({
+  page,
+}) => {
+  await soundOn(page);
+  const bank = banked(page);
+  await playBeside(page, { blocks: [[FIRE, { kind: KIND.FIRE }]] });
+  await bank;
+  const { number } = await burnOf(page);
+  await onward(page, 3);
+  expect((await onPlay(page)).map((v) => v.number)).not.toContain(number);
+  await page.evaluate(async ([x, y, z]) => {
+    const P = await import(new URL("js/play/play.js", location.href).href);
+    P.playAt({ x, y, z, face: 0 });
+  }, FIRE);
+  await onward(page, 1);
+  expect((await onPlay(page)).map((v) => v.number)).toContain(number);
+});
+
 test("with Sound effects on, the lethargy pill the ball takes in play sounds its take on play's bus and into the hall, a convolver of its true-stereo response", async ({
   page,
 }) => {

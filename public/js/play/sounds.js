@@ -345,6 +345,21 @@ function gameEnded(s, live) {
 // once its case has written the mode word.
 const walked = (e) => e.took !== undefined || e.keys !== undefined;
 
+// What a frame reads of the ball as the frame before left it.
+function kept(s, live, outcome) {
+  const w = live.words;
+  s.under = w.standing;
+  s.aloft = aloft(live.ball);
+  s.outcome = outcome;
+  s.centre = [...positionOf(live.ball)];
+  s.caught = w.ending === live.tables.motion.play.ending.captivator;
+}
+
+/** The ball stood again between frames: what the frame to come reads of it is read afresh. */
+export function restood(s, live) {
+  kept(s, live, live.words.outcome);
+}
+
 /** One game frame of the run's sound after the rules ran it, the spikes heard from the game's view
     `eye` builds, and the frame's ending read as none where the ball is `spared` it. */
 export function sounded(s, live, out, eye = null, spared = false) {
@@ -383,12 +398,8 @@ export function sounded(s, live, out, eye = null, spared = false) {
   gameEnded(s, live);
   s.screen = w.screen;
   s.next = blanksOf(live);
-  s.under = w.standing;
-  s.aloft = aloft(live.ball);
-  s.outcome = outcome;
-  s.centre = [...positionOf(live.ball)];
+  kept(s, live, outcome);
   s.walked = walkedOf(live);
-  s.caught = w.ending === live.tables.motion.play.ending.captivator;
   s.verdict = w.verdict;
   s.clock = w.clock;
 }
