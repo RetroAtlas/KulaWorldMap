@@ -41,6 +41,7 @@ const HELD = 0.03;
 // milliseconds the page is given to idle before the hall is laid whether it has or not
 const HALL_BY = 50;
 const UNLOADED = "The game's sounds could not be loaded.";
+const SILENT = "This browser cannot play the game's sounds.";
 
 const banks = new Map();
 const landed = new Map();
@@ -297,10 +298,17 @@ function hush() {
     whether it rings in the hall, and its left and right gains. */
 export const voices = () => [...(playing ? [playing.now] : []), ...sounding].map((v) => ({ ...v }));
 
+/** Grey Sound effects in Settings as it stands, its line saying why. */
+function greyed() {
+  $("soundEffects").disabled = true;
+  $("soundEffectsSays").textContent = SILENT;
+}
+
 export function wireSound() {
   const speaker = $("soundBtn");
   const pressed = () => speaker.setAttribute("aria-pressed", String(state.show.sound));
   speaker.hidden = !canSound();
+  if (speaker.hidden) greyed();
   // the switch's own click, so its listener sets, keeps and says it within the speaker's press
   speaker.onclick = () => $("soundEffects").click();
   pressed();

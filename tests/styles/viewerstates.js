@@ -32,6 +32,12 @@ export const viewerStates = [
       stands: `:root:has(#soundBtn[hidden]) ${FITTED}`,
     },
     {
+      name: "the settings with no Web Audio, Sound effects greyed",
+      stub: unheard,
+      steps: (page) => page.keyboard.press("Shift+s"),
+      stands: "#settings:not([hidden]) .check:has(#soundEffects:disabled)",
+    },
+    {
       name: "a level's note, a kind switched off in the legend",
       link: NOTED,
       steps: (page) => page.locator("#kinds button.kind").first().click(),

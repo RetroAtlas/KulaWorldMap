@@ -23,12 +23,23 @@ import { LATE } from "../../public/js/viewer/sounds.js";
 const LEVEL = "/#HIRO/0/45,35/fit/33";
 const LESSON = "/#HIRO/19/45,35/fit/33";
 const BANK = "**/sfx/HIRO.sfx";
+const SILENT = "This browser cannot play the game's sounds.";
 
 /** Turn Sound effects over in Settings, as a click on its row does. */
 async function turnSound(page) {
   await page.keyboard.press("Shift+s");
   await page.locator("#settings").getByText("Sound effects").click();
   await page.keyboard.press("Escape");
+}
+
+/** Expect the page to stand as one that cannot sound, Sound effects greyed as a visit finds it. */
+async function silenced(page) {
+  await expect(page.locator("#soundBtn")).toBeHidden();
+  await expect(page.locator("#detail .sound button")).toHaveCount(0);
+  const box = page.locator("#soundEffects");
+  await expect(box).toBeDisabled();
+  await expect(box).toBeChecked();
+  await expect(box).toHaveAccessibleDescription(SILENT);
 }
 
 /** What first sounds, and what sounds just as Sound effects turns off, read in the same task. */
@@ -123,7 +134,7 @@ test("a coin's Play sound plays the coin's take from the disc's bank, centred on
   expect(errors).toEqual([]);
 });
 
-test("with no Web Audio a thing's panel has no Play sound, and the map has no speaker", async ({
+test("with no Web Audio a thing's panel has no Play sound, the map has no speaker, and Sound effects stands greyed in Settings, its line saying why", async ({
   page,
 }) => {
   await unheard(page);
@@ -131,8 +142,7 @@ test("with no Web Audio a thing's panel has no Play sound, and the map has no sp
   await settle(page);
   await panelOn(page, TYPE.COIN);
   await expect(page.locator("#detail")).toContainText("Coin");
-  await expect(page.locator("#detail .sound button")).toHaveCount(0);
-  await expect(page.locator("#soundBtn")).toBeHidden();
+  await silenced(page);
 });
 
 test("a key's second button plays the sound of the last key", async ({ page }) => {

@@ -119,6 +119,8 @@ There the level line, and play's HUD on a phone, start clear of the speaker, a b
 
 Where the browser has no Web Audio the speaker is not there, as the panel has no Play sound.
 
+There Sound effects stands greyed in Settings, on or off as it was left, and the line under it says that the browser cannot play the game's sounds.
+
 Under Play, Perspective, on by default, shows play through the game's own camera, in perspective from where the game stands its eye behind the ball; off, play keeps the map's flat view, turned to stand behind the ball ("Rolling the ball" below).
 
 Under Play too, the golden dust the ball leaves, which comes from the map and not from the game, can be put away.
@@ -1005,6 +1007,8 @@ A press that asks again of a context that has not run begins no second wait, so 
 `js/viewer/chrome/sound.js` plays a pick's sound as it hears `picked` and a press's through `aloud`, each only while Sound effects is on and its bank was not lost, and dropped where the bank keeps it waiting past `LATE`, the pick's never while editing, which it hears from the editor's `editing-changed`; turning the switch off cuts what the previews' bus plays.
 
 `js/viewer/chrome/sound.js` wires the speaker under the menu button: a press clicks Sound effects in Settings, so the switch's own listener sets it, keeps it and says it through `show-changed`, on which the module unlocks the sound within the press as it does for a click on the switch, and the speaker stands pressed as the switch stands, set as the module is wired and again on every `show-changed` for the switch, and hidden where `canSound` says, as the module is wired, that the browser cannot sound.
+
+`js/viewer/chrome/sound.js` greys Sound effects in Settings where it hides the speaker: it disables the switch as the restore left it, so what a visit kept stays kept, and writes into the line that describes the switch that the browser cannot play the game's sounds.
 
 `js/viewer/chrome/sound.js` sounds a game's voice table through `voicing`, once a draw, on the bus its caller names, carrying out what `voiced` in `js/viewer/sounds.js` decides: it starts a voice at its sides' gains and its rate, as far into its sample as the decision says, a loop playing its first pass and then its repeat over and over, ramps a voice it stops down over 5 ms and fades a held loop over 30 ms; turning the switch off decides on the last table handed with the switch off, which stops them too, and `voices` says them with the preview's.
 
