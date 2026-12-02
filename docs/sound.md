@@ -150,6 +150,8 @@ The Japanese call takes numbers under 130 through a table at `0x80075f48`, its r
 
 A press of Start, which asks the pause, and the outcome's first frame cut the tagged voices (`0x800371dc`, `0x80041ba0`), so every tagged voice stops as a level pauses or ends while an untagged one rings on, and every voice is cut once the level's loop returns (`0x8004069c`).
 
+The level's loop pauses and cuts the tagged voices itself in two more places, writing the pause's word at `0x800a38a4` just ahead of the cut: where either pad's answer differs from the one the loop keeps for it, a pad plugged or pulled (`0x80040d4c` to `0x80040dc8`), and where neither pad answers (`0x80040df8` to `0x80040e64`), a pad answering where its status byte is clear and its type is 4, 5 or 7 (`0x8004efe8`), and each only while no outcome stands, the pause's word is clear and the words at `0x800a342c` and `0x800a57f8` are nothing, so the cut has four callers, each a pause or the outcome's first frame.
+
 The outcome's first frame is the ending's first pass, which the loop takes where the pass before kept no outcome ([motion.md](motion.md), `0x80041b08` to `0x80041b10`, `0x80041c30`).
 
 A voice is untagged whose tag is nothing, the tag every moment heard at the ball is called with, which the motion table ships as `sound.tag.none` (`0x8004e788`).
@@ -220,7 +222,7 @@ Play rings in the hall what the game's call sends to it, and a thing's panel and
 
 ## The moments heard at the ball
 
-Every moment below is a call of the sound routine handed nothing for its tag and a vector of nothing for its position, so its distance is nothing, both its sides take its level, the volume times the options' 12 over 12, and neither a press of Start nor the outcome's first frame cuts its voice ("The sound call" and "The helpers" above); each is read where its call is made, as a number and a volume, and every number is one the table takes to a sample.
+Every moment below is a call of the sound routine handed nothing for its tag and a vector of nothing for its position, so its distance is nothing, both its sides take its level, the volume times the options' 12 over 12, and neither a pause nor the outcome's first frame cuts its voice ("The sound call" and "The helpers" above); each is read where its call is made, as a number and a volume, and every number is one the table takes to a sample.
 
 Every one of them plays at a volume of 7000 but a block marked, which plays at 5000 (below).
 
@@ -324,7 +326,7 @@ The PAL and the Japanese discs play both loops with the same numbers, tags, volu
 
 The Japanese disc reaches the ice's flag through the ball's record, 560 past the record's address, and its load clears the flag among the record's words (`SCPS_100.64`, `0x8003b044`, `0x800361f8`).
 
-A press of Start or the outcome's first frame cuts either loop with the other tagged voices, while the moments heard at the ball ring on ("The helpers" above).
+A pause or the outcome's first frame cuts either loop with the other tagged voices, while the moments heard at the ball ring on ("The helpers" above).
 
 The motion table ships each as the one moment of its kind and of its type, the same on both, fire's `burn` with its tag and its hold and ice's `slide` with its tag, under `sound.kinds` and `sound.types`.
 
@@ -426,7 +428,7 @@ Its volume is 8000 less 10 for each tick the clock stands over 300, so it grows 
 
 At 1199 and 1139 that volume is below nothing, which the call's fall-off takes as its own, both sides coming out at nothing, so those two calls are silent but each takes a voice ("The sound call" above).
 
-A press of Start or the outcome's first frame cuts a tagged call with the other tagged voices and the others ring on, though the loop makes none while the pause or an outcome stands ("The helpers" above).
+A pause or the outcome's first frame cuts a tagged call with the other tagged voices and the others ring on, though the loop makes none while the pause or an outcome stands ("The helpers" above).
 
 The table takes 112 to sample 25, a one-shot.
 
