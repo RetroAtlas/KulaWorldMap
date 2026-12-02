@@ -334,6 +334,29 @@ test("a sounding voice the table sets again moves to its new gains, once, and a 
   assert.equal(seen.has(v), false);
 });
 
+test("a voice at both sides nothing that carries no tag never starts, a one-shot or a loop, since no follow finds it to raise it, where one at either side above nothing starts, and one under a tag starts at gains of nothing and moves as a follow raises it", () => {
+  const nothing = { left: 0, right: 0 };
+  const under = voiceOf(SHOT, { left: -3, right: 0 });
+  const unheard = [voiceOf(SHOT, nothing), voiceOf(LOOP, nothing), under];
+  const sided = [voiceOf(SHOT, { left: 0 }), voiceOf(SHOT, { right: 0 })];
+  const hum = voiceOf(LOOP, { ...nothing, tag: base.kinds[KIND.PLATFORM].hum.tag });
+  const table = tableOf([...unheard, ...sided, hum]);
+  const seen = new Map();
+  const starts = voiced(seen, table, ALLOWED).starts.map((s) => [s.v, s.gains]);
+  assert.deepEqual(starts, [...sided.map((v) => [v, gainsOf(v)]), [hum, [0, 0]]]);
+  assert.deepEqual(
+    unheard.map((v) => seen.get(v)),
+    [null, null, null],
+  );
+  table.time = 1;
+  [hum.left, hum.right] = followedOf(base.kinds[KIND.PLATFORM].hum, [300, 0, 0]);
+  const next = voiced(seen, table, ALLOWED);
+  assert.deepEqual([next.starts, next.moves], [[], [{ v: hum, gains: gainsOf(hum) }]]);
+  assert.notDeepEqual(gainsOf(hum), [0, 0]);
+  table.voices = [];
+  assert.deepEqual(voiced(seen, table, ALLOWED).stops, [...sided, hum]);
+});
+
 test("a cut voice sounds on until the reaper's passes silence it or a call takes its entry, and then stops, and a cut voice not sounding never starts", () => {
   const v = voiceOf(LOOP);
   const table = tableOf([v]);

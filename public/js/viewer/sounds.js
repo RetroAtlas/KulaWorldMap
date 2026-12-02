@@ -104,6 +104,9 @@ export const gainsOf = ({ left, right }, sound = soundTable()) =>
 // A cut voice the reaper's passes have silenced, though its entry may stand in the table on.
 const silenced = (v) => v.cut !== null && v.cut <= 0;
 
+// A voice no follow finds, having no tag, at sides that play nothing.
+const mute = (v, sound) => v.tag === sound.tag.none && v.left <= 0 && v.right <= 0;
+
 function startsAt(v, loops, table, sound) {
   const late = table.time - v.start;
   // begun whole this late, a one-shot still ends by the pass that frees its voice
@@ -135,7 +138,7 @@ export function voiced(seen, table, { on, landed, running, waking, held }, sound
       if (now[0] !== gains[0] || now[1] !== gains[1]) out.moves.push({ v, gains: now });
       seen.set(v, now);
     } else {
-      const due = can && !quiet && v.cut === null && (loops || !seen.has(v));
+      const due = can && !quiet && v.cut === null && (loops || !seen.has(v)) && !mute(v, sound);
       const at = due ? startsAt(v, loops, table, sound) : null;
       const now = at === null ? null : gainsOf(v, sound);
       if (now)

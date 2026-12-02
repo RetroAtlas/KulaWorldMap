@@ -610,6 +610,8 @@ The voices start afresh with each run, as the game cuts every voice once the lev
 
 Each draw, `voiced` in `public/js/viewer/sounds.js` decides what play's voices do and the page carries it out: a voice new to the table starts on play's own bus at its two sides, each a gain of the full side, and at its sample's rate, a loop as far into its sample as the frames since its call have taken, its voice playing its first pass and then its repeat over and over, decoded as `public/js/viewer/adpcm.js` gives it; leaving play or starting the level again cuts what play's bus plays.
 
+A voice new to the table at both sides nothing starts nothing where it carries no tag, since a follow finds a voice by its tag and nothing else raises a voice's sides, so it could never be heard; under a tag it starts at nothing for a follow to raise, which is how the hum the Japanese disc's load calls comes to be heard, and either voice keeps its entry in play's table, as in the game.
+
 A one-shot starts at its sample's beginning where the last frame of its draw comes fewer blanks after its call than the passes `sound.passes.ended` counts, and as far into its sample as the time since its call has taken where that frame comes later, or not at all once that time passes its sample's end.
 
 So a one-shot starts whole on the draw that runs the frame of its call and, at a blank a frame, on one that has run a frame more, as every draw has where the page draws at half the game's rate: a start a frame into its sample would skip the attack, which holds more than half of a landing's energy.
