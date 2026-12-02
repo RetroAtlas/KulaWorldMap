@@ -57,6 +57,9 @@ const AT_LAUNCH = 10;
 
 const motionOn = () => state.show.motion;
 
+/** Whether Forgive, pressed, undoes the ending `code` as it comes. */
+export const spares = (code) => forgiving && Boolean(WOULD[endingName(code)]);
+
 export function happened(live, event) {
   const b = live.run.ball;
   if (event.refused) {
@@ -64,9 +67,9 @@ export function happened(live, event) {
     return;
   }
   if (event.ended) {
-    const name = endingName(event.ended.code);
-    if (forgiving && WOULD[name]) forgive(live, name);
-    else ended(live, event.ended.code);
+    const { code } = event.ended;
+    if (spares(code)) forgive(live, endingName(code));
+    else ended(live, code);
     return;
   }
   if (event.dying) {

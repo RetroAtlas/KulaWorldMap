@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mapData, releases } from "./fixtures.js";
-import { end, frame } from "../../public/js/play/rules.js";
+import { end, frame, revive } from "../../public/js/play/rules.js";
 import { secondsOf } from "../../public/js/play/phrases.js";
 import { sounded, soundsOf, tickOf } from "../../public/js/play/sounds.js";
 import { begin, level, motion, play, row, start } from "./hazards-level.js";
@@ -99,6 +99,23 @@ test("the clock's last seconds call nothing on the frame an outcome comes, thoug
   assert.equal(ticking(), false);
   stepped(live, s, CLOCK.below);
   assert.equal(ticking(), false);
+});
+
+test("on the frame an ending comes that the ball is spared, the clock's last seconds call the tick the clock crosses to, as on any frame, which rings on under its tag, and the tick after it comes as in a run that plays on", () => {
+  const control = countedDown(25);
+  const [at, next] = calledOn(control).filter((i) => control[i].calls[0].tag === CLOCK.tag);
+  const live = begin({ ...level(row(10, 18), [start()]), time: 25 });
+  const s = soundsOf(live);
+  const ticks = () => s.voices.filter((v) => v?.start === s.time && v.number === CLOCK.number);
+  stepped(live, s, at - 1);
+  const events = frame(live, 0);
+  end(live, play.ending.lost, events);
+  sounded(s, live, events, eyeOf(live), true);
+  assert.deepEqual(ticks().map(played), control[at].calls.map(played));
+  assert.equal(ticks()[0].cut, null, "ringing on");
+  revive(live);
+  stepped(live, s, next - at);
+  assert.deepEqual(ticks().map(played), control[next].calls.map(played), "the tick after it");
 });
 
 test("a run weighs its first frame's clock against the clock its start leaves, so the one level whose clock starts under the bound sounds its first tick as the HUD's count first drops", () => {

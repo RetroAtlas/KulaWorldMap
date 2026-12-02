@@ -324,6 +324,28 @@ test("with Sound effects on, a platform's hum in play moves its sides on play's 
   expect([next.left, next.right]).not.toEqual([hum.left, hum.right]);
 });
 
+test("with Forgive pressed, a fall off the level leaves the hum of a platform under way sounding on play's bus", async ({
+  page,
+}) => {
+  await soundOn(page);
+  const bank = banked(page);
+  await playBeside(page, {
+    blocks: [[RAIL, { kind: KIND.PLATFORM, far: [32, 16, 17], length: 1, speed: 30 }]],
+  });
+  await bank;
+  const { hz, sound } = await table(page);
+  const { number } = sound.kinds[KIND.PLATFORM].hum;
+  await page.locator("#forgiveBtn").click();
+  await firstTwo(page, number, 8 * hz);
+  // Up held until the fall, so that whichever frame reads Space reads Up with it
+  await page.keyboard.down("ArrowUp");
+  await page.keyboard.press(" ");
+  await stepUntil(page, { status: "^Forgiven: the ball would have fallen" }, 4 * hz);
+  await page.keyboard.up("ArrowUp");
+  await onward(page, 3);
+  expect((await onPlay(page)).map((v) => v.number)).toContain(number);
+});
+
 test("with Sound effects on, the lethargy pill the ball takes in play sounds its take on play's bus and into the hall, a convolver of its true-stereo response", async ({
   page,
 }) => {

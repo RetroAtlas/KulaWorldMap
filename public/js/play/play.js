@@ -110,7 +110,7 @@ import {
   wireStrip,
 } from "./strip.js";
 import { drive, followFrom, followed, keep, rested, retire, walked } from "./route.js";
-import { gameFor, happened, startOver as restarted } from "./events.js";
+import { gameFor, happened, spares, startOver as restarted } from "./events.js";
 
 const LEAVE_MS = 450;
 const GAP_MS = 250;
@@ -269,7 +269,8 @@ function played() {
   const was = !aloft(b) ? footOf(b) : null;
   const blinked = !!run.words.blink;
   const events = gameFrame(run, pad);
-  sounded(live.sound, run, events, () => gameView(run));
+  const { outcome } = run.words;
+  sounded(live.sound, run, events, () => gameView(run), outcome !== 0 && spares(outcome));
   if (events.some((e) => e.pill?.type === TYPE.LETHARGY_PILL)) lit = true;
   if (!motionOn()) ageDust(1 / motionTable().hz);
   else if (was && !aloft(b) && !events.some((e) => e.sent)) {

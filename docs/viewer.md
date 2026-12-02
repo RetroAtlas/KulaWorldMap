@@ -692,6 +692,8 @@ The strip says in red what is killing the ball while the game's countdown runs, 
 
 Forgive on the strip, off until it is pressed and kept for the visit, undoes each death as it comes, putting the ball back at rest where it last rested, a lost ball too and a ball that was riding a platform set down in the level, and saying what would have happened; the clock running out is not forgiven.
 
+A death Forgive undoes cuts no voice as an ending would, a fall off the level too, so a platform under way hums on until it arrives and the clock's last seconds tick on through it.
+
 ### What is under the ball
 
 What is under the ball acts as it does in the game:
@@ -1289,6 +1291,8 @@ The screen's shake is among its words too, which a break and the thud landing st
 
 `js/play/sounds.js` keeps the run's world and tells a level laid again under the run, as `relevel` in `js/play/rules.js` lays it where a level is edited with the ball on it, by the world a frame finds being another: on that frame it cuts every hum left uncut, each platform laid afresh, so a platform the edit took away, or whose record it moved, leaves no hum behind, and lays the moving spikes it sounds again from the level as it now is.
 
+`js/play/sounds.js` reads a frame's ending as none where its caller says the ball is spared it, an ending Forgive is to undo: it makes no cut, calls the clock's tick where one is due and keeps no outcome, so no call of the frame after is passed over for an outcome kept.
+
 `js/play/sounds.js` marks each voice it calls as sent to the reverb where the lethargy pill's mode word stands as the game's call reads it: as the frame found it for the ball's routine's calls, standing from the pill's take on in the contact walk and for the moving spikes, and as the frame leaves it for the clock's last seconds, the endings and the game's end, the voice keeping the mark for its life.
 
 `js/play/sounds.js` gives every call the sides the sound call gives it from where it is heard, the zero vector for what is heard at the ball, and a follow sets a voice's sides again, halved, a call that comes out silent taking its voice all the same.
@@ -1319,6 +1323,7 @@ The screen's shake is among its words too, which a break and the thud landing st
 - It jolts the picture by the game's shake, through the shift it hands the frame, as a crumbling block breaks under the ball and as the ball lands from the fall's top speed, the hit test following the picture.
 - It shows the cause of a death in red on the strip while its countdown runs.
 - It runs the run's sound of `js/play/sounds.js` on every game frame it steps, the ending's view's among them, made afresh as each run starts with the levels of the run's pack, handing it on each frame the rules run what builds the game's view of `js/play/eye.js`, which the sound asks for only on a frame the moving spikes sound, and hands its voices to `js/viewer/chrome/sound.js` through `voicing` on each draw, on play's own bus, saying that its frames are held while the level stands, which leaving play hushes.
+- It tells the run's sound with each frame the rules run whether Forgive is to undo the frame's ending, which `spares` in `js/play/events.js` answers.
 - It asks for the next frame through the frame hook while the level runs, the ending's view turns or something moves.
 - It fills the panel through `onShow`.
 - It ends editing through an event the editor listens to.
@@ -1388,6 +1393,7 @@ It starts the level over, or goes on to the next by its slot, the level of the r
 - It says on the strip that the ball rides a platform while it does, through a hop the platform carries back onto it too, saying nothing of the ride again, laying no dust for it and taking no stop of the way for it.
 - It says the cause of a death as its countdown starts.
 - With Forgive pressed it puts the ball back at rest instead and says what would have happened.
+- It answers through `spares` whether Forgive undoes an ending, which `js/play/play.js` tells the frame's sound before the ending is answered.
 
 ### What play says
 

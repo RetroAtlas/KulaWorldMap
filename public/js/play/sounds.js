@@ -296,8 +296,8 @@ export function tickOf(now, before, sound) {
 
 // The clock's last seconds, as the level's loop reads the clock against the one it kept the pass
 // before.
-function ticked(s, w) {
-  const tick = w.outcome ? null : tickOf(w.clock, s.clock, s.sound);
+function ticked(s, clock) {
+  const tick = tickOf(clock, s.clock, s.sound);
   if (tick) call(s, tick, tick.tag);
 }
 
@@ -346,10 +346,11 @@ function gameEnded(s, live) {
 const walked = (e) => e.took !== undefined || e.keys !== undefined;
 
 /** One game frame of the run's sound after the rules ran it, the spikes heard from the game's view
-    `eye` builds. */
-export function sounded(s, live, out, eye = null) {
+    `eye` builds, and the frame's ending read as none where the ball is `spared` it. */
+export function sounded(s, live, out, eye = null, spared = false) {
   const w = live.words;
   const n = w.frame - 1;
+  const outcome = spared ? 0 : w.outcome;
   const found = Boolean(s.screen);
   s.frames += 1;
   s.time += s.next;
@@ -373,18 +374,18 @@ export function sounded(s, live, out, eye = null) {
   s.sending = found || taken;
   if (!s.outcome && eye) spikesMoved(s, live, eye, n);
   s.sending = Boolean(w.screen);
-  ticked(s, w);
-  if (w.outcome && !s.outcome) {
+  if (!outcome) ticked(s, w.clock);
+  if (outcome && !s.outcome) {
     cutTagged(s);
     ending(s, live);
   }
-  s.ended = w.outcome ? s.ended + 1 : 0;
+  s.ended = outcome ? s.ended + 1 : 0;
   gameEnded(s, live);
   s.screen = w.screen;
   s.next = blanksOf(live);
   s.under = w.standing;
   s.aloft = aloft(live.ball);
-  s.outcome = w.outcome;
+  s.outcome = outcome;
   s.centre = [...positionOf(live.ball)];
   s.walked = walkedOf(live);
   s.caught = w.ending === live.tables.motion.play.ending.captivator;
