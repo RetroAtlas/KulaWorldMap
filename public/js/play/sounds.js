@@ -14,11 +14,11 @@ const of = (s, type) => s.sound.types[String(type)];
 const kindOf = (s, kind) => s.sound.kinds[String(kind)];
 const AT_BALL = [0, 0, 0];
 
-/** Where each walker of the run stands now, by the walker, which the next frame hears it from. */
+/** Where each platform of the run stands now, by its walker, which the next frame hears it from. */
 function walkedOf(live) {
   const places = new Map();
   // a step lays a walker's place in a list of its own, so the one kept stays where it stood
-  for (const w of live.world.walkers.values()) places.set(w, w.pos);
+  for (const w of live.world.walkers.values()) if (w.kind === KIND.PLATFORM) places.set(w, w.pos);
   return places;
 }
 
@@ -198,7 +198,7 @@ export const fromEye = (view, cell, sound) =>
     its own. */
 export const tagOf = ({ tag, per }, n) => tag + (per.record ?? per.entry) * n;
 
-/** Where walker `w` stood as the frame began, before the rules stepped it, as the game reads a
+/** Where platform `w` stood as the frame began, before the rules stepped it, as the game reads its
     record before its move. */
 const stood = (s, w) => s.walked.get(w) ?? w.pos;
 
@@ -229,8 +229,7 @@ function loaded(s, live) {
         call(s, hum, humTag(s, live, w), fromBall(hum.loader, w.early[run].from));
 }
 
-// The captivators in the order the loader laid them, on a frame they move, the fast star heard
-// where it stood as the frame began and the corkscrew where its last move left it.
+// The captivators in the loader's order, the corkscrew heard where the move before left it.
 function captivated(s, live, n) {
   const { walkers, captivators, moved } = live.world;
   const { none } = s.sound.tag;
@@ -239,8 +238,8 @@ function captivated(s, live, n) {
     if (c.m.type === TYPE.CAPTIVATOR_QUICK) {
       const { sway } = of(s, c.m.type);
       const tag = tagOf(sway, entry);
-      if (sway.angles.includes(w.theta)) call(s, sway, tag, fromBall(s.centre, stood(s, w)));
-      else follow(s, tag, fromBall(s.centre, stood(s, w)));
+      if (sway.angles.includes(w.theta)) call(s, sway, tag, fromBall(s.centre, w.pos));
+      else follow(s, tag, fromBall(s.centre, w.pos));
     } else if (c.m.type === TYPE.CAPTIVATOR_BOUNCING && lands(c.entry, c.m, moved))
       call(s, of(s, c.m.type).bounce, none, fromBall(s.centre, pointOf(live, c, moved - 1)));
     else if (c.m.type === TYPE.CAPTIVATOR_WANDERING && w.dashed === drawnAt(live, n))

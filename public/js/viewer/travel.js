@@ -327,11 +327,12 @@ function stepWanderer(w, p, frame, roll) {
   }
 }
 
+// The fast star's place is laid from its angle as it stood, which steps after.
 function stepFastStar(w) {
   const e = w.entry;
-  w.theta = (w.theta + e.sway.rate) % 4096;
   const sway = Math.round(e.sway.reach * Math.sin((w.theta / 4096) * Math.PI * 2));
   w.pos = add(w.origin, w.d, sway);
+  w.theta = (w.theta + e.sway.rate) % 4096;
 }
 
 function stepPlatform(w) {

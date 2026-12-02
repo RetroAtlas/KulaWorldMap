@@ -230,7 +230,7 @@ function beside(record, blocks = [[record.x, record.y, record.z]]) {
   return standing(l, { cell: [17, 18, 17], face: TOP, h: UP });
 }
 
-test("the fast star sounds under its entry's tag on the frames its sway's angle stands at an angle the table ships, at the sides it is heard at from where it stood as the frame began less the ball's centre, silent ones too, and follows its voice at half on every other frame from there", () => {
+test("the fast star sounds under its entry's tag on the frames its sway's angle stands at an angle the table ships, at the sides it is heard at from where the frame's step laid it less the ball's centre as the frame began, silent ones too, and follows its voice at half on every other frame from there", () => {
   const star = {
     x: 19,
     y: 18,
@@ -255,14 +255,15 @@ test("the fast star sounds under its entry's tag on the frames its sway's angle 
   );
   for (const f of calls) {
     assert.deepEqual([called(f.call), f.call.tag], [called(sway), tag]);
-    assert.deepEqual(sides(f.call), sidesOf(sway, f.from));
+    assert.notDeepEqual(f.at, f.from);
+    assert.deepEqual(sides(f.call), sidesOf(sway, f.at));
   }
   const [near, far] = calls.map((f) => f.call);
   assert.ok(near.right > near.left, "heard on the right as it swings toward the ball");
   assert.deepEqual(sides(far), [0, 0], "silent as it swings away, a voice taken all the same");
   const after = frames[calls[0].frame + 1];
   assert.notDeepEqual(after.at, after.from);
-  assert.deepEqual(sides(after.voice), followedOf(sway, after.from));
+  assert.deepEqual(sides(after.voice), followedOf(sway, after.at));
 });
 
 test("the corkscrew sounds its landing untagged on the frames its move lands it, at the sides it is heard at from where it stood as the frame began less the ball's centre", () => {

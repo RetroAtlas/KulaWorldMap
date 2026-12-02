@@ -280,19 +280,24 @@ test("a wheel rolls straight until the way ends, then turns over 77 frames towar
   assert.ok(w.roll < 0, "it rolled");
 });
 
-test("a fast star sways six hundred units either way along its heading", () => {
+test("a fast star sways six hundred units either way along its heading, each frame laying its place from its angle as it stood and stepping the angle after, so its first frame lays it at its home", () => {
   const l = level(row(8, 16, 10, 17), [{ x: 12, y: 10, z: 17, kind: 0, on: [object(0, 52, 4)] }]);
   const w = [...walkers(l, index(l), table).values()][0];
   const p = probe(l);
   const roll = dice(table.dice);
+  const { rate } = table.types[TYPE.CAPTIVATOR_QUICK].sway;
   const xs = [];
   for (let f = 1; f <= 160; f++) {
     advance([w], p, f, roll);
     xs.push(w.pos[0] - 12 * UNIT);
+    if (f === 1) assert.equal(w.theta, rate, "the first frame steps the angle");
   }
   assert.ok(Math.abs(Math.max(...xs) - 600) <= 1);
   assert.ok(Math.abs(Math.min(...xs) + 600) <= 1);
-  assert.ok(Math.abs(xs[Math.round(4096 / 53) - 1]) < 20, "and is back near home after a swing");
+  assert.equal(xs[0], 0, "and lays the star at its home, from the angle as it stood");
+  assert.notEqual(xs[1], 0, "the second frame laying it off its home");
+  const swing = Math.round(table.turn / rate);
+  assert.ok(Math.abs(xs[swing]) < 20, "and is back near home on the frame after a swing's steps");
 });
 
 test("a platform runs its rail at 25 a frame, stands at the far end for the 47 frames after it arrives and starts back on the 48th", () => {

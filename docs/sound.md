@@ -388,7 +388,7 @@ The Japanese load lays every dwell at 2, kept in a register from before its loop
 
 The fast star, type 52, plays 22 at 2000 under 666 plus the captivators laid before it, on a frame its sway's angle, stepped by 53 modulo a turn, stands at 1024 or 3072, the two ends of its swing, and on every other frame follows its voice from where it stands less the ball's centre (`0x8003c1f4` to `0x8003c21c`, `0x8003c228`).
 
-Where it stands is the position its routine lays from the angle before that frame's step, which comes after (`0x8003c16c`, `0x8003c190`), so its call and its follow hear it where it stood as the frame began, while the angle they test is the stepped one.
+Where it stands is the position its routine has just laid from the angle before that frame's step, which comes after (`0x8003c16c`, `0x8003c190`, [motion.md](motion.md)), so its call and its follow hear it a step of its sway behind the angle they test, which is the stepped one.
 
 Its angle starts at nothing ([motion.md](motion.md)) and 53 shares no factor with a turn of 4096, so the angle stands at 1024 only on the 1024th step and at 3072 only on the 3072nd, and again 4096 steps on, 68 s, and the fast star is heard twice in that time rather than at each end of each swing.
 
@@ -542,7 +542,7 @@ Play sounds what moves as the game does, read off what travels as the rules step
 
 The captivators stand while a catch's ending stands, and nothing of what moves sounds once the outcome stands, as the game's ball routine moves none of it then.
 
-Play hears a platform and a captivator from the ball, at its position less the ball's centre as the frame began, along the level's axes: a platform and the fast star where each stood as the frame began, before the rules stepped it, as the game's routines read them before their step, the corkscrew from where its move before left it, and the wandering ball from its home, where its dash stands it.
+Play hears a platform and a captivator from the ball, at its position less the ball's centre as the frame began, along the level's axes: a platform where it stood as the frame began, before the rules stepped it, as the game's routine reads its record before its move, the fast star where the frame's step has laid it, from its angle as the frame began, as the game's routine lays it before it steps the angle, the corkscrew from where its move before left it, and the wandering ball from its home, where its dash stands it.
 
 Play hears the moving spikes' rise and retraction from the game's eye, on the frames of their cycle the table gives their phase, after the calls of the ball's routine and ahead of the clock's last seconds, as the game's draw steps them: their block's centre turned and moved by the game's view in play as the frame left it, which play builds from the run alone, the ball's frame with the look's pitch and depths, the fall's word and the pill's roll, whatever the page draws and however a drag has turned its view, and only on a frame they sound.
 
