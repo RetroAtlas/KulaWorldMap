@@ -968,7 +968,7 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/sounds.js` also gives the two sides the sound call plays a moment at from where it is heard, by libgte's root as the table ships it, `sidesOf`, the sides a follow sets, `followedOf`, and a voice's sides as gains, `gainsOf`.
 
-`js/viewer/sounds.js` also decides what a draw does with a game's voice table through `voiced`, from what the draws before left sounding, whether Sound effects is on, the bank has landed, the context runs and the caller's frames are held: the voices to start, each as far into its sample as the table's frames since its call have taken through `heardAt`, at its gains and its rate, the voices to stop, gone from the table, silenced after a cut or every one sounding while the switch is off, the loops to fade while the frames are held, and the sounding voices to move to the gains the table has set since; a one-shot new while sound cannot start is never heard late, a loop starting once it can, and a cut voice sounds on until its silence and never starts.
+`js/viewer/sounds.js` also decides what a draw does with a game's voice table through `voiced`, from what the draws before left sounding, whether Sound effects is on, the bank has landed, the context runs or is waking and the caller's frames are held: the voices to start, each as far into its sample as the table's frames since its call have taken through `heardAt`, at its gains and its rate, the voices to stop, gone from the table, silenced after a cut or every one sounding while the switch is off, the loops to fade while the frames are held, and the sounding voices to move to the gains the table has set since; a one-shot new while sound cannot start is never heard late, a loop starting once it can, and a cut voice sounds on until its silence and never starts.
 
 `js/viewer/sounds.js` also says what a pick plays, read off the index the panel reads, the moment of the thing on the face picked that `meetingOf` gives, its first or a switch's next throw, else the first of the block's kind, and what a press of the panel's button plays, a switch's throw from its state and the last key's as the exits open.
 
@@ -983,6 +983,12 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 `js/viewer/ui/audio.js` suspends the context while the page is hidden and wakes it as the page shows where it was running, and with no Web Audio, or a context the browser refuses, it makes none and every call does nothing, which `canSound` says; `running` says whether the context runs, so that a voice started now sounds now.
 
 `js/viewer/ui/audio.js` keeps the context awake while a module wants sound through `wantSound`: a press anywhere on the page, heard on the window ahead of every other listener, makes or wakes the context until it runs, and again whenever it stops running, as a phone leaves one interrupted after a call.
+
+`js/viewer/ui/audio.js` says through `waking` that a press has asked the context to run and it has yet to, so that a voice started meanwhile sounds as the context comes to run: the wait begins with the first resume `unlock` asks since the context was made or its state last changed, and ends as that resume settles, the state changes or `WAKE`, half a second, has passed.
+
+A resume `unlock` asks before the browser has counted any press as activating the page, as on a modifier key or Escape pressed first, begins no wait, which `navigator.userActivation` says where the browser has it, so the wait is left for the press that can wake the context.
+
+A press that asks again of a context that has not run begins no second wait, so a context that never runs, as one a phone holds through a call, counts as waking once and not for as long as presses keep coming.
 
 `js/viewer/chrome/sound.js` fetches a disc's bank as a press first wants one of its sounds, never where `canSound` says the browser cannot sound, keeping the promise by the bank's path, decodes a sample as it first plays and keeps its buffer, and plays a preview through `preview`, which hands the press a promise of the sound, whose `ended` settles as the sound stops, done or cut, the same promise, its deadline raised, for a press of the moment on its way.
 

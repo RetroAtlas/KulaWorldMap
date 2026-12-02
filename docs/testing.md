@@ -12,6 +12,8 @@ Every check of the repo lives where what it checks is computed: a unit test for 
 
 `sounds.test.js` holds the pure module `js/viewer/sounds.js` to the shipped sound tables and banks: a number's sample, a note's rate, how long a voice sounds and what of its sample it plays when, a moment's level, its sides and a follow's, the moments a thing, a pick and a press play, a bank held to its table as it lands and the deadline a sound waits on its bank by, and what a draw does with a game's voice table through `voiced`, over voices the test lays.
 
+`audio.test.js` holds the wait `js/viewer/ui/audio.js` says through `waking` over a browser of the test's own, a clock it steps, the browser's word on whether it has counted a press, and a context that stands suspended and keeps each resume asked of it until the test turns its state: a press's resume waking the context until `WAKE` has passed, a press that asks again beginning no second wait, a change of state or a resume that settles ending it, and a resume asked before the browser has counted a press beginning none.
+
 The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a file, run levels the rules' builders lay through `play-sounds-run.js` beside them, which steps each frame through the rules and then the sound as play does and reads the calls the frame made, every number and volume read from the shipped sound table.
 
 `play-sounds-events.test.js` holds the calls each frame makes from its events and the run's words, what the ball takes and meets, its landings, a block marked and the level's start, and the gates no level reaches driven with events of the test's own.
@@ -280,7 +282,13 @@ That test draws the frames that must not ask again only once the toast of the lo
 
 A test that suspends the page's sound keeps the page's audio context as it is made, through `keepingContext` in `soundhelpers.js`, and suspends and resumes it from the page, since `js/viewer/ui/audio.js` hands its context to nothing.
 
-The suite runs in Chromium, where Playwright grants the page activation, so no browser test holds the unlock a press makes in a browser that starts a page's sound only from a press, nor the press on the window that wakes a context the switch wants; `js/viewer/ui/audio.js` keeps the unlock within the press, before anything is awaited.
+The suite runs in Chromium, where Playwright grants the page activation and a context runs as it is made, so no browser test holds the unlock a press makes in a browser that starts a page's sound only from a press; `js/viewer/ui/audio.js` keeps the unlock within the press, before anything is awaited.
+
+The test of the level's start on a visit's first press stands the page in a browser that runs a context some time after the press that makes it, through `yetToRun` at the head of `play-sounds.spec.js`, which has the page's audio context say it is suspended and leave its resume unsettled, from before the page loads, and the test presses nothing before p, so the press on the window is what makes the context.
+
+`yetToRun` also keeps the page from hearing the context's `statechange`, since Chromium tells of a context's running a moment after it makes one, which would end the wait `js/viewer/ui/audio.js` keeps for a waking context.
+
+That test holds the clock before the press, since `js/viewer/ui/audio.js` counts a context as waking for half a second of the page's clock from its press, and play's modules load on that press, over as long as the machine takes.
 
 A browser test of play holds the page's clock before its first step of the game, through `frozen`, `onward` and `stepUntil` in `helpers.js`, opens its level through `drafted` or the play helpers' drafts, and reads the frames it means; it waits on the wall clock only where the wall clock is its subject. The live region, the toasts, the drawer and the hash's deferred write run on timers and animation frames the held clock does not drive, and a held-clock test awaits or flushes them, or installs Playwright's own clock before the page loads where a timer is what it waits for.
 

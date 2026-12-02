@@ -218,7 +218,7 @@ test("a followed voice's sides are the call's from the level it kept, each shift
 const LOOP = base.samples.findIndex((s) => s.loop !== null);
 const SHOT = base.samples.findIndex((s) => s.loop === null);
 const HZ = objects.motion.hz;
-const ALLOWED = { on: true, landed: true, running: true, held: false };
+const ALLOWED = { on: true, landed: true, running: true, waking: false, held: false };
 /** A voice of a game's table as play keeps one, of `sample`, called on frame nothing. */
 const voiceOf = (sample, more = {}) => ({
   number: 1,
@@ -257,7 +257,7 @@ test("a draw starts a voice new to the table at its gains and its sample's rate,
   assert.deepEqual(voiced(seen, table, ALLOWED).starts, []);
 });
 
-test("a one-shot new to the table while the switch is off, the bank is on its way or the context does not run is never heard late, where a loop starts once all three allow, as far into its repeat as its frames have taken", () => {
+test("a one-shot new to the table while the switch is off, the bank is on its way or the context neither runs nor is waking is never heard late, where a loop starts once all three allow, as far into its repeat as its frames have taken", () => {
   for (const not of ["on", "landed", "running"]) {
     const shot = voiceOf(SHOT);
     const loop = voiceOf(LOOP);
@@ -267,6 +267,19 @@ test("a one-shot new to the table while the switch is off, the bank is on its wa
     table.time = 90;
     assert.deepEqual(begins(voiced(seen, table, ALLOWED)), [[loop, heardAt(LOOP, 90 / HZ)]], not);
   }
+});
+
+test("a voice new to the table while the context is waking starts as it would on a context that runs, and a one-shot new once the wait is over with the context still not running is never heard", () => {
+  const table = tableOf([voiceOf(SHOT), voiceOf(LOOP)], 2);
+  const waking = { ...ALLOWED, running: false, waking: true };
+  const seen = new Map();
+  assert.deepEqual(voiced(seen, table, waking), voiced(new Map(), table, ALLOWED));
+  assert.equal(voiced(new Map(), table, ALLOWED).starts.length, 2);
+  table.voices.push(voiceOf(SHOT, { start: 3 }));
+  table.time = 3;
+  const over = voiced(seen, table, { ...waking, waking: false });
+  assert.deepEqual([over.starts, over.stops, over.fades], [[], [], []]);
+  assert.deepEqual(voiced(seen, table, ALLOWED).starts, []);
 });
 
 test("while the frames are held a sounding loop fades and a new one waits, a one-shot ringing on and starting as it would, and as they run the loops start as far into their repeat as their frames have taken", () => {

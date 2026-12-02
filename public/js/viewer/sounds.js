@@ -106,7 +106,7 @@ const silenced = (v) => v.cut !== null && v.cut <= 0;
 
 /** What a draw does with a game's voice table, `seen` keeping the gains each voice sounds at, or
     null. */
-export function voiced(seen, table, { on, landed, running, held }, sound = soundTable()) {
+export function voiced(seen, table, { on, landed, running, waking, held }, sound = soundTable()) {
   const out = { starts: [], stops: [], fades: [], moves: [] };
   for (const [v, gains] of seen) {
     if (table?.voices.includes(v) && !silenced(v)) continue;
@@ -114,7 +114,7 @@ export function voiced(seen, table, { on, landed, running, held }, sound = sound
     seen.delete(v);
   }
   if (!table || !sound) return out;
-  const can = on && landed && running;
+  const can = on && landed && (running || waking);
   for (const v of table.voices) {
     if (!v || silenced(v)) continue;
     const loops = sound.samples[v.sample].loop !== null;

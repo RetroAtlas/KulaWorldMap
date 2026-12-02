@@ -9,6 +9,9 @@ const EASE = 0.01;
 const RISE = 0.002;
 const FADE = 0.03;
 
+/** Milliseconds a press's resume may take to run the context and still count as waking it. */
+export const WAKE = 500;
+
 const PRESSES = ["pointerup", "touchend", "click", "keydown"];
 
 let context = null;
@@ -19,6 +22,8 @@ const sends = new Map();
 let woken = false;
 let wanted = false;
 let armed = false;
+// when the wait a press began ends, null with none begun since the state last changed
+let wakeBy = null;
 
 const Context = () => globalThis.AudioContext ?? globalThis.webkitAudioContext;
 
@@ -27,6 +32,9 @@ export const canSound = () => !refused && Boolean(Context());
 
 /** Whether the context runs, so that a voice started now sounds now. */
 export const running = () => context?.state === "running";
+
+/** Whether a press's resume has yet to run the context, a voice started now sounding as it does. */
+export const waking = () => wakeBy !== null && performance.now() < wakeBy;
 
 function made() {
   if (context || !canSound()) return context;
@@ -70,16 +78,26 @@ function watch() {
   });
   addEventListener("pagehide", hide);
   context.addEventListener("statechange", () => {
+    wakeBy = null;
     if (context.state === "running") disarm();
     else if (wanted && !document.hidden) arm();
   });
+}
+
+// A resume that settles ends the wait a press began.
+function settled() {
+  if (wakeBy !== null) wakeBy = 0;
 }
 
 /** Make the context or wake it, run within a press before anything is awaited, since a browser
     starts a page's sound only from one; whether there is a context to sound through. */
 export function unlock() {
   const c = made();
-  if (c && c.state !== "running" && !document.hidden) c.resume().catch(() => {});
+  if (c && c.state !== "running" && !document.hidden) {
+    // one wait for each state the context stands in, begun by a press the browser counts as one
+    if (navigator.userActivation?.hasBeenActive !== false) wakeBy ??= performance.now() + WAKE;
+    c.resume().then(settled, settled);
+  }
   return c !== null;
 }
 

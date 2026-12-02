@@ -616,7 +616,11 @@ A voice gone from the table, or silenced by the reaper after its cut, stops, ram
 
 Each draw, a voice the table has followed since it started moves its sides to the follow's, eased with a time constant of 10 ms.
 
-A one-shot called while the switch is off, the bank is on its way or the page's audio context does not run, as a phone leaves it through a call, is never heard, where a loop standing in the table starts once the switch is on, the bank has landed and the context runs, as far into its repeat as the frames since its call take it.
+A one-shot called while the switch is off, the bank is on its way or the page's audio context neither runs nor is waking, as a phone leaves it through a call, is never heard, where a loop standing in the table starts once the switch is on, the bank has landed and the context runs or is waking, as far into its repeat as the frames since its call take it.
+
+The context is waking from the press that asks it to run, the first the browser counts since it was made or its state last changed, until it runs, the browser refuses or half a second has passed, and a voice started meanwhile sounds as the context comes to run, so the level's start is heard where the press that begins play is the first press of a visit, in a browser that runs a context some tens of milliseconds after the press that makes it, as Firefox does.
+
+A press that asks again while the context still has not run begins no second wait, so a context a phone holds through a call is waking for half a second after the first press and no longer, however many presses follow, and the sounds called through the call do not all ring out as it ends.
 
 While play's frames stand, as with Motion off and the ball at rest or while an ending waits for a key, play's loops fade out over 30 ms and its one-shots ring on, and the loops sound again as the frames run.
 
@@ -651,3 +655,5 @@ A bank that does not land, does not hold to its table or holds a sample that doe
 Where the browser has no Web Audio, or refuses the page a context, the panel has no Play sound and no bank is fetched.
 
 Turning Sound effects on fetches the shown disc's bank, and with the switch on as a visit opens, by default or as an earlier visit kept it, the bank is fetched once the map has drawn the world's textures and the page is idle, at a low priority, never ahead where the browser is set to save data; while the switch is on, a press anywhere on the page wakes the sound, as a browser starts a page's sound only from a press.
+
+What the waking press itself sounds is heard, a pick's sound or the level's start where that press begins play, started on the waking context and sounding as the context comes to run.

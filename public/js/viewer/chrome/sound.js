@@ -10,6 +10,7 @@ import {
   running,
   unlock,
   voice,
+  waking,
   wantSound,
 } from "../ui/audio.js";
 import { state } from "../state.js";
@@ -257,7 +258,7 @@ export function voicing(table, bus, held = false) {
   const bank = sound && landed.get(sound.bank);
   if (table && on && !bank) fetchBank();
   game = table && { table, bus, held };
-  const now = { on, landed: Boolean(bank), running: running(), held };
+  const now = { on, landed: Boolean(bank), running: running(), waking: waking(), held };
   const { starts, stops, fades, moves } = voiced(seen, table, now, sound);
   for (const v of stops) stopped(v, KEY_OFF);
   for (const v of fades) stopped(v, HELD);
