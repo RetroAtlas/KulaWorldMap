@@ -52,6 +52,8 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-moving.test.js` holds the hums through a level laid again under the run too, by `relevel` in `js/play/rules.js`: a humming platform the level laid again leaves out leaving no hum, the cut taking no other voice, and one whose record it moves humming under its tag as it now is, and under no other, from the last frame of its next dwell.
 
+`play-sounds-moving.test.js` holds the hum such an edit cuts to the sides it stood at too: a platform whose record the edit leaves where it was is laid again under the same tag and moves on the first frame after it, and that frame's follow takes no cut voice.
+
 `play-sounds-moving.test.js` holds the moving spikes through a level laid again the same way: a spike the edit adds sounds its rise and its retraction through its next cycle, and one the edit takes away sounds no more.
 
 `play-sounds-moving.test.js` holds what moves through an ending the same way, the run ended on the frame a platform's hum, a corkscrew's landing, a wandering ball's dash or a fast star's whirr is called: no pass of the ending calls anything, though the walkers stand where that frame left them.

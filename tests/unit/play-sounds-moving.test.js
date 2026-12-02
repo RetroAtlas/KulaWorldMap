@@ -294,6 +294,18 @@ test("a level laid again under the run with a record ahead of its humming platfo
   );
 });
 
+test("a level laid again under the run with its humming platform's record where it was cuts the hum at the sides it stood at: the platform, laid again under the same tag, moves on the first frame after it, and that frame's follow takes no cut voice", () => {
+  const { live, s, hum, tag } = edited([start(), runner()]);
+  const record = live.level.records.findIndex((r) => r.kind === KIND.PLATFORM);
+  assert.equal(tagOf(hum, record), tag, "under the same tag");
+  const stood = sides(tagged(s, tag));
+  const w = live.world.walkers.get(`${cellKey(17, 15, 17)}/null`);
+  const [first] = moved(live, s, 1, tag, w);
+  assert.equal(first.mover.dwell, 0, "moving, so the frame follows under its tag");
+  assert.notDeepEqual(followedOf(hum, first.at), stood, "a follow would tell");
+  assert.deepEqual([first.voice, sides(first.cut)], [null, stood]);
+});
+
 test("a level laid again under the run lays its moving spikes again: a spike the edit adds sounds its rise and its retraction through its next cycle, and one the edit takes away sounds no more", () => {
   const spike = { x: 18, y: 17, z: 17, kind: 0, on: [object(TOP, TYPE.MOVING_SPIKES)] };
   const bare = level(row(17, 18), [start()]);
