@@ -294,6 +294,26 @@ test("a level laid again under the run with a record ahead of its humming platfo
   );
 });
 
+test("a level laid again under the run lays its moving spikes again: a spike the edit adds sounds its rise and its retraction through its next cycle, and one the edit takes away sounds no more", () => {
+  const spike = { x: 18, y: 17, z: 17, kind: 0, on: [object(TOP, TYPE.MOVING_SPIKES)] };
+  const bare = level(row(17, 18), [start()]);
+  const spiked = level([...row(17, 18), [18, 17, 17]], [start(), spike]);
+  const { rise, retract } = types[TYPE.MOVING_SPIKES];
+  const { length } = motion.types[TYPE.MOVING_SPIKES].cycle[phaseField(spike.on[0])];
+  const heard = (frames) =>
+    calls(frames).filter((c) => c.number === rise.number || c.number === retract.number);
+  for (const [from, to, after] of [
+    [bare, spiked, [called(rise), called(retract)]],
+    [spiked, bare, []],
+  ]) {
+    const live = standing(from, { cell: [17, 18, 17], face: TOP, h: UP });
+    const s = soundsOf(live);
+    assert.deepEqual(heard(stepped(live, s, 1)), [], "the spikes asked for before the edit");
+    relevel(live, to, index(to));
+    assert.deepEqual(heard(stepped(live, s, length)), after);
+  }
+});
+
 /** A level with `record` standing beside the ball's row, the ball standing at the row's end. */
 function beside(record, blocks = [[record.x, record.y, record.z]]) {
   const l = level([...row(10, 18), ...blocks], [start(), record]);
