@@ -4,16 +4,18 @@ import { KIND } from "../../public/js/format/lattice.js";
 import { releases } from "./fixtures.js";
 import { PAD } from "../../public/js/play/ball.js";
 import { frame, restart } from "../../public/js/play/rules.js";
-import { SCREEN } from "../../public/js/play/passes.js";
+import { SCREEN, blanksOf } from "../../public/js/play/passes.js";
 import { sounded, soundsOf } from "../../public/js/play/sounds.js";
-import { TOP, UP, begin, level, motion, row, standing, start } from "./hazards-level.js";
+import { TOP, UP, begin, level, motion, on, row, standing, start } from "./hazards-level.js";
 import { begin as beginRun, room } from "./rules-level.js";
 import {
   FIRE,
+  LETHARGY,
   SOUND,
   burn,
   called,
   crumbling,
+  has,
   kinds,
   moments,
   stepped,
@@ -64,6 +66,44 @@ test("a voice is keyed off on the first frame whose time reaches its sound's end
   assert.equal(full.frames, full.reached + SOUND.passes.ended - 1);
   assert.equal(slow.frames, slow.reached + SOUND.passes.ended - 1);
   assert.ok(slow.frames < full.frames, `${slow.frames} < ${full.frames}`);
+});
+
+test("a frame's time runs on by the blanks the run's words asked as the frame before left them: one a frame until the lethargy pill is taken, the pill's blanks from the frame after its take, and one again once its screen has cleared", () => {
+  const live = begin(level(row(10, 18), [start(), on(16, LETHARGY)]));
+  const s = soundsOf(live);
+  const waits = [];
+  const run = (n, pad, until) => {
+    for (let i = 0; i < n; i++) {
+      const [asked, before] = [blanksOf(live), s.time];
+      const events = frame(live, pad);
+      sounded(s, live, events);
+      waits.push({ asked, waited: s.time - before, screen: live.words.screen });
+      if (until(events)) break;
+    }
+  };
+  run(200, PAD.up, has("took"));
+  const taken = waits.length;
+  run(400, 0, () => !live.words.screen);
+  run(3, 0, () => false);
+  assert.deepEqual(
+    waits.map((w) => w.waited),
+    waits.map((w) => w.asked),
+  );
+  const { blanks } = motion.types[String(LETHARGY)].lasts;
+  const pill = waits.slice(taken, -3);
+  assert.ok(pill.length > 1 && blanks > 1, "frames under the pill's screen");
+  assert.ok(
+    waits.slice(0, taken).every((w) => w.waited === 1),
+    "to the take's frame",
+  );
+  assert.ok(
+    pill.every((w) => w.waited === blanks),
+    "from the frame after it",
+  );
+  assert.ok(
+    waits.slice(-3).every((w) => w.waited === 1 && !w.screen),
+    "once the screen has cleared",
+  );
 });
 
 test("the outcome's first frame cuts every voice under a tag, and the voices with none ring on", () => {

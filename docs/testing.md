@@ -20,6 +20,8 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-voices.test.js` holds a cut voice the same way, the outcome's first frame cutting every tagged voice, a cut voice standing in the table until the reaper's next pass silences it, its entry taken by a call later in the frame of its cut under the US disc's table and held until its silence under the Japanese disc's.
 
+`play-sounds-voices.test.js` holds the time the voices are timed by over a run that takes the lethargy pill: each frame's time runs on by what `blanksOf` in `js/play/passes.js` gave as the frame before left the run, one a frame to the take's frame, the pill's blanks from the frame after it and one again once the pill's screen has cleared.
+
 `play-sounds-under.test.js` holds fire's and ice's loops the same way, each called and cut under its tag by the word for what the ball stood on as the frame before left it, on the ground and in the air, and fire's called only once the start's guard is down, under the Japanese disc's level words with Cross held through a restart.
 
 `play-sounds-under.test.js` holds both loops through the opening's hold too, where the hazards are not run: a ball that starts on ice or on fire calling its loop on the run's first frame and, stood onto the other inside the hold by `stand` in `js/play/rules.js` with the sound told through `restood`, keeping that loop and calling no other until the first frame past the hold, which `holds` in `js/play/rules.js` gives.
