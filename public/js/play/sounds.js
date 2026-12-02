@@ -15,7 +15,12 @@ const kindOf = (s, kind) => s.sound.kinds[String(kind)];
 const AT_BALL = [0, 0, 0];
 
 /** Where each walker of the run stands now, by the walker, which the next frame hears it from. */
-const walkedOf = (live) => new Map([...live.world.walkers.values()].map((w) => [w, [...w.pos]]));
+function walkedOf(live) {
+  const places = new Map();
+  // a step lays a walker's place in a list of its own, so the one kept stays where it stood
+  for (const w of live.world.walkers.values()) places.set(w, w.pos);
+  return places;
+}
 
 /** A run's sound as its level starts, `count` the levels of its pack: every voice free, the hums of
     the platforms' runs before the first frame, the clock kept as the run starts it and the start
@@ -203,10 +208,12 @@ const humTag = (s, live, w) => tagOf(kindOf(s, KIND.PLATFORM).hum, w.c.v - live.
 // follows, then cuts.
 function hummed(s, live, w) {
   const { hum } = kindOf(s, KIND.PLATFORM);
+  const sets = w.dwell === hum.dwell;
+  if (!sets && w.dwell !== 0 && w.dwell !== w.wait) return;
   const tag = humTag(s, live, w);
   const at = fromBall(s.centre, stood(s, w));
-  if (w.dwell === hum.dwell) return call(s, hum, tag, at);
-  if (w.dwell === 0 || w.dwell === w.wait) follow(s, tag, at);
+  if (sets) return call(s, hum, tag, at);
+  follow(s, tag, at);
   if (w.dwell === w.wait) cutTag(s, tag);
 }
 

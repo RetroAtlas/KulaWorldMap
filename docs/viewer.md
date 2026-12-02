@@ -1038,6 +1038,8 @@ A platform's walker keeps the step its last stepping took as `step` in `js/viewe
 
 A platform's walker keeps the routine's runs before the level's first frame as `early`, each where the platform stood as it began and the dwell it left, which a module that sounds the walkers reads for a hum those runs call.
 
+A step in `js/viewer/travel.js` lays a walker's place, `pos`, in a list of its own where it moves the walker and never writes into the list the walker stood at, so a module that sounds the walkers keeps where a walker stood before a step by keeping that list, uncopied.
+
 What listens to the pointer registers with `js/viewer/chrome/interaction.js` for a click through `onCellClick`, for a drag through `dragWith`, which what registers may take from the camera at the press, and through `hoverBy` for what about the cell under the pointer matters to the hover, which is how the editor draws its grid, washes and ghost and takes its clicks and drags.
 
 A module may add lines of its own to the tip through `tipWith` in `js/viewer/chrome/interaction.js`, under what the tip says of the cell, which is how the editor and the planner say what a click there would do and play says what the ball has taken from it.

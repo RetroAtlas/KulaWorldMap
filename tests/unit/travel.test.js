@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { objects, mapData, releases } from "./fixtures.js";
 import { state } from "../../public/js/viewer/state.js";
+import { TYPE } from "../../public/js/format/lattice.js";
 import { setObjects, index, markersOf } from "../../public/js/viewer/data.js";
 import {
   heading,
@@ -531,6 +532,28 @@ test("every wandering ball on the disc walks over blocks, never shut in", () => 
     }
   }
   assert.equal(balls, 46);
+});
+
+test("a step lays a walker's place in a list of its own and never writes into the one it stood at, so a place kept before a step stays where the walker stood, for every walker of the disc", () => {
+  const stepped = new Set();
+  for (const l of mapData.levels) {
+    const ws = [...walkers(l, index(l), table).values()];
+    const p = probe(l);
+    const roll = dice(table.dice);
+    for (let f = 1; ws.length && f <= 400; f++) {
+      const stood = ws.map((w) => [w.pos, [...w.pos]]);
+      advance(ws, p, f, roll);
+      const written = stood.some(([kept, was]) => kept.some((v, i) => v !== was[i]));
+      assert.ok(!written, `${l.name}: a place written into on frame ${f}`);
+      for (const [i, w] of ws.entries()) if (w.pos !== stood[i][0]) stepped.add(w.type);
+    }
+  }
+  const walking = ["CAPTIVATOR_SLOW", "ROLLING_STONE", "CAPTIVATOR_QUICK", "CAPTIVATOR_WANDERING"];
+  assert.deepEqual(
+    [...stepped].sort(),
+    [null, ...walking.map((name) => TYPE[name])].sort(),
+    "a platform and each thing that walks stepped",
+  );
 });
 
 test("a star keeps its bearing through a turn, and only the wheel swings its nose round", () => {
