@@ -64,6 +64,10 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-hall.test.js` holds which voices play sends to the reverb, by the lethargy pill's mode word as each call reads it: a voice keeping the mark for its life and one keyed on once the word has cleared unmarked, the pill's own take sent where a call of the ball's routine before it on that frame is not, and on the frame the screen's fade clears the word the clock's last seconds unsent where the ball's routine's calls are sent.
 
+`play-sounds-hall.test.js` holds the rest of the frame the pill is taken on too: the takes the contact walk makes after the pill's take sent and a crumbling block's break after them unsent, by events of the test's own, a moving spike's rise or retraction that falls on the frame sent, the ball set rolling so that it takes the pill on a frame a run at rest sounds the spike on, and fire's loop unsent under a ball that takes the pill standing on fire.
+
+`play-sounds-hall.test.js` holds fire's loop sent on the frame the fade clears the word, called ahead of the frame's events by the word as the frame found it, which the test lays by hand.
+
 `play-sounds-hall.test.js` holds a level that ends under the pill's screen too, its clock run out by the rules: the ending's call and the game's end unsent where a call of the ball's routine on the outcome's first frame is sent, and the game's end a blank a pass on.
 
 `play-sounds-hall.test.js` holds a death undone under the pill's screen too, by `revive` in `js/play/rules.js` with the sound told through `restood`: the clock's tick on the frame of the death sent, and the frame after sending the ball's routine's calls and waiting the pill's blanks.
