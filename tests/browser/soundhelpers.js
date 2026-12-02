@@ -42,7 +42,8 @@ export const listening = (page) =>
 export const started = (page) => page.evaluate(() => window.__started);
 
 /** What sounds on the first frame on which anything does, as the page's sound reads it, or
-    nothing where nothing has sounded within `ms`. */
+    nothing where nothing has sounded within `ms`. Begin it before what starts the sound it is to
+    read. */
 export const firstSounds = (page, ms = 3000) =>
   page.evaluate(async (ms) => {
     const { voices } = await import(new URL("js/viewer/chrome/sound.js", location.href).href);
