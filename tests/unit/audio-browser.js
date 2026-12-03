@@ -26,7 +26,7 @@ function target() {
 }
 
 /** A browser of the test's own and the audio imported afresh, since it makes its context once. */
-export async function browser({ born = "suspended" } = {}) {
+export async function browser({ under = "AudioContext", born = "suspended" } = {}) {
   const contexts = [];
   const window = target();
   const page = Object.assign(target(), { hidden: false });
@@ -35,7 +35,7 @@ export async function browser({ born = "suspended" } = {}) {
   globalThis.document = page;
   Object.defineProperty(globalThis, "navigator", { value: {}, configurable: true });
   performance.now = () => 0;
-  globalThis.AudioContext = class {
+  class Context {
     state = born;
     destination = node();
     asked = [];
@@ -65,7 +65,10 @@ export async function browser({ born = "suspended" } = {}) {
       this.state = state;
       this.statechange();
     }
-  };
+  }
+  delete globalThis.AudioContext;
+  delete globalThis.webkitAudioContext;
+  if (under) globalThis[under] = Context;
   const visible = (shown) => {
     page.hidden = !shown;
     page.say("visibilitychange");
