@@ -33,6 +33,7 @@ import {
   inFront,
   scaleAt,
   sortKey,
+  viewTo,
   viewW,
   dolly,
   beyond,
@@ -473,6 +474,26 @@ test("under a lens a point lands as far off the view's middle as the orbit puts 
     near(y - middle[1] + 40, (flat[i][1] - middle[1]) / w, 1e-6);
   });
   near(viewW(...state.target), 1);
+});
+
+test("a point's offsets across and down, written into an array with its divisor handed back, land it off the view's middle by the pixels of a block there, under a lens, without one and under a frame", (t) => {
+  lensed(t, null);
+  const roll = dice(11);
+  const points = Array.from({ length: 40 }, () => [0, 1, 2].map(() => 10 + roll() * 14));
+  const out = [9, 0, 0];
+  for (const frame of [null, frameOf([0, 0, -1], [1, 0, 0])])
+    for (const lens of [{ p: 0.3, dy: -40 }, null]) {
+      state.frame = frame;
+      state.lens = lens;
+      for (const p of points) {
+        const w = viewTo(out, 1, ...p);
+        const [x, y] = screen(...p);
+        assert.equal(w, viewW(...p));
+        near(x, 400 + out[1] * scaleAt(...p), 1e-6);
+        near(y, 300 + (lens?.dy ?? 0) + out[2] * scaleAt(...p), 1e-6);
+      }
+      assert.equal(out[0], 9);
+    }
 });
 
 test("under a lens the eye stands the inverse of the lens's depth along the view from the target, moved by the pan, and a point's divisor is its depth from the eye over the target's", (t) => {
