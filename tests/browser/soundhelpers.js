@@ -89,11 +89,12 @@ export const hearing = (page) =>
       wired.eased.set(param, { target, constant }),
     );
     const last = new Float32Array(SPAN);
-    // each side's peak over the analysers' span, left then right, nothing for one under the floor
-    window.__heard = () =>
+    // each side's peak over the span's newest `samples`, left then right, nothing under the floor
+    window.__heard = (samples = SPAN) =>
       taps.map((tap) => {
         tap.getFloatTimeDomainData(last);
-        const peak = last.reduce((most, s) => Math.max(most, Math.abs(s)), 0);
+        const newest = last.subarray(SPAN - samples);
+        const peak = newest.reduce((most, s) => Math.max(most, Math.abs(s)), 0);
         return peak > FLOOR ? peak : 0;
       });
   });

@@ -8,19 +8,21 @@ const BANK = "**/sfx/HIRO.sfx";
 // the block ahead of the start, and the one to its right
 const AHEAD = [17, 16, 17];
 const BESIDE = [18, 16, 17];
+// how many of the analysers' newest samples stand empty where the output is silent
+const QUIET = 8192;
 
 /** Whether the page's output comes to be heard within `ms`, or with `on` off comes to silence. */
 const comes = (page, on, ms) =>
   page.evaluate(
-    async ([on, ms]) => {
+    async ([on, ms, quiet]) => {
       const deadline = Date.now() + ms;
-      while (window.__heard().some(Boolean) !== on) {
+      while (window.__heard(on ? undefined : quiet).some(Boolean) !== on) {
         if (Date.now() > deadline) return false;
         await new Promise(requestAnimationFrame);
       }
       return true;
     },
-    [on, ms],
+    [on, ms, QUIET],
   );
 
 const audible = (page, ms = 3000) => comes(page, true, ms);
@@ -30,18 +32,21 @@ const silent = (page, ms = 3000) => comes(page, false, ms);
 /** The most each side reaches at the page's output over one sound, left then right, or over
     `ms`. */
 const loudest = (page, ms = 3000) =>
-  page.evaluate(async (ms) => {
-    const deadline = Date.now() + ms;
-    const most = [0, 0];
-    for (let begun = false; Date.now() < deadline;) {
-      const now = window.__heard();
-      if (begun && !now.some(Boolean)) break;
-      begun ||= now.some(Boolean);
-      now.forEach((peak, side) => (most[side] = Math.max(most[side], peak)));
-      await new Promise(requestAnimationFrame);
-    }
-    return most;
-  }, ms);
+  page.evaluate(
+    async ([ms, quiet]) => {
+      const deadline = Date.now() + ms;
+      const most = [0, 0];
+      for (let begun = false; Date.now() < deadline;) {
+        const now = window.__heard();
+        now.forEach((peak, side) => (most[side] = Math.max(most[side], peak)));
+        if (begun && !window.__heard(quiet).some(Boolean)) break;
+        begun ||= now.some(Boolean);
+        await new Promise(requestAnimationFrame);
+      }
+      return most;
+    },
+    [ms, QUIET],
+  );
 
 /** Play a level of your own laid with `more`, the clock held, its bank landing once play draws. */
 async function playUnheard(page, more) {

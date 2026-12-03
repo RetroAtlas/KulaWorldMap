@@ -370,13 +370,15 @@ That test holds the clock before the press, since `js/viewer/ui/audio.js` counts
 
 The tests that hear the page, in `heard.spec.js`, read what its audio puts out through `hearing` in `soundhelpers.js`, which wraps `AudioNode.prototype.connect` before the page loads and hangs a `ChannelSplitterNode`, and behind it an `AnalyserNode` a side, on whatever the page joins to its context's destination.
 
-`hearing` gives each side's peak over the analysers' span, the longest an analyser keeps, about two thirds of a second, through `window.__heard`, left then right, a peak under its floor read as nothing.
+`hearing` gives each side's peak over the analysers' span, the longest an analyser keeps, about two thirds of a second, or over the newest samples of the span a caller asks for, through `window.__heard`, left then right, a peak under its floor read as nothing.
 
 Those reads are on the audio's clock, which no held clock drives, so a test that hears polls a frame at a time under a deadline and never waits a fixed time: `audible` and `silent` at the head of `heard.spec.js` say whether the output comes to be heard, or to silence, within the deadline.
 
-Silence is a whole span with nothing in it, so a test of silence takes at least that long past the stop it waits for, and a sound that outlasts the deadline fails it.
+The output is heard where anything stands in the whole span, so that a look delayed that long still finds a short sound.
 
-`loudest` at the head of `heard.spec.js` gives the most each side reaches over one sound, from the first look that hears it to the first after it that hears nothing, since two looks at the two analysers can fall a block of samples apart and only the peaks over the whole sound are peaks of the same samples.
+The output is silent where nothing stands in the newest sixth of a second of the span, a stretch none of the bank's loops falls silent for, so a test of silence takes at least that long past the stop it waits for, and a sound that outlasts the deadline fails it.
+
+`loudest` at the head of `heard.spec.js` gives the most each side reaches over one sound, from the first look that hears it to the first after it that finds the output silent, since two looks at the two analysers can fall a block of samples apart and only the peaks over the whole sound are peaks of the same samples.
 
 The test of the sides holds the game's frames after the sound it reads, so that nothing else sounds before `loudest` has heard it out.
 
