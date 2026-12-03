@@ -22,6 +22,16 @@ import { TYPE } from "../../public/js/format/lattice.js";
 // the view's frame behind a ball on a top face facing -x
 const TURNED = [0, -1, 0, 1, 0, 0, 0, 0, 1];
 
+/** A level of your own with the ball on it and Motion on, the clock held and the view come round
+    behind the ball. */
+async function draftPlayed(page) {
+  await drafted(page, { blocks: [[[18, 17, 17], { kind: 0 }]] });
+  const { hz } = await table(page);
+  await frozen(page);
+  await startPlay(page);
+  await stepUntil(page, { eased: true }, hz);
+}
+
 /** How many times a frame lays a canvas the map's size over the map, which the see-through
     layer alone is. */
 const throughDrawn = (page) =>
@@ -296,6 +306,43 @@ test("editing a level of your own with the ball on it takes the flat view behind
   await page.keyboard.press("w");
   await expect(edit).toHaveAttribute("aria-pressed", "false");
   expect((await probe(page)).lens).not.toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test("with Motion on, editing started with the ball on the level cuts to the flat view on that frame, and dims the fit button after a drag has turned the view about the ball", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await draftPlayed(page);
+  await page.mouse.move(640, 300);
+  await page.mouse.down();
+  await page.mouse.move(700, 320, { steps: 4 });
+  await page.mouse.up();
+  const turned = await probe(page);
+  expect(turned.lens).not.toBeNull();
+  expect(turned.fitted).toBe(false);
+  await page.keyboard.press("w");
+  await expect(page.locator("#editBtn")).toHaveAttribute("aria-pressed", "true");
+  const editing = await probe(page);
+  expect(editing.playing).toBe(true);
+  expect(editing.lens).toBeNull();
+  expect(editing.fitted).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("editing started while the game's eye is still easing away, Perspective just turned off, cuts to the flat view on that frame", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await draftPlayed(page);
+  await flatView(page);
+  const easing = await probe(page);
+  expect(easing.lens).not.toBeNull();
+  await page.keyboard.press("w");
+  await expect(page.locator("#editBtn")).toHaveAttribute("aria-pressed", "true");
+  const editing = await probe(page);
+  expect(editing.playing).toBe(true);
+  expect(editing.lens).toBeNull();
   expect(errors).toEqual([]);
 });
 

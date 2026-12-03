@@ -509,13 +509,14 @@ export function togglePlay() {
 }
 
 /** Take the game's eye or the flat view as Perspective or editing turns, easing round behind the
-    ball from the view on screen. */
-function relook() {
+    ball from the view on screen, or at once with `cut`, the view then said to have changed. */
+function relook(cut = false) {
   const from = viewNow();
   finishEase();
   live.framed = false;
   fit();
-  if (!live.ended) arrive(live, from, () => shown(live).centre, performance.now());
+  if (cut) writeHash();
+  else if (!live.ended) arrive(live, from, () => shown(live).centre, performance.now());
   invalidatePick();
   drawSoon();
 }
@@ -650,7 +651,8 @@ export function bootPlay() {
   on("editing-changed", (editing) => {
     if (!live || live.editing === editing) return;
     live.editing = editing;
-    if (state.show.perspective) relook();
+    // the editor's tools read the view as flat from their first frame, so a lens on screen is cut
+    if (state.show.perspective || (editing && state.lens)) relook(editing);
   });
   sync(live);
 }

@@ -767,6 +767,10 @@ Turning Perspective on or off while the ball is on the level takes the other vie
 
 While a level of your own is edited with the ball on it, play keeps the flat view, which the editor's tools draw in, and takes the game's eye again as editing ends.
 
+As editing starts the view cuts to the flat view, with Motion on too, since the editor's grid and its tools read the view as flat from their first frame, and an ease still taking the game's eye away after Perspective was turned off is cut the same way.
+
+As editing ends the view eases round to the game's eye with Motion on.
+
 An edit that takes away the block the ball stands on, or the one it left while it is in the air, leaves play, but not while the ball rides a platform or a hop off one carries it, nor where that block's cell lies along a platform's run.
 
 An edit that takes a platform's block from under a ball riding it, cutting the platform short or taking it away, sets the ball down in the level where it stood, riding no longer: with nothing under it there play is left, or, where the cell under it lies along a platform's run, the ball drops, as any ball over nothing does.
