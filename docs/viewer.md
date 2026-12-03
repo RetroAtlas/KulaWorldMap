@@ -121,6 +121,8 @@ Where the browser has no Web Audio the speaker is not there, as the panel has no
 
 There Sound effects stands greyed in Settings, on or off as it was left, and the line under it says that the browser cannot play the game's sounds.
 
+A browser that has Web Audio and still refuses the page its sound does so only at the press that first asks for it, and from that press the map stands the same way: the speaker and the panel's Play sound leave, and Sound effects is greyed as it stands.
+
 Under Play, Perspective, on by default, shows play through the game's own camera, in perspective from where the game stands its eye behind the ball; off, play keeps the map's flat view, turned to stand behind the ball ("Rolling the ball" below).
 
 Under Play too, the golden dust the ball leaves, which comes from the map and not from the game, can be put away.
@@ -904,6 +906,8 @@ Beside the worlds' atlases under `tex/` the build lays the sheet of the seven sp
 
 A disc's sound bank under `sfx/`, the game's own as the disc stores it and named by the disc's sound table, is fetched the first time a sound of that disc is pressed, picked or played in play, where the fetch ahead has not brought it already, and never where the browser cannot play sound, the US and PAL discs sharing one.
 
+A browser that refuses the page its sound does so only at a press, so the bank fetched ahead may have come by then, and none is fetched after.
+
 A bank that does not arrive, or does not hold to its disc's sound table as it lands, is said once in a toast and fetched again only by Play sound or by turning Sound effects on, never by play, a pick, the fetch ahead or a change of disc meanwhile.
 
 With Sound effects on as a visit opens, by default or as an earlier visit kept it, the shown disc's bank is fetched ahead once that world's textures have landed and the page is idle, at a low priority, behind whatever the page asks for itself, unless the browser is set to save data.
@@ -988,6 +992,8 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/ui/audio.js` suspends the context while the page is hidden and wakes it as the page shows where it was running, and with no Web Audio, or a context the browser refuses, it makes none and every call does nothing, which `canSound` says; `running` says whether the context runs, so that a voice started now sounds now.
 
+`js/viewer/ui/audio.js` asks the browser for its context once, at the first press that unlocks it, and says a refusal on the bus as `sound-refused` within that press, whichever module's press it is, a press on the window among them, so that whatever offers sound on the page can leave at once.
+
 `js/viewer/ui/audio.js` keeps the context awake while a module wants sound through `wantSound`: a press anywhere on the page, heard on the window ahead of every other listener, makes or wakes the context until it runs, and again whenever it stops running, as a phone leaves one interrupted after a call.
 
 `js/viewer/ui/audio.js` says through `waking` that a press has asked the context to run and it has yet to, so that a voice started meanwhile sounds as the context comes to run: the wait begins with the first resume `unlock` asks since the context was made or its state last changed, and ends as that resume settles, the state changes or `WAKE`, half a second, has passed.
@@ -1008,7 +1014,9 @@ A press that asks again of a context that has not run begins no second wait, so 
 
 `js/viewer/chrome/sound.js` wires the speaker under the menu button: a press clicks Sound effects in Settings, so the switch's own listener sets it, keeps it and says it through `show-changed`, on which the module unlocks the sound within the press as it does for a click on the switch, and the speaker stands pressed as the switch stands, set as the module is wired and again on every `show-changed` for the switch, and hidden where `canSound` says, as the module is wired, that the browser cannot sound.
 
-`js/viewer/chrome/sound.js` greys Sound effects in Settings where it hides the speaker: it disables the switch as the restore left it, so what a visit kept stays kept, and writes into the line that describes the switch that the browser cannot play the game's sounds.
+`js/viewer/chrome/sound.js` greys Sound effects in Settings where it hides the speaker as it is wired: it disables the switch as the restore left it, so what a visit kept stays kept, and writes into the line that describes the switch that the browser cannot play the game's sounds.
+
+`js/viewer/chrome/sound.js` hides the speaker and greys the switch on `sound-refused` too, the switch as it stands by then: with Sound effects on the refusal is met on the window ahead of any click, so a press on the speaker finds the switch disabled and turns nothing.
 
 `js/viewer/chrome/sound.js` sounds a game's voice table through `voicing`, once a draw, on the bus its caller names, carrying out what `voiced` in `js/viewer/sounds.js` decides: it starts a voice at its sides' gains and its rate, as far into its sample as the decision says, a loop playing its first pass and then its repeat over and over, ramps a voice it stops down over 5 ms and fades a held loop over 30 ms; turning the switch off decides on the last table handed with the switch off, which stops them too, and `voices` says them with the preview's.
 
@@ -1027,6 +1035,8 @@ The lay is therefore asked for at the page's idle with a bound of a twentieth of
 `js/viewer/chrome/sound.js` never suspends the context for a caller's frames, so a voice started rings on while the frames that called it stand, but while its caller says those frames are held it fades the caller's loops over 30 ms, and starts them again as far into their repeat as the table's time takes them once the frames run.
 
 `js/viewer/chrome/detail.js` lays a thing's row of sounds, none where `canSound` says the browser cannot sound, each button named for its moment where the thing has more than one and given an `aria-label` that adds the thing, and keeps the moment pressed last, on its way and then playing until its sound's `ended` settles, so a panel built again marks its button and keeps the focus on a sound button it held.
+
+`js/viewer/chrome/detail.js` hears `sound-refused` and takes the rows of sounds off the panel as it stands, leaving the rest of it as it is, so that a press on another of the panel's buttons that met the refusal still lands.
 
 ### The seams
 

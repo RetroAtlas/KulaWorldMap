@@ -309,6 +309,10 @@ export function wireSound() {
   const pressed = () => speaker.setAttribute("aria-pressed", String(state.show.sound));
   speaker.hidden = !canSound();
   if (speaker.hidden) greyed();
+  on("sound-refused", () => {
+    speaker.hidden = true;
+    greyed();
+  });
   // the switch's own click, so its listener sets, keeps and says it within the speaker's press
   speaker.onclick = () => $("soundEffects").click();
   pressed();

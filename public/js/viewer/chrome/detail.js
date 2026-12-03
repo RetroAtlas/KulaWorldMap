@@ -328,4 +328,7 @@ export function wireDetail() {
     const box = $("detail");
     if (!box.hidden) drawIcons(box);
   });
+  on("sound-refused", () => {
+    for (const row of $("detail").querySelectorAll(".sound")) row.remove();
+  });
 }

@@ -42,6 +42,14 @@ async function silenced(page) {
   await expect(box).toHaveAccessibleDescription(SILENT);
 }
 
+/** Have the browser refuse the page an audio context as it asks for one, from before it loads. */
+const refusing = (page) =>
+  page.addInitScript(() => {
+    window.AudioContext = function () {
+      throw new DOMException("refused", "NotSupportedError");
+    };
+  });
+
 /** What first sounds, and what sounds just as Sound effects turns off, read in the same task. */
 const hushing = (page) =>
   page.evaluate(async () => {
@@ -143,6 +151,22 @@ test("with no Web Audio a thing's panel has no Play sound, the map has no speake
   await panelOn(page, TYPE.COIN);
   await expect(page.locator("#detail")).toContainText("Coin");
   await silenced(page);
+});
+
+test("a context the browser refuses at a visit's first press, on the speaker, takes the speaker and the panel's Play sound away and greys Sound effects in Settings as it stood", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await refusing(page);
+  await page.goto(LEVEL);
+  await settle(page);
+  await panelOn(page, TYPE.COIN);
+  const speaker = page.locator("#soundBtn");
+  await expect(speaker).toBeVisible();
+  await expect(page.locator("#detail .sound button")).toHaveCount(1);
+  await speaker.click();
+  await silenced(page);
+  expect(errors).toEqual([]);
 });
 
 test("a key's second button plays the sound of the last key", async ({ page }) => {

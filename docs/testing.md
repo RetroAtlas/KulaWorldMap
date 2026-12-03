@@ -16,6 +16,8 @@ Every check of the repo lives where what it checks is computed: a unit test for 
 
 `audio.test.js` holds the wait `js/viewer/ui/audio.js` says through `waking` over a browser of the test's own, a clock it steps, the browser's word on whether it has counted a press, and a context that stands suspended and keeps each resume asked of it until the test turns its state: a press's resume waking the context until `WAKE` has passed, a press that asks again beginning no second wait, a change of state or a resume that settles ending it, and a resume asked before the browser has counted a press beginning none.
 
+`audio-refused.test.js` holds what `js/viewer/ui/audio.js` does with a context the browser refuses, in a file of its own since a refusal stands for the module's life, over a browser of the test's own that refuses every context asked of it and keeps what listens on its window: a press on the window that meets the refusal says `sound-refused` once on the bus, after which `canSound` says no, no press is listened for and none asks for another context.
+
 The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a file, run levels the rules' builders lay through `play-sounds-run.js` beside them, which steps each frame through the rules and then the sound as play does and reads the calls the frame made, every number and volume read from the shipped sound table.
 
 `play-sounds-events.test.js` holds the calls each frame makes from its events and the run's words, what the ball takes and meets, its landings, a block marked and the level's start, and the gates no level reaches driven with events of the test's own.
@@ -263,6 +265,8 @@ A test that expects a sound and reads it through `firstSounds` reads a thing's m
 `banked` in `soundhelpers.js` awaits the bank's response and then the page's own landing of it through `landing` in `js/viewer/chrome/sound.js`, since the response comes in before the page has read the bank, and a sound wanted in between finds no bank to play from.
 
 A test of a browser with no Web Audio takes it from the page through `unheard` in `soundhelpers.js` before the page loads.
+
+The test of a browser that refuses the page a context has the constructor throw through `refusing` at the head of `sounds.spec.js`, from before the page loads, and makes the visit's first press itself, since the page asks for its context only within a press and offers its sound until then.
 
 A test that wants Sound effects on keeps it on through `soundOn` before the page loads, awaits the bank through `banked` where a pick or a press must not wait on it, since such a sound is dropped past half a second, and picks a thing at the point `pickable` finds, where the pick reads the thing's own face.
 

@@ -1,5 +1,6 @@
 // The page's sound: one context, its named buses through a master with headroom and a limiter, its
 // sends, and voices each a source panned by two gains; with no Web Audio every call does nothing.
+import { emit } from "./dom.js";
 
 const HEADROOM = 0.5;
 const LIMITER = { threshold: -3, knee: 0, ratio: 20, attack: 0.001, release: 0.1 };
@@ -48,6 +49,7 @@ function made() {
     context = new (Context())();
   } catch {
     refused = true;
+    emit("sound-refused");
     return null;
   }
   master = context.createGain();
@@ -90,7 +92,8 @@ function settled() {
 }
 
 /** Make the context or wake it, run within a press before anything is awaited, since a browser
-    starts a page's sound only from one; whether there is a context to sound through. */
+    starts a page's sound only from one; whether there is a context to sound through. A context
+    the browser refuses is said once, as `sound-refused`. */
 export function unlock() {
   const c = made();
   if (c && c.state !== "running" && !document.hidden) {

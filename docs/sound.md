@@ -666,7 +666,9 @@ A disc's bank is fetched the first time a press, a pick or play wants one of its
 
 A bank that does not land, does not hold to its table or holds a sample that does not decode is said once and forgotten, and only Play sound or the switch turned on asks for it again, so neither play, a pick nor the fetch ahead asks for it meanwhile.
 
-Where the browser has no Web Audio, or refuses the page a context, the panel has no Play sound and no bank is fetched.
+Where the browser has no Web Audio the panel has no Play sound and no bank is fetched.
+
+A browser that refuses the page a context does so at the press that first asks for one, by which the bank may have been fetched ahead, and from that press the map stands as it does with no Web Audio and fetches no bank.
 
 Turning Sound effects on fetches the shown disc's bank, and with the switch on as a visit opens, by default or as an earlier visit kept it, the bank is fetched once the map has drawn the world's textures and the page is idle, at a low priority, never ahead where the browser is set to save data; while the switch is on, a press anywhere on the page wakes the sound, as a browser starts a page's sound only from a press.
 
