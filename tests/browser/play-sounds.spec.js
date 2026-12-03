@@ -33,6 +33,7 @@ import {
   voicesOf,
 } from "./soundhelpers.js";
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
+import { ENDED } from "../../public/js/play/phrases.js";
 
 const FIRE = [17, 16, 17];
 const PILL = FIRE;
@@ -122,6 +123,16 @@ const burnOf = (page) =>
     );
     const { burn } = soundTable().kinds["1"];
     return { number: burn.number, sample: sampleOf(burn.number), gain: gainOf(burn) };
+  });
+
+/** The sample the level's start plays, as the page's model reads it. */
+const startOf = (page) =>
+  page.evaluate(async () => {
+    const at = (p) => import(new URL(`js/${p}`, location.href).href);
+    const [{ soundTable }, { sampleOf }] = await Promise.all(
+      ["viewer/data.js", "viewer/sounds.js"].map(at),
+    );
+    return sampleOf(soundTable().moments.start.number);
   });
 
 /** The frame of a run on which its opening lets the hazards go, as the page's model reads it. */
@@ -455,6 +466,34 @@ test("turning Sound effects off hushes play's bus within the press, the fire's l
   expect(sounding.map((v) => v.number)).toContain(number);
   expect(hushed).toEqual([]);
   expect((await voicesOf(page, sample)).map((v) => v.stopped)).toEqual([true]);
+});
+
+test("the fire's loop, cut as the ball burns, sounds on as the level ends and leaves play's bus on the ending's passes", async ({
+  page,
+}) => {
+  await burning(page);
+  const { number, sample } = await burnOf(page);
+  const { hz, sound } = await table(page);
+  await stepUntil(page, { line: ENDED }, 4 * hz);
+  expect((await onPlay(page)).map((v) => v.number)).toContain(number);
+  await onward(page, sound.passes.silent);
+  expect((await onPlay(page)).map((v) => v.number)).not.toContain(number);
+  expect((await voicesOf(page, sample)).map((v) => v.stopped)).toEqual([true]);
+});
+
+test("Space as the level has ended starts it again with its sound made afresh, the fire's loop gone and the level's start sounding anew", async ({
+  page,
+}) => {
+  await burning(page);
+  const { number, sample } = await burnOf(page);
+  const start = await startOf(page);
+  const { hz } = await table(page);
+  await stepUntil(page, { line: ENDED }, 4 * hz);
+  const before = (await voicesOf(page, start)).length;
+  await page.keyboard.press(" ");
+  expect((await onPlay(page)).map((v) => v.number)).not.toContain(number);
+  expect((await voicesOf(page, sample)).map((v) => v.stopped)).toEqual([true]);
+  expect(await voicesOf(page, start)).toHaveLength(before + 1);
 });
 
 test("with Sound effects on, a fire block under the ball in play sounds the fire's loop on play's bus, looping", async ({

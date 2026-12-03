@@ -316,6 +316,16 @@ The test of the pill's take reads the gain its hall comes out at against `hallDe
 
 The test that the switch hushes play's bus reads through `hushing` too, so that what it reads after the click is what the click itself left.
 
+The tests of a level's ending in `play-sounds.spec.js` step to the frame the level ends by the strip's line, `ENDED` in `js/play/phrases.js`, whatever word the death shows.
+
+The test of the ending's passes counts the passes that silence a cut voice from the table's `sound.passes.silent`.
+
+The test of the level started again presses Space on that frame, the cut loop still sounding, and reads with no frame stepped that the loop has left play's bus with its source asked to stop, and that the page has made one more source of the sample the level's start plays than it had before the press.
+
+That test counts the start's sources and does not look for the start on play's bus, since the first run's start sounds or not as its bank lands, and where it sounds it may still sound as the level ends.
+
+That test steps no frame after the press, since the reaper's next pass takes the cut loop off play's bus whether or not the level's sound was made afresh.
+
 The tests of the hall's lay in `play-sounds.spec.js` keep every convolver the page makes through `convolving` at its head, and through `bounding` beside it how the page asked for the callback each was made in, at its idle or on a timer, with the bound it gave, which they hold under the wait a level opens with as the page's table gives its frames; `bounding` with its `idle` off takes the idle callback from the page, as a browser without one has none.
 
 The test that a level with no lethargy pill has no hall laid draws a frame that would ask for one and then waits out the page's idle through `idled` in `soundhelpers.js` before it reads that no convolver was made, since an idle callback asked after the page's own runs after it.
