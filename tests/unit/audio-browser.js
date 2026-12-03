@@ -26,7 +26,7 @@ function target() {
 }
 
 /** A browser of the test's own and the audio imported afresh, since it makes its context once. */
-export async function browser() {
+export async function browser({ born = "suspended" } = {}) {
   const contexts = [];
   const window = target();
   const page = Object.assign(target(), { hidden: false });
@@ -36,7 +36,7 @@ export async function browser() {
   Object.defineProperty(globalThis, "navigator", { value: {}, configurable: true });
   performance.now = () => 0;
   globalThis.AudioContext = class {
-    state = "suspended";
+    state = born;
     destination = node();
     asked = [];
     constructor() {
