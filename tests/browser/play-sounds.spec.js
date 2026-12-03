@@ -16,6 +16,7 @@ import {
   banked,
   contextsMade,
   firstSounds,
+  firstTwo,
   idled,
   keepingContext,
   keepingToasts,
@@ -147,31 +148,6 @@ const onPlay = (page) =>
     const { voices } = await import(new URL("js/viewer/chrome/sound.js", location.href).href);
     return voices().filter((v) => v.bus === "play");
   });
-
-/** Sound `number`'s voice on play's bus on the first held frame it sounds within `most`, and a
-    frame on. */
-async function firstTwo(page, number, most) {
-  const [first, next] = await page.evaluate(
-    async ([number, most]) => {
-      const at = (p) => import(new URL(`js/${p}`, location.href).href);
-      const [{ voices }, { draw }, { motionTable }] = await Promise.all(
-        ["viewer/chrome/sound.js", "viewer/draw/render.js", "viewer/data.js"].map(at),
-      );
-      const mine = () => voices().find((v) => v.bus === "play" && v.number === number) ?? null;
-      const step = () => {
-        window.__step(1000 / motionTable().hz);
-        draw();
-      };
-      for (let i = 0; i < most && !mine(); i++) step();
-      const first = mine();
-      step();
-      return [first, mine()];
-    },
-    [number, most],
-  );
-  expect(first, `sound ${number} within ${most} frames`).not.toBeNull();
-  return [first, next];
-}
 
 /** The most voices of sound `number` on play's bus at once, from the first held frame it sounds
     within `most` through `frames` more. */

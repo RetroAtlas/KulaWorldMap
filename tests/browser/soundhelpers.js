@@ -1,4 +1,5 @@
 // What the specs of the game's sounds share.
+import { expect } from "@playwright/test";
 
 /** Keep Sound effects on, as a visit before left it, from before the page loads. */
 export const soundOn = (page) =>
@@ -43,6 +44,35 @@ export const listening = (page) =>
 
 /** How many sources the page has started since it loaded. */
 export const started = (page) => page.evaluate(() => window.__started);
+
+/** Hang an analyser on each side of whatever joins the page's audio output, before it loads. */
+export const hearing = (page) =>
+  page.addInitScript(() => {
+    const SPAN = 32768;
+    const FLOOR = 1e-4;
+    const taps = [];
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (to, ...rest) {
+      if (to instanceof AudioDestinationNode && !taps.length) {
+        const sides = this.context.createChannelSplitter(2);
+        connect.call(this, sides);
+        for (const side of [0, 1]) {
+          taps[side] = this.context.createAnalyser();
+          taps[side].fftSize = SPAN;
+          connect.call(sides, taps[side], side);
+        }
+      }
+      return connect.call(this, to, ...rest);
+    };
+    const last = new Float32Array(SPAN);
+    // each side's peak over the analysers' span, left then right, nothing for one under the floor
+    window.__heard = () =>
+      taps.map((tap) => {
+        tap.getFloatTimeDomainData(last);
+        const peak = last.reduce((most, s) => Math.max(most, Math.abs(s)), 0);
+        return peak > FLOOR ? peak : 0;
+      });
+  });
 
 /** Keep the page's audio context as it is made, as `window.__context`, from before it loads. */
 export const keepingContext = (page) =>
@@ -91,6 +121,31 @@ export const firstSounds = (page, ms = 3000) =>
     while (!voices().length && Date.now() < deadline) await new Promise(requestAnimationFrame);
     return voices();
   }, ms);
+
+/** Sound `number`'s voice on play's bus on the first held frame it sounds within `most`, and a
+    frame on. */
+export async function firstTwo(page, number, most) {
+  const [first, next] = await page.evaluate(
+    async ([number, most]) => {
+      const at = (p) => import(new URL(`js/${p}`, location.href).href);
+      const [{ voices }, { draw }, { motionTable }] = await Promise.all(
+        ["viewer/chrome/sound.js", "viewer/draw/render.js", "viewer/data.js"].map(at),
+      );
+      const mine = () => voices().find((v) => v.bus === "play" && v.number === number) ?? null;
+      const step = () => {
+        window.__step(1000 / motionTable().hz);
+        draw();
+      };
+      for (let i = 0; i < most && !mine(); i++) step();
+      const first = mine();
+      step();
+      return [first, mine()];
+    },
+    [number, most],
+  );
+  expect(first, `sound ${number} within ${most} frames`).not.toBeNull();
+  return [first, next];
+}
 
 /** Wait until nothing sounds, failing where something still does after `ms`. */
 export const quiet = (page, ms = 3000) =>

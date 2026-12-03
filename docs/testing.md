@@ -262,7 +262,9 @@ A game formula is never re-derived in a test; the test reads the table's word an
 
 A spec file is one subject, named for it: a new browser test goes in the spec of its subject, and a new spec is made only for a subject no spec holds. The helpers two specs need live in a helper module beside them, `tests/browser/helpers.js` for what the map's specs share and `playhelpers.js`, `drafthelpers.js`, `patchhelpers.js`, `communityhelpers.js` and `soundhelpers.js` for their areas; a helper one spec needs stays at that spec's head. Read a helper module's exports before writing a helper of your own.
 
-A browser test of the game's sounds, in `sounds.spec.js`, reads what sounds through `voices` in `js/viewer/chrome/sound.js`, frame by frame through `firstSounds` in `soundhelpers.js`, since a short sound can start and end between two of Playwright's polls, and holds the audio graph reached by one spy on `AudioBufferSourceNode.prototype.start`, which `listening` installs before the page loads.
+A browser test of the game's sounds, in `sounds.spec.js`, reads what sounds through `voices` in `js/viewer/chrome/sound.js`, frame by frame through `firstSounds` in `soundhelpers.js`, since a short sound can start and end between two of Playwright's polls, and holds that a source was started, and nothing past its start, by one spy on `AudioBufferSourceNode.prototype.start`, which `listening` installs before the page loads.
+
+`voices` is the page's own record of what it handed its audio, so neither it nor the spy says that a sound comes out: `heard.spec.js` holds that, the one spec that reads the page's output.
 
 A test that expects a sound and reads it through `firstSounds` reads a thing's moment through `momentOf` where it names one, begins the look and only then presses, picks or lets a bank it held back land, awaiting the look after, since a sound as short as a switch's throw can end over Playwright's round trips between a press and a look begun after it.
 
@@ -282,9 +284,9 @@ The test that turning Sound effects off hushes the sound playing reads what soun
 
 A test of what the toasts say keeps each as it appears, through `keepingToasts` in `soundhelpers.js`, which counts a toast said again while it shows as its bar starts afresh, rather than counting the toasts standing, since each leaves on a timer of its own.
 
-A browser test of play's sounds, in `play-sounds.spec.js`, reads play's bus through `voices` and the audio graph through the same spy, awaits the bank through `banked` before it steps the game to a one-shot it reads, or to a loop that must sound before play's frames stand, since a one-shot play calls while the bank is on its way is dropped and a loop waits for it, and steps the game through the shared helpers with the page's clock held.
+A browser test of play's sounds, in `play-sounds.spec.js`, reads play's bus through `voices` and a source's start through the same spy, awaits the bank through `banked` before it steps the game to a one-shot it reads, or to a loop that must sound before play's frames stand, since a one-shot play calls while the bank is on its way is dropped and a loop waits for it, and steps the game through the shared helpers with the page's clock held.
 
-`firstTwo` at the head of `play-sounds.spec.js` steps the held clock itself, a game frame at a time, and reads a sound's voice on the frame it first sounds and on the frame after, since a short sound can end between two of Playwright's round trips, and fails where it does not sound within the frames it is given.
+`firstTwo` in `soundhelpers.js` steps the held clock itself, a game frame at a time, and reads a sound's voice on the frame it first sounds and on the frame after, since a short sound can end between two of Playwright's round trips, and fails where it does not sound within the frames it is given.
 
 `mostAtOnce` at the head of `play-sounds.spec.js` steps the held clock the same way and counts the most voices of one sound on play's bus at once, from the frame the sound first sounds through the frames it is given, for a sound a run of frames must call once, since a voice leaves the page's list as its sample ends in real time, whatever the held clock says.
 
@@ -329,6 +331,22 @@ The test of the level's start on a visit's first press stands the page in a brow
 `yetToRun` also keeps the page from hearing the context's `statechange`, since Chromium tells of a context's running a moment after it makes one, which would end the wait `js/viewer/ui/audio.js` keeps for a waking context.
 
 That test holds the clock before the press, since `js/viewer/ui/audio.js` counts a context as waking for half a second of the page's clock from its press, and play's modules load on that press, over as long as the machine takes.
+
+The tests that hear the page, in `heard.spec.js`, read what its audio puts out through `hearing` in `soundhelpers.js`, which wraps `AudioNode.prototype.connect` before the page loads and hangs a `ChannelSplitterNode`, and behind it an `AnalyserNode` a side, on whatever the page joins to its context's destination.
+
+`hearing` gives each side's peak over the analysers' span, the longest an analyser keeps, about two thirds of a second, through `window.__heard`, left then right, a peak under its floor read as nothing.
+
+Those reads are on the audio's clock, which no held clock drives, so a test that hears polls a frame at a time under a deadline and never waits a fixed time: `audible` and `silent` at the head of `heard.spec.js` say whether the output comes to be heard, or to silence, within the deadline.
+
+Silence is a whole span with nothing in it, so a test of silence takes at least that long past the stop it waits for, and a sound that outlasts the deadline fails it.
+
+`loudest` at the head of `heard.spec.js` gives the most each side reaches over one sound, from the first look that hears it to the first after it that hears nothing, since two looks at the two analysers can fall a block of samples apart and only the peaks over the whole sound are peaks of the same samples.
+
+The test of the sides holds the game's frames after the sound it reads, so that nothing else sounds before `loudest` has heard it out.
+
+The test of the sides begins `loudest` before it steps the frames to the sound, since the rise can end and pass out of the analysers' span over a round trip that stalls between the step and a look begun after it.
+
+A test that hears play keeps the disc's bank back until play has drawn a frame, through `playUnheard` at the head of `heard.spec.js`, since the arcade's level opens on its start's sound, about two seconds long, which would be heard over the sound the test means, and a one-shot that play calls before its bank has landed is never heard late.
 
 A browser test of play holds the page's clock before its first step of the game, through `frozen`, `onward` and `stepUntil` in `helpers.js`, opens its level through `drafted` or the play helpers' drafts, and reads the frames it means; it waits on the wall clock only where the wall clock is its subject. The live region, the toasts, the drawer and the hash's deferred write run on timers and animation frames the held clock does not drive, and a held-clock test awaits or flushes them, or installs Playwright's own clock before the page loads where a timer is what it waits for.
 
