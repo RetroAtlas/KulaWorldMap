@@ -302,6 +302,8 @@ What the suite holds of the unlock is the event it is made within: `makingContex
 
 The tests of the presses that ask for the ball, p, the corner's button and a panel's Play from here, each the first press of its visit with a sound due, expect one context, made within the press's own keydown or click, so an unlock that waited for play to load fails them.
 
+The test of p holds the order the press works in as well: `makingContexts` keeps when the making of each context began, `askedAndBegun` reads the first beside when the page asked for `js/play/play.js`, off the page's resource timing, and the test expects the ask to come no later than the making, so a press that makes its context before it asks for play fails it.
+
 The test of a pan as a visit's first press with Sound effects on, in `sounds.spec.js`, and the test of play with Sound effects off, in `play-sounds.spec.js`, expect no context made.
 
 The test of the level's start on a visit's first press stands the page in a browser that runs a context some time after the press that makes it, through `yetToRun` at the head of `play-sounds.spec.js`, which has the page's audio context say it is suspended and leave its resume unsettled, from before the page loads, and the test presses nothing before p, so p's own press is what makes the context.

@@ -54,16 +54,28 @@ export const keepingContext = (page) =>
     };
   });
 
-/** Keep the type of the event each audio context is made within, null outside any, before load. */
+/** Keep the type of the event each audio context is made within, null outside any, and when its
+    making began, before load. */
 export const makingContexts = (page) =>
   page.addInitScript(() => {
     window.__made = [];
+    window.__began = [];
     window.AudioContext = class extends window.AudioContext {
       constructor(...args) {
+        window.__began.push(performance.now());
         super(...args);
         window.__made.push(window.event?.type ?? null);
       }
     };
+  });
+
+/** When the page asked for play's first module and when the making of its first audio context
+    began, as `makingContexts` kept it, both on the page's own clock. */
+export const askedAndBegun = (page) =>
+  page.evaluate(() => {
+    const asks = performance.getEntriesByType("resource");
+    const asked = asks.find((e) => e.name.endsWith("/js/play/play.js"));
+    return [asked.startTime, window.__began[0]];
   });
 
 /** The event each audio context the page has made was made within, as `makingContexts` kept it. */

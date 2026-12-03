@@ -290,11 +290,12 @@ function unplayable() {
 }
 
 const bootPlay = () => {
-  // within the press that asks for the ball, before anything is awaited
-  soundDue();
-  return playBroken
+  const coming = playBroken
     ? Promise.resolve(unplayable())
     : (playLoading ??= import("./play/play.js").then(playReady, unplayable));
+  // within the press that asks for the ball, the import on its way and nothing awaited
+  soundDue();
+  return coming;
 };
 
 // Until play is up, its key, its button and the panel's button load it and then do what they do.

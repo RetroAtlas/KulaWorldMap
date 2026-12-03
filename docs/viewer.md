@@ -1092,7 +1092,9 @@ A module may answer a link's slot with a level of its own through `provideLevels
 
 A module that keeps the game's voices may hand them to `js/viewer/chrome/sound.js` through `voicing`, once a draw, a table of its voices in the game's frames, each marked where it rings in the hall, a cut one with the passes left until its silence, with the time it stands at and its frames a second, on a bus of its own naming, saying whether its frames are held, and with no table stops every voice it handed, which is how play's sounds reach the page with nothing of the sound asking whether play is on.
 
-A press that begins such a module's voices may unlock the sound within itself through `soundDue` in `js/viewer/chrome/sound.js`, before anything is awaited, since a browser starts a page's sound only from a press: `js/main.js` calls it within each press that asks the boot for the ball, the key until play is up, the corner's button and a block's panel, ahead of the import, so the level's start is heard on the press that loads play.
+A press that begins such a module's voices may unlock the sound within itself through `soundDue` in `js/viewer/chrome/sound.js`, before anything is awaited, since a browser starts a page's sound only from a press: `js/main.js` calls it within each press that asks the boot for the ball, the key until play is up, the corner's button and a block's panel, so the level's start is heard on the press that loads play.
+
+`js/main.js` asks for the import first and calls `soundDue` after it: a browser makes its first context since its launch on the main thread, so play's first module is on its way meanwhile, and on a press that makes that context play stands sooner by the shorter of that module's round trip and the context's making.
 
 Once play is up its own listener takes the key and calls nothing of the sound: where the switch stood on as play loaded, the press that loaded play made the context, and where it stood off, the press that turned it on did.
 

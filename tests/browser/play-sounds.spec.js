@@ -12,6 +12,7 @@ import {
   table,
 } from "./playhelpers.js";
 import {
+  askedAndBegun,
   banked,
   contextsMade,
   firstSounds,
@@ -354,7 +355,7 @@ test("with Sound effects on, the level's start sounds on play's bus where the pr
   expect(onBus).toContain(sound.moments.start.number);
 });
 
-test("with Sound effects on, p as a visit's first press makes the page's audio context within its keydown, before play has loaded", async ({
+test("with Sound effects on, p as a visit's first press asks for play and then makes the page's audio context within its keydown, before play has loaded", async ({
   page,
 }) => {
   await makingContexts(page);
@@ -363,6 +364,8 @@ test("with Sound effects on, p as a visit's first press makes the page's audio c
   await settle(page);
   await startPlay(page);
   expect(await contextsMade(page)).toEqual(["keydown"]);
+  const [asked, begun] = await askedAndBegun(page);
+  expect(asked).toBeLessThanOrEqual(begun);
 });
 
 test("with Sound effects on, the corner's play button as a visit's first press makes the page's audio context within its click, before play has loaded", async ({
