@@ -255,16 +255,29 @@ export function dolly(factor) {
   state.lens = { ...lens, p };
 }
 
+// the divisors of the corners of the polygon being cut
+const ws = [];
+
 /** A polygon of world points on the screen, cut at the near plane under a lens; null where none is
     left. */
 export function clipPolygon(points) {
   if (!state.lens) return points.map((p) => screen(...p));
   const near = state.lens.p * NEAR;
-  const ws = points.map((p) => viewW(...p));
+  const whole = [];
+  let least = Infinity;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i];
+    const s = [0, 0];
+    const w = screenTo(s, 0, a[0], a[1], a[2]);
+    least = Math.min(least, w);
+    whole.push(s);
+    ws[i] = w;
+  }
+  if (least > near) return whole;
   const out = [];
   points.forEach((a, i) => {
     const j = (i + 1) % points.length;
-    if (ws[i] > near) out.push(screen(...a));
+    if (ws[i] > near) out.push(whole[i]);
     if (ws[i] > near !== ws[j] > near) out.push(screen(...cut(a, points[j], ws[i], ws[j], near)));
   });
   return out.length >= 3 ? out : null;
