@@ -167,16 +167,25 @@ export const askedAndBegun = (page) =>
 /** The event each audio context the page has made was made within, as `makingContexts` kept it. */
 export const contextsMade = (page) => page.evaluate(() => window.__made);
 
+const firstOn = (page, bus, ms = 3000) =>
+  page.evaluate(
+    async ([bus, ms]) => {
+      const { voices } = await import(new URL("js/viewer/chrome/sound.js", location.href).href);
+      const heard = () => voices().filter((v) => !bus || v.bus === bus);
+      const deadline = Date.now() + ms;
+      while (!heard().length && Date.now() < deadline) await new Promise(requestAnimationFrame);
+      return heard();
+    },
+    [bus, ms],
+  );
+
 /** What sounds on the first frame on which anything does, as the page's sound reads it, or
     nothing where nothing has sounded within `ms`. Begin it before what starts the sound it is to
     read. */
-export const firstSounds = (page, ms = 3000) =>
-  page.evaluate(async (ms) => {
-    const { voices } = await import(new URL("js/viewer/chrome/sound.js", location.href).href);
-    const deadline = Date.now() + ms;
-    while (!voices().length && Date.now() < deadline) await new Promise(requestAnimationFrame);
-    return voices();
-  }, ms);
+export const firstSounds = (page, ms) => firstOn(page, null, ms);
+
+/** What `firstSounds` reads on the previews' bus alone, whatever sounds on another meanwhile. */
+export const firstPreviews = (page, ms) => firstOn(page, "previews", ms);
 
 /** Sound `number`'s voice on play's bus on the first held frame it sounds within `most`, and a
     frame on. */

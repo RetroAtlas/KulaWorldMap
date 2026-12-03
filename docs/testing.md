@@ -318,6 +318,10 @@ A browser test of play's sounds, in `play-sounds.spec.js`, reads play's bus thro
 
 `mostAtOnce` at the head of `play-sounds.spec.js` steps the held clock the same way and counts the most voices of one sound on play's bus at once, from the frame the sound first sounds through the frames it is given, for a sound a run of frames must call once, since a voice leaves the page's list as its sample ends in real time, whatever the held clock says.
 
+The test of a pick while the ball is on the level, in `play-sounds.spec.js`, reads the previews' bus alone, through `firstPreviews` in `soundhelpers.js`, a look begun before the pick as `firstSounds` is, since the level's start sounds on play's bus meanwhile and a look over every bus would end on that.
+
+Its pick is a plain click at the point `pickable` finds, since a right click is offered to no tool and so would sound though play took every click for itself.
+
 `risen` at the head of `play-sounds.spec.js` plays beside moving spikes until their rise first sounds, for the test of the sides `voices` says and the test of how the voice is wired, which reads the rate through `momentOf`, as `rateOf` in `js/viewer/sounds.js` gives it for the sample's note.
 
 The test of the fire's loop reads the seconds its source repeats between against `repeatOf` at the head of `play-sounds.spec.js`, the loop `decodeSample` in `js/viewer/adpcm.js` gives the bank's bytes of that sample, over the table's rate.

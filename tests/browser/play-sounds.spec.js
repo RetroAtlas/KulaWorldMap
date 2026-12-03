@@ -15,6 +15,7 @@ import {
   askedAndBegun,
   banked,
   contextsMade,
+  firstPreviews,
   firstSounds,
   firstTwo,
   hearing,
@@ -25,6 +26,7 @@ import {
   listening,
   makingContexts,
   momentOf,
+  pickable,
   soundOff,
   soundOn,
   started,
@@ -357,6 +359,28 @@ test("with Sound effects on, the coin the ball takes in play sounds its take on 
   expect(await started(page)).toBeGreaterThan(before);
   expect((await voicesOf(page, sample)).at(-1).sides).toEqual([gain, gain].map(Math.fround));
   expect(errors).toEqual([]);
+});
+
+test("with Sound effects on, a pick of a thing while the ball is on the level plays the thing's sound on the previews' bus", async ({
+  page,
+}) => {
+  await soundOn(page);
+  const bank = banked(page);
+  await page.goto(LEVEL);
+  await settle(page);
+  await bank;
+  await flatView(page);
+  await startPlay(page);
+  await frozen(page);
+  const { hz } = await table(page);
+  await stepUntil(page, { eased: true }, hz);
+  const coin = await pickable(page, TYPE.COIN);
+  const { number, sample, gain } = await momentOf(page, TYPE.COIN, "take");
+  const heard = firstPreviews(page);
+  await page.mouse.click(coin.x, coin.y);
+  expect(await heard).toEqual([
+    { bus: "previews", number, sample, loop: false, reverb: false, left: gain, right: gain },
+  ]);
 });
 
 test("the coin the ball takes while the page's sound is suspended starts nothing as the sound runs again", async ({
