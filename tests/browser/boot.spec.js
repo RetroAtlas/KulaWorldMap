@@ -123,6 +123,22 @@ test("a browser set to save data fetches no bank ahead, though Sound effects is 
   expect(asked.filter((p) => p.startsWith("/sfx/"))).toEqual([]);
 });
 
+test("a browser set to save data fetches no bank as another disc is chosen, though Sound effects is on", async ({
+  page,
+}) => {
+  const asked = record(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", { value: { saveData: true } });
+  });
+  await page.goto("/#HIRO/0/45,35/fit/33");
+  await settle(page);
+  await page.locator('#release button[data-release="jp"]').click();
+  // the press asks for the disc's sheet too, and all it asks for reaches the list within a frame
+  await expect.poll(() => asked).toContain("/tex/jp/all.png");
+  await frame(page);
+  expect(asked.filter((p) => p.startsWith("/sfx/"))).toEqual([]);
+});
+
 test("with Sound effects on, choosing another disc fetches that disc's bank", async ({ page }) => {
   const asked = record(page);
   await soundOn(page);

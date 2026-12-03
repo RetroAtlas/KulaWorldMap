@@ -914,6 +914,8 @@ With Sound effects on as a visit opens, by default or as an earlier visit kept i
 
 Turning Sound effects on fetches the shown disc's bank at once, as does choosing another disc while it is on, unless that disc's bank did not arrive.
 
+Where the browser is set to save data, choosing another disc fetches no bank, since no sound has asked for it yet, and that disc's bank comes with its first sound pressed, picked or played, or as Sound effects is turned on.
+
 A link that carries a level fetches the community module and what it imports beside the data, since the level comes whole in the link; the page cannot read the world off the segment before the decode, so that world's textures are fetched once the level is decoded, as a draft's textures are.
 
 The community levels' index, `community/index.json`, is fetched with the module that reads it when their fold is first opened or once the map has drawn where the fold was left open, and at the start, once the data has come and before the first link is read, where the link names one of them, and never on a plain visit; an index that did not arrive is said in the fold and fetched again the next time the fold is opened.

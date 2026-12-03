@@ -108,6 +108,11 @@ function fetchBank(priority) {
   if (sound && canSound() && !failed.has(sound.bank)) bankAt(sound, priority).catch(() => {});
 }
 
+/** Fetch the shown disc's bank ahead with the switch on, never in a browser set to save data. */
+function fetchAhead() {
+  if (state.show.sound && !navigator.connection?.saveData) fetchBank();
+}
+
 /** The landing of the shown disc's bank, read with its samples laid out, or null before it is asked
     for. */
 export const landing = () => banks.get(soundTable()?.bank) ?? null;
@@ -345,9 +350,7 @@ export function wireSound() {
   on("picked", (c) => {
     if (!editing) aloud(pickedMoment(c));
   });
-  on("release-changed", () => {
-    if (state.show.sound) fetchBank();
-  });
+  on("release-changed", fetchAhead);
   if (!state.show.sound) return;
   wantSound(true);
   // a switch on as the page opens fetches its bank behind what the page asks for itself, once the

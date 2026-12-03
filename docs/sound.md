@@ -674,6 +674,8 @@ A browser that refuses the page a context does so at the press that first asks f
 
 Turning Sound effects on fetches the shown disc's bank, and with the switch on as a visit opens, by default or as an earlier visit kept it, the bank is fetched once the map has drawn the world's textures and the page is idle, at a low priority, never ahead where the browser is set to save data.
 
+Choosing another disc while the switch is on fetches that disc's bank at once, ahead of any sound asked of it, and so not where the browser is set to save data.
+
 The map asks the browser for its sound within the press that first has a sound due, as a browser starts a page's sound only from a press: Play sound, the switch turned on, and while the switch is on a pick of a thing that sounds, a switch's button, the exits' button as it opens them, and the press that asks for the ball.
 
 A press that sounds nothing asks for none, a turn or a pan of the level among them, since the first sound a browser makes since its launch holds the press that asks for it, about a twentieth to a fifth of a second.
