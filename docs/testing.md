@@ -266,11 +266,15 @@ A browser test of the game's sounds, in `sounds.spec.js`, reads what sounds thro
 
 `voices` is the page's own record of what it handed its audio, so neither it nor the spy says that a sound comes out: `heard.spec.js` holds that, the one spec that reads the page's output.
 
-What the page's audio joins a voice to, and whether it asked the voice's source to stop, are read off the audio's own nodes: `hearing` in `soundhelpers.js` keeps, from before the page loads, every connection the page makes, by the node it leaves, the node it enters and the output and the input it joins, and every source whose `stop` the page calls.
+What the page's audio joins a voice to, and whether it asked the voice's source to stop, are read off the audio's own nodes: `hearing` in `soundhelpers.js` keeps, from before the page loads, every connection the page makes, by the node it leaves, the node it enters and the output and the input it joins, what each source is started with, the level each gain was last asked to ease to and the time constant it was asked to ease with, and every source whose `stop` the page calls.
 
-`voicesOf` in `soundhelpers.js` gives each voice the page has made of a sample, in the order made, found by the buffer the page keeps of that sample on the bank `landing` settles to: its source's playback rate, the seconds its loop runs between or nothing for a one-shot, whether its stop was asked, the gain that reaches each of its merger's two inputs, and the gain its hall comes out at, or nothing where its merger reaches no convolver whose output joins what its bus joins.
+`voicesOf` in `soundhelpers.js` gives each voice the page has made of a sample, in the order made, found by the buffer the page keeps of that sample on the bank `landing` settles to: its source's playback rate, the seconds into its buffer it was started from, the seconds its loop runs between or nothing for a one-shot, whether its stop was asked, the gain that reaches each of its merger's two inputs, and the gain its hall comes out at, or nothing where its merger reaches no convolver whose output joins what its bus joins.
 
-A test compares a gain with `Math.fround` of the side `voices` says, an `AudioParam` holding a 32-bit float, and reads it on the frame the voice starts, where its gains are set and not eased.
+A test compares a gain with `Math.fround` of the side `voices` says, an `AudioParam` holding a 32-bit float.
+
+A gain `voicesOf` gives is the level the page last asked it to ease to, or the level it holds where the page has asked none, so a test reads a rise, a move or a fade in the task that asked it and waits on nothing of the audio's clock.
+
+`voicesOf` gives too the time constant each of a voice's two gains was last asked to ease with, or nothing where the page has eased it to no level, so the test of a loop begun late reads that its gains were asked to rise, and the test of leaving play that the gains of the loop it stops were asked to fall to nothing, each over a time that is not nothing, where a gain set outright would pass a read of its level alone.
 
 A test that reads through `voices` that a sound is hushed, cut or faded reads too that its source's `stop` was called, since the page takes a voice off `voices` in a statement of its own, whether or not it stopped the source; what is read is the call and not the source's end, which comes a fade later on the audio's clock.
 
@@ -303,6 +307,8 @@ A browser test of play's sounds, in `play-sounds.spec.js`, reads play's bus thro
 The test of the fire's loop reads the seconds its source repeats between against `repeatOf` at the head of `play-sounds.spec.js`, the loop `decodeSample` in `js/viewer/adpcm.js` gives the bank's bytes of that sample, over the table's rate.
 
 The test of the pill's take reads the gain its hall comes out at against `hallDepth` at the head of `play-sounds.spec.js`, the depth `depthOf` in `js/viewer/reverb.js` gives the shown disc's table.
+
+`pillTaken` at the head of `play-sounds.spec.js` rolls the ball onto a lethargy pill a block ahead of the start, for the test of the take's hall and the test that the switch fades the hall out.
 
 The test that the switch hushes play's bus reads through `hushing` too, so that what it reads after the click is what the click itself left.
 

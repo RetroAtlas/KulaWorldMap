@@ -45,13 +45,19 @@ export const listening = (page) =>
 /** How many sources the page has started since it loaded. */
 export const started = (page) => page.evaluate(() => window.__started);
 
-/** Keep what the page's audio joins and stops, and tap each side of its output, before it loads. */
+/** Keep what the page asks of its audio's nodes, and tap each side it puts out, from before it
+    loads. */
 export const hearing = (page) =>
   page.addInitScript(() => {
     const SPAN = 32768;
     const FLOOR = 1e-4;
     const taps = [];
-    const wired = (window.__wired = { edges: [], stopped: new Set() });
+    const wired = (window.__wired = {
+      edges: [],
+      begun: new Map(),
+      eased: new Map(),
+      stopped: new Set(),
+    });
     const connect = AudioNode.prototype.connect;
     AudioNode.prototype.connect = function (to, ...rest) {
       const [output = 0, input = 0] = rest;
@@ -67,11 +73,20 @@ export const hearing = (page) =>
       }
       return connect.call(this, to, ...rest);
     };
-    const stop = AudioBufferSourceNode.prototype.stop;
-    AudioBufferSourceNode.prototype.stop = function (...args) {
-      wired.stopped.add(this);
-      return stop.apply(this, args);
+    const keeping = (proto, name, keep) => {
+      const real = proto[name];
+      proto[name] = function (...args) {
+        keep(this, args);
+        return real.apply(this, args);
+      };
     };
+    keeping(AudioBufferSourceNode.prototype, "start", (source, args) =>
+      wired.begun.set(source, args),
+    );
+    keeping(AudioBufferSourceNode.prototype, "stop", (source) => wired.stopped.add(source));
+    keeping(AudioParam.prototype, "setTargetAtTime", (param, [target, , constant]) =>
+      wired.eased.set(param, { target, constant }),
+    );
     const last = new Float32Array(SPAN);
     // each side's peak over the analysers' span, left then right, nothing for one under the floor
     window.__heard = () =>
@@ -87,13 +102,14 @@ export const voicesOf = (page, sample) =>
   page.evaluate(async (sample) => {
     const { landing } = await import(new URL("js/viewer/chrome/sound.js", location.href).href);
     const buffer = (await landing())?.buffers.get(sample)?.buffer;
-    const { edges, stopped } = window.__wired;
+    const { edges, stopped, begun, eased } = window.__wired;
+    const held = (gain) => Math.fround(eased.get(gain.gain)?.target ?? gain.gain.value);
     const into = (node, kind) => edges.filter((e) => e.from === node && e.to instanceof kind);
     const next = (node, kind) => into(node, kind).map((e) => e.to);
     const sources = new Set(edges.map((e) => e.from).filter((n) => buffer && n.buffer === buffer));
     return [...sources].map((source) => {
       const sides = next(source, GainNode).flatMap((gain) => into(gain, ChannelMergerNode));
-      const side = (input) => sides.find((e) => e.input === input)?.from.gain.value ?? null;
+      const side = (input) => sides.filter((e) => e.input === input).map((e) => e.from)[0];
       const outs = sides.length ? next(sides[0].to, GainNode) : [];
       const bus = outs.find((gain) => !next(gain, ConvolverNode).length);
       const halls = outs.flatMap((gain) => next(gain, ConvolverNode));
@@ -102,10 +118,12 @@ export const voicesOf = (page, sample) =>
         wet && bus && next(wet, AudioNode).some((to) => next(bus, AudioNode).includes(to));
       return {
         rate: source.playbackRate.value,
+        from: begun.get(source)?.[1] ?? null,
         loop: source.loop ? [source.loopStart, source.loopEnd] : null,
         stopped: stopped.has(source),
-        sides: [side(0), side(1)],
-        hall: joined ? wet.gain.value : null,
+        sides: [0, 1].map((input) => (side(input) ? held(side(input)) : null)),
+        eases: [0, 1].map((input) => eased.get(side(input)?.gain)?.constant ?? null),
+        hall: joined ? held(wet) : null,
       };
     });
   }, sample);

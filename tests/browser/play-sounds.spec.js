@@ -294,6 +294,21 @@ async function risen(page) {
   return { rise, rate };
 }
 
+/** Play beside a lethargy pill and roll the ball onto it: the take's voice as the page says it. */
+async function pillTaken(page) {
+  await hearing(page);
+  await soundOn(page);
+  const bank = banked(page);
+  await playBeside(page, PILLED);
+  await bank;
+  const { hz } = await table(page);
+  await stepUntil(page, { eased: true }, hz);
+  await page.keyboard.press("ArrowUp");
+  const { number } = await momentOf(page, TYPE.LETHARGY_PILL, "take");
+  const [take] = await firstTwo(page, number, 2 * hz);
+  return take;
+}
+
 /** Play LEVEL 1 to its coin's take with Sound effects off: the fetches of a bank asked. */
 async function rolledSilent(page) {
   await soundOff(page);
@@ -425,7 +440,9 @@ test("leaving play hushes play's bus, the fire's loop that would never end by it
   await page.keyboard.press("Escape");
   await expect(page.locator("#play")).toBeHidden();
   expect(await onPlay(page)).toEqual([]);
-  expect((await voicesOf(page, sample)).map((v) => v.stopped)).toEqual([true]);
+  const [loop] = await voicesOf(page, sample);
+  expect([loop.stopped, loop.sides]).toEqual([true, [0, 0]]);
+  for (const constant of loop.eases) expect(constant).toBeGreaterThan(0);
 });
 
 test("turning Sound effects off hushes play's bus within the press, the fire's loop among it", async ({
@@ -495,16 +512,23 @@ test("as play's frames run again the fire's loop that faded while they stood sou
   expect((await onPlay(page)).map((v) => v.number)).toContain(number);
 });
 
-test("a loop standing in play's table as Sound effects is turned on starts", async ({ page }) => {
+test("a loop standing in play's table as Sound effects is turned on starts past its sample's beginning and rises to its gain on each side", async ({
+  page,
+}) => {
+  await hearing(page);
   await soundOff(page);
   await restedOnFire(page);
-  const { number } = await burnOf(page);
+  const { number, sample, gain } = await burnOf(page);
   expect(await onPlay(page)).toEqual([]);
   const bank = banked(page);
   await page.evaluate(() => document.getElementById("soundEffects").click());
   await bank;
   await onward(page, 1);
   expect((await onPlay(page)).map((v) => v.number)).toContain(number);
+  const late = (await voicesOf(page, sample)).at(-1);
+  expect(late.from).toBeGreaterThan(0);
+  expect(late.sides).toEqual([gain, gain].map(Math.fround));
+  for (const constant of late.eases) expect(constant).toBeGreaterThan(0);
 });
 
 test("with Sound effects on, moving spikes beside the ball in play sound on play's bus louder on the side of the screen they stand on", async ({
@@ -522,9 +546,11 @@ test("with Sound effects on, the moving spikes' rise in play is a source at its 
   const { rise, rate } = await risen(page);
   expect((await voicesOf(page, rise.sample)).at(-1)).toEqual({
     rate: Math.fround(rate),
+    from: 0,
     loop: null,
     stopped: false,
     sides: [rise.left, rise.right].map(Math.fround),
+    eases: [null, null],
     hall: null,
   });
 });
@@ -532,6 +558,7 @@ test("with Sound effects on, the moving spikes' rise in play is a source at its 
 test("with Sound effects on, a platform's hum in play moves its sides on play's bus as the platform sets off", async ({
   page,
 }) => {
+  await hearing(page);
   await soundOn(page);
   const bank = banked(page);
   await playBeside(page, {
@@ -543,6 +570,9 @@ test("with Sound effects on, a platform's hum in play moves its sides on play's 
   expect(hum.loop).toBe(true);
   expect(next, "the hum a frame on").not.toBeNull();
   expect([next.left, next.right]).not.toEqual([hum.left, hum.right]);
+  expect((await voicesOf(page, hum.sample)).at(-1).sides).toEqual(
+    [next.left, next.right].map(Math.fround),
+  );
 });
 
 test("with Forgive pressed, a fall off the level leaves the hum of a platform under way sounding on play's bus", async ({
@@ -616,20 +646,19 @@ test("with Sound effects on, the lethargy pill the ball takes in play sounds its
 }) => {
   const errors = trackErrors(page);
   await convolving(page);
-  await hearing(page);
-  await soundOn(page);
-  const bank = banked(page);
-  await playBeside(page, PILLED);
-  await bank;
-  const { hz } = await table(page);
-  await stepUntil(page, { eased: true }, hz);
-  await page.keyboard.press("ArrowUp");
-  const { number } = await momentOf(page, TYPE.LETHARGY_PILL, "take");
-  const [take] = await firstTwo(page, number, 2 * hz);
-  expect(take).toMatchObject({ bus: "play", number, reverb: true });
+  const take = await pillTaken(page);
+  expect(take).toMatchObject({ bus: "play", reverb: true });
   expect(await convolvers(page)).toEqual([HALL]);
   expect((await voicesOf(page, take.sample)).at(-1).hall).toBe(Math.fround(await hallDepth(page)));
   expect(errors).toEqual([]);
+});
+
+test("turning Sound effects off fades the hall out with the voice ringing in it", async ({
+  page,
+}) => {
+  const take = await pillTaken(page);
+  await page.evaluate(() => document.getElementById("soundEffects").click());
+  expect((await voicesOf(page, take.sample)).at(-1)).toMatchObject({ stopped: true, hall: 0 });
 });
 
 test("with no Web Audio and Sound effects on, play fetches no bank", async ({ page }) => {
