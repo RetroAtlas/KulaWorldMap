@@ -1,6 +1,6 @@
 // Golden dust behind the ball: born along its footprint, lifting off the face and settling,
 // twinkling and fading.
-import { state, BLOCK, inFront, scaleAt, screen } from "../viewer/state.js";
+import { state, screen, viewW } from "../viewer/state.js";
 import { hashes } from "../viewer/hash.js";
 import { cellKey } from "../format/lattice.js";
 
@@ -28,6 +28,9 @@ const TOWARD_TINT = 0.25;
 // a mote's share of its alpha, so the block shows through the dust
 const ALPHA = 0.6;
 const LEAST_ALPHA = 0.08;
+/** The depths from a lens's eye, over the target's depth, between which a nearing mote grows no
+    more and fades: whole at the first, gone at the second. */
+export const NEARING = [1 / 2, 1 / 3];
 
 let byKey = new Map();
 let count = 0;
@@ -156,22 +159,29 @@ export function drawDust(ctx, key) {
   const list = byKey.get(key);
   if (!list) return;
   const zoom = Math.max(0.5, state.cam.zoom);
+  const [whole, none] = NEARING;
   const shown = [];
   for (const p of list) {
     const gone = p.age / p.life;
     const twinkle = 0.55 + 0.45 * Math.sin(p.age * p.hz * 2 * Math.PI + p.phase);
-    const alpha = (1 - gone) * twinkle * ALPHA;
+    let alpha = (1 - gone) * twinkle * ALPHA;
     if (alpha < LEAST_ALPHA) continue;
     const t = gone * (p.colours.length - 1);
     const k = Math.min(p.colours.length - 2, Math.floor(t));
     const at = p.at.map((c, i) => c + p.n[i] * p.lift);
-    if (!inFront(...at)) continue;
+    let size = p.size * zoom;
+    if (state.lens) {
+      const w = viewW(...at);
+      alpha *= Math.min(1, (w - none) / (whole - none));
+      if (alpha < LEAST_ALPHA) continue;
+      size = p.size * Math.max(0.5, state.cam.zoom / Math.max(w, whole));
+    }
     const [x, y] = screen(...at);
     shown.push({
       sparkle: p.sparkle,
       x,
       y,
-      size: p.size * (state.lens ? Math.max(0.5, scaleAt(...at) / BLOCK) : zoom),
+      size,
       colour: mix(p.colours[k], p.colours[k + 1], t - k).join(" "),
       alpha,
     });

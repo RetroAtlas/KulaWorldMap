@@ -6,6 +6,7 @@ import { state } from "../../public/js/viewer/state.js";
 import {
   CAP,
   LIFE,
+  NEARING,
   PER_BLOCK,
   ageDust,
   burstDust,
@@ -36,25 +37,28 @@ const strewn = (y0, y1, still = false) => travelDust(foot(y0), foot(y1), TOP, bl
 
 const BURST = 12;
 
-/** Where each core over the row's block at `y` is drawn, as "x,y", the canvas stood in for. */
-function drawn(y) {
-  const at = [];
+/** Each core drawn over the row's block at `y`, the canvas stood in for: where, as "x,y", its
+    radius and its alpha. */
+function cores(y) {
+  const out = [];
   const nothing = () => {};
-  drawDust(
-    {
-      arc: (px, py) => at.push(`${px},${py}`),
-      save: nothing,
-      restore: nothing,
-      beginPath: nothing,
-      fill: nothing,
-      stroke: nothing,
-      moveTo: nothing,
-      lineTo: nothing,
-    },
-    cellKey(...block(y)),
-  );
-  return at;
+  const ctx = {
+    arc: (px, py, r) =>
+      out.push({ at: `${px},${py}`, r, alpha: Number(/\/ (.+)\)$/.exec(ctx.fillStyle)[1]) }),
+    save: nothing,
+    restore: nothing,
+    beginPath: nothing,
+    fill: nothing,
+    stroke: nothing,
+    moveTo: nothing,
+    lineTo: nothing,
+  };
+  drawDust(ctx, cellKey(...block(y)));
+  return out;
 }
+
+/** Where each core over the row's block at `y` is drawn, as "x,y". */
+const drawn = (y) => cores(y).map((c) => c.at);
 
 test("a burst makes its motes over the block it is given and no other, and the dust is alive", () => {
   resetDust(null);
@@ -136,27 +140,10 @@ test("through a lens a mote is drawn larger than the flat view draws it nearer t
   Object.assign(state.cam, { yaw: 0, pitch: 10, zoom: 1, panX: 0, panY: 0 });
   state.target = [17.5, 12, 17];
   state.view = { w: 800, h: 600, dpr: 1 };
-  const sizes = (y) => {
-    const out = [];
-    const nothing = () => {};
-    drawDust(
-      {
-        arc: (px, py, r) => out.push(r),
-        save: nothing,
-        restore: nothing,
-        beginPath: nothing,
-        fill: nothing,
-        stroke: nothing,
-        moveTo: nothing,
-        lineTo: nothing,
-      },
-      cellKey(...block(y)),
-    );
-    return out;
-  };
+  const sizes = (y) => cores(y).map((c) => c.r);
   state.lens = null;
   const [far, near] = [sizes(8), sizes(14)];
-  state.lens = { p: 1 / 4, dy: 0 };
+  state.lens = { p: 1 / 8, dy: 0 };
   const [further, nearer] = [sizes(8), sizes(14)];
   assert.equal(nearer.length, near.length);
   nearer.forEach((r, i) => assert.ok(r > near[i], `${r} against ${near[i]}`));
@@ -165,4 +152,47 @@ test("through a lens a mote is drawn larger than the flat view draws it nearer t
   state.lens = { p: 1 / 1.5, dy: 0 };
   assert.deepEqual(sizes(14), []);
   assert.equal(sizes(8).length, far.length);
+});
+
+test("through a lens a mote nearing the eye grows no larger than at the depth its fade starts from, is half as strong midway through the fade and gone from its end, and at the target's depth is the flat view's mote", (t) => {
+  const was = structuredClone({ cam: state.cam, target: state.target, view: state.view });
+  t.after(() => {
+    Object.assign(state.cam, was.cam);
+    state.target = was.target;
+    state.view = was.view;
+    state.lens = null;
+  });
+  resetDust(null);
+  burstDust(foot(10.5), TOP, block(10), BURST, true);
+  // straight down on the row's tops, so that a block's motes stand at one depth
+  Object.assign(state.cam, { yaw: 0, pitch: 90, zoom: 1, panX: 0, panY: 0 });
+  state.view = { w: 800, h: 600, dpr: 1 };
+  const AWAY = 4;
+  /** The block's cores, its motes at `share` of the target's depth from the eye. */
+  const nearing = (share) => {
+    state.target = [17.5, 10.5, 17 + AWAY * (1 - share)];
+    return cores(10);
+  };
+  const [whole, none] = NEARING;
+  state.lens = null;
+  const flat = nearing(1);
+  assert.ok(flat.length > 1);
+  state.lens = { p: 1 / AWAY, dy: 0 };
+  assert.deepEqual(nearing(1), flat);
+  const alphas = (list) => list.map((c) => c.alpha);
+  const nearer = nearing((1 + whole) / 2);
+  const held = nearing(whole);
+  for (const list of [nearer, held]) assert.deepEqual(alphas(list), alphas(flat));
+  flat.forEach((c, i) => {
+    assert.ok(nearer[i].r > c.r && nearer[i].r < held[i].r, `${nearer[i].r} from ${c.r}`);
+    assert.equal(held[i].r, c.r / whole);
+  });
+  const midway = nearing((whole + none) / 2);
+  assert.ok(midway.length > 1);
+  for (const c of midway) {
+    const full = held.find((h) => h.r === c.r);
+    assert.ok(full, `${c.r} is a radius drawn where the fade starts`);
+    assert.ok(Math.abs(c.alpha - full.alpha / 2) < 1e-9, `${c.alpha} against ${full.alpha}`);
+  }
+  for (const share of [none, none / 2, 0, -1]) assert.deepEqual(nearing(share), [], `${share}`);
 });

@@ -1409,7 +1409,8 @@ The frame a level's outcome is written on leaves that word cleared, by `js/play/
 - It draws, behind a switch of Settings, the dust of `js/play/dust.js`, born over a block and drawn in its cell hook, on by default and neither born nor kept while its switch is off, `js/play/dust.js` checking the switch itself as it is asked for dust.
 - It draws the game's bursts through `js/play/effects.js` in the frame hook, before the pill's screen, from the rows the rules resolved, each particle a sprite of the sheet on a square turned by its angle and added to the frame, a world effect's particles where the camera puts its place and the teleporter's particles at its point of the game's screen scaled to the canvas, the sheet fetched as the first burst needs it, which casts a world effect's light on the faces about the pickup through `lightsWith` in the colour the rules summed.
 - Through the game's eye it sizes a world particle by the screen's distance over its depth and leaves out one nearer the eye than the table's near, as the game does, and stands the teleporter's particles on the game's screen as the lens lays it, where the ball stands.
-- Through the game's eye it sizes a mote of the dust at the mote's own depth, larger the nearer the eye, and leaves out one past the eye.
+- Through the game's eye it sizes a mote of the dust at the mote's own depth, larger the nearer the eye, down to half the depth the view's target stands at from the eye, where the mote is drawn at twice the target's scale.
+- A mote nearer the eye than that half grows no more and fades as it nears, and is left out from a third of the target's depth on, so that the trail the eye swings through as the ball climbs out of an inner corner neither covers the picture nor flashes across it.
 
 ### The ball as the frame draws it
 
