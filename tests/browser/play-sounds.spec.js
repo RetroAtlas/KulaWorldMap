@@ -335,6 +335,7 @@ test("with Sound effects on, the coin the ball takes in play sounds its take on 
 }) => {
   const errors = trackErrors(page);
   await listening(page);
+  await hearing(page);
   await soundOn(page);
   const bank = banked(page);
   await opened(page, { motion: false });
@@ -354,6 +355,7 @@ test("with Sound effects on, the coin the ball takes in play sounds its take on 
     right: gain,
   });
   expect(await started(page)).toBeGreaterThan(before);
+  expect((await voicesOf(page, sample)).at(-1).sides).toEqual([gain, gain].map(Math.fround));
   expect(errors).toEqual([]);
 });
 
