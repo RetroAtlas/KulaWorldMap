@@ -1,7 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mapData } from "./fixtures.js";
-import { state, camera, eye, inFront, scaleAt, screen } from "../../public/js/viewer/state.js";
+import {
+  state,
+  NEAR,
+  camera,
+  eye,
+  inFront,
+  scaleAt,
+  screen,
+  viewW,
+} from "../../public/js/viewer/state.js";
 import { cellKey, KIND } from "../../public/js/format/lattice.js";
 import { visible, inView, HOLDS } from "../../public/js/viewer/draw/cells.js";
 
@@ -154,6 +163,14 @@ test("under a lens every cell a corner of whose block lands on a canvas four tim
 
 const along = (a, v, k) => a.map((c, i) => c + v[i] * k);
 const NO_SIDES = { x0: -Infinity, y0: -Infinity, x1: Infinity, y1: Infinity };
+const HAIR = 1e-3;
+// a canvas's sides, each with the way the screen's coordinate runs in from it
+const SIDES = [
+  ["x0", 0, 1],
+  ["x1", 1600, -1],
+  ["y0", 0, 1],
+  ["y1", 400, -1],
+];
 
 /** A point `ahead` blocks before a lens's eye, slid to land on the screen's line at `at`, an
     upright line or a level one, and the unit normal of the plane through the eye and that line,
@@ -173,13 +190,7 @@ function sideOf(ahead, at, upright) {
 test("under a lens a cell is kept in view as far as a sphere of its reach about its middle reaches inside the plane through the eye and a side of the area, and no further", (t) => {
   eyeOnPlusX(t, [17, 17, 16], { w: 1600, h: 400 });
   state.lens = { p: 1 / 3, dy: -30 };
-  const HAIR = 1e-3;
-  for (const [side, at, inward] of [
-    ["x0", 0, 1],
-    ["x1", 1600, -1],
-    ["y0", 0, 1],
-    ["y1", 400, -1],
-  ])
+  for (const [side, at, inward] of SIDES)
     for (const ahead of [4, 9]) {
       const upright = side[0] === "x";
       const { on, normal } = sideOf(ahead, at, upright);
@@ -192,6 +203,45 @@ test("under a lens a cell is kept in view as far as a sphere of its reach about 
         const area = { ...NO_SIDES, [side]: at };
         assert.equal(inView({ x, y, z, thing: {} }, area), kept, `${side} ${ahead} ${inside}`);
       }
+    }
+});
+
+test("under a lens a cell beside the eye, and one whose middle stands behind the eye's plane, is held to the plane through the eye and a side of the area as a cell further off is", (t) => {
+  eyeOnPlusX(t, [17, 17, 16], { w: 1600, h: 400 });
+  state.lens = { p: 1 / 3, dy: -30 };
+  for (const [side, at, inward] of SIDES)
+    for (const [ahead, behind] of [
+      [1.6, false],
+      [0.9, true],
+    ]) {
+      const { on, normal } = sideOf(ahead, at, side[0] === "x");
+      for (const [inside, kept] of [
+        [-(HOLDS - HAIR), true],
+        [-(HOLDS + HAIR), false],
+      ]) {
+        const [x, y, z] = along(on, normal, inward * inside);
+        const area = { ...NO_SIDES, [side]: at };
+        const w = viewW(x, y, z);
+        assert.ok(w <= state.lens.p * (NEAR + HOLDS), `${side} ${ahead}: beside the eye`);
+        assert.equal(w < 0, behind, `${side} ${ahead}`);
+        assert.equal(inView({ x, y, z, thing: {} }, area), kept, `${side} ${ahead} ${inside}`);
+      }
+    }
+});
+
+test("under a lens an area with no sides keeps a cell wherever its sphere reaches before the near plane, and nowhere else", (t) => {
+  eyeOnPlusX(t, [17, 17, 16]);
+  const { right, toward } = camera();
+  for (const [ahead, kept] of [
+    [5, true],
+    [0, true],
+    [-1, true],
+    [NEAR - HOLDS + HAIR, true],
+    [NEAR - HOLDS - HAIR, false],
+  ])
+    for (const across of [0, 40]) {
+      const [x, y, z] = along(along(eye(), toward, -ahead), right, across);
+      assert.equal(inView({ x, y, z, thing: {} }, NO_SIDES), kept, `${ahead} ${across}`);
     }
 });
 

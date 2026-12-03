@@ -972,7 +972,9 @@ Under a lens a cell is painted, and laid on the pick, only where a sphere of a b
 
 A circle about the middle's point on the screen would not hold that sphere: off the view's axis a sphere's picture reaches further toward the screen's middle than its radius at its depth, by one over the cosine of its angle off the axis, and on a canvas much wider than it is high a circle leaves out a block at the side while a corner of it shows.
 
-A cell whose sphere reaches the plane the lens cuts at, a sixteenth of a block before the eye, is painted wherever it stands across the view, and a cell whose sphere stands wholly behind that plane is not painted.
+A cell whose sphere stands wholly behind the plane the lens cuts at, a sixteenth of a block before the eye, is not painted.
+
+A cell beside the eye, or with its middle behind the eye's plane, is held to the four planes as a cell further off is, since the planes bound all that the canvas shows of the space before the eye, so nothing within a sphere that stands clear of one of them shows.
 
 `js/viewer/draw/atlas.js` keeps its atlases by disc and world, a disc's atlas of a world being the US atlas with that disc's sheets drawn over it at the origin in the order its file names them, built once all have landed and said with `atlas-loaded` as the atlas's own landing is, so `js/viewer/draw/blocks.js` and whatever else paints a face asks for the world's atlas alone and carries no branch for the disc.
 

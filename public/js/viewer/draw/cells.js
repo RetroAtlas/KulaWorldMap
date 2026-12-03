@@ -149,7 +149,6 @@ export function inView(c, area) {
   const w = viewTo(off, 0, c.x + half, c.y + half, c.z + half);
   const { p, dy } = state.lens;
   if (w + HOLDS * p < p * NEAR) return false;
-  if (w - HOLDS * p <= p * NEAR) return true;
   // the middle and each side off the lens's middle, in pixels at the target's depth
   const scale = state.cam.zoom * BLOCK;
   const x = off[0] * scale;
