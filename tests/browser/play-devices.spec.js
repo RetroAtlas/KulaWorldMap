@@ -68,6 +68,23 @@ async function facingOn(page, hz) {
   }
 }
 
+/** The riding ball turned to face +y and in mid hop, the live region kept from before the hop. */
+async function hopping(page) {
+  const { hz, clock } = await boarded(page);
+  await facingOn(page, hz);
+  await listening(page);
+  await page.keyboard.press(" ");
+  await onward(page, 10);
+  return clock;
+}
+
+/** That hop landed on the platform, the strip saying the ball rides. */
+async function rodeAgain(page) {
+  const clock = await hopping(page);
+  await stepUntil(page, { moving: false }, clock);
+  await expect(status(page)).toHaveText(RIDING);
+}
+
 /** The depth the frame is handed for the ball and the depth of the platform's body cell under the
     ball's centre, each as the frame last drew them; a cell sorts at its corner. */
 const rideDepths = (page) =>
@@ -179,21 +196,31 @@ test("rolling over a switch throws it, and an on teleporter sends the ball to it
   expect(errors).toEqual([]);
 });
 
-test("a hop the moving platform carries sorts the ball nearer than the body cell under it, and its ride again says nothing and adds no stop to the way", async ({
+test("a hop the moving platform carries sorts the ball nearer than the body cell under it", async ({
   page,
 }) => {
   const errors = trackErrors(page);
-  const { hz, clock } = await boarded(page);
-  await facingOn(page, hz);
-  await listening(page);
-  await page.keyboard.press(" ");
-  await onward(page, 10);
-  const hopping = await rideDepths(page);
-  expect(hopping.cell).not.toBeNull();
-  expect(hopping.ball).toBeLessThan(hopping.cell);
-  await stepUntil(page, { moving: false }, clock);
-  await expect(status(page)).toHaveText(RIDING);
+  await hopping(page);
+  const depths = await rideDepths(page);
+  expect(depths.cell).not.toBeNull();
+  expect(depths.ball).toBeLessThan(depths.cell);
+  expect(errors).toEqual([]);
+});
+
+test("the ride again after a hop the moving platform carries says nothing in the live region", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await rodeAgain(page);
   expect(await said(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("a hop the moving platform carries adds no stop to the way Keep hands over", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await rodeAgain(page);
   await page.locator("#keepBtn").click();
   expect((await route(page)).stations).toEqual([
     { cell: [17, 17, 17], face: 0 },
