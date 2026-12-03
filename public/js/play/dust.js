@@ -1,6 +1,6 @@
 // Golden dust behind the ball: born along its footprint, lifting off the face and settling,
 // twinkling and fading.
-import { state, screen, viewW } from "../viewer/state.js";
+import { state, screenTo } from "../viewer/state.js";
 import { hashes } from "../viewer/hash.js";
 import { cellKey } from "../format/lattice.js";
 
@@ -37,6 +37,8 @@ let count = 0;
 let born = 0;
 let tint = null;
 let owed = 0;
+// where the mote in hand is drawn
+const spot = [0, 0];
 
 /** Start afresh over a world of tint `hex`, or null for none. */
 export function resetDust(hex) {
@@ -151,7 +153,9 @@ export function ageDust(dt) {
     }
 }
 
-const mix = (a, b, t) => a.map((c, i) => Math.round(c + (b[i] - c) * t));
+const channel = (a, b, t) => Math.round(a + (b - a) * t);
+const mix = (a, b, t) =>
+  `${channel(a[0], b[0], t)} ${channel(a[1], b[1], t)} ${channel(a[2], b[2], t)}`;
 
 /** The motes born over the block keyed `key`, drawn where they now are: each core in its own
     colour, so the dust stays gold over a bright block, and the sparkles added lighter. */
@@ -160,6 +164,7 @@ export function drawDust(ctx, key) {
   if (!list) return;
   const zoom = Math.max(0.5, state.cam.zoom);
   const [whole, none] = NEARING;
+  const { lens } = state;
   const shown = [];
   for (const p of list) {
     const gone = p.age / p.life;
@@ -168,21 +173,20 @@ export function drawDust(ctx, key) {
     if (alpha < LEAST_ALPHA) continue;
     const t = gone * (p.colours.length - 1);
     const k = Math.min(p.colours.length - 2, Math.floor(t));
-    const at = p.at.map((c, i) => c + p.n[i] * p.lift);
+    const { at, n, lift } = p;
+    const w = screenTo(spot, 0, at[0] + n[0] * lift, at[1] + n[1] * lift, at[2] + n[2] * lift);
     let size = p.size * zoom;
-    if (state.lens) {
-      const w = viewW(...at);
+    if (lens) {
       alpha *= Math.min(1, (w - none) / (whole - none));
       if (alpha < LEAST_ALPHA) continue;
       size = p.size * Math.max(0.5, state.cam.zoom / Math.max(w, whole));
     }
-    const [x, y] = screen(...at);
     shown.push({
       sparkle: p.sparkle,
-      x,
-      y,
+      x: spot[0],
+      y: spot[1],
       size,
-      colour: mix(p.colours[k], p.colours[k + 1], t - k).join(" "),
+      colour: mix(p.colours[k], p.colours[k + 1], t - k),
       alpha,
     });
   }
