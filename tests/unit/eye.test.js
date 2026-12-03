@@ -490,6 +490,40 @@ test("with Perspective on the view behind the ball is the game's the first time 
   assert.equal(state.lens.dy, 0);
 });
 
+test("the framing notes whether the game's eye gave the orbit its turn, which the eye's first framing does and the flat view's first framing does not, and the note stands through another level's fit and an ending's view, which give no turn", () => {
+  fresh(true, true);
+  const live = playOn(levelNamed("LEVEL 1"));
+  const s = drawnBall(live);
+  const view = viewInPlay();
+  /** The view framed afresh on `l`, as it is where Perspective or editing turns. */
+  const afresh = (l = live.level) => {
+    live.framed = false;
+    frameBall(l, live, s, 600);
+  };
+  afresh();
+  assert.equal(live.eyed, true);
+  state.show.perspective = false;
+  afresh();
+  assert.equal(live.eyed, false);
+  state.show.perspective = true;
+  live.editing = true;
+  afresh();
+  assert.equal(live.eyed, false);
+  // editing ended by a change of level: the level shown is fitted at the flat view's turn
+  live.editing = false;
+  afresh(levelNamed("LEVEL 68"));
+  assert.equal(live.eyed, false);
+  assert.deepEqual([state.cam.yaw, state.cam.pitch], [20, 30]);
+  afresh();
+  assert.equal(live.eyed, true);
+  // Perspective turned off at an ending: the ending's view keeps the turn the eye gave
+  ended(live);
+  state.show.perspective = false;
+  afresh();
+  assert.equal(live.eyed, true);
+  assert.deepEqual([state.cam.yaw, state.cam.pitch], [0, view.pitch * 360]);
+});
+
 /** Where point `p`, in game units, stands across, down and ahead of the eye the page draws
     through. */
 function seenByPage(p) {

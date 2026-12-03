@@ -273,6 +273,33 @@ test("leaving play takes the game's eye away", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("the next level chosen while playing through the game's eye is fitted at the turn the map had before play, which the link carries", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await opened(page, { motion: false });
+  const before = await probe(page);
+  await startPlay(page);
+  const playing = await probe(page);
+  expect(playing.lens).not.toBeNull();
+  expect(playing.cam.yaw).not.toBe(before.cam.yaw);
+  await page.keyboard.press("]");
+  await expect(page.locator("#play")).toBeHidden();
+  await expect(page.locator("#chip b")).toHaveText("LEVEL 2");
+  const left = await probe(page);
+  expect(left.playing).toBe(false);
+  expect([left.cam.yaw, left.cam.pitch]).toEqual([before.cam.yaw, before.cam.pitch]);
+  expect(left.hash).toBe("#HIRO/1/45,35/fit/33");
+  // a view that is fitted is the one fitting it again gives
+  await page.evaluate(async () => {
+    const { fit } = await import(new URL("js/viewer/chrome/navigate.js", location.href).href);
+    fit();
+  });
+  const again = await probe(page);
+  expect([again.cam, again.target]).toEqual([left.cam, left.target]);
+  expect(errors).toEqual([]);
+});
+
 test("Perspective turned off while the ball is on the level takes the flat view behind it, and turned on again the game's eye", async ({
   page,
 }) => {

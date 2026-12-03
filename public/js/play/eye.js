@@ -191,6 +191,7 @@ export function frameBall(l, live, s, free) {
     state.cam.yaw = YAW;
     state.cam.pitch = PITCH;
     live.framed = true;
+    live.eyed = false;
   }
   const { w, h } = state.view;
   const zoom = Math.min(ZOOM.max, Math.max(ZOOM.min, Math.min(w, free) / (ZOOM.blocks * BLOCK)));
@@ -206,6 +207,7 @@ function frameEye(live, free) {
     state.cam.yaw = 0;
     state.cam.pitch = view.pitch * 360;
     live.framed = true;
+    live.eyed = true;
   }
   state.cam.panX = 0;
   state.cam.panY = -view.below;

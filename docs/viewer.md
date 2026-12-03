@@ -777,6 +777,8 @@ An edit that takes a platform's block from under a ball riding it, cutting the p
 
 `Esc` leaves play with the view and the slice as they were before, or with the ball's view where the run has gone on to another level since, and choosing a level, opening a link, going to a find on another level or a click on the name a teleporter's panel gives for where it leads leaves play too, keeping the view it goes to; a find on the level shown selects its block while play goes on.
 
+Where the view does not go back, a turn the game's eye gave it is not kept: the map takes the turn it had before play, since the eye's turn, from straight behind the ball, would show a level head-on, the sides along `x` edge-on, while a turn the flat view gave stays as it is.
+
 With Motion on the level runs as the game's level does while the ball rests, and the view eases round behind the ball as play starts and back as it leaves; with Motion off the view cuts, the ball jumps from one block's middle to the next and the level waits between moves.
 
 Through the game's eye the ease brings the eye in from afar as play starts, the perspective deepening as it comes, and takes it away again as play leaves, the map flat once more.
@@ -1457,6 +1459,10 @@ The ease lands exactly on the view it went to, and `js/play/play.js` runs the fi
 With Perspective on it hands `js/viewer/state.js` a lens: the game's view in play as `viewInPlay` in `js/viewer/data.js` reads it off the table, no yaw and the view's own pitch the first time it frames, its eye the view's depths off the ball's centre, the game's screen fitted to the canvas's width and the free height, and at an ending an eye off the level's middle at the same field of view, the level's radius standing in for the free camera's distance.
 
 The ease carries the lens with the rest of the view, from none as play opens and back to none as it leaves, and leaving without the view going back drops the lens at once and keeps the zoom within the orbit's most.
+
+Leaving without the view going back also gives the orbit the parked view's yaw and pitch where the game's eye gave the orbit its turn, since the eye's own yaw and pitch count from the ball's frame and show the level head-on once the frame is let go.
+
+Which view gave the orbit its turn is noted as the game's eye or the flat view first frames the view behind the ball, and the note stands where another level's fit or an ending's view frames in its place, since neither gives a turn, so a turn the flat view gave stays where editing ends by a change of level, and a turn the eye gave is still taken away where Perspective was turned off at an ending.
 
 - Once the level has ended, by its clock, the ball lost off the lattice, a death, the exit or the last block of a level with no key, it shows no ball, reads no key, lets the camera's frame go and turns the view about the level's middle by the game's own angles, the yaw by the third of the three, which the game turns about the lattice's upright, and the pitch by the first, which it turns about the view's own across, the second, whose axis the orbit has not, left out, and the eye standing the level's radius, which stands in for the free camera's distance, and the table's offset off the middle and swinging its reach nearer and further by turns, in the flat view with the zoom standing in for it, since the orbit has none, the zoom following how large the level would look from it, for the length of one swing of an arcade level's eye, whichever figures the level's own eye swings by, or until Space, Enter or a tap of the pad starts the level again, the view easing back behind the ball.
 - It takes the camera through the frame, the anchored target and the parked view in `js/viewer/state.js` and frames it in the fit's place through `js/viewer/chrome/navigate.js`.

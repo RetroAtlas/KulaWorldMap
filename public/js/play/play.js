@@ -403,6 +403,7 @@ function enter(at = null) {
     still: null,
     station: false,
     framed: false,
+    eyed: false,
     status: at || start ? null : NO_START,
     walk: { stations: [{ cell: where.cell, face: where.face }], steps: [] },
     notes: [],
@@ -453,6 +454,7 @@ function leave({ restore = true } = {}) {
   // the view and the presses go back only where the level shown is the one they were parked on
   const home = () => parked !== null && slotOf(state.lvl) === parked.slot;
   const back = home();
+  const { eyed } = live;
   live = null;
   voicing(null, BUS);
   keys.clear();
@@ -479,6 +481,10 @@ function leave({ restore = true } = {}) {
       else state.framing = null;
       emit("slice-changed");
       chip();
+    } else if (eyed) {
+      // the eye's own turn, from behind the ball, shows a level head-on
+      state.cam.yaw = parked.cam.yaw;
+      state.cam.pitch = parked.cam.pitch;
     }
     writeHash();
     invalidatePick();
