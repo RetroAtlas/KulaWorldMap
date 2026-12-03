@@ -112,7 +112,13 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `reverb.test.js` holds the hall's response, the pure module `js/viewer/reverb.js`, to the registers the motion table ships: each side's first sound at the delay they give and at the shares of the volumes it passes, the decay a round of the same-side reflection on, the end at the floor with nothing at it a turn of the ring past, the ring's clamp, and the response at the SPU's own rate and at another.
 
+`reverb.test.js` also holds each later comb tap's first sound to a sample of its own, at the tap's own distance under the reflection it reads and at that tap's own volume's share, a volume under nothing turning it over.
+
+`reverb.test.js` also holds the sample after a comb tap's first sound to what the reflection's low-pass keeps of the pass before, for a tap that reads the same-side reflection and for one that reads the different-side reflection.
+
 `reverb.test.js` also holds the taps that take a response to the SPU's rate, over a response of the test's own with one sample alone in it: the same taps either side of the sample wherever it stands, the first and the last among them, and nothing past their reach.
+
+`reverb.test.js` holds the taps themselves, their values and their order, to psx-spx's table written out in the test, over such a sample with nothing either side of it as far as the taps reach, since the motion table ships none of them.
 
 `community.test.js` holds the committed index of the community levels, `public/community/index.json`, to the records under `catalogue/levels/` and the ledger `catalogue/ids.json` through the functions of `tools/community.js`, the one tool under `tools/` whose check runs under `npm test` rather than the Python suite, every id the ledger has issued to exactly one of a record and a retired id, the tool's refusals to hostile documents built in the test, its command over a scratch root, and the lines of `docs/tools.md` and `docs/community.md` that count the tools and say what this one refuses.
 

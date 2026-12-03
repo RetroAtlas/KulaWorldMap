@@ -22,6 +22,10 @@ const SPU = objects.motion.sound.rate;
 const response = responseOf(hall, SPU);
 const [ll, lr, rl, rr] = response.channels;
 const first = (c) => c.findIndex((v) => v !== 0);
+// the reflection each comb tap reads, where the left's tap first sounds and the input's share there
+const READS = { 1: "SAME", 2: "SAME", 3: "DIFF", 4: "DIFF" };
+const onset = (tap) => (r[`mL${READS[tap]}`] - r[`mLCOMB${tap}`]) * PER;
+const share = (tap) => of("vLIN") * of("vIIR") * of(`vCOMB${tap}`) * of("vAPF1") * of("vAPF2");
 
 test("the hall's response is true stereo at the reverb's own rate, four channels of one length: left to left, left to right, right to left and right to right", () => {
   assert.equal(response.rate * DOWN, SPU);
@@ -48,10 +52,21 @@ test("each side's first sound comes the nearest comb tap's distance under the re
 });
 
 test("the first sound is the input through the reflection's low-pass, its comb tap and both all-pass filters, each taking its own volume's share", () => {
-  assert.ok(
-    Math.abs(ll[first(ll)] - of("vLIN") * of("vIIR") * of("vCOMB1") * of("vAPF1") * of("vAPF2")) <
-      1e-7,
-  );
+  assert.ok(Math.abs(ll[first(ll)] - share(1)) < 1e-7);
+});
+
+test("each later comb tap's first sound comes out of nothing its own distance under the reflection it reads, the input through the low-pass and both all-pass filters at that tap's own volume's share, a volume under nothing turning it over", () => {
+  for (const tap of [2, 3, 4]) {
+    assert.equal(ll[onset(tap) - 1], 0, `before comb tap ${tap}`);
+    assert.ok(Math.abs(ll[onset(tap)] - share(tap)) < 1e-7, `comb tap ${tap}`);
+  }
+});
+
+test("a pass on, a comb tap's first sound stands at what the reflection's low-pass keeps of the pass before, all but the low-pass's own share, on the same-side reflection and on the different-side reflection", () => {
+  for (const tap of [1, 3]) {
+    const kept = ll[onset(tap) + 1] / ll[onset(tap)];
+    assert.ok(Math.abs(kept - (1 - of("vIIR"))) < 1e-6, `${READS[tap]} ${kept}`);
+  }
 });
 
 test("a round of the same-side reflection on, the first sound comes back at the wall's share of the low-pass's, the hall's decay", () => {
@@ -92,13 +107,15 @@ test("at the SPU's own rate every other sample of the response is its own at hal
   );
 });
 
+// a response of one sample alone at `at`, taken to the SPU's own rate
+const LENGTH = 48;
+const alone = (at) => {
+  const c = new Float32Array(LENGTH);
+  c[at] = 1;
+  return responseAt({ rate: SPU / DOWN, channels: [c] }, SPU)[0];
+};
+
 test("at the SPU's own rate each sample of the response lays the same taps either side of itself wherever it stands, the first and the last among them, and nothing past their reach", () => {
-  const LENGTH = 48;
-  const alone = (at) => {
-    const c = new Float32Array(LENGTH);
-    c[at] = 1;
-    return responseAt({ rate: SPU / DOWN, channels: [c] }, SPU)[0];
-  };
   const [middle, last] = [LENGTH / 2, LENGTH - 1];
   const mid = alone(middle);
   const reach = mid.findLastIndex((v) => v !== 0) - 2 * middle;
@@ -116,6 +133,22 @@ test("at the SPU's own rate each sample of the response lays the same taps eithe
   assert.equal(closing[2 * last + 1], mid[2 * middle + 1]);
   assert.ok(opening.slice(reach + 1).every((v) => v === 0));
   assert.ok(closing.slice(0, 2 * last - reach).every((v) => v === 0));
+});
+
+test("at the SPU's own rate a sample with nothing either side of it as far as the taps reach comes out as psx-spx's taps over full scale, each in its place, the sample at half in their middle", () => {
+  const taps = [
+    -0x0001, 0x0000, 0x0002, 0x0000, -0x000a, 0x0000, 0x0023, 0x0000, -0x0067, 0x0000, 0x010a,
+    0x0000, -0x0268, 0x0000, 0x0534, 0x0000, -0x0b90, 0x0000, 0x2806, 0x4000, 0x2806, 0x0000,
+    -0x0b90, 0x0000, 0x0534, 0x0000, -0x0268, 0x0000, 0x010a, 0x0000, -0x0067, 0x0000, 0x0023,
+    0x0000, -0x000a, 0x0000, 0x0002, 0x0000, -0x0001,
+  ];
+  const middle = LENGTH / 2;
+  const reach = (taps.length - 1) / 2;
+  const laid = alone(middle).subarray(2 * middle - reach, 2 * middle + reach + 1);
+  assert.deepEqual(
+    Array.from(laid, (v) => v * FULL),
+    taps,
+  );
 });
 
 test("at another rate the response follows the SPU rate's linearly, each sample taken by the rates' ratio", () => {
