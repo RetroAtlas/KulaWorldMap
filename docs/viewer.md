@@ -968,6 +968,12 @@ A plain texture's triangles are filled from it as a pattern read through each on
 
 Under a lens a face, or a part of a textured face, that would land wholly off the canvas is not drawn, which leaves the picture as it was and spares the canvas the triangles it would throw away, most of them where the eye stands among the blocks.
 
+Under a lens a cell is painted, and laid on the pick, only where a sphere of a block and a half about its middle, which holds its block and what stands on it, reaches inside each of the four planes through the eye and a side of the canvas.
+
+A circle about the middle's point on the screen would not hold that sphere: off the view's axis a sphere's picture reaches further toward the screen's middle than its radius at its depth, by one over the cosine of its angle off the axis, and on a canvas much wider than it is high a circle leaves out a block at the side while a corner of it shows.
+
+A cell whose sphere reaches the plane the lens cuts at, a sixteenth of a block before the eye, is painted wherever it stands across the view, and a cell whose sphere stands wholly behind that plane is not painted.
+
 `js/viewer/draw/atlas.js` keeps its atlases by disc and world, a disc's atlas of a world being the US atlas with that disc's sheets drawn over it at the origin in the order its file names them, built once all have landed and said with `atlas-loaded` as the atlas's own landing is, so `js/viewer/draw/blocks.js` and whatever else paints a face asks for the world's atlas alone and carries no branch for the disc.
 
 Where the index the frame draws from marks a block, with the frame of its mark, `js/viewer/draw/blocks.js` hands `faceSkin` in `js/viewer/skins.js` the frames since the mark for each of the block's faces, or with Motion off a count past the whole fade, and `faceSkin` paints such a face as the game paints a block the ball has rolled onto, faded in from grey, so play's marks reach the faces with no branch for play in either module.

@@ -9,7 +9,7 @@ import {
   screen,
   sliceZ,
   sortKey,
-  viewW,
+  viewTo,
 } from "../state.js";
 import { cellKey, FACE_NORMAL, KIND } from "../../format/lattice.js";
 import { motionOf, platformCells } from "../data.js";
@@ -132,21 +132,38 @@ export function reaches([px, py], area) {
   return px >= area.x0 - r && px <= area.x1 + r && py >= area.y0 - r && py <= area.y1 + r;
 }
 
-// the reach about a cell's middle that holds its block and what stands on it, in blocks
-const HOLDS = 1.5;
+/** The reach about a cell's middle that holds its block and what stands on it, in blocks. */
+export const HOLDS = 1.5;
+// the offsets of the middle in hand
+const off = [0, 0];
+
+// whether a sphere of `HOLDS` stands clear of the plane through a lens's eye and a side of the area
+const clear = (inside, side, p, scale) =>
+  inside < 0 && inside * inside > HOLDS * HOLDS * (scale * scale + side * side * p * p);
 
 /** Whether the cell at `c` can reach into the area, under a lens by a sphere about its middle,
     where a travelling thing stands already. */
 export function inView(c, area) {
   if (!state.lens) return reaches(screen(c.x, c.y, c.z), area);
-  const [x, y, z] = c.thing ? [c.x, c.y, c.z] : [c.x + 0.5, c.y + 0.5, c.z + 0.5];
-  const { p } = state.lens;
-  const w = viewW(x, y, z);
+  const half = c.thing ? 0 : 0.5;
+  const w = viewTo(off, 0, c.x + half, c.y + half, c.z + half);
+  const { p, dy } = state.lens;
   if (w + HOLDS * p < p * NEAR) return false;
   if (w - HOLDS * p <= p * NEAR) return true;
-  const [px, py] = screen(x, y, z);
-  const r = (HOLDS * state.cam.zoom * BLOCK) / (w - HOLDS * p);
-  return px >= area.x0 - r && px <= area.x1 + r && py >= area.y0 - r && py <= area.y1 + r;
+  // the middle and each side off the lens's middle, in pixels at the target's depth
+  const scale = state.cam.zoom * BLOCK;
+  const x = off[0] * scale;
+  const y = off[1] * scale;
+  const left = area.x0 - state.view.w / 2;
+  const right = area.x1 - state.view.w / 2;
+  const top = area.y0 - state.view.h / 2 - dy;
+  const bottom = area.y1 - state.view.h / 2 - dy;
+  return !(
+    clear(x - left * w, left, p, scale) ||
+    clear(right * w - x, right, p, scale) ||
+    clear(y - top * w, top, p, scale) ||
+    clear(bottom * w - y, bottom, p, scale)
+  );
 }
 
 /** Paint `cells` in their order where they reach into `view`, each block with

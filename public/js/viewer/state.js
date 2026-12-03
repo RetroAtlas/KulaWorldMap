@@ -200,6 +200,18 @@ function viewOf(x, y, z) {
   };
 }
 
+/** A point's offsets across and down as `viewOf` gives them, written into `out` at `i`, and its
+    divisor. */
+export function viewTo(out, i, x, y, z) {
+  const c = camera();
+  const a = aimAt(c);
+  const { panX, panY } = state.cam;
+  out[i] = x * c.right[0] + y * c.right[1] + z * c.right[2] - a.px - panX;
+  out[i + 1] = -(x * c.up[0] + y * c.up[1] + z * c.up[2]) - a.py - panY;
+  const d = -(x * c.toward[0] + y * c.toward[1] + z * c.toward[2]) - a.pz;
+  return 1 + (state.lens?.p ?? 0) * d;
+}
+
 /** The divisor a lens projects a point by, its depth from the eye over the target's; 1 without a
     lens. */
 export const viewW = (x, y, z) => (state.lens ? viewOf(x, y, z).w : 1);
