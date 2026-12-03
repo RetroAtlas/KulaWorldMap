@@ -1022,6 +1022,8 @@ A press that asks again of a context that has not run begins no second wait, so 
 
 `js/viewer/chrome/sound.js` hands the landing of the shown disc's bank through `landing`, settled once the page has read the bank's bytes and laid its samples out, which the browser tests await rather than the bank's response, which comes in first.
 
+The bank `landing` settles to holds the bank's bytes, its samples laid out and the buffer of each sample decoded so far, off which the browser tests read a sample's bytes and find the source that plays its buffer.
+
 `js/viewer/chrome/sound.js` plays a pick's sound as it hears `picked` and a press's through `aloud`, each only while Sound effects is on and its bank was not lost, and dropped where the bank keeps it waiting past `LATE`, the pick's never while editing, which it hears from the editor's `editing-changed`; turning the switch off cuts what the previews' bus plays.
 
 `js/viewer/chrome/sound.js` sets a timer of the length `graceOf` gives as it starts a pick's or a press's sound on a context that does not run, and where the context still does not run as the timer ends it stops the sound with no fade at the time the context's clock stands at, the time the sound starts at where the context has not run since, so that nothing more of it plays whenever the context runs, and `voices` says it no more; a sound started on a context that runs sets no timer.

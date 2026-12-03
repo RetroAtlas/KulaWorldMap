@@ -4,6 +4,8 @@ import {
   banked,
   contextsMade,
   firstSounds,
+  hearing,
+  hushing,
   keepingToasts,
   keepingContext,
   listening,
@@ -17,6 +19,7 @@ import {
   started,
   toastsSaid,
   unheard,
+  voicesOf,
 } from "./soundhelpers.js";
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
 import { LATE } from "../../public/js/viewer/sounds.js";
@@ -61,17 +64,6 @@ const refusing = (page) =>
     window.AudioContext = function () {
       throw new DOMException("refused", "NotSupportedError");
     };
-  });
-
-/** What first sounds, and what sounds just as Sound effects turns off, read in the same task. */
-const hushing = (page) =>
-  page.evaluate(async () => {
-    const { voices } = await import(new URL("js/viewer/chrome/sound.js", location.href).href);
-    const deadline = Date.now() + 3000;
-    while (!voices().length && Date.now() < deadline) await new Promise(requestAnimationFrame);
-    const playing = voices();
-    document.getElementById("soundEffects").click();
-    return [playing, voices()];
   });
 
 /** Press Play sound on LEVEL 1's coin, Sound effects off, with its bank held back until `land`: the
@@ -403,6 +395,7 @@ test("while a level is edited a pick plays nothing, though Sound effects is on",
 });
 
 test("turning Sound effects off hushes the sound that is playing", async ({ page }) => {
+  await hearing(page);
   await soundOn(page);
   const bank = banked(page);
   await page.goto(LESSON);
@@ -414,6 +407,27 @@ test("turning Sound effects off hushes the sound that is playing", async ({ page
   expect(playing).toHaveLength(1);
   await expect(page.locator("#soundEffects")).not.toBeChecked();
   expect(hushed).toEqual([]);
+  expect((await voicesOf(page, playing[0].sample)).map((v) => v.stopped)).toEqual([true]);
+});
+
+test("a second press of Play sound cuts the sound the first press is still playing", async ({
+  page,
+}) => {
+  await hearing(page);
+  await soundOn(page);
+  const bank = banked(page);
+  await page.goto(LESSON);
+  await settle(page);
+  await bank;
+  await panelOn(page, TYPE.LETHARGY_PILL);
+  const press = page.locator("#detail .sound button");
+  const { sample } = await momentOf(page, TYPE.LETHARGY_PILL, "take");
+  await press.click();
+  await expect(press).toHaveClass(/\bplaying\b/);
+  await press.click();
+  await expect
+    .poll(async () => (await voicesOf(page, sample)).map((v) => v.stopped))
+    .toEqual([true, false]);
 });
 
 test("turning Sound effects off takes the playing mark off the button whose sound it cuts", async ({

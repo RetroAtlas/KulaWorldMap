@@ -266,6 +266,14 @@ A browser test of the game's sounds, in `sounds.spec.js`, reads what sounds thro
 
 `voices` is the page's own record of what it handed its audio, so neither it nor the spy says that a sound comes out: `heard.spec.js` holds that, the one spec that reads the page's output.
 
+What the page's audio joins a voice to, and whether it asked the voice's source to stop, are read off the audio's own nodes: `hearing` in `soundhelpers.js` keeps, from before the page loads, every connection the page makes, by the node it leaves, the node it enters and the output and the input it joins, and every source whose `stop` the page calls.
+
+`voicesOf` in `soundhelpers.js` gives each voice the page has made of a sample, in the order made, found by the buffer the page keeps of that sample on the bank `landing` settles to: its source's playback rate, the seconds its loop runs between or nothing for a one-shot, whether its stop was asked, the gain that reaches each of its merger's two inputs, and the gain its hall comes out at, or nothing where its merger reaches no convolver whose output joins what its bus joins.
+
+A test compares a gain with `Math.fround` of the side `voices` says, an `AudioParam` holding a 32-bit float, and reads it on the frame the voice starts, where its gains are set and not eased.
+
+A test that reads through `voices` that a sound is hushed, cut or faded reads too that its source's `stop` was called, since the page takes a voice off `voices` in a statement of its own, whether or not it stopped the source; what is read is the call and not the source's end, which comes a fade later on the audio's clock.
+
 A test that expects a sound and reads it through `firstSounds` reads a thing's moment through `momentOf` where it names one, begins the look and only then presses, picks or lets a bank it held back land, awaiting the look after, since a sound as short as a switch's throw can end over Playwright's round trips between a press and a look begun after it.
 
 `banked` in `soundhelpers.js` awaits the bank's response and then the page's own landing of it through `landing` in `js/viewer/chrome/sound.js`, since the response comes in before the page has read the bank, and a sound wanted in between finds no bank to play from.
@@ -280,7 +288,7 @@ Sound effects stands on by default, so a test whose premise is the switch off, a
 
 A test that lets one sound end before its next press waits through `quiet` in `soundhelpers.js`, which fails where anything still sounds past its deadline rather than leave the test to run out its time.
 
-The test that turning Sound effects off hushes the sound playing reads what sounds, turns the switch off and reads again in one evaluate, through `hushing` at the head of `sounds.spec.js`, since a sound that ended by itself over Playwright's round trips between those steps would leave the test passing whatever the switch did.
+The test that turning Sound effects off hushes the sound playing reads what sounds, turns the switch off and reads again in one evaluate, through `hushing` in `soundhelpers.js`, since a sound that ended by itself over Playwright's round trips between those steps would leave the test passing whatever the switch did.
 
 A test of what the toasts say keeps each as it appears, through `keepingToasts` in `soundhelpers.js`, which counts a toast said again while it shows as its bar starts afresh, rather than counting the toasts standing, since each leaves on a timer of its own.
 
@@ -289,6 +297,14 @@ A browser test of play's sounds, in `play-sounds.spec.js`, reads play's bus thro
 `firstTwo` in `soundhelpers.js` steps the held clock itself, a game frame at a time, and reads a sound's voice on the frame it first sounds and on the frame after, since a short sound can end between two of Playwright's round trips, and fails where it does not sound within the frames it is given.
 
 `mostAtOnce` at the head of `play-sounds.spec.js` steps the held clock the same way and counts the most voices of one sound on play's bus at once, from the frame the sound first sounds through the frames it is given, for a sound a run of frames must call once, since a voice leaves the page's list as its sample ends in real time, whatever the held clock says.
+
+`risen` at the head of `play-sounds.spec.js` plays beside moving spikes until their rise first sounds, for the test of the sides `voices` says and the test of how the voice is wired, which reads the rate through `momentOf`, as `rateOf` in `js/viewer/sounds.js` gives it for the sample's note.
+
+The test of the fire's loop reads the seconds its source repeats between against `repeatOf` at the head of `play-sounds.spec.js`, the loop `decodeSample` in `js/viewer/adpcm.js` gives the bank's bytes of that sample, over the table's rate.
+
+The test of the pill's take reads the gain its hall comes out at against `hallDepth` at the head of `play-sounds.spec.js`, the depth `depthOf` in `js/viewer/reverb.js` gives the shown disc's table.
+
+The test that the switch hushes play's bus reads through `hushing` too, so that what it reads after the click is what the click itself left.
 
 The tests of the hall's lay in `play-sounds.spec.js` keep every convolver the page makes through `convolving` at its head, and through `bounding` beside it how the page asked for the callback each was made in, at its idle or on a timer, with the bound it gave, which they hold under the wait a level opens with as the page's table gives its frames; `bounding` with its `idle` off takes the idle callback from the page, as a browser without one has none.
 

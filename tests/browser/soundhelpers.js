@@ -45,14 +45,17 @@ export const listening = (page) =>
 /** How many sources the page has started since it loaded. */
 export const started = (page) => page.evaluate(() => window.__started);
 
-/** Hang an analyser on each side of whatever joins the page's audio output, before it loads. */
+/** Keep what the page's audio joins and stops, and tap each side of its output, before it loads. */
 export const hearing = (page) =>
   page.addInitScript(() => {
     const SPAN = 32768;
     const FLOOR = 1e-4;
     const taps = [];
+    const wired = (window.__wired = { edges: [], stopped: new Set() });
     const connect = AudioNode.prototype.connect;
     AudioNode.prototype.connect = function (to, ...rest) {
+      const [output = 0, input = 0] = rest;
+      wired.edges.push({ from: this, to, output, input });
       if (to instanceof AudioDestinationNode && !taps.length) {
         const sides = this.context.createChannelSplitter(2);
         connect.call(this, sides);
@@ -64,6 +67,11 @@ export const hearing = (page) =>
       }
       return connect.call(this, to, ...rest);
     };
+    const stop = AudioBufferSourceNode.prototype.stop;
+    AudioBufferSourceNode.prototype.stop = function (...args) {
+      wired.stopped.add(this);
+      return stop.apply(this, args);
+    };
     const last = new Float32Array(SPAN);
     // each side's peak over the analysers' span, left then right, nothing for one under the floor
     window.__heard = () =>
@@ -73,6 +81,34 @@ export const hearing = (page) =>
         return peak > FLOOR ? peak : 0;
       });
   });
+
+/** Each voice the page has made of sample `sample`, in the order made, as `hearing` kept it. */
+export const voicesOf = (page, sample) =>
+  page.evaluate(async (sample) => {
+    const { landing } = await import(new URL("js/viewer/chrome/sound.js", location.href).href);
+    const buffer = (await landing())?.buffers.get(sample)?.buffer;
+    const { edges, stopped } = window.__wired;
+    const into = (node, kind) => edges.filter((e) => e.from === node && e.to instanceof kind);
+    const next = (node, kind) => into(node, kind).map((e) => e.to);
+    const sources = new Set(edges.map((e) => e.from).filter((n) => buffer && n.buffer === buffer));
+    return [...sources].map((source) => {
+      const sides = next(source, GainNode).flatMap((gain) => into(gain, ChannelMergerNode));
+      const side = (input) => sides.find((e) => e.input === input)?.from.gain.value ?? null;
+      const outs = sides.length ? next(sides[0].to, GainNode) : [];
+      const bus = outs.find((gain) => !next(gain, ConvolverNode).length);
+      const halls = outs.flatMap((gain) => next(gain, ConvolverNode));
+      const wet = halls.flatMap((hall) => next(hall, GainNode))[0];
+      const joined =
+        wet && bus && next(wet, AudioNode).some((to) => next(bus, AudioNode).includes(to));
+      return {
+        rate: source.playbackRate.value,
+        loop: source.loop ? [source.loopStart, source.loopEnd] : null,
+        stopped: stopped.has(source),
+        sides: [side(0), side(1)],
+        hall: joined ? wet.gain.value : null,
+      };
+    });
+  }, sample);
 
 /** Keep the page's audio context as it is made, as `window.__context`, from before it loads. */
 export const keepingContext = (page) =>
@@ -147,6 +183,17 @@ export async function firstTwo(page, number, most) {
   return [first, next];
 }
 
+/** What first sounds, and what sounds just as Sound effects turns off, read in the same task. */
+export const hushing = (page) =>
+  page.evaluate(async () => {
+    const { voices } = await import(new URL("js/viewer/chrome/sound.js", location.href).href);
+    const deadline = Date.now() + 3000;
+    while (!voices().length && Date.now() < deadline) await new Promise(requestAnimationFrame);
+    const playing = voices();
+    document.getElementById("soundEffects").click();
+    return [playing, voices()];
+  });
+
 /** Wait until nothing sounds, failing where something still does after `ms`. */
 export const quiet = (page, ms = 3000) =>
   page.evaluate(async (ms) => {
@@ -181,16 +228,18 @@ export const keepingToasts = (page) =>
 export const toastsSaid = (page) => page.evaluate(() => window.__toasts);
 
 /** The moment `name` of a thing of `type` on the disc shown, by its number, the sample the table
-    takes it to and the gain it plays at, as the page's model reads them. */
+    takes it to, its gain and the rate of its sample's note, as the page's model reads them. */
 export const momentOf = (page, type, name) =>
   page.evaluate(
     async ([type, name]) => {
       const at = (p) => import(new URL(`js/${p}`, location.href).href);
-      const [{ soundTable }, { gainOf, sampleOf }] = await Promise.all(
+      const [{ soundTable }, { gainOf, rateOf, sampleOf }] = await Promise.all(
         ["viewer/data.js", "viewer/sounds.js"].map(at),
       );
       const moment = soundTable().types[type][name];
-      return { number: moment.number, sample: sampleOf(moment.number), gain: gainOf(moment) };
+      const sample = sampleOf(moment.number);
+      const rate = rateOf(soundTable().samples[sample].note);
+      return { number: moment.number, sample, gain: gainOf(moment), rate };
     },
     [type, name],
   );
