@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { faced, frozen, laid, onward, settle, stepUntil, trackErrors } from "./helpers.js";
+import { faced, frozen, laid, onward, settle, stepUntil, still, trackErrors } from "./helpers.js";
 import {
   LEVEL,
   arcadeDraft,
@@ -422,6 +422,7 @@ test("with Sound effects on, a panel's Play from here makes the page's audio con
   );
   await page.goto(LEVEL);
   await settle(page);
+  await still(page);
   const side = await at(page, 18, 13.5, 17.5);
   await page.mouse.click(side.x, side.y);
   const put = page.locator("#detail .put button");

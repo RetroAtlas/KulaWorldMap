@@ -288,6 +288,10 @@ The test of a browser that refuses the page a context has the constructor throw 
 
 A test that wants Sound effects on keeps it on through `soundOn` before the page loads, awaits the bank through `banked` where a pick or a press must not wait on it, since such a sound is dropped past half a second, and picks a thing at the point `pickable` finds, where the pick reads the thing's own face.
 
+`pickable` waits through `still` in `helpers.js` for the page's transitions to end before it reads the point, since the sidebar slides in as the page opens, the canvas narrowing and the fitted view following it, and a point read on the way stands beside the thing once the slide has ended.
+
+The test of Play from here in `play-sounds.spec.js`, which reads the point of a block's side for its own click, waits through `still` the same.
+
 Sound effects stands on by default, so a test whose premise is the switch off, a visit that asks for no bank, a pick that plays nothing or a bank held back or lost, keeps it off through `soundOff` before the page loads, since a bank fetched ahead would disturb it.
 
 A test that lets one sound end before its next press waits through `quiet` in `soundhelpers.js`, which fails where anything still sounds past its deadline rather than leave the test to run out its time.

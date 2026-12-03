@@ -1,5 +1,6 @@
 // What the specs of the game's sounds share.
 import { expect } from "@playwright/test";
+import { still } from "./helpers.js";
 
 /** Keep Sound effects on, as a visit before left it, from before the page loads. */
 export const soundOn = (page) =>
@@ -263,9 +264,10 @@ export const momentOf = (page, type, name) =>
   );
 
 /** The page's point over the middle of the face of the first thing of `type` the pick reads there,
-    with its cell, or null where the pick reads no such face. */
-export const pickable = (page, type) =>
-  page.evaluate(async (type) => {
+    with its cell, or null where the pick reads no such face, read once the page stands still. */
+export async function pickable(page, type) {
+  await still(page);
+  return page.evaluate(async (type) => {
     const at = (p) => import(new URL(`js/${p}`, location.href).href);
     const [{ state, screen }, { cellAt }, { FACE_NORMAL }] = await Promise.all(
       ["viewer/state.js", "viewer/draw/render.js", "format/lattice.js"].map(at),
@@ -281,6 +283,7 @@ export const pickable = (page, type) =>
       }
     return null;
   }, type);
+}
 
 /** Open the panel on the first block of the level shown that holds a thing of `type` alone. */
 export const panelOn = (page, type) =>
