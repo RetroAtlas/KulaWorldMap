@@ -34,6 +34,7 @@ import {
   viewW,
   dolly,
   beyond,
+  outset,
   EYE_NEAREST,
   EYE_FURTHEST,
 } from "../../public/js/viewer/state.js";
@@ -686,6 +687,59 @@ test("given an area of the screen a face's triangles are its own less those of a
   );
   const held = new Set(kept.map(key));
   assert.ok(reaching.every((p) => held.has(key(p))));
+});
+
+test("a triangle's edges each move the overlap out along their own normals, whichever way its corners run, and a corner they would carry further than it may move is cut square the overlap past it", () => {
+  const [over, most] = [0.5, 2];
+  const out = new Array(12).fill(NaN);
+  // a piece of a face seen square on, of a foreshortened face and of a sheared one, and the points
+  // each grows to
+  const pieces = [
+    [[10, 20, 50, 20, 50, 60], 3],
+    [[0, 0, 100, 0, 100, 10], 4],
+    [[0, 0, 100, 0, 140, 10], 5],
+  ];
+  for (const [ring, points] of pieces)
+    for (const run of [ring, [ring[0], ring[1], ring[4], ring[5], ring[2], ring[3]]]) {
+      assert.equal(outset(out, run, over, most), 2 * points);
+      const grown = Array.from({ length: points }, (_, i) => [out[2 * i], out[2 * i + 1]]);
+      const corners = [0, 2, 4].map((i) => [run[i], run[i + 1]]);
+      const [[x0, y0], [x1, y1], [x2, y2]] = corners;
+      const turn = Math.sign((x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0));
+      const edges = corners.map((a, k) => {
+        const b = corners[(k + 1) % 3];
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const [ux, uy] = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+        return {
+          len,
+          outside: ([x, y]) => turn * (uy * (x - a[0]) - ux * (y - a[1])),
+          along: ([x, y]) => ux * (x - a[0]) + uy * (y - a[1]),
+        };
+      });
+      const moved = (edge, p) => Math.abs(edge.outside(p) - over) < 1e-9;
+      edges.forEach((edge, k) => {
+        const from = grown.findIndex(
+          (p, i) => moved(edge, p) && moved(edge, grown[(i + 1) % points]),
+        );
+        assert.ok(from >= 0, `edge ${k} of ${run}`);
+        const [start, end] = [grown[from], grown[(from + 1) % points]];
+        // an end stands on the next edge as moved too, past the corner, or the overlap past it
+        if (moved(edges[(k + 2) % 3], start)) assert.ok(edge.along(start) <= 0);
+        else near(edge.along(start), -over);
+        if (moved(edges[(k + 1) % 3], end)) assert.ok(edge.along(end) >= edge.len);
+        else near(edge.along(end), edge.len + over);
+      });
+      for (const [x, y] of grown)
+        assert.ok(
+          Math.min(...corners.map(([cx, cy]) => Math.hypot(x - cx, y - cy))) <= most + 1e-9,
+        );
+    }
+  // corners in a line, or two in one place, still give the canvas numbers it can draw
+  for (const flat of [
+    [0, 0, 10, 0, 30, 0],
+    [0, 0, 0, 0, 10, 5],
+  ])
+    assert.ok(out.slice(0, outset(out, flat, over, most)).every(Number.isFinite), `${flat}`);
 });
 
 test("under a lens the wheel's dolly holds the target where it stands on the screen, bringing the eye along the line through it, and an eye past the wheel's reach comes back at the factor's pace", (t) => {

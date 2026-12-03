@@ -26,7 +26,7 @@ import {
 import { blockPhase, lightOn, cornersLit } from "../motion.js";
 import { ballsFor } from "./things.js";
 import { platformPlace, faceSkin } from "../skins.js";
-import { paint, paintPieces, NEUTRAL } from "./atlas.js";
+import { paint, paintPieces, NEUTRAL, REACH } from "./atlas.js";
 
 const rgb = (hex) => {
   const n = parseInt(hex.slice(1), 16);
@@ -237,9 +237,6 @@ const pathOf = (pts) => {
   path.closePath();
   return path;
 };
-
-// the pixels past the canvas a face's pieces and outline can still reach into it from
-const REACH = 2;
 
 /** The part of the canvas `g` paints that shows, in the units it is drawn in, `REACH` wider; null
     under a turned transform. */

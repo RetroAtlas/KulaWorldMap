@@ -1,5 +1,6 @@
 import { emit } from "../ui/dom.js";
 import { BASE, current, releaseOf } from "../release.js";
+import { outset } from "../state.js";
 
 // A world's atlas is one row per shade the game ships a texture pre-lit in
 // and, along the row, every texture of the world in order. A disc that draws
@@ -244,8 +245,11 @@ function glowPasses(sk) {
   return passes;
 }
 
-// how far an opaque face's piece moves each corner out from its middle, in pixels, so no seam shows
+// how far an opaque face's piece moves each edge out, in the canvas's pixels, closing its seams
 const OVERLAP = 0.5;
+
+/** The pixels a face's pieces and outline can reach past where they stand. */
+export const REACH = 2;
 
 // A texture of an atlas on a canvas of its own, as a pattern its pieces are filled from.
 const patterns = new WeakMap();
@@ -287,7 +291,8 @@ export function paintPieces(g, path, pieces, sk, shade, alpha) {
   const fill = (pattern) => {
     const [A, B, C, D, E, F] = base;
     const k = 1 / (n - 1);
-    const over = alpha >= 1 && !sk.add ? OVERLAP : 0;
+    // in the units the canvas draws in, and small enough for a corner cut square to stay in reach
+    const over = alpha >= 1 && !sk.add ? Math.min(REACH / 2, OVERLAP / Math.hypot(A, B)) : 0;
     g.fillStyle = pattern;
     for (const { ring, map } of pieces) {
       g.setTransform(A, B, C, D, E, F);
@@ -338,15 +343,17 @@ export function paintPieces(g, path, pieces, sk, shade, alpha) {
   g.globalAlpha = 1;
 }
 
-/** The path of the triangle `ring`, each corner moved `over` pixels out from its middle. */
+const wide = new Float64Array(12);
+
+/** The path of the triangle `ring`, each edge moved `over` pixels out along its own normal. */
 function widened(g, ring, over) {
-  const cx = (ring[0] + ring[2] + ring[4]) / 3;
-  const cy = (ring[1] + ring[3] + ring[5]) / 3;
-  for (let i = 0; i < 6; i += 2) {
-    const [x, y] = [ring[i], ring[i + 1]];
-    const k = over / (Math.hypot(x - cx, y - cy) || 1);
-    if (i) g.lineTo(x + (x - cx) * k, y + (y - cy) * k);
-    else g.moveTo(x + (x - cx) * k, y + (y - cy) * k);
+  if (!over) {
+    g.moveTo(ring[0], ring[1]);
+    g.lineTo(ring[2], ring[3]);
+    g.lineTo(ring[4], ring[5]);
+    return;
   }
-  g.closePath();
+  const n = outset(wide, ring, over, REACH);
+  g.moveTo(wide[0], wide[1]);
+  for (let i = 2; i < n; i += 2) g.lineTo(wide[i], wide[i + 1]);
 }

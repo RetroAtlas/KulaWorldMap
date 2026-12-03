@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { drafted, drawn, frozen, onward, stepUntil, trackErrors } from "./helpers.js";
+import { drafted, drawn, frozen, onward, stepUntil, textured, trackErrors } from "./helpers.js";
 import {
   IDENTITY,
   ahead,
@@ -313,5 +313,80 @@ test("a click through the game's eye selects the block drawn under the pointer, 
     return s && [s.x, s.y, s.z, s.face];
   });
   expect(picked).toEqual([17, 16, 17, 0]);
+  expect(errors).toEqual([]);
+});
+
+test("through the game's eye nothing drawn behind a face shows between the triangles its texture is laid in", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await opened(page, { motion: false });
+  await startPlay(page);
+  await textured(page);
+  const seen = await page.evaluate(async () => {
+    const at = (p) => import(new URL(`js/${p}`, location.href).href);
+    const [{ state, clipPolygon, facePieces }, { atlasFor, paintPieces }, { station }] =
+      await Promise.all(["viewer/state.js", "viewer/draw/atlas.js", "play/play.js"].map(at));
+    const [x, y, z] = station().block;
+    // the top under the ball, as the frame lays it
+    const top = [
+      [x, y, z],
+      [x + 1, y, z],
+      [x + 1, y + 1, z],
+      [x, y + 1, z],
+    ];
+    const outline = clipPolygon(top);
+    const pieces = facePieces(top[0], top[1], top[3]);
+    const path = new Path2D();
+    outline.forEach(([px, py], i) => (i ? path.lineTo(px, py) : path.moveTo(px, py)));
+    path.closePath();
+    const { w, h, dpr } = state.view;
+    const cv = Object.assign(document.createElement("canvas"), { width: w * dpr, height: h * dpr });
+    const g = cv.getContext("2d");
+    const over = (behind) => {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.fillStyle = behind;
+      g.fillRect(0, 0, w, h);
+      g.save();
+      g.clip(path);
+      paintPieces(g, path, pieces, { atlas: atlasFor(state.lvl.theme), tex: 0 }, 0, 1);
+      g.restore();
+      return g.getImageData(0, 0, cv.width, cv.height).data;
+    };
+    const [dark, light] = [over("#000"), over("#fff")];
+    // how deep inside the face's outline a point stands, the outline running either way
+    const turn = Math.sign(
+      outline.reduce((sum, [ax, ay], i) => {
+        const [bx, by] = outline[(i + 1) % outline.length];
+        return sum + ax * by - bx * ay;
+      }, 0),
+    );
+    const depth = (px, py) =>
+      Math.min(
+        ...outline.map(([ax, ay], i) => {
+          const [bx, by] = outline[(i + 1) % outline.length];
+          const across = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+          return (turn * across) / Math.hypot(bx - ax, by - ay);
+        }),
+      );
+    // two pixels inside every side a pixel stands clear of the face's own rim
+    const span = (k, most) => {
+      const at = outline.map((p) => p[k] * dpr);
+      return [Math.max(0, Math.floor(Math.min(...at))), Math.min(most, Math.ceil(Math.max(...at)))];
+    };
+    const [[x0, x1], [y0, y1]] = [span(0, cv.width), span(1, cv.height)];
+    let [pixels, most] = [0, 0];
+    for (let py = y0; py < y1; py++)
+      for (let px = x0; px < x1; px++) {
+        if (depth((px + 0.5) / dpr, (py + 0.5) / dpr) < 2) continue;
+        pixels++;
+        const i = 4 * (py * cv.width + px);
+        for (let c = 0; c < 3; c++) most = Math.max(most, (light[i + c] - dark[i + c]) / 255);
+      }
+    return { pieces: pieces.length, pixels, most };
+  });
+  expect(seen.pieces).toBeGreaterThan(2);
+  expect(seen.pixels).toBeGreaterThan(10000);
+  expect(seen.most).toBeLessThan(0.02);
   expect(errors).toEqual([]);
 });

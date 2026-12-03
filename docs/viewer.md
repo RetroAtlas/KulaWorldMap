@@ -952,7 +952,13 @@ The frame draws the blocks through `js/viewer/draw/blocks.js`, which lays each w
 
 Under a lens a textured face is drawn in triangles, each landing its share of the texture by an affine transform of its own, as the PlayStation's own primitive does, in more of them the larger the face stands on the screen and the more its depth varies over it, up to five a side, so a near face strays little from true perspective.
 
-Under a lens an opaque texture's triangles each reach half a pixel out at their corners, so no seam shows between them, and a layer added over the texture or showing through is laid in triangles that do not, since it would show twice where they overlap.
+Under a lens an opaque texture's triangles each stand half of one of the canvas's own pixels past their edges, every edge moved out along its own normal, so every pixel an edge shared by two of them crosses lies whole, or all but whole, inside one of the two, and under a hundredth of what was drawn before the face shows through it.
+
+A triangle's corner stands where its two moved edges meet, and where they would meet further from it than a face may reach past the canvas, as at the tips of the slivers a foreshortened face is cut in, the corner is cut square half a canvas pixel past it instead, since a corner held back along the line to that meeting would leave both its edges short of their reach toward it.
+
+A layer added to what is behind it, an invisible block's texture and its light and a device's glow, is laid in triangles that do not overlap, since it would show twice where they did, and shows no seam, since what two triangles add to a pixel they share sums to the whole.
+
+A texture that shows what is behind it, as a hidden level's glass and a vanishing block do, is filled in triangles that do not overlap either, since it too would show twice, and what is behind shows a little more along their edges, where a pixel two of them share lets more through than one alone would.
 
 A plain texture's triangles are filled from it as a pattern read through each one's own transform, inside one clip to the face, which costs a canvas far less than a clip for every triangle; a shaded or glowing face's other layers are drawn a triangle at a time, each in a clip of its own.
 

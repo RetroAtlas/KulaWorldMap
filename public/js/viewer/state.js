@@ -372,6 +372,51 @@ function pieceOf(a, b, c) {
   };
 }
 
+/** Write `ring` into `out` with each edge `over` further out, a corner past `most` cut square. */
+export function outset(out, ring, over, most) {
+  const x0 = ring[0];
+  const y0 = ring[1];
+  const x1 = ring[2];
+  const y1 = ring[3];
+  const x2 = ring[4];
+  const y2 = ring[5];
+  const ax = x2 - x1;
+  const ay = y2 - y1;
+  const bx = x0 - x2;
+  const by = y0 - y2;
+  const cx = x1 - x0;
+  const cy = y1 - y0;
+  const a = Math.sqrt(ax * ax + ay * ay);
+  const b = Math.sqrt(bx * bx + by * by);
+  const c = Math.sqrt(cx * cx + cy * cy);
+  const turn = bx * cy - by * cx;
+  const q = over / (Math.abs(turn) || 1);
+  const side = Math.sign(turn);
+  const far = most * most;
+  let n = corner(out, 0, x0, y0, bx, by, b, cx, cy, c, q, over, far, side);
+  n = corner(out, n, x1, y1, cx, cy, c, ax, ay, a, q, over, far, side);
+  return corner(out, n, x2, y2, ax, ay, a, bx, by, b, q, over, far, side);
+}
+
+// one corner of `outset`, from the edge that comes into it and the edge that leaves it
+function corner(out, n, x, y, ix, iy, il, ox, oy, ol, q, over, far, side) {
+  // the way to where the two edges meet once each stands `over` further out
+  const mx = q * (ol * ix - il * ox);
+  const my = q * (ol * iy - il * oy);
+  if (mx * mx + my * my <= far) {
+    out[n] = x + mx;
+    out[n + 1] = y + my;
+    return n + 2;
+  }
+  const i = over / il;
+  const o = over / ol;
+  out[n] = x + (ix + side * iy) * i;
+  out[n + 1] = y + (iy - side * ix) * i;
+  out[n + 2] = x - (ox - side * oy) * o;
+  out[n + 3] = y - (oy + side * ox) * o;
+  return n + 4;
+}
+
 /** Move the point the view turns about without moving anything on screen. */
 export function retarget(t) {
   const [ax, ay] = project(...state.target);
