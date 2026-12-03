@@ -12,6 +12,8 @@ Every check of the repo lives where what it checks is computed: a unit test for 
 
 `sounds.test.js` holds the pure module `js/viewer/sounds.js` to the shipped sound tables and banks: a number's sample, a note's rate, how long a voice sounds and what of its sample it plays when, a moment's level, its sides and a follow's, the moments a thing, a pick and a press play, a bank held to its table as it lands and the deadline a sound waits on its bank by, and what a draw does with a game's voice table through `voiced`, over voices the test lays.
 
+`sounds.test.js` holds a number's sample and a note's rate to figures written out in it, the samples a few numbers take on the US disc and on the Japanese disc and the rates of three notes on each disc, so a rebuild that moves an entry of a table or a pitch fails there, and the test writes neither lookup again.
+
 `sounds.test.js` also holds how long a sound started on a context that does not run gives the context to run in, through `graceOf`: what is left of a pick's or a press's allowance, and no bound for a sound started on a context that runs or asked for by Play sound.
 
 `sounds.test.js` also holds which levels ring in the hall through `ringsHall`: one with a lethargy pill on any of its blocks, and none for any other thing a face can hold.

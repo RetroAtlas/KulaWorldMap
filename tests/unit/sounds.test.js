@@ -55,31 +55,27 @@ const named = (entry) => Object.entries(entry).map(([name, moment]) => ({ name, 
 
 test("a number takes the sample the table names, none where it names none, and a number past the table is a sample itself", (t) => {
   t.after(() => setCurrent(BASE));
-  for (const id of ["us", "jp"]) {
-    setCurrent(id);
-    const { table } = soundTable();
-    table.forEach((sample, n) =>
-      assert.equal(sampleOf(n), sample < 0 ? null : sample, `${id} ${n}`),
-    );
-    assert.equal(sampleOf(table.length), table.length, id);
-  }
-  setCurrent("jp");
-  assert.ok(jp.objects.motion.sound.table.some((s, n) => s !== (base.table[n] ?? -1)));
+  const samples = (id, numbers) => (setCurrent(id), numbers.map((n) => sampleOf(n)));
+  assert.deepEqual(samples("us", [30, 37, 0, 115, 118, 120]), [0, 8, null, 28, null, 120]);
+  assert.deepEqual(samples("jp", [30, 37, 0, 115, 118, 120, 130]), [0, 8, null, null, 28, 34, 130]);
 });
 
 test("a note plays at the pitch the table gives it over the pitch it gives the sample note, its own rate on the sample note and flatter on the PAL disc below it", (t) => {
   t.after(() => setCurrent(BASE));
+  const rates = {
+    us: [1085 / 4096, 2170 / 4096, 3649 / 4096],
+    eu: [1083 / 4096, 2167 / 4096, 3616 / 4096],
+    jp: [1085 / 4096, 2170 / 4096, 3649 / 4096],
+  };
   for (const id of ["us", "eu", "jp"]) {
     setCurrent(id);
-    const { pitch } = soundTable();
-    assert.equal(rateOf(pitch.sample), 1, id);
-    for (const note of [0x0d00, 0x1900, 0x2200])
-      assert.equal(rateOf(note), pitch.notes[note >> 8] / pitch.notes[pitch.sample >> 8], id);
+    assert.equal(rateOf(soundTable().pitch.sample), 1, id);
+    assert.deepEqual(
+      [0x0d00, 0x1900, 0x2200].map((note) => rateOf(note)),
+      rates[id],
+      id,
+    );
   }
-  const at = (id, note) => (setCurrent(id), rateOf(note));
-  assert.ok(at("eu", 0x2200) < at("us", 0x2200));
-  assert.ok(at("us", 0x0d00) < at("us", 0x1900));
-  assert.notEqual(eu.objects.motion.sound.pitch.notes, base.pitch.notes);
 });
 
 test("a tag past the table's lowers the note by the table's step, and a tag at it does not", () => {
