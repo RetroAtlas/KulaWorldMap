@@ -5,7 +5,7 @@ import {
   facing,
   facingAt,
   beyond,
-  clipPolygon,
+  clipFace,
   facePieces,
   scaleAt,
   screen,
@@ -252,7 +252,7 @@ function canvasArea(g) {
 }
 
 /** `cube` under a lens: each face turned to the eye, cut at the near plane, its texture in pieces,
-    none off the canvas. */
+    none off the canvas and none the eye skims. */
 function lensCube(g, c, idx, colour, edge, alpha, skin, kind) {
   const { point, faces } = cornersOf(c);
   const area = canvasArea(g);
@@ -261,7 +261,7 @@ function lensCube(g, c, idx, colour, edge, alpha, skin, kind) {
     if (!facingAt(f.n, ...faces[i][0]) || hidden(c, idx, f, kind)) continue;
     const sk = skin ? skin(i) : undefined;
     if (sk === null) continue;
-    const pts = clipPolygon(faces[i]);
+    const pts = clipFace(f.n, faces[i]);
     if (!pts || (area && beyond(pts, area))) continue;
     const path = pathOf(pts);
     if (sk) {
@@ -282,14 +282,14 @@ function lensCube(g, c, idx, colour, edge, alpha, skin, kind) {
   }
 }
 
-/** The faces of the cube at `c` turned to the eye, cut at the near plane, and given the index,
-    those the frame draws. */
+/** The faces of the cube at `c` turned to the eye, cut at the near plane, none the eye skims, and
+    given the index, those the frame draws. */
 function lensFaces(c, idx = null) {
   const { faces } = cornersOf(c);
   const kind = idx && kindAt(c, idx);
   return FACES.flatMap((f, i) => {
     if (!facingAt(f.n, ...faces[i][0]) || (idx && hidden(c, idx, f, kind))) return [];
-    const pts = clipPolygon(faces[i]);
+    const pts = clipFace(f.n, faces[i]);
     return pts ? [{ f, pts }] : [];
   });
 }
@@ -481,11 +481,12 @@ const pointsOf = (f, ox, oy, s) =>
     return [ox + px * s, oy + py * s];
   });
 
-/** The screen points of a face of the cube at `c`, by the game's number. */
+/** The screen points of a face of the cube at `c`, by the game's number, none where a lens leaves
+    the face out. */
 export function facePoints(c, game) {
   if (state.lens) {
     const i = FACES.findIndex((f) => f.game === game);
-    return clipPolygon(cornersOf(c).faces[i]) ?? [];
+    return clipFace(FACES[i].n, cornersOf(c).faces[i]) ?? [];
   }
   const { ox, oy, s } = placed(c);
   return pointsOf(

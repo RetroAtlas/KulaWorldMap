@@ -22,7 +22,9 @@ import {
   framing,
   levelCentre,
   NEAR,
+  SKIM,
   BLOCK,
+  clipFace,
   clipPolygon,
   clipSegment,
   eye,
@@ -587,6 +589,43 @@ test("under a lens a segment and a polygon keep what stands before the near plan
   assert.equal(clipPolygon([corner(-1, -1, -2), corner(1, -1, -2), corner(0, 1, -2)]), null);
   state.lens = null;
   assert.deepEqual(clipSegment([1, 2, 3], [4, 5, 6]), [screen(1, 2, 3), screen(4, 5, 6)]);
+});
+
+test("under a lens a block's face is left out whole where a corner of it stands at or behind the eye's plane and the eye skims the face's own plane, and is cut at the near plane as any polygon is where the eye stands further off it or no corner stands that far back", (t) => {
+  lensed(t, { p: 0.6, dy: 0 });
+  const e = eye();
+  const { right, up, toward } = camera();
+  // a face the eye stands `off` its plane of, on the side `n` points to, a block across, from
+  // `back` behind the eye's plane to two blocks before it
+  const face = (n, across, off, back) =>
+    [
+      [-0.5, back],
+      [0.5, back],
+      [0.5, -2],
+      [-0.5, -2],
+    ].map(([a, k]) => e.map((v, i) => v - n[i] * off + across[i] * a + toward[i] * k));
+  for (const [n, across] of [
+    [up, right],
+    [right, up],
+  ]) {
+    assert.equal(clipFace(n, face(n, across, SKIM / 2, 0.5)), null, "skimmed");
+    assert.equal(clipFace(n, face(n, across, SKIM - 1e-6, 1e-6)), null, "skimmed, only just");
+    for (const [off, back, what] of [
+      [SKIM + 1e-6, 0.5, "the eye further off the face's plane"],
+      [SKIM / 2, -NEAR / 2, "a corner between the eye's plane and the near plane"],
+      [SKIM / 2, -0.5, "every corner before the near plane"],
+    ]) {
+      const points = face(n, across, off, back);
+      const cut = clipPolygon(points);
+      assert.equal(cut.length, 4, what);
+      assert.deepEqual(clipFace(n, points), cut, what);
+    }
+  }
+  const whole = face(up, right, SKIM / 2, -0.5);
+  assert.deepEqual(
+    clipFace(up, whole),
+    whole.map((p) => screen(...p)),
+  );
 });
 
 test("a face under a lens is drawn in triangles that tile its place on the screen, each mapping its share of the texture onto its corners, and in more of them the nearer and the steeper it stands", (t) => {

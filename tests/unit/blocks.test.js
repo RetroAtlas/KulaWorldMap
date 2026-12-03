@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { objects, mapData } from "./fixtures.js";
-import { state, facing, screen } from "../../public/js/viewer/state.js";
+import { state, SKIM, facing, screen } from "../../public/js/viewer/state.js";
 import { setObjects, blockUnits } from "../../public/js/viewer/data.js";
 import { cellKey, KIND } from "../../public/js/format/lattice.js";
 import {
@@ -140,4 +140,59 @@ test("under a lens, given the frame's index, a point reads no face the frame lea
   assert.equal(faceAt(next, x, y), 4);
   assert.equal(faceAt(next, x, y, idx), null);
   assert.equal(covers(next, x, y, idx), false);
+});
+
+// a path that keeps its points, in the canvas's place
+globalThis.Path2D = class {
+  points = [];
+  moveTo(x, y) {
+    this.points.push([x, y]);
+  }
+  lineTo(x, y) {
+    this.points.push([x, y]);
+  }
+  closePath() {}
+};
+
+/** The points of each path cube() fills of the block at `c` under a lens, on a canvas of 800 by
+    600. */
+function filled(c, idx) {
+  const paths = [];
+  const g = {
+    canvas: { width: 800, height: 600 },
+    getTransform: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }),
+    fill: (path) => paths.push(path.points),
+  };
+  cube(g, c, idx, () => "#fff", null, 1, null, KIND.PLAIN);
+  return paths;
+}
+
+test("under a lens a face the eye skims, a corner of it behind the eye, is not drawn, read under a point or handed as points, and is all three where the eye stands further off its plane", (t) => {
+  const was = structuredClone({ cam: state.cam, target: state.target });
+  t.after(() => {
+    Object.assign(state.cam, was.cam);
+    state.target = was.target;
+    state.lens = null;
+  });
+  Object.assign(state.cam, { yaw: 0, pitch: 0, zoom: 1, panX: 0, panY: 0 });
+  state.lens = { p: 1, dy: 0 };
+  const c = { x: 10, y: 10, z: 10 };
+  const idx = indexOf([[c, KIND.PLAIN]]);
+  // the eye over the block's top and within its sides, looking along the top with two of its
+  // corners behind it, where no other face of the block turns to it
+  const over = (off) => {
+    state.target = [10.5, 9.6, 10 - off];
+    return screen(10.5, 10.2, 10);
+  };
+  const [x, y] = over(SKIM / 2);
+  assert.deepEqual(filled(c, idx), []);
+  assert.equal(faceAt(c, x, y), null);
+  assert.equal(covers(c, x, y, idx), false);
+  assert.deepEqual(facePoints(c, 0), []);
+  const [fx, fy] = over(SKIM * 2);
+  const top = facePoints(c, 0);
+  assert.equal(top.length, 4);
+  assert.deepEqual(filled(c, idx), [top]);
+  assert.equal(faceAt(c, fx, fy), 0);
+  assert.equal(covers(c, fx, fy, idx), true);
 });

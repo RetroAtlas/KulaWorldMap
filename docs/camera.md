@@ -16,9 +16,15 @@ The start ([level-format.md](level-format.md)) calls `0x80038178` with the start
 
 The projection is done by the coprocessor, with a screen distance of 160 (`0x800a33e4`, set through `0x800607a8` and written nowhere) on a screen 320 wide and 240 high with its middle at the centre (`0x8004ee90`): 90 degrees across and, the scene squashed to 15 of 16 top to bottom by the scale below, 77 from top to bottom. The ball's centre is 47 lines below the middle and a block is a third of the screen wide there.
 
+The transform that lays the level's faces on the screen (`0x8005662c`) cuts none of them at the eye: it leaves a face out whole where the coprocessor's flag says the depth of one of its four corners went out of range, bit 18 (`0x8005686c`), which a corner behind the eye's plane sets (`0x8005687c` to `0x80056888` for the first three corners, `0x80056920` to `0x8005692c` and `0x80056950` to `0x8005695c` for the fourth), and where none of the four lands on the screen (`0x800568e4` to `0x80056940`).
+
+The PAL and the Japanese discs' transforms hold the same tests of the flag (`SCES_010.00`, `0x800575c4`, `0x80057668`, `0x80057698`; `SCPS_100.64`, `0x80059dd4`, `0x80059e78`, `0x80059ea8`).
+
 The table ships the view's pitch and the two depths of its translation as the ball's `look`, its `pitch`, `below` and `ahead`, beside the further pitch a fall gives the view, which the paragraphs after this read; the fly-in's own copies of the three are held equal to them.
 
 The viewer's view in play, with Perspective on, is this view: no yaw and this pitch, the eye where this translation puts it, and the field the screen's figures give, which comes out 90 degrees across and 77 from top to bottom on all three discs, the PAL disc's taller screen and unscaled height seeing as far down as this disc's; the game's screen fills the map's width or the height the strip leaves, the map showing more beyond it at the sides or above and below ([viewer.md](viewer.md)).
+
+The viewer leaves a face out whole for a corner behind the eye's plane only where the eye stands within three eighths of a block of the face's own plane, and cuts it a sixteenth of a block before the eye where the eye stands further off, which keeps the floor at the foot of a canvas taller than the game's screen and a wall beside the ball at rest ([viewer.md](viewer.md)).
 
 With Perspective off the viewer's view in play is its own orbit, turned a little to one side behind the ball so that the blocks keep their depth.
 

@@ -181,6 +181,8 @@ export function screen(x, y, z) {
 
 /** How far before the eye a lens cuts what it draws, in blocks. */
 export const NEAR = 1 / 16;
+/** How far off a face's plane an eye that skims the face stands at most, in blocks. */
+export const SKIM = 3 / 8;
 
 /** A point's offsets across and down from the target less the pan, its depth behind it, and its
     divisor. */
@@ -226,6 +228,14 @@ export function facingAt(n, x, y, z) {
   return lens.p * (Y * dot(n, c.up) - X * dot(n, c.right)) + w * dot(n, c.toward) > 0;
 }
 
+/** Whether a lens's eye stands within `SKIM` of the plane through the point, measured to the side
+    its normal `n` points to. */
+function skims(n, x, y, z) {
+  const { p } = state.lens;
+  const { c, X, Y, w } = viewOf(x, y, z);
+  return p * (Y * dot(n, c.up) - X * dot(n, c.right)) + w * dot(n, c.toward) < p * SKIM;
+}
+
 /** Larger is further: a point's depth, or under a lens its distance from the eye. */
 export function keyAt(x, y, z) {
   const { lens } = state;
@@ -260,8 +270,15 @@ const ws = [];
 
 /** A polygon of world points on the screen, cut at the near plane under a lens; null where none is
     left. */
-export function clipPolygon(points) {
-  if (!state.lens) return points.map((p) => screen(...p));
+export const clipPolygon = (points) =>
+  state.lens ? cutNear(points, null) : points.map((p) => screen(...p));
+
+/** A block's face of outward normal `n` on the screen under a lens, cut as `clipPolygon` cuts it;
+    null too where it is left out whole, a corner at or behind the eye's plane and the eye within
+    `SKIM` of the face's own plane or behind it. */
+export const clipFace = (n, points) => cutNear(points, n);
+
+function cutNear(points, n) {
   const near = state.lens.p * NEAR;
   const whole = [];
   let least = Infinity;
@@ -274,6 +291,7 @@ export function clipPolygon(points) {
     ws[i] = w;
   }
   if (least > near) return whole;
+  if (n && least <= 0 && skims(n, ...points[0])) return null;
   const out = [];
   points.forEach((a, i) => {
     const j = (i + 1) % points.length;

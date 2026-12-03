@@ -1,7 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mapData } from "./fixtures.js";
-import { state, BLOCK, camera, eye, levelCentre, screen } from "../../public/js/viewer/state.js";
+import {
+  state,
+  BLOCK,
+  camera,
+  clipFace,
+  eye,
+  levelCentre,
+  screen,
+  viewW,
+} from "../../public/js/viewer/state.js";
 import { blockUnits, viewInPlay } from "../../public/js/viewer/data.js";
 import { startCamera } from "../../public/js/viewer/draw/overlays.js";
 import { FORM } from "../../public/js/play/game.js";
@@ -31,7 +40,7 @@ import {
 } from "../../public/js/play/eye.js";
 import { rockOf, startShake } from "../../public/js/play/passes.js";
 import { end, frame } from "../../public/js/play/rules.js";
-import { positionOf } from "../../public/js/play/ball.js";
+import { blockUnder, positionOf } from "../../public/js/play/ball.js";
 import { cellKey } from "../../public/js/format/lattice.js";
 import { LETHARGY, SIMON, TOP, UP, begin, level, motion, play, row, start } from "./rules-level.js";
 
@@ -540,6 +549,39 @@ test("with Perspective on the eye behind the ball at the start stands where the 
   const [x, y] = screen(...s.centre);
   close(x, 400, "across: ");
   close(y - 300, (focalOf(view, 600) * view.below) / view.ahead, "below the middle: ");
+});
+
+test("through the game's eye at rest the top of a block one up behind the ball, which the eye skims, is left out whole, and the face of a wall beside the ball's lane is cut and kept, through the lethargy pill's rock too, which sways the eye toward the wall", () => {
+  fresh(true, true);
+  const live = playOn();
+  const s = drawnBall(live);
+  frameBall(live.level, live, s, 600);
+  const b = live.run.ball;
+  const under = blockUnder(b).map((v) => v + 0.5);
+  // a point as many blocks behind the middle of the block under the ball, aside of it and up
+  const at = (back, aside, up) =>
+    under.map((v, i) => v - b.h[i] * back + b.s[i] * aside + b.n[i] * up);
+  const square = (middle, u, v) =>
+    [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ].map(([j, k]) => middle.map((m, i) => m + (u[i] * j + v[i] * k) / 2));
+  const behindEye = (face) => face.some((p) => viewW(...p) <= 0);
+  const step = square(at(1, 0, 1.5), b.h, b.s);
+  const wall = square(at(1, 0.5, 1), b.h, b.n);
+  const inward = b.s.map((v) => -v);
+  const offs = [];
+  for (let word = 0; word <= motion.types[LETHARGY].lasts.word; word++) {
+    live.run.words.pills[LETHARGY] = word;
+    follow(live, s, 16);
+    assert.ok(behindEye(step) && behindEye(wall), `word ${word}`);
+    assert.equal(clipFace(b.n, step), null, `word ${word}`);
+    assert.ok(clipFace(inward, wall)?.length > 3, `word ${word}`);
+    offs.push(dot(inward, eye()) - dot(inward, wall[0]));
+  }
+  assert.ok(Math.min(...offs) < offs[0], `${Math.min(...offs)} against ${offs[0]}`);
 });
 
 test("with Perspective on the game's screen lies about the view's middle, a pixel of it spanning its share of the focal length, and there is none without a lens", () => {

@@ -950,7 +950,11 @@ A still draws the world's textures where they have landed and the world's flat t
 
 The frame draws the blocks through `js/viewer/draw/blocks.js`, which lays each world's textures from `js/viewer/draw/atlas.js` and the light a device casts on them from `js/viewer/draw/lights.js`, which casts a light a module hands it through `lightsWith` as it casts a device's light, from a cell and a face in a colour of the module's own, on the faces a device there would light and at the same levels, so that nothing on the blocks changes until a module hands one.
 
-Under a lens a textured face is drawn in triangles, each landing its share of the texture by an affine transform of its own, as the PlayStation's own primitive does, in more of them the larger the face stands on the screen and the more its depth varies over it, up to five a side, so a near face strays little from true perspective.
+Under a lens a textured face is drawn in triangles, each landing its share of the texture by an affine transform of its own, as the PlayStation's own primitive does, in more of them the larger the face stands on the screen and the more its depth varies over it, up to five a side.
+
+With the ball at rest on any open top of the disc's levels, a face cut in fewer than five a side lands its texture within four and a half pixels of true perspective, and one cut in five, the floor under the ball and the faces nearest the eye among them, within 18 on a canvas of 1280 by 720 and 29 on a phone held upright.
+
+A face the near plane cuts takes five a side whatever its size and strays furthest, a dozen pixels at the median and more than 80 at the worst, where a wall stands beside the eye on the wider canvas, so its texture bends where its pieces meet.
 
 Under a lens an opaque texture's triangles each stand half of one of the canvas's own pixels past their edges, every edge moved out along its own normal, so every pixel an edge shared by two of them crosses lies whole, or all but whole, inside one of the two, and under a hundredth of what was drawn before the face shows through it.
 
@@ -1520,6 +1524,16 @@ Under a lens a thing that travels sorts as the cells it stands in over the block
 Under a lens things that stand in one cell are drawn further first by the points they stand at.
 
 Under a lens what stands before the eye is cut a sixteenth of a block before it: a face at that plane, a line where it crosses it, and a thing's polygon that reaches past it is left out.
+
+Under a lens a block's face is left out whole, and not cut, where a corner of it stands at or behind the eye's plane and the eye stands nearer the face's own plane than three eighths of a block: the eye skims such a face or is about to pass through it, and what the cut would leave of it spreads over as much as the whole canvas, for a frame or two as the eye passes through a face and for as long as the ball rests before a block the eye stands over.
+
+The game leaves out every face a corner of which stands behind its eye's plane, however far the eye stands off the face, and cuts none ([camera.md](camera.md)); the map follows it only that near a face's plane, and cuts a face the eye stands further off.
+
+Left out by the game's rule alone, the floor under the eye, a block and a quarter below it, would go from the foot of a phone held upright in four views in ten along a roll, over as much as a fifth of a canvas that shows more than the game's screen, and a wall beside the ball's lane, half a block off the eye, from the side of any canvas for as long as the ball rests beside it.
+
+Three eighths of a block stands past the quarter of a block by which the eye stands over the top of a block one up behind the ball, which is left out, and short of the two fifths to which the lethargy pill's rock brings the eye toward that wall, the nearest face a ball at rest keeps beside the eye.
+
+A face left out so is neither picked, read under a point nor outlined, as the frame does not draw it.
 
 Under a lens a block's pixels are the zoom's at the target's depth and more nearer, which every width, mark and label drawn at a point takes, and the scale bar, which no one length would hold, is not drawn.
 
