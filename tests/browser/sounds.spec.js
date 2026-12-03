@@ -475,11 +475,16 @@ test("the speaker is struck through while Sound effects is off, kept from a visi
   await page.goto(LEVEL);
   await settle(page);
   const speaker = page.locator("#soundBtn");
-  await expect(speaker).toHaveAttribute("aria-pressed", "false");
+  const shows = async (on) => {
+    await expect(speaker).toHaveAttribute("aria-pressed", String(on));
+    await expect(speaker.locator(".struck")).toBeVisible({ visible: !on });
+    await expect(speaker.locator(".waves")).toBeVisible({ visible: on });
+  };
+  await shows(false);
   await turnSound(page);
-  await expect(speaker).toHaveAttribute("aria-pressed", "true");
+  await shows(true);
   await turnSound(page);
-  await expect(speaker).toHaveAttribute("aria-pressed", "false");
+  await shows(false);
 });
 
 test("with Sound effects on, a switch's press sounds the throw it makes from the state it stands in", async ({

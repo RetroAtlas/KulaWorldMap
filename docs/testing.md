@@ -304,6 +304,8 @@ The test of Play from here in `play-sounds.spec.js`, which reads the point of a 
 
 Sound effects stands on by default, so a test whose premise is the switch off, a visit that asks for no bank, a pick that plays nothing or a bank held back or lost, keeps it off through `soundOff` before the page loads, since a bank fetched ahead would disturb it.
 
+The test that the speaker is struck through, in `sounds.spec.js`, reads beside the button's `aria-pressed` whether the strike and the waves are each drawn, since a rule of the stylesheet draws one or the other by that attribute, and the attribute stands as the switch leaves it whatever the stylesheet draws.
+
 A test that lets one sound end before its next press waits through `quiet` in `soundhelpers.js`, which fails where anything still sounds past its deadline rather than leave the test to run out its time.
 
 The test that turning Sound effects off hushes the sound playing reads what sounds, turns the switch off and reads again in one evaluate, through `hushing` in `soundhelpers.js`, since a sound that ended by itself over Playwright's round trips between those steps would leave the test passing whatever the switch did.
