@@ -2,9 +2,11 @@ import { test, expect } from "@playwright/test";
 import { drafted, settle, trackErrors } from "./helpers.js";
 import {
   banked,
+  contextsMade,
   firstSounds,
   keepingToasts,
   listening,
+  makingContexts,
   momentOf,
   panelOn,
   pickable,
@@ -153,7 +155,7 @@ test("with no Web Audio a thing's panel has no Play sound, the map has no speake
   await silenced(page);
 });
 
-test("a context the browser refuses at a visit's first press, on the speaker, takes the speaker and the panel's Play sound away and greys Sound effects in Settings as it stood", async ({
+test("a context the browser refuses at the press that first asks for one, on Play sound, takes the speaker and the panel's Play sound away and greys Sound effects in Settings as it stood", async ({
   page,
 }) => {
   const errors = trackErrors(page);
@@ -161,10 +163,10 @@ test("a context the browser refuses at a visit's first press, on the speaker, ta
   await page.goto(LEVEL);
   await settle(page);
   await panelOn(page, TYPE.COIN);
-  const speaker = page.locator("#soundBtn");
-  await expect(speaker).toBeVisible();
-  await expect(page.locator("#detail .sound button")).toHaveCount(1);
-  await speaker.click();
+  await expect(page.locator("#soundBtn")).toBeVisible();
+  const press = page.locator("#detail .sound button");
+  await expect(press).toHaveCount(1);
+  await press.click();
   await silenced(page);
   expect(errors).toEqual([]);
 });
@@ -311,6 +313,25 @@ test("Play sound pressed while a pick's sound of the same thing waits on its ban
   const heard = firstSounds(page);
   land();
   expect(await heard).toEqual([expect.objectContaining({ number })]);
+});
+
+test("with Sound effects on, a drag that pans the map as a visit's first press makes no audio context", async ({
+  page,
+}) => {
+  await makingContexts(page);
+  await soundOn(page);
+  await page.goto(LEVEL);
+  await settle(page);
+  const fit = page.locator("#fitBtn");
+  await expect(fit).toHaveClass(/\bfitted\b/);
+  const box = await page.locator("#cv").boundingBox();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down({ button: "right" });
+  await page.mouse.move(x + 40, y + 30, { steps: 4 });
+  await page.mouse.up({ button: "right" });
+  await expect(fit).not.toHaveClass(/\bfitted\b/);
+  expect(await contextsMade(page)).toEqual([]);
 });
 
 test("with Sound effects off, a pick of a thing plays nothing", async ({ page }) => {

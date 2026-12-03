@@ -17,12 +17,12 @@ globalThis.AudioContext = class {
   }
 };
 
-test("a context the browser refuses at a press on the window is said once on the bus, after which the page cannot sound, no press is listened for and none asks for another", () => {
+test("a context the browser refuses at the unlock that first asks for one is said once on the bus, after which the page cannot sound, no press is listened for and none asks for another", () => {
   let said = 0;
   on("sound-refused", () => (said += 1));
   wantSound(true);
-  assert.deepEqual([canSound(), listening.has("keydown"), asked, said], [true, true, 0, 0]);
-  listening.get("keydown")();
+  assert.deepEqual([canSound(), listening.size, asked, said], [true, 0, 0, 0]);
+  assert.equal(unlock(), false);
   assert.deepEqual([canSound(), listening.size, asked, said], [false, 0, 1, 1]);
   assert.equal(unlock(), false);
   assert.deepEqual([asked, said], [1, 1]);

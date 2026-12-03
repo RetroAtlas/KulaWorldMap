@@ -670,6 +670,12 @@ Where the browser has no Web Audio the panel has no Play sound and no bank is fe
 
 A browser that refuses the page a context does so at the press that first asks for one, by which the bank may have been fetched ahead, and from that press the map stands as it does with no Web Audio and fetches no bank.
 
-Turning Sound effects on fetches the shown disc's bank, and with the switch on as a visit opens, by default or as an earlier visit kept it, the bank is fetched once the map has drawn the world's textures and the page is idle, at a low priority, never ahead where the browser is set to save data; while the switch is on, a press anywhere on the page wakes the sound, as a browser starts a page's sound only from a press.
+Turning Sound effects on fetches the shown disc's bank, and with the switch on as a visit opens, by default or as an earlier visit kept it, the bank is fetched once the map has drawn the world's textures and the page is idle, at a low priority, never ahead where the browser is set to save data.
+
+The map asks the browser for its sound within the press that first has a sound due, as a browser starts a page's sound only from a press: Play sound, the switch turned on, and while the switch is on a pick of a thing that sounds, a switch's button, the exits' button as it opens them, and the press that asks for the ball.
+
+A press that sounds nothing asks for none, a turn or a pan of the level among them, since the first sound a browser makes since its launch holds the press that asks for it, about a twentieth to a fifth of a second.
+
+Once the sound is made, while the switch is on, a press anywhere on the page wakes it wherever it has stopped running, as a phone leaves it after a call.
 
 What the waking press itself sounds is heard, a pick's sound or the level's start where that press begins play, started on the waking context and sounding as the context comes to run.

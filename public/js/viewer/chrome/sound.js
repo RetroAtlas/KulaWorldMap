@@ -203,6 +203,11 @@ export function aloud(moment) {
   if (state.show.sound && moment && sound && !failed.has(sound.bank)) preview(moment, LATE);
 }
 
+/** Within a press whose sounds come on later draws, unlock the sound while Sound effects is on. */
+export function soundDue() {
+  if (state.show.sound) unlock();
+}
+
 // The hall of the disc shown at the context's rate and its depth, every disc's the same, laid once.
 function hall(rate) {
   const sound = soundTable();

@@ -3,6 +3,7 @@ import { faced, frozen, laid, onward, settle, stepUntil, trackErrors } from "./h
 import {
   LEVEL,
   arcadeDraft,
+  at,
   flatView,
   opened,
   startPlay,
@@ -12,11 +13,13 @@ import {
 } from "./playhelpers.js";
 import {
   banked,
+  contextsMade,
   firstSounds,
   idled,
   keepingContext,
   keepingToasts,
   listening,
+  makingContexts,
   momentOf,
   soundOff,
   soundOn,
@@ -351,6 +354,47 @@ test("with Sound effects on, the level's start sounds on play's bus where the pr
   expect(onBus).toContain(sound.moments.start.number);
 });
 
+test("with Sound effects on, p as a visit's first press makes the page's audio context within its keydown, before play has loaded", async ({
+  page,
+}) => {
+  await makingContexts(page);
+  await soundOn(page);
+  await page.goto(LEVEL);
+  await settle(page);
+  await startPlay(page);
+  expect(await contextsMade(page)).toEqual(["keydown"]);
+});
+
+test("with Sound effects on, the corner's play button as a visit's first press makes the page's audio context within its click, before play has loaded", async ({
+  page,
+}) => {
+  await makingContexts(page);
+  await soundOn(page);
+  await page.goto(LEVEL);
+  await settle(page);
+  await page.locator("#playBtn").click();
+  await expect(page.locator("#play")).toBeVisible();
+  expect(await contextsMade(page)).toEqual(["click"]);
+});
+
+test("with Sound effects on, a panel's Play from here makes the page's audio context within its click, before play has loaded, the pick that opened the panel having made none", async ({
+  page,
+}) => {
+  await makingContexts(page);
+  await page.addInitScript(() =>
+    localStorage.setItem("kula.display", JSON.stringify({ sound: true, playfrom: true })),
+  );
+  await page.goto(LEVEL);
+  await settle(page);
+  const side = await at(page, 18, 13.5, 17.5);
+  await page.mouse.click(side.x, side.y);
+  const put = page.locator("#detail .put button");
+  await expect(put).toHaveText("Play from here");
+  await put.click();
+  await expect(page.locator("#play")).toBeVisible();
+  expect(await contextsMade(page)).toEqual(["click"]);
+});
+
 test("leaving play hushes play's bus, the fire's loop that would never end by itself among it", async ({
   page,
 }) => {
@@ -589,11 +633,13 @@ test("with Sound effects on, play lays no hall on a level that holds no lethargy
   await expect.poll(() => convolvers(page)).toEqual([HALL]);
 });
 
-test("with Sound effects off, play sounds nothing", async ({ page }) => {
+test("with Sound effects off, play sounds nothing and makes no audio context", async ({ page }) => {
   await listening(page);
+  await makingContexts(page);
   await rolledSilent(page);
   expect(await onPlay(page)).toEqual([]);
   expect(await started(page)).toBe(0);
+  expect(await contextsMade(page)).toEqual([]);
 });
 
 test("with Sound effects off, play fetches no bank", async ({ page }) => {

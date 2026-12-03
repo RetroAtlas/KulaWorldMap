@@ -30,7 +30,7 @@ import { wireSearch } from "./viewer/chrome/search.js";
 import { wireSettings } from "./viewer/ui/settings.js";
 import { wireRelease } from "./viewer/chrome/release.js";
 import { wireCourse } from "./viewer/chrome/course.js";
-import { wireSound } from "./viewer/chrome/sound.js";
+import { soundDue, wireSound } from "./viewer/chrome/sound.js";
 
 // The page is wired here, a module at a time: listeners on one target hear an event in the
 // order they were registered, which is the order of these calls.
@@ -289,10 +289,13 @@ function unplayable() {
   return null;
 }
 
-const bootPlay = () =>
-  playBroken
+const bootPlay = () => {
+  // within the press that asks for the ball, before anything is awaited
+  soundDue();
+  return playBroken
     ? Promise.resolve(unplayable())
     : (playLoading ??= import("./play/play.js").then(playReady, unplayable));
+};
 
 // Until play is up, its key, its button and the panel's button load it and then do what they do.
 function wirePlay() {

@@ -16,7 +16,9 @@ Every check of the repo lives where what it checks is computed: a unit test for 
 
 `audio.test.js` holds the wait `js/viewer/ui/audio.js` says through `waking` over a browser of the test's own, a clock it steps, the browser's word on whether it has counted a press, and a context that stands suspended and keeps each resume asked of it until the test turns its state: a press's resume waking the context until `WAKE` has passed, a press that asks again beginning no second wait, a change of state or a resume that settles ending it, and a resume asked before the browser has counted a press beginning none.
 
-`audio-refused.test.js` holds what `js/viewer/ui/audio.js` does with a context the browser refuses, in a file of its own since a refusal stands for the module's life, over a browser of the test's own that refuses every context asked of it and keeps what listens on its window: a press on the window that meets the refusal says `sound-refused` once on the bus, after which `canSound` says no, no press is listened for and none asks for another context.
+`audio-refused.test.js` holds what `js/viewer/ui/audio.js` does with a context the browser refuses, in a file of its own since a refusal stands for the module's life, over a browser of the test's own that refuses every context asked of it and keeps what listens on its window: the unlock that meets the refusal says `sound-refused` once on the bus, after which `canSound` says no, no press is listened for and none asks for another context.
+
+`audio-presses.test.js` holds the presses `js/viewer/ui/audio.js` listens for on the window, in a file of its own since the time before a context is made comes once in the module's life, over a browser of the test's own that keeps what listens on its window and a context the test turns: wanting sound listens for no press and asks for no context until an unlock makes one, and from then a press wakes the context while it does not run and sound is wanted.
 
 The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a file, run levels the rules' builders lay through `play-sounds-run.js` beside them, which steps each frame through the rules and then the sound as play does and reads the calls the frame made, every number and volume read from the shipped sound table.
 
@@ -266,7 +268,7 @@ A test that expects a sound and reads it through `firstSounds` reads a thing's m
 
 A test of a browser with no Web Audio takes it from the page through `unheard` in `soundhelpers.js` before the page loads.
 
-The test of a browser that refuses the page a context has the constructor throw through `refusing` at the head of `sounds.spec.js`, from before the page loads, and makes the visit's first press itself, since the page asks for its context only within a press and offers its sound until then.
+The test of a browser that refuses the page a context has the constructor throw through `refusing` at the head of `sounds.spec.js`, from before the page loads, and presses Play sound itself, since the page asks for its context only within a press that has a sound due and offers its sound until then.
 
 A test that wants Sound effects on keeps it on through `soundOn` before the page loads, awaits the bank through `banked` where a pick or a press must not wait on it, since such a sound is dropped past half a second, and picks a thing at the point `pickable` finds, where the pick reads the thing's own face.
 
@@ -296,7 +298,13 @@ A test that suspends the page's sound keeps the page's audio context as it is ma
 
 The suite runs in Chromium, where Playwright grants the page activation and a context runs as it is made, so no browser test holds the unlock a press makes in a browser that starts a page's sound only from a press; `js/viewer/ui/audio.js` keeps the unlock within the press, before anything is awaited.
 
-The test of the level's start on a visit's first press stands the page in a browser that runs a context some time after the press that makes it, through `yetToRun` at the head of `play-sounds.spec.js`, which has the page's audio context say it is suspended and leave its resume unsettled, from before the page loads, and the test presses nothing before p, so the press on the window is what makes the context.
+What the suite holds of the unlock is the event it is made within: `makingContexts` in `soundhelpers.js` keeps, from before the page loads, the type of the event each audio context is made within, read off `window.event`, and nothing for a context made outside any listener, as one made after an awaited import is, and `contextsMade` reads them.
+
+The tests of the presses that ask for the ball, p, the corner's button and a panel's Play from here, each the first press of its visit with a sound due, expect one context, made within the press's own keydown or click, so an unlock that waited for play to load fails them.
+
+The test of a pan as a visit's first press with Sound effects on, in `sounds.spec.js`, and the test of play with Sound effects off, in `play-sounds.spec.js`, expect no context made.
+
+The test of the level's start on a visit's first press stands the page in a browser that runs a context some time after the press that makes it, through `yetToRun` at the head of `play-sounds.spec.js`, which has the page's audio context say it is suspended and leave its resume unsettled, from before the page loads, and the test presses nothing before p, so p's own press is what makes the context.
 
 `yetToRun` also keeps the page from hearing the context's `statechange`, since Chromium tells of a context's running a moment after it makes one, which would end the wait `js/viewer/ui/audio.js` keeps for a waking context.
 

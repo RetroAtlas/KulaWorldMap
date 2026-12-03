@@ -992,13 +992,15 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/ui/audio.js` suspends the context while the page is hidden and wakes it as the page shows where it was running, and with no Web Audio, or a context the browser refuses, it makes none and every call does nothing, which `canSound` says; `running` says whether the context runs, so that a voice started now sounds now.
 
-`js/viewer/ui/audio.js` asks the browser for its context once, at the first press that unlocks it, and says a refusal on the bus as `sound-refused` within that press, whichever module's press it is, a press on the window among them, so that whatever offers sound on the page can leave at once.
+`js/viewer/ui/audio.js` asks the browser for its context once, at the first press that unlocks it, and says a refusal on the bus as `sound-refused` within that press, whichever module's press it is, so that whatever offers sound on the page can leave at once.
 
-`js/viewer/ui/audio.js` keeps the context awake while a module wants sound through `wantSound`: a press anywhere on the page, heard on the window ahead of every other listener, makes or wakes the context until it runs, and again whenever it stops running, as a phone leaves one interrupted after a call.
+`js/viewer/ui/audio.js` keeps the context awake while a module wants sound through `wantSound`, once `unlock` has made it: a press anywhere on the page, heard on the window ahead of every other listener, wakes the context until it runs, and again whenever it stops running, as a phone leaves one interrupted after a call.
+
+`wantSound` makes no context, and until `unlock` has made one it listens for no press: making the first context of a browser since its launch holds the press that makes it, about a twentieth to a fifth of a second, so only a press that has a sound due pays for it, and a press that sounds nothing, a turn or a pan of the level among them, runs nothing of the sound.
 
 `js/viewer/ui/audio.js` says through `waking` that a press has asked the context to run and it has yet to, so that a voice started meanwhile sounds as the context comes to run: the wait begins with the first resume `unlock` asks since the context was made or its state last changed, and ends as that resume settles, the state changes or `WAKE`, half a second, has passed.
 
-A resume `unlock` asks before the browser has counted any press as activating the page, as on a modifier key or Escape pressed first, begins no wait, which `navigator.userActivation` says where the browser has it, so the wait is left for the press that can wake the context.
+A resume `unlock` asks before the browser has counted any press as activating the page, as on a click a script makes, begins no wait, which `navigator.userActivation` says where the browser has it, so the wait is left for the press that can wake the context.
 
 A press that asks again of a context that has not run begins no second wait, so a context that never runs, as one a phone holds through a call, counts as waking once and not for as long as presses keep coming.
 
@@ -1012,11 +1014,13 @@ A press that asks again of a context that has not run begins no second wait, so 
 
 `js/viewer/chrome/sound.js` plays a pick's sound as it hears `picked` and a press's through `aloud`, each only while Sound effects is on and its bank was not lost, and dropped where the bank keeps it waiting past `LATE`, the pick's never while editing, which it hears from the editor's `editing-changed`; turning the switch off cuts what the previews' bus plays.
 
+`js/viewer/chrome/sound.js` unlocks the sound through `soundDue` for a press whose sounds come on the draws after it, as a game's voices do, only while Sound effects is on.
+
 `js/viewer/chrome/sound.js` wires the speaker under the menu button: a press clicks Sound effects in Settings, so the switch's own listener sets it, keeps it and says it through `show-changed`, on which the module unlocks the sound within the press as it does for a click on the switch, and the speaker stands pressed as the switch stands, set as the module is wired and again on every `show-changed` for the switch, and hidden where `canSound` says, as the module is wired, that the browser cannot sound.
 
 `js/viewer/chrome/sound.js` greys Sound effects in Settings where it hides the speaker as it is wired: it disables the switch as the restore left it, so what a visit kept stays kept, and writes into the line that describes the switch that the browser cannot play the game's sounds.
 
-`js/viewer/chrome/sound.js` hides the speaker and greys the switch on `sound-refused` too, the switch as it stands by then: with Sound effects on the refusal is met on the window ahead of any click, so a press on the speaker finds the switch disabled and turns nothing.
+`js/viewer/chrome/sound.js` hides the speaker and greys the switch on `sound-refused` too, the switch as it stands by then: on where the press that met the refusal found it on or was the press that turned it on, and off where Play sound met the refusal with the switch off.
 
 `js/viewer/chrome/sound.js` sounds a game's voice table through `voicing`, once a draw, on the bus its caller names, carrying out what `voiced` in `js/viewer/sounds.js` decides: it starts a voice at its sides' gains and its rate, as far into its sample as the decision says, a loop playing its first pass and then its repeat over and over, ramps a voice it stops down over 5 ms and fades a held loop over 30 ms; turning the switch off decides on the last table handed with the switch off, which stops them too, and `voices` says them with the preview's.
 
@@ -1088,6 +1092,10 @@ A module may answer a link's slot with a level of its own through `provideLevels
 
 A module that keeps the game's voices may hand them to `js/viewer/chrome/sound.js` through `voicing`, once a draw, a table of its voices in the game's frames, each marked where it rings in the hall, a cut one with the passes left until its silence, with the time it stands at and its frames a second, on a bus of its own naming, saying whether its frames are held, and with no table stops every voice it handed, which is how play's sounds reach the page with nothing of the sound asking whether play is on.
 
+A press that begins such a module's voices may unlock the sound within itself through `soundDue` in `js/viewer/chrome/sound.js`, before anything is awaited, since a browser starts a page's sound only from a press: `js/main.js` calls it within each press that asks the boot for the ball, the key until play is up, the corner's button and a block's panel, ahead of the import, so the level's start is heard on the press that loads play.
+
+Once play is up its own listener takes the key and calls nothing of the sound: where the switch stood on as play loaded, the press that loaded play made the context, and where it stood off, the press that turned it on did.
+
 A module may answer `[` and `]` on a level that is not among the disc's levels through `stepWith` in `js/viewer/chrome/navigate.js`, each one registered asked with the step until one says the level on screen is its own, which is how the editor steps through your levels in its list's order; a level no module answers for stays where it is.
 
 A module may read what the link writes for the level shown through `viewParts` in `js/viewer/chrome/navigate.js`, the view a module parked or the camera and the target as they stand, whether the level is framed to fit, the slice and the selected cell, which is how the editor's share box writes its link with the turn the map has.
@@ -1141,7 +1149,7 @@ What a module does as it is imported is declare and look things up, none of whic
 
 `js/format/sectors.js` fills its three tables in loops as it is imported, as a reader or writer may, reaching no page.
 
-A primitive with nothing to hear until it is first used wires itself on that use and has no function for the boot to call: `js/viewer/ui/dialog.js` its key trap and its popstate listener as the first dialog opens, `js/viewer/ui/keycap.js` its keyup and blur as the first cap is lit, and `js/viewer/ui/audio.js` its visibilitychange, pagehide and statechange listeners as its context is first made, and its listeners for a press on the window whenever sound is wanted of a context that is not running.
+A primitive with nothing to hear until it is first used wires itself on that use and has no function for the boot to call: `js/viewer/ui/dialog.js` its key trap and its popstate listener as the first dialog opens, `js/viewer/ui/keycap.js` its keyup and blur as the first cap is lit, and `js/viewer/ui/audio.js` its visibilitychange, pagehide and statechange listeners as its context is first made, and its listeners for a press on the window whenever sound is wanted of a context it has made that is not running.
 
 `wireSound` stands in the second part, after `wireDisplay` and `wireCourse`: it reads Sound effects as the restore left it and the sound table of the disc `wireRelease` chose, to press the speaker as the switch stands and, where the switch stands on, to keep the context awake and fetch that disc's bank ahead, and it hears the switch's `show-changed`, which the switch's own listener says once it has set the switch.
 

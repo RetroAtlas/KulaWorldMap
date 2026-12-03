@@ -59,6 +59,7 @@ function made() {
   master.connect(limiter);
   limiter.connect(context.destination);
   watch();
+  if (wanted && context.state !== "running") arm();
   return context;
 }
 
@@ -106,7 +107,8 @@ export function unlock() {
 
 function wake() {
   if (document.hidden) return;
-  if (!unlock() || context.state === "running") disarm();
+  unlock();
+  if (context.state === "running") disarm();
 }
 
 function arm() {
@@ -121,11 +123,10 @@ function disarm() {
   for (const type of PRESSES) removeEventListener(type, wake, true);
 }
 
-/** Keep the context awake while `on`: any press on the page makes or wakes it until it runs, and
-    again whenever it stops running. */
+/** While `on`, any press on the page wakes the context, once made, whenever it is not running. */
 export function wantSound(on) {
   wanted = on;
-  if (on && context?.state !== "running") arm();
+  if (on && context && context.state !== "running") arm();
   else disarm();
 }
 

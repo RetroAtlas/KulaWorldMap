@@ -54,6 +54,21 @@ export const keepingContext = (page) =>
     };
   });
 
+/** Keep the type of the event each audio context is made within, null outside any, before load. */
+export const makingContexts = (page) =>
+  page.addInitScript(() => {
+    window.__made = [];
+    window.AudioContext = class extends window.AudioContext {
+      constructor(...args) {
+        super(...args);
+        window.__made.push(window.event?.type ?? null);
+      }
+    };
+  });
+
+/** The event each audio context the page has made was made within, as `makingContexts` kept it. */
+export const contextsMade = (page) => page.evaluate(() => window.__made);
+
 /** What sounds on the first frame on which anything does, as the page's sound reads it, or
     nothing where nothing has sounded within `ms`. Begin it before what starts the sound it is to
     read. */
