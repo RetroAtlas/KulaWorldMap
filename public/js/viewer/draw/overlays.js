@@ -12,10 +12,17 @@ import { cellKey, FACE_NORMAL } from "../../format/lattice.js";
 import { startsOf, markerHeading, cross, viewInPlay } from "../data.js";
 import { bow, arrow } from "./arrow.js";
 
+/** The least depth before a lens's eye that a route's line takes its scale from, in blocks. */
+export const RAIL_NEAREST = 1 / 2;
+
 // A route is drawn a cell at a time, its dashes carried across the cells so it
 // reads as one line, and left out inside the platform's own blocks wherever
 // they have got to.
 export function drawRails(ctx, c, ghost, moving) {
+  const { lens } = state;
+  // the divisor at the cell's middle, and no smaller than at the least depth
+  const w = lens ? Math.max(viewW(c.x + 0.5, c.y + 0.5, c.z + 0.5), lens.p * RAIL_NEAREST) : 1;
+  const zoom = state.cam.zoom / w;
   for (const { a, b, axis, cell, length } of c.rails) {
     const lo = Math.min(a[axis], b[axis]) + 0.5;
     const hi = Math.max(a[axis], b[axis]) + 0.5;
@@ -30,10 +37,12 @@ export function drawRails(ctx, c, ghost, moving) {
     const t = [c.x, c.y, c.z][axis];
     const from = Math.max(t, lo);
     const to = Math.min(t + 1, hi);
-    const middle = [c.x + 0.5, c.y + 0.5, c.z + 0.5];
-    const [p, q] = [screen(...at(lo)), screen(...at(lo + 1))];
-    const block = state.lens ? scaleAt(...middle) : Math.hypot(q[0] - p[0], q[1] - p[1]);
-    const zoom = state.cam.zoom / viewW(...middle);
+    let block;
+    if (lens) block = (state.cam.zoom * BLOCK) / w;
+    else {
+      const [p, q] = [screen(...at(lo)), screen(...at(lo + 1))];
+      block = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    }
     ctx.save();
     ctx.strokeStyle = "rgba(232 238 251 / 0.5)";
     ctx.globalAlpha = ghost ? 0.16 : 1;

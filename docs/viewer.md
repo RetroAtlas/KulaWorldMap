@@ -1545,6 +1545,8 @@ A face left out so is neither picked, read under a point nor outlined, as the fr
 
 Under a lens a block's pixels are the zoom's at the target's depth and more nearer, which every width, mark and label drawn at a point takes, and the scale bar, which no one length would hold, is not drawn.
 
+Under a lens a platform's route is as wide, and its dashes as long, as a block's pixels at the middle of each cell it runs through make them, and where that middle stands nearer the eye's plane than half a block, or behind it, as a block's pixels half a block before the plane make them: half a block is as far as a cell's stretch of the route reaches from the middle, so the bound holds wherever the eye's plane can cut the stretch, where the middle's own scale would draw the line hundreds of pixels wide as the eye passes through a route.
+
 Under a lens the pick paints a block's faces as the frame draws them, leaving out a face behind a neighbour, which an eye inside that neighbour would otherwise pick, and a thing past the eye is not picked.
 
 Under a lens the wheel, a pinch and `+` and `-` bring the eye nearer the target or take it further along the line through it, the target holding its place on the screen and the focal length kept, from half a block to 32 blocks off, and an eye a module stood past that reach comes back to it at the wheel's pace.
