@@ -22,6 +22,7 @@ import {
   followedOf,
   gainOf,
   gainsOf,
+  graceOf,
   heardAt,
   inTime,
   kindMoments,
@@ -155,6 +156,15 @@ test("a pick's or a press's sound waiting on its bank past its allowance is drop
   const pressed = deadlineOf(1200, Infinity, picked);
   assert.equal(inTime(pressed, 1000 + 100 * LATE), true, "the press's waits on");
   assert.equal(deadlineOf(1300, LATE, pressed), pressed, "and a pick after it shortens nothing");
+});
+
+test("a pick's or a press's sound begun on a context that does not run gives the context the rest of its allowance to run in, a sound begun on a context that runs waits on nothing, and a sound Play sound asks for waits as long as the context takes", () => {
+  const picked = deadlineOf(1000, LATE);
+  assert.equal(graceOf(picked, 1200, false), LATE - 200);
+  assert.equal(graceOf(picked, 1000 + LATE, false), 0, "begun at its deadline, it has no wait");
+  assert.equal(graceOf(picked, 1200, true), null);
+  assert.equal(graceOf(deadlineOf(1000, Infinity), 1200, false), null, "Play sound's sound");
+  assert.equal(graceOf(deadlineOf(1200, Infinity, picked), 1300, false), null, "one it took over");
 });
 
 test("a moment's level is its volume times the options' level over the divisor, toward nothing, and its gain that level over the full side, nothing below nothing", () => {

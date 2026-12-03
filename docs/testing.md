@@ -12,6 +12,8 @@ Every check of the repo lives where what it checks is computed: a unit test for 
 
 `sounds.test.js` holds the pure module `js/viewer/sounds.js` to the shipped sound tables and banks: a number's sample, a note's rate, how long a voice sounds and what of its sample it plays when, a moment's level, its sides and a follow's, the moments a thing, a pick and a press play, a bank held to its table as it lands and the deadline a sound waits on its bank by, and what a draw does with a game's voice table through `voiced`, over voices the test lays.
 
+`sounds.test.js` also holds how long a sound started on a context that does not run gives the context to run in, through `graceOf`: what is left of a pick's or a press's allowance, and no bound for a sound started on a context that runs or asked for by Play sound.
+
 `sounds.test.js` also holds which levels ring in the hall through `ringsHall`: one with a lethargy pill on any of its blocks, and none for any other thing a face can hold.
 
 `audio.test.js` holds the wait `js/viewer/ui/audio.js` says through `waking` over a browser of the test's own, a clock it steps, the browser's word on whether it has counted a press, and a context that stands suspended and keeps each resume asked of it until the test turns its state: a press's resume waking the context until `WAKE` has passed, a press that asks again beginning no second wait, a change of state or a resume that settles ending it, and a resume asked before the browser has counted a press beginning none.
@@ -295,6 +297,10 @@ The test of a bank lost in play sets the browser to save data before the page lo
 That test draws the frames that must not ask again only once the toast of the lost bank is said, awaited through a poll of `toastsSaid`, since until its request fails the bank is on its way and no frame would ask again whatever the page did.
 
 A test that suspends the page's sound keeps the page's audio context as it is made, through `keepingContext` in `soundhelpers.js`, and suspends and resumes it from the page, since `js/viewer/ui/audio.js` hands its context to nothing.
+
+The test of a pick's sound dropped on a context that does not run, in `sounds.spec.js`, suspends the context once a first pick has made it, and has the browser run it no more through `holding` at the head of the spec, which leaves every resume asked from then on unsettled, since the press of the pick it reads would otherwise wake the context and the sound would play.
+
+That test waits through `quiet` for the page to say the sound no more and then reads that the context is still suspended, so that the sound was dropped and did not end by playing.
 
 The suite runs in Chromium, where Playwright grants the page activation and a context runs as it is made, so no browser test holds the unlock a press makes in a browser that starts a page's sound only from a press; `js/viewer/ui/audio.js` keeps the unlock within the press, before anything is awaited.
 

@@ -984,6 +984,8 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/sounds.js` also holds a bank as it lands to its disc's table through `bankOf`, its count and each sample's note word and shape, and keeps a sound waiting on its bank: `LATE`, how long a pick's or a button's sound may wait, `deadlineOf`, the deadline a sound asked keeps, raised where a later ask of the same moment may wait longer, and `inTime`, whether it still starts.
 
+`js/viewer/sounds.js` gives through `graceOf` how long a sound started under a deadline gives a context that does not run to run in, what is left to the deadline, and nothing to wait out where the context runs or the sound waits as long as it takes.
+
 `js/viewer/reverb.js`, at the model's root too, runs the SPU's reverb by psx-spx's formula over the hall the motion table ships as `sound.reverb`: `responseOf` gives its true-stereo response to the floor of a 16-bit step at the reverb's rate, the SPU's own that its caller hands it from the table over `DOWN`, `responseAt` that response at another rate, by the SPU's interpolation and then linearly, `depthOf` its depth as a gain, and `ring` what the formula gives out over any number of passes ([sound.md](sound.md)).
 
 `js/viewer/ui/audio.js`, a primitive that knows nothing of the map, holds the one audio context, made or woken by `unlock` within a press, a master with headroom into a limiter, the named buses into the master, buffers at the rate their caller gives, the SPU's own as the sound table ships it, and the voices, each a source at its pitch's playback rate into two gains, its left and its right, merged into its bus, its gains eased with `setTargetAtTime`, rising from nothing with a time constant of 2 ms where the voice starts past its buffer's start, and stopped with a short fade.
@@ -1013,6 +1015,10 @@ A press that asks again of a context that has not run begins no second wait, so 
 `js/viewer/chrome/sound.js` hands the landing of the shown disc's bank through `landing`, settled once the page has read the bank's bytes and laid its samples out, which the browser tests await rather than the bank's response, which comes in first.
 
 `js/viewer/chrome/sound.js` plays a pick's sound as it hears `picked` and a press's through `aloud`, each only while Sound effects is on and its bank was not lost, and dropped where the bank keeps it waiting past `LATE`, the pick's never while editing, which it hears from the editor's `editing-changed`; turning the switch off cuts what the previews' bus plays.
+
+`js/viewer/chrome/sound.js` sets a timer of the length `graceOf` gives as it starts a pick's or a press's sound on a context that does not run, and where the context still does not run as the timer ends it stops the sound with no fade at the time the context's clock stands at, the time the sound starts at where the context has not run since, so that nothing more of it plays whenever the context runs, and `voices` says it no more; a sound started on a context that runs sets no timer.
+
+The stop is made while the clock stands rather than as the context says it runs, since a browser renders a block or two of a source, some 5 ms in Chromium and Firefox, before it tells the page that the context runs, and a stop made then would let that much of a stale sound out.
 
 `js/viewer/chrome/sound.js` unlocks the sound through `soundDue` for a press whose sounds come on the draws after it, as a game's voices do, only while Sound effects is on.
 

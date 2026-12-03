@@ -7,7 +7,8 @@ import { OFF_LATTICE, exitsOpen, isExit, markerNow, soundTable } from "./data.js
 import { parseBank, shapeOf } from "./adpcm.js";
 import { TYPE, cellKey } from "../format/lattice.js";
 
-/** Milliseconds a pick's or a press's sound may wait on its bank before it is dropped. */
+/** Milliseconds a pick's or a press's sound may wait, on its bank and then on a context that does
+    not run, before it is dropped. */
 export const LATE = 500;
 
 /** The sample the game plays for sound `number`, or null where it plays none. */
@@ -63,6 +64,11 @@ export const deadlineOf = (now, within, by = -Infinity) => Math.max(by, now + wi
 
 /** Whether a preview whose deadline is `by` starts at `now`, rather than be dropped as late. */
 export const inTime = (by, now) => now <= by;
+
+/** The milliseconds from `now` a preview begun under the deadline `by` gives a context that does
+    not run to run in before it is dropped, or null where it has no such wait. */
+export const graceOf = (by, now, running) =>
+  running || by === Infinity ? null : Math.max(0, by - now);
 
 /** The level a moment plays at, its volume times the options' level over the divisor. */
 export const levelOf = (moment, sound = soundTable()) =>

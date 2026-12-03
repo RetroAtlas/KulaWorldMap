@@ -21,6 +21,7 @@ import {
   bankOf,
   deadlineOf,
   gainOf,
+  graceOf,
   inTime,
   pickedMoment,
   rateOf,
@@ -130,9 +131,15 @@ function decoded(bank, sample) {
   return bank.buffers.get(sample);
 }
 
-/** Start `moment` centred on the previews' bus, cutting the preview before it; its end, done or
-    cut. */
-function start(bank, moment, sound) {
+/** Silence a preview from where its clock stands, and say it no more. */
+function dropped(handle) {
+  handle.stop(0);
+  if (playing?.handle === handle) playing = null;
+}
+
+/** Start `moment` centred on the previews' bus, cutting the preview before it, and dropped where
+    the context still does not run at the deadline `by`; its end, done or cut. */
+function start(bank, moment, sound, by) {
   const sample = sampleOf(moment.number, sound);
   const made = decoded(bank, sample);
   if (!made) return null;
@@ -164,13 +171,15 @@ function start(bank, moment, sound) {
   handle.ended.then(() => {
     if (playing?.handle === handle) playing = null;
   });
+  const grace = graceOf(by, performance.now(), running());
+  if (grace !== null) setTimeout(() => running() || dropped(handle), grace);
   return { ended: handle.ended };
 }
 
-/** Play `moment` of the disc shown centred, a loop its first pass alone, dropped where its bank
-    keeps it waiting past `within` milliseconds; a promise of the sound, whose `ended` settles as it
-    stops, or of null, the same one, its deadline raised, for the moment asked again on its way.
-    Run it within the press. */
+/** Play `moment` of the disc shown centred, a loop its first pass alone, dropped where its bank or
+    a context that does not run keeps it waiting past `within` milliseconds; a promise of the sound,
+    whose `ended` settles as it stops, or of null, the same one, its deadline raised, for the moment
+    asked again on its way. Run it within the press. */
 export function preview(moment, within = Infinity) {
   const ready = unlock();
   const sound = soundTable();
@@ -186,7 +195,9 @@ export function preview(moment, within = Infinity) {
   const waiting = { key, by: deadlineOf(now, within) };
   waiting.promise = bankAt(sound)
     .then((bank) =>
-      mine === turn && inTime(waiting.by, performance.now()) ? start(bank, moment, sound) : null,
+      mine === turn && inTime(waiting.by, performance.now())
+        ? start(bank, moment, sound, waiting.by)
+        : null,
     )
     .catch(() => null)
     .finally(() => {

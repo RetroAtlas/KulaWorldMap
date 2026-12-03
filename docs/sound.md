@@ -530,6 +530,8 @@ With Sound effects on, a switch's button in the panel plays the throw from the s
 
 The sound of a pick, or of a switch's or an exit's button, that cannot start within half a second, its bank still on its way, is dropped rather than heard late, where Play sound waits for its bank.
 
+The sound of a pick or of a button that starts where the page's audio context does not run, as a phone leaves the context through a call, gives the context what is left of that half second to run in, and past it is stopped where the context's clock stands, so that nothing more of it is heard whenever the context next runs, where the sound Play sound asks for is heard as the context runs, however late.
+
 Play sound pressed while a pick's or a button's sound of the same moment waits on its bank takes that sound over, which then waits as long as Play sound's would.
 
 A press or a pick plays its moment's sample centred, both sides at the moment's level, its volume times the options' level over the divisor, as a gain of the full side, and at the pitch the table gives the sample's note over the pitch it gives the sample note, the PAL disc's pitches on that disc.

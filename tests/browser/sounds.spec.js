@@ -5,6 +5,7 @@ import {
   contextsMade,
   firstSounds,
   keepingToasts,
+  keepingContext,
   listening,
   makingContexts,
   momentOf,
@@ -43,6 +44,16 @@ async function silenced(page) {
   await expect(box).toBeChecked();
   await expect(box).toHaveAccessibleDescription(SILENT);
 }
+
+/** Have the browser run no audio context once `window.__held` is set, as a phone holds one through
+    a call, from before the page loads. */
+const holding = (page) =>
+  page.addInitScript(() => {
+    const resume = AudioContext.prototype.resume;
+    AudioContext.prototype.resume = function () {
+      return window.__held ? new Promise(() => {}) : resume.call(this);
+    };
+  });
 
 /** Have the browser refuse the page an audio context as it asks for one, from before it loads. */
 const refusing = (page) =>
@@ -313,6 +324,32 @@ test("Play sound pressed while a pick's sound of the same thing waits on its ban
   const heard = firstSounds(page);
   land();
   expect(await heard).toEqual([expect.objectContaining({ number })]);
+});
+
+test("a pick's sound started on a context that does not run is dropped as its allowance passes with the context still not running", async ({
+  page,
+}) => {
+  await keepingContext(page);
+  await holding(page);
+  await soundOn(page);
+  const bank = banked(page);
+  await page.goto(LEVEL);
+  await settle(page);
+  await bank;
+  const at = await pickable(page, TYPE.COIN);
+  const first = firstSounds(page);
+  await page.mouse.click(at.x, at.y);
+  expect(await first).toHaveLength(1);
+  await quiet(page);
+  await page.evaluate(() => {
+    window.__held = true;
+    return window.__context.suspend();
+  });
+  const heard = firstSounds(page);
+  await page.mouse.click(at.x, at.y);
+  expect(await heard).toHaveLength(1);
+  await quiet(page);
+  expect(await page.evaluate(() => window.__context.state)).toBe("suspended");
 });
 
 test("with Sound effects on, a drag that pans the map as a visit's first press makes no audio context", async ({
