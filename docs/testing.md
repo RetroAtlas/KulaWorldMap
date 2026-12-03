@@ -22,6 +22,10 @@ Every check of the repo lives where what it checks is computed: a unit test for 
 
 `audio-presses.test.js` holds the presses `js/viewer/ui/audio.js` listens for on the window, in a file of its own since the time before a context is made comes once in the module's life, over a browser of the test's own that keeps what listens on its window and a context the test turns: wanting sound listens for no press and asks for no context until an unlock makes one, and from then a press wakes the context while it does not run and sound is wanted.
 
+`audio-hidden.test.js` holds what `js/viewer/ui/audio.js` does as its page hides and shows, each walk in a browser `audio-browser.js` beside it stands: a hidden page suspends a context that runs and listens for no press, and shown again wakes it and listens for a press until it runs; a page shown again while its context still runs listens for no press; a page hidden while its context does not run suspends nothing and wakes nothing as it shows; a page that wants no sound suspends and wakes its context the same way and listens for no press; a page left suspends as a hidden page does; an unlock and a press on a hidden page ask nothing of the context; and a suspend or a resume the browser refuses raises no error.
+
+`audio-browser.js` stands the browser of such a walk and imports `js/viewer/ui/audio.js` afresh into it, since a module makes its context once: a window and a document that keep what listens on them, a listener once a type and a phase as a browser keeps one, a clock that stands, and an audio context that keeps what is asked of it, changes its state only as the test says, so that a walk reads what the page does between an ask and the browser's answer, and refuses what was last asked of it as the test says.
+
 The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a file, run levels the rules' builders lay through `play-sounds-run.js` beside them, which steps each frame through the rules and then the sound as play does and reads the calls the frame made, every number and volume read from the shipped sound table.
 
 `play-sounds-events.test.js` holds the calls each frame makes from its events and the run's words, what the ball takes and meets, its landings, a block marked and the level's start, and the gates no level reaches driven with events of the test's own.
@@ -353,6 +357,8 @@ The test of a pick's sound dropped on a context that does not run, in `sounds.sp
 That test waits through `quiet` for the page to say the sound no more and then reads that the context is still suspended, so that the sound was dropped and did not end by playing.
 
 The suite runs in Chromium, where Playwright grants the page activation and a context runs as it is made, so no browser test holds the unlock a press makes in a browser that starts a page's sound only from a press; `js/viewer/ui/audio.js` keeps the unlock within the press, before anything is awaited.
+
+The unit tests of `js/viewer/ui/audio.js` hold what the page decides there, when it asks for its context, which presses it listens for and what it does as the page hides and shows, each in a browser of the test's own that does only what the test says, so they say what the page asks of a browser and nothing of what a browser allows.
 
 What the suite holds of the unlock is the event it is made within: `makingContexts` in `soundhelpers.js` keeps, from before the page loads, the type of the event each audio context is made within, read off `window.event`, and nothing for a context made outside any listener, as one made after an awaited import is, and `contextsMade` reads them.
 
