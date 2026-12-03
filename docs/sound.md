@@ -676,6 +676,10 @@ Turning Sound effects on fetches the shown disc's bank, and with the switch on a
 
 Choosing another disc while the switch is on fetches that disc's bank at once, ahead of any sound asked of it, and so not where the browser is set to save data.
 
+A link that brings another disc to a page already open fetches that disc's bank once the map has drawn the textures of the link's level and the page is idle, at a low priority, never where the browser is set to save data, and not where the disc shown before the link plays from the same bank.
+
+The link a visit opens on fetches no bank as it opens.
+
 The map asks the browser for its sound within the press that first has a sound due, as a browser starts a page's sound only from a press: Play sound, the switch turned on, and while the switch is on a pick of a thing that sounds, a switch's button, the exits' button as it opens them, and the press that asks for the ball.
 
 A press that sounds nothing asks for none, a turn or a pan of the level among them, since the first sound a browser makes since its launch holds the press that asks for it, about a twentieth to a fifth of a second.

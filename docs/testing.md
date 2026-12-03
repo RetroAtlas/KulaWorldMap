@@ -296,6 +296,18 @@ The test of a bank lost in play sets the browser to save data before the page lo
 
 That test draws the frames that must not ask again only once the toast of the lost bank is said, awaited through a poll of `toastsSaid`, since until its request fails the bank is on its way and no frame would ask again whatever the page did.
 
+The test of a link that brings another disc to a page already open, in `boot.spec.js`, follows the link only once the page has asked for its own disc's bank, since the fetch ahead reads the disc shown at the page's idle and would itself ask for the link's disc's bank where the link came sooner.
+
+That test opens the page on no link, so that the link it follows is the first the page hears, and a page that kept no bank until its first link would fetch nothing.
+
+Its link names another level than the one shown, so that the page says `level-changed` ahead of `link-opening`, and a page that kept the bank anew on every `level-changed` would fetch nothing.
+
+That test keeps the atlas of the link's world back until the link is followed, and the sheets the link's disc draws over it for longer, so that the page says `atlas-loaded` for the world before the disc's atlas of it is ready, and a bank asked for as the page first says so, ahead of the sheets, is caught.
+
+The test of a link that brings back a disc whose textures have landed opens on a link to the Japanese disc and follows one to the US disc in the same world, where the world's atlas landed as the visit opened, so that no `atlas-loaded` follows the link, and a page that waited for one would fetch nothing.
+
+The test of such a link in a browser set to save data waits for the textures of the link's level through `textured` in `helpers.js` and then for the page's idle through `idled` before it reads that no bank was asked for, since the link's bank is asked for only then.
+
 A test that suspends the page's sound keeps the page's audio context as it is made, through `keepingContext` in `soundhelpers.js`, and suspends and resumes it from the page, since `js/viewer/ui/audio.js` hands its context to nothing.
 
 The test of a pick's sound dropped on a context that does not run, in `sounds.spec.js`, suspends the context once a first pick has made it, and has the browser run it no more through `holding` at the head of the spec, which leaves every resume asked from then on unsettled, since the press of the pick it reads would otherwise wake the context and the sound would play.

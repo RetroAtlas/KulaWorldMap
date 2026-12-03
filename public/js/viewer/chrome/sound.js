@@ -30,6 +30,7 @@ import {
   voiced,
 } from "../sounds.js";
 import { depthOf, responseAt, responseOf } from "../reverb.js";
+import { landed as textured } from "../draw/atlas.js";
 
 const PREVIEWS = "previews";
 // seconds a preview fades over as the next cuts it, and a loop's one pass fades out over
@@ -108,9 +109,10 @@ function fetchBank(priority) {
   if (sound && canSound() && !failed.has(sound.bank)) bankAt(sound, priority).catch(() => {});
 }
 
-/** Fetch the shown disc's bank ahead with the switch on, never in a browser set to save data. */
-function fetchAhead() {
-  if (state.show.sound && !navigator.connection?.saveData) fetchBank();
+/** Fetch the shown disc's bank ahead with the switch on, at the priority given, never in a browser
+    set to save data. */
+function fetchAhead(priority) {
+  if (state.show.sound && !navigator.connection?.saveData) fetchBank(priority);
 }
 
 /** The landing of the shown disc's bank, read with its samples laid out, or null before it is asked
@@ -350,7 +352,26 @@ export function wireSound() {
   on("picked", (c) => {
     if (!editing) aloud(pickedMoment(c));
   });
-  on("release-changed", fetchAhead);
+  // the bank of the disc last shown, from a visit's first level on, so that the link a visit opens
+  // on fetches none
+  let shownBank;
+  // whether a link's bank waits on the textures of the link's level
+  let waits = false;
+  const behind = () => {
+    waits = state.show.skins && !textured(state.lvl?.theme);
+    if (!waits) idle(() => fetchAhead("low"));
+  };
+  on("level-changed", () => (shownBank ??= soundTable()?.bank));
+  on("release-changed", () => {
+    shownBank = soundTable()?.bank;
+    fetchAhead();
+  });
+  on("link-opening", () => {
+    const last = shownBank;
+    shownBank = soundTable()?.bank;
+    if (shownBank !== last) behind();
+  });
+  on("atlas-loaded", (world) => waits && world === state.lvl?.theme && behind());
   if (!state.show.sound) return;
   wantSound(true);
   // a switch on as the page opens fetches its bank behind what the page asks for itself, once the

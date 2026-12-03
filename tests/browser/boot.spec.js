@@ -11,6 +11,13 @@ const record = (page) => {
   return asked;
 };
 const textures = (asked) => asked.filter((p) => p.startsWith("/tex/"));
+/** Each path the page asks for and each that lands, in the order they do. */
+const journal = (page) => {
+  const log = [];
+  page.on("request", (r) => log.push(`asked ${new URL(r.url()).pathname}`));
+  page.on("requestfinished", (r) => log.push(`landed ${new URL(r.url()).pathname}`));
+  return log;
+};
 
 test("the page asks for the world's textures itself, once, and the other worlds' textures once the map has drawn, each once and without a redraw", async ({
   page,
@@ -89,25 +96,31 @@ test("with Sound effects off, a visit asks for no sound bank, a panel with a thi
   expect(asked.filter((p) => p.startsWith("/sfx/"))).toEqual([]);
 });
 
-test("a plain visit, Sound effects being on by default, fetches the disc's bank once the map has drawn its world's textures", async ({
-  page,
-}) => {
-  const asked = record(page);
-  const log = [];
-  page.on("request", (r) => log.push(`asked ${new URL(r.url()).pathname}`));
-  page.on("requestfinished", (r) => log.push(`landed ${new URL(r.url()).pathname}`));
-  // the world's textures held back, so that a bank fetched ahead of them would be caught
-  await page.route("**/tex/HIRO.png", async (route) => {
-    await new Promise((r) => setTimeout(r, 300));
-    await route.continue();
+for (const [visit, link, bank] of [
+  ["a plain visit", "/#HIRO/0/45,35/fit/33", "/sfx/HIRO.sfx"],
+  [
+    "a visit that opens on a link to another disc",
+    "/#HIRO/0/45,35/fit/33/d-jp",
+    "/sfx/jp/HIRO.sfx",
+  ],
+])
+  test(`${visit}, Sound effects being on by default, fetches the disc's bank once the map has drawn its world's textures`, async ({
+    page,
+  }) => {
+    const asked = record(page);
+    const log = journal(page);
+    // the world's textures held back, so that a bank fetched ahead of them would be caught
+    await page.route("**/tex/HIRO.png", async (route) => {
+      await new Promise((r) => setTimeout(r, 300));
+      await route.continue();
+    });
+    await page.goto(link);
+    await settle(page);
+    await landed(page);
+    await expect.poll(() => log.indexOf(`asked ${bank}`)).toBeGreaterThan(-1);
+    expect(log.indexOf(`asked ${bank}`)).toBeGreaterThan(log.indexOf("landed /tex/HIRO.png"));
+    expect(asked.filter((p) => p.startsWith("/sfx/"))).toEqual([bank]);
   });
-  await page.goto("/#HIRO/0/45,35/fit/33");
-  await settle(page);
-  await landed(page);
-  await expect.poll(() => log.indexOf("asked /sfx/HIRO.sfx")).toBeGreaterThan(-1);
-  expect(log.indexOf("asked /sfx/HIRO.sfx")).toBeGreaterThan(log.indexOf("landed /tex/HIRO.png"));
-  expect(asked.filter((p) => p.startsWith("/sfx/"))).toEqual(["/sfx/HIRO.sfx"]);
-});
 
 test("a browser set to save data fetches no bank ahead, though Sound effects is on", async ({
   page,
@@ -139,6 +152,24 @@ test("a browser set to save data fetches no bank as another disc is chosen, thou
   expect(asked.filter((p) => p.startsWith("/sfx/"))).toEqual([]);
 });
 
+test("a browser set to save data fetches no bank as a link brings another disc to a page already open, though Sound effects is on", async ({
+  page,
+}) => {
+  const asked = record(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "connection", { value: { saveData: true } });
+  });
+  await page.goto("/");
+  await settle(page);
+  await page.evaluate(() => {
+    location.hash = "#HIRO/1/45,35/fit/33/d-jp";
+  });
+  await expect.poll(() => asked).toContain("/tex/jp/all.png");
+  await textured(page);
+  await idled(page);
+  expect(asked.filter((p) => p.startsWith("/sfx/"))).toEqual([]);
+});
+
 test("with Sound effects on, choosing another disc fetches that disc's bank", async ({ page }) => {
   const asked = record(page);
   await soundOn(page);
@@ -146,6 +177,57 @@ test("with Sound effects on, choosing another disc fetches that disc's bank", as
   await settle(page);
   await page.locator('#release button[data-release="jp"]').click();
   await expect.poll(() => asked).toContain("/sfx/jp/HIRO.sfx");
+});
+
+test("with Sound effects on, a link that brings another disc to a page already open fetches that disc's bank once the map has drawn the textures of the link's level", async ({
+  page,
+}) => {
+  const asked = record(page);
+  const log = journal(page);
+  // the link's world lands as the link is followed and the disc's sheets of it later, so that a
+  // bank fetched as the world lands, ahead of the sheets, would be caught
+  let follow;
+  const followed = new Promise((r) => (follow = r));
+  await page.route("**/tex/HAZE.png", async (route) => {
+    await followed;
+    await route.continue();
+  });
+  await page.route("**/tex/jp/*.png", async (route) => {
+    await new Promise((r) => setTimeout(r, 300));
+    await route.continue();
+  });
+  await soundOn(page);
+  await page.goto("/");
+  await settle(page);
+  await expect.poll(() => asked.filter((p) => p.startsWith("/sfx/"))).toEqual(["/sfx/HIRO.sfx"]);
+  await page.evaluate(() => {
+    location.hash = "#HAZE/0/45,35/fit/33/d-jp";
+  });
+  follow();
+  const bank = "asked /sfx/jp/HIRO.sfx";
+  await expect.poll(() => log.indexOf(bank)).toBeGreaterThan(-1);
+  expect(log.slice(0, log.indexOf(bank))).toEqual(
+    expect.arrayContaining(
+      ["/tex/HAZE.png", "/tex/jp/all.png", "/tex/jp/HAZE.png"].map((sheet) => `landed ${sheet}`),
+    ),
+  );
+  expect(asked.filter((p) => p.startsWith("/sfx/"))).toEqual(["/sfx/HIRO.sfx", "/sfx/jp/HIRO.sfx"]);
+});
+
+test("with Sound effects on, a link that brings back a disc whose textures have landed fetches that disc's bank", async ({
+  page,
+}) => {
+  const asked = record(page);
+  await soundOn(page);
+  await page.goto("/#HIRO/0/45,35/fit/33/d-jp");
+  await settle(page);
+  await expect.poll(() => asked.filter((p) => p.startsWith("/sfx/"))).toEqual(["/sfx/jp/HIRO.sfx"]);
+  await page.evaluate(() => {
+    location.hash = "#HIRO/1/45,35/fit/33";
+  });
+  await expect
+    .poll(() => asked.filter((p) => p.startsWith("/sfx/")))
+    .toEqual(["/sfx/jp/HIRO.sfx", "/sfx/HIRO.sfx"]);
 });
 
 test("a link to a draft preloads no texture, and the level shown asks for its own texture once", async ({
