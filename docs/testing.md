@@ -376,6 +376,8 @@ The test of such a link in a browser set to save data waits for the textures of 
 
 A test that suspends the page's sound keeps the page's audio context as it is made, through `keepingContext` in `soundhelpers.js`, and suspends and resumes it from the page, since `js/viewer/ui/audio.js` hands its context to nothing.
 
+The tests of play's sounds on an audio context that does not run stand in `play-suspended.spec.js`, apart from `play-sounds.spec.js`: the coin taken while the page's sound is suspended, and the level's start on a visit's first press.
+
 The test of a pick's sound dropped on a context that does not run, in `sounds.spec.js`, suspends the context once a first pick has made it, and has the browser run it no more through `holding` at the head of the spec, which leaves every resume asked from then on unsettled, since the press of the pick it reads would otherwise wake the context and the sound would play.
 
 That test waits through `quiet` for the page to say the sound no more and then reads that the context is still suspended, so that the sound was dropped and did not end by playing.
@@ -392,7 +394,7 @@ The test of p holds the order the press works in as well: `makingContexts` keeps
 
 The test of a pan as a visit's first press with Sound effects on, in `sounds.spec.js`, and the test of play with Sound effects off, in `play-sounds.spec.js`, expect no context made.
 
-The test of the level's start on a visit's first press stands the page in a browser that runs a context some time after the press that makes it, through `yetToRun` at the head of `play-sounds.spec.js`, which has the page's audio context say it is suspended and leave its resume unsettled, from before the page loads, and the test presses nothing before p, so p's own press is what makes the context.
+The test of the level's start on a visit's first press stands the page in a browser that runs a context some time after the press that makes it, through `yetToRun` at the head of `play-suspended.spec.js`, which has the page's audio context say it is suspended and leave its resume unsettled, from before the page loads, and the test presses nothing before p, so p's own press is what makes the context.
 
 `yetToRun` also keeps the page from hearing the context's `statechange`, since Chromium tells of a context's running a moment after it makes one, which would end the wait `js/viewer/ui/audio.js` keeps for a waking context.
 
