@@ -40,9 +40,21 @@ import {
 } from "../../public/js/play/eye.js";
 import { rockOf, startShake } from "../../public/js/play/passes.js";
 import { end, frame } from "../../public/js/play/rules.js";
-import { blockUnder, positionOf } from "../../public/js/play/ball.js";
+import { PAD, blockUnder, positionOf } from "../../public/js/play/ball.js";
 import { cellKey } from "../../public/js/format/lattice.js";
-import { LETHARGY, SIMON, TOP, UP, begin, level, motion, play, row, start } from "./rules-level.js";
+import {
+  LETHARGY,
+  SIMON,
+  TOP,
+  UP,
+  begin,
+  level,
+  motion,
+  opened,
+  play,
+  row,
+  start,
+} from "./rules-level.js";
 
 const IDENTITY = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 const levelNamed = (name) => mapData.levels.find((l) => l.name === name);
@@ -373,7 +385,7 @@ test("the ease goes less than a quarter of its way in the first quarter of its t
   assert.notEqual(landed.target, end);
 });
 
-test("the target draws after the ball as drawn, with Motion on approaching over the follow's time and without at once, landing on it within a hair, and the frame is the ball's, which the follow reports as it changes", () => {
+test("in the flat view the target draws after the ball as drawn, with Motion on approaching over the follow's time and without at once, landing on it within a hair, and the frame is the ball's, which the follow reports as it changes", () => {
   fresh();
   const live = playOn();
   const s = drawnBall(live);
@@ -583,6 +595,32 @@ test("with Perspective on the eye behind the ball at the start stands where the 
   const [x, y] = screen(...s.centre);
   close(x, 400, "across: ");
   close(y - 300, (focalOf(view, 600) * view.below) / view.ahead, "below the middle: ");
+});
+
+test("through the game's eye the view's target is the ball as drawn on every frame of a roll and of the stop after it, the ball's centre the look's depths below the eye's middle and ahead of it throughout, where the flat view's target trails the ball", () => {
+  const { below, ahead } = motion.types["30"].look;
+  /** How far the target stands off the ball as drawn on each frame of a roll, Up held, then let
+      go. */
+  const trails = (perspective) => {
+    fresh(true, perspective);
+    const live = playOn(level(row(2, 18), [start()]));
+    opened(live.run);
+    frameBall(live.level, live, drawnBall(live), 600);
+    const from = positionOf(live.run.ball);
+    const offs = [];
+    for (let n = 0; n < 90; n++) {
+      frame(live.run, n < 60 ? PAD.up : 0);
+      const s = drawnBall(live);
+      follow(live, s, 1000 / motion.hz);
+      offs.push(Math.hypot(...s.centre.map((v, i) => v - state.target[i])));
+      if (perspective)
+        near(seenByPage(positionOf(live.run.ball)), [0, below, ahead], `frame ${n}: `);
+    }
+    assert.notDeepEqual(positionOf(live.run.ball), from);
+    return offs;
+  };
+  assert.equal(Math.max(...trails(true)), 0);
+  assert.ok(Math.max(...trails(false)) > 0);
 });
 
 test("through the game's eye at rest the top of a block one up behind the ball, which the eye skims, is left out whole, and the face of a wall beside the ball's lane is cut and kept, through the lethargy pill's rock too, which sways the eye toward the wall", () => {

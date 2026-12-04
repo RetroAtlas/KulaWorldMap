@@ -214,14 +214,13 @@ function frameEye(live, free) {
   lensAt(view.ahead, free, focalOf(view, free));
 }
 
-/** Draw the view's target after the ball as drawn, `s`, with Motion on by the follow's time over
-    `dt` ms and without at once, and set the camera's frame to the ball's: whether the frame
-    changed. */
+/** Draw the view after the ball as drawn, `s`, over `dt` ms: whether the camera's frame changed. */
 export function follow(live, s, dt) {
-  const k = motionOn() ? 1 - Math.exp(-dt / FOLLOW_MS) : 1;
+  // a lens's eye keeps its place off the ball, as the game's eye does
+  const k = motionOn() && !state.lens ? 1 - Math.exp(-dt / FOLLOW_MS) : 1;
   state.target = state.target.map((v, i) => {
     const off = s.centre[i] - v;
-    return Math.abs(off) < LANDS ? s.centre[i] : v + off * k;
+    return k === 1 || Math.abs(off) < LANDS ? s.centre[i] : v + off * k;
   });
   const frame = rocked(live, motionOn() ? looked(live.run.ball) : s.frame);
   if (state.frame === frame) return false;

@@ -24,11 +24,19 @@ The table ships the view's pitch and the two depths of its translation as the ba
 
 The viewer's view in play, with Perspective on, is this view: no yaw and this pitch, the eye where this translation puts it, and the field the screen's figures give, which comes out 90 degrees across and 77 from top to bottom on all three discs, the PAL disc's taller screen and unscaled height seeing as far down as this disc's; the game's screen fills the map's width or the height the strip leaves, the map showing more beyond it at the sides or above and below ([viewer.md](viewer.md)).
 
+The game lays the view's target on the ball's centre on every frame and eases nothing: `0x8002f3c0` sums the centre and the platform's travel, the view copies the sum (`0x80034f30` to `0x80034f54`), a copy written nowhere else, and writes its translation from it (`0x800354fc` to `0x80035550`), so the ball holds one place on the game's screen as it rolls.
+
+Under a lens the viewer's target is the ball as drawn on every frame too, with nothing eased, so the eye stands where the translation puts it while the ball moves as it does at rest.
+
+Under a lens the whole picture so moves on the game's frames alone, and where the display's rate is not the game's rate those frames fall unevenly among the display's frames: the PAL disc's fifty frames a second come on a 60 Hz display as five game frames in every six drawn, the sixth showing the picture as it stood, which is what the map shows of a game at another rate than the display's rate.
+
 The viewer leaves a face out whole for a corner behind the eye's plane only where the eye stands within three eighths of a block of the face's own plane, and cuts it a sixteenth of a block before the eye where the eye stands further off, which keeps the floor at the foot of a canvas taller than the game's screen and a wall beside the ball at rest ([viewer.md](viewer.md)).
 
 With Perspective off the viewer's view in play is its own orbit, turned a little to one side behind the ball so that the blocks keep their depth.
 
-Play builds this view from the run alone as well, through Perspective on or off and whatever a drag has done to the view on screen, the ball's centre where the translation puts it rather than where the viewer's target has eased to, since the moving spikes' sounds are heard through it ([sound.md](sound.md)).
+With Perspective off and Motion on the viewer's target comes after the ball by a short ease of its own, so a rolling ball runs ahead of its place in the view and the view comes up to it as it rests.
+
+Play builds this view from the run alone as well, through Perspective on or off and whatever a drag has done to the view on screen, the ball's centre where the translation puts it rather than where the flat view's target has eased to, since the moving spikes' sounds are heard through it ([sound.md](sound.md)).
 
 The rows the view is built from are the ball's side, normal and heading as the view last took them, with a yaw and a pitch of the record's own added, which a turn and a face change ramp from the old frame to the new over 19, 13 or 16 frames ([motion.md](motion.md)), and at rest both are zero.
 

@@ -610,6 +610,8 @@ With Perspective on in Settings it is the game's own camera, its eye a block and
 
 With Perspective off the view is the map's own flat one, a little to one side so that the blocks keep their depth.
 
+Through the game's camera the ball holds its place on the screen as it rolls, as it does in the game; the flat view comes after the ball a moment behind it with Motion on, and catches it up as it rests.
+
 A level with no start stands the ball on the first face it could, and says so.
 
 ### The keys, the pad, the strip and the HUD
@@ -1494,7 +1496,9 @@ The frame a level's outcome is written on leaves that word cleared, by `js/play/
 
 `js/play/eye.js` is the camera behind the ball and the ending's eye, pure too: the view framed behind the ball as drawn in the height the strip leaves free and drawn after it as it moves, the ball's frame pitched down while it falls and rolled about the line of sight while the lethargy pill works, the ending's eye swinging about the level's middle by the game's own angles, and the ease that brings the view round behind the ball as play opens or a level starts again and back to where it stood as play leaves, each written into the camera's frame, orbit and target, with the level, the ball as drawn, the free height and the clock handed in by `js/play/play.js`, which registers the framing in the fit's place.
 
-`js/play/eye.js` also builds the game's own view in play from the run alone through `gameView`, the view the camera takes through the game's eye before any drag, with the ball's centre where the look's depths put it rather than where the target's follow has brought the camera, which play's sounds hear the moving spikes from whatever the page draws.
+`js/play/eye.js` draws the view's target after the ball over the follow's time in the flat view with Motion on, and lays it on the ball as drawn on every frame through a lens, as the game lays its view's target ([camera.md](camera.md)), and without Motion.
+
+`js/play/eye.js` also builds the game's own view in play from the run alone through `gameView`, the view the camera takes through the game's eye before any drag, with the ball's centre where the look's depths put it rather than where the flat view's follow has brought the target, which play's sounds hear the moving spikes from whatever the page draws.
 
 The ease lands exactly on the view it went to, and `js/play/play.js` runs the fit again as it lands, since the view it went to was framed at the size the canvas had as it started.
 
