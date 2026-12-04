@@ -189,32 +189,118 @@ test("a face the near plane cuts is cut as fine as a whole face is cut at the mo
   near(widest, side);
 });
 
-test("given an area of the screen a face's pieces are its own less those of a part wholly outside the area, every one that reaches into it kept", (t) => {
-  lensed(t, { p: 0.64, dy: 0 }, { yaw: 0, pitch: 22, panX: 0, panY: -0.49 });
-  const face = [
-    [17, 16, 16],
-    [18, 16, 16],
-    [17, 17, 16],
-  ];
-  const all = facePieces(...face);
-  const xs = all.flatMap((p) => p.ring.filter((_, i) => i % 2 === 0));
-  const ys = all.flatMap((p) => p.ring.filter((_, i) => i % 2 === 1));
-  const left = Math.min(...xs) + (Math.max(...xs) - Math.min(...xs)) / 10;
-  const area = { x0: -1e9, y0: Math.min(...ys), x1: left, y1: Math.max(...ys) };
-  const kept = facePieces(...face, area);
-  const key = (p) => p.ring.join();
-  const keys = new Set(all.map(key));
-  assert.ok(kept.every((p) => keys.has(key(p))));
-  assert.ok(kept.length < all.length, `${kept.length} of ${all.length}`);
-  const reaching = all.filter(
-    (p) =>
-      !beyond(
-        p.ring.flatMap((_, i) => (i % 2 ? [] : [p.ring.slice(i, i + 2)])),
-        area,
-      ),
+/** A piece's corners on the screen. */
+const cornersOf = (p) => p.ring.flatMap((_, i) => (i % 2 ? [] : [p.ring.slice(i, i + 2)]));
+const key = (p) => p.ring.join();
+// whether a point lies past each side of an area
+const PAST = [
+  (a, [x]) => x < a.x0,
+  (a, [x]) => x > a.x1,
+  (a, [, y]) => y < a.y0,
+  (a, [, y]) => y > a.y1,
+];
+const within = (a, q) => !PAST.some((past) => past(a, q));
+
+/** Assert that `kept`, a face's pieces given an area, are among `all` its pieces, with every piece
+    a corner of which lies inside the area: how many are left out. */
+function keeps(all, kept, area, what) {
+  const own = new Set(all.map(key));
+  assert.ok(
+    kept.every((p) => own.has(key(p))),
+    what,
   );
   const held = new Set(kept.map(key));
-  assert.ok(reaching.every((p) => held.has(key(p))));
+  for (const p of all)
+    if (cornersOf(p).some((q) => within(area, q))) assert.ok(held.has(key(p)), what);
+  return all.length - kept.length;
+}
+
+/** The areas a third as wide and as high as the pieces' place on the screen, across it and past
+    each side of it. */
+function thirds(pieces) {
+  const xs = pieces.flatMap((p) => cornersOf(p).map(([x]) => x));
+  const ys = pieces.flatMap((p) => cornersOf(p).map(([, y]) => y));
+  const [x, y] = [Math.min(...xs), Math.min(...ys)];
+  const [w, h] = [Math.max(...xs) - x, Math.max(...ys) - y];
+  const steps = [-0.5, 0, 1 / 3, 2 / 3, 7 / 6];
+  return steps.flatMap((i) =>
+    steps.map((j) => ({
+      x0: x + w * i,
+      y0: y + h * j,
+      x1: x + w * (i + 1 / 3),
+      y1: y + h * (j + 1 / 3),
+    })),
+  );
+}
+
+/** The area a pixel across about a point of the screen. */
+const about = ([x, y]) => ({ x0: x - 0.5, y0: y - 0.5, x1: x + 0.5, y1: y + 0.5 });
+
+test("given an area of the screen a face's whole cells are its own less every cell whose corners all lie past one side of the area, a cell with a corner inside it kept wherever the corner lands, whichever corner the texture starts from and whichever way it runs, and a face in one piece is held to the same", (t) => {
+  lensed(t, { p: 0.64, dy: 0 }, { yaw: 30, pitch: 22, panX: 0, panY: -0.49 });
+  const ring = [
+    [17, 16, 16],
+    [18, 16, 16],
+    [18, 17, 16],
+    [17, 17, 16],
+  ];
+  const faces = [top(17, -40, 16)];
+  for (let k = 0; k < 4; k++)
+    for (const turn of [1, 3])
+      faces.push([ring[k], ring[(k + turn) % 4], ring[(k + 4 - turn) % 4]]);
+  for (const [f, face] of faces.entries()) {
+    const all = facePieces(...face);
+    assert.equal(all.length > 4, f > 0, `face ${f}: ${all.length}`);
+    const areas = [...thirds(all), ...all.flatMap(cornersOf).map(about)];
+    for (const [k, area] of areas.entries()) {
+      const kept = facePieces(...face, area);
+      keeps(all, kept, area, `face ${f}, area ${k}`);
+      for (const p of kept)
+        for (const past of PAST)
+          assert.ok(!cornersOf(p).every((q) => past(area, q)), `face ${f}, area ${k}`);
+    }
+  }
+});
+
+test("given an area of the screen a face the near plane cuts keeps every triangle a corner of which lies inside the area, a corner on the near plane among them, and leaves out those of a part of it that stands whole before the plane and wholly past a side", (t) => {
+  lensed(t, { p: 0.64, dy: 0 }, { yaw: 0, pitch: 22, panX: 0, panY: -0.49 });
+  const face = acrossNear();
+  const all = facePieces(...face);
+  let left = 0;
+  for (const corner of all.flatMap(cornersOf))
+    left += keeps(all, facePieces(...face, about(corner)), about(corner), `${corner}`);
+  assert.ok(left > 0);
+});
+
+test("screen points lie beyond an area only where every one of them lies past the same side of it, and a point on a side is not past it", () => {
+  const area = { x0: 10, y0: 20, x1: 110, y1: 80 };
+  const inside = [60, 50];
+  const sides = [
+    [
+      [0, 50],
+      [10, 50],
+    ],
+    [
+      [120, 50],
+      [110, 50],
+    ],
+    [
+      [60, 10],
+      [60, 20],
+    ],
+    [
+      [60, 90],
+      [60, 80],
+    ],
+  ];
+  for (const [k, [past, on]] of sides.entries()) {
+    const further = past.map((v, i) => 2 * v - on[i]);
+    assert.equal(beyond([past, further], area), true, `side ${k}`);
+    assert.equal(beyond([past, further, inside], area), false, `side ${k}`);
+    assert.equal(beyond([past, further, on], area), false, `side ${k}`);
+    for (const [other] of sides)
+      if (other !== past) assert.equal(beyond([past, other], area), false, `side ${k}`);
+  }
 });
 
 test("the edges of a piece, a triangle or a whole cell, each move the overlap out along their own normals, whichever way its corners run, and a corner they would carry further than it may move is cut square the overlap past it", () => {
