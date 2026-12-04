@@ -185,12 +185,14 @@ test("given an area of the screen a face's pieces are its own less those of a pa
 test("the edges of a piece, a triangle or a whole cell, each move the overlap out along their own normals, whichever way its corners run, and a corner they would carry further than it may move is cut square the overlap past it", () => {
   const [over, most] = [0.5, 2];
   const out = new Array(16).fill(NaN);
-  // a piece of a face seen square on, of a foreshortened face and of a sheared one, a cell seen
+  // a piece of a face seen square on, of a foreshortened face and of a sheared one, one whose
+  // sharpest corner would be carried further than it may move and under twice as far, a cell seen
   // square on and a foreshortened one, and the points each grows to
   const pieces = [
     [[10, 20, 50, 20, 50, 60], 3],
     [[0, 0, 100, 0, 100, 10], 4],
     [[0, 0, 100, 0, 140, 10], 5],
+    [[0, 0, 40, 0, 40, 14], 4],
     [[10, 20, 50, 20, 50, 60, 10, 60], 4],
     [[0, 0, 100, 0, 110, 2, 10, 2], 6],
   ];
