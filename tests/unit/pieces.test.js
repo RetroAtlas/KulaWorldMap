@@ -127,18 +127,24 @@ test("a whole cell's one map lands its corners each as far from where they stand
   assert.equal(cells, 40);
 });
 
+/** The texture's corners of a face a block wide under a lens's eye, from a block behind the eye to
+    two before it. */
+function acrossNear() {
+  const { right, up, toward } = camera();
+  const c0 = eye().map((v, i) => v - up[i] * 0.4 - right[i] * 0.5 + toward[i]);
+  return [c0, c0.map((v, i) => v + right[i]), c0.map((v, i) => v - toward[i] * 3)];
+}
+
 test("a face that reaches behind the eye is drawn in triangles that tile what of it stands before the near plane, each mapping its share of the texture onto its corners, and one wholly behind it in none", (t) => {
   lensed(t, { p: 0.64, dy: 0 }, { yaw: 0, pitch: 22, panX: 0, panY: -0.49 });
   const e = eye();
-  const { right, up, toward } = camera();
+  const { toward } = camera();
   const polygon = (pts) =>
     pts.reduce((sum, [x, y], i) => {
       const [nx, ny] = pts[(i + 1) % pts.length];
       return sum + (x * ny - nx * y) / 2;
     }, 0);
-  const c0 = e.map((v, i) => v - up[i] * 0.4 - right[i] * 0.5 + toward[i]);
-  const c1 = c0.map((v, i) => v + right[i]);
-  const c2 = c0.map((v, i) => v - toward[i] * 3);
+  const [c0, c1, c2] = acrossNear();
   const c3 = c1.map((v, i) => v + c2[i] - c0[i]);
   assert.ok(!inFront(...c0) && !inFront(...c1) && inFront(...c2) && inFront(...c3));
   const pieces = facePieces(c0, c1, c2);
@@ -152,6 +158,35 @@ test("a face that reaches behind the eye is drawn in triangles that tile what of
   const behind = [0, 1, 2].map((i) => e[i] + toward[i] * 3);
   const box = (c) => [c, [c[0] + 0.01, c[1], c[2]], [c[0], c[1] + 0.01, c[2]]];
   assert.deepEqual(facePieces(...box(behind)), []);
+});
+
+test("a face the near plane cuts is cut as fine as a whole face is cut at the most, so no triangle of it spans more of the texture across or down than a cell of that face does, and one spans as much", (t) => {
+  lensed(t, { p: 0.64, dy: 0 }, { yaw: 0, pitch: 22, panX: 0, panY: -0.49 });
+  // the floor under the target, the floor before the eye and a wall the eye looks along
+  const wall = [
+    [19, 16, 16],
+    [19, 17, 16],
+    [19, 16, 15],
+  ];
+  const whole = [top(17, 16, 16), top(17, 17, 16), wall].flatMap((face) => facePieces(...face));
+  const side = Math.min(...whole.map(({ uv }) => uv[2] - uv[0]));
+  assert.ok(side < 1 / 2, `${side}`);
+  let widest = 0;
+  for (const { ring, map } of facePieces(...acrossNear())) {
+    const [a, b, c, d, e, f] = map;
+    const det = a * d - b * c;
+    const us = [];
+    const vs = [];
+    for (let k = 0; k < ring.length; k += 2) {
+      const [x, y] = [ring[k] - e, ring[k + 1] - f];
+      us.push((d * x - c * y) / det);
+      vs.push((a * y - b * x) / det);
+    }
+    const [du, dv] = [us, vs].map((s) => Math.max(...s) - Math.min(...s));
+    assert.ok(du < side + 1e-9 && dv < side + 1e-9, `${du}, ${dv} past ${side}`);
+    widest = Math.max(widest, Math.min(du, dv));
+  }
+  near(widest, side);
 });
 
 test("given an area of the screen a face's pieces are its own less those of a part wholly outside the area, every one that reaches into it kept", (t) => {
