@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { objects, mapData } from "./fixtures.js";
 import { lensed } from "./lens-view.js";
-import { FACE_NORMAL, TYPE } from "../../public/js/format/lattice.js";
+import { FACE_NORMAL, KIND, TYPE, cellKey } from "../../public/js/format/lattice.js";
 import { state, screen, camera } from "../../public/js/viewer/state.js";
 import {
   setObjects,
@@ -23,6 +23,7 @@ import {
   shadowStrength,
   drawThing,
 } from "../../public/js/viewer/draw/things.js";
+import { paintCells } from "../../public/js/viewer/draw/cells.js";
 
 setObjects(objects);
 state.data = mapData;
@@ -171,10 +172,18 @@ test("a squash lies along the face however the body has rolled, and at rest as t
   }
 });
 
-/** A canvas context that keeps the points of every polygon filled and the placing and the image of
-    every sprite drawn. */
+// a path that stands in for the canvas's, which a block's face is filled through
+globalThis.Path2D = class {
+  moveTo() {}
+  lineTo() {}
+  closePath() {}
+};
+
+/** A canvas context that keeps the points of every polygon filled, the paths filled, and the
+    placing and the image of every sprite drawn. */
 function recorder() {
   const polys = [];
+  const paths = [];
   const sprites = [];
   const images = [];
   let ring = [];
@@ -190,11 +199,11 @@ function recorder() {
     moveTo: (x, y) => ring.push([x, y]),
     lineTo: (x, y) => ring.push([x, y]),
     closePath: () => {},
-    fill: () => polys.push(ring),
+    fill: (path) => (path ? paths.push(path) : polys.push(ring)),
     clip: () => {},
     save: () => {},
     restore: () => {},
-    getTransform: () => ({ transformPoint: (p) => p }),
+    getTransform: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0, transformPoint: (p) => p }),
     setTransform: (...t) => {
       placed = t;
     },
@@ -204,7 +213,7 @@ function recorder() {
       images.push(image);
     },
   };
-  return { ctx, polys, sprites, images };
+  return { ctx, polys, paths, sprites, images };
 }
 
 /** What `fn` returns with the page's canvas and point stood in for, on a view of 800 by 600. */
@@ -357,4 +366,72 @@ test("under a lens a shadow is laid in two halves that meet along the diagonal o
   const under = ballBeside(t, LENS, 2, -24);
   assert.ok(under.polys.length > 0);
   assert.deepEqual(under.sprites, []);
+});
+
+const NO_SIDES = { x0: -Infinity, y0: -Infinity, x1: Infinity, y1: Infinity };
+/** The place in a frame's order of the thing `m` at rest on the block `r`. */
+const placeOf = (r, m) => {
+  const n = FACE_NORMAL[m.face];
+  return { x: r.x + n[0], y: r.y + n[1], z: r.z + n[2], home: r, mark: m };
+};
+
+/** What the cells' painter fills of the thing `m` at rest on the block `r` of `l`, alone in its
+    cell, by a scene's clock. */
+function painted(l, r, m, clock) {
+  const { ctx, polys } = recorder();
+  const scene = { l, idx: { markers: new Map() }, atlas: null, since: 0, ...clock };
+  onPage(() => apart(() => paintCells(ctx, scene, [placeOf(r, m)], { view: NO_SIDES })));
+  return polys;
+}
+
+/** What the thing `m` on the block `r` of `l` is drawn as at `frame`. */
+function posed(l, r, m, frame) {
+  const { ctx, polys } = recorder();
+  onPage(() => apart(() => drawThing(ctx, m, r, l, frame, r, null, 0)));
+  return polys;
+}
+
+/** LESSON, the first of its blocks a thing of `type` stands on, and the thing. */
+function lessonOf(type) {
+  const l = mapData.levels.find((x) => x.pack === "/HIRO/HIRO.PAK" && x.index === 19);
+  const r = l.records.find((x) => x.on?.some((o) => o.type === type));
+  return [l, r, r.on.find((o) => o.type === type)];
+}
+
+test("the cells' painter poses a thing that bounces by the moves its scene hands it, every other thing by the scene's frame, and a thing that bounces by the frame too where the scene hands no moves", () => {
+  const bouncer = lessonOf(TYPE.CAPTIVATOR_BOUNCING);
+  const coin = lessonOf(TYPE.COIN);
+  assert.ok(motionOf(bouncer[2]).bounce && !motionOf(coin[2]).bounce);
+  const [frame, bounced] = [40, 7];
+  for (const thing of [bouncer, coin]) {
+    assert.ok(posed(...thing, frame).length > 0);
+    assert.notDeepEqual(posed(...thing, frame), posed(...thing, bounced));
+  }
+  assert.deepEqual(painted(...bouncer, { frame, bounced }), posed(...bouncer, bounced));
+  assert.deepEqual(painted(...coin, { frame, bounced }), posed(...coin, frame));
+  assert.deepEqual(painted(...bouncer, { frame }), posed(...bouncer, frame));
+});
+
+test("under a lens the cells' painter draws a thing on a face at its own place in the order and not with its block", (t) => {
+  const [l, r, coin] = lessonOf(TYPE.COIN);
+  const key = cellKey(r.x, r.y, r.z);
+  const idx = {
+    cells: new Map([[key, { x: r.x, y: r.y, z: r.z, v: KIND.PLAIN }]]),
+    records: new Map(),
+    markers: new Map([[key, [coin]]]),
+  };
+  const scene = { l, idx, tint: "#93a8d4", atlas: null, frame: 40, effect: 0, since: 0 };
+  const paint = (cell) => {
+    const { ctx, polys, paths } = recorder();
+    onPage(() => apart(() => paintCells(ctx, scene, [cell], { view: NO_SIDES })));
+    return { polys, faces: paths.length };
+  };
+  lensed(t, LENS);
+  state.target = [r.x + 0.5, r.y + 0.5, r.z + 0.5];
+  const thing = posed(l, r, coin, 40);
+  assert.ok(thing.length > 0);
+  const block = paint(idx.cells.get(key));
+  assert.ok(block.faces > 0);
+  assert.deepEqual(block.polys, []);
+  assert.deepEqual(paint(placeOf(r, coin)), { polys: thing, faces: 0 });
 });
