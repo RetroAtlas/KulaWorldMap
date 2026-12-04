@@ -968,9 +968,13 @@ A face the near plane cuts takes five a side whatever its size and strays furthe
 
 A face the near plane cuts is drawn in triangles, two for a cell that stands whole and as many as its part before the plane takes for a cell the plane cuts, each laid by the transform that lands its three corners where the eye sees them, since one transform over a cell beside the plane would be pulled by a corner that lands far off the canvas and would stray over the part of the cell that shows.
 
-Under a lens an opaque texture's pieces each stand half of one of the canvas's own pixels past their edges, every edge moved out along its own normal, so every pixel an edge shared by two of them crosses lies whole, or all but whole, inside one of the two, and under a hundredth of what was drawn before the face shows through it.
+Under a lens an opaque texture's pieces each stand one of the canvas's own pixels past their edges, every edge moved out along its own normal, so every pixel an edge shared by two of them crosses lies whole inside one of the two, and under a hundredth of what was drawn before the face shows through it.
 
-A piece's corner stands where its two moved edges meet, and where they would meet further from it than a face may reach past the canvas, as at the tips of the slivers a foreshortened face is cut in, the corner is cut square half a canvas pixel past it instead, since a corner held back along the line to that meeting would leave both its edges short of their reach toward it.
+A whole pixel is as far as a pixel the face's outline crosses reaches past the outline along a side of the canvas, so the pieces fill the clip to the face to its rim and the clip alone settles how much of such a pixel the face takes, where pieces half a pixel past the outline took a little less and let more of what is behind show along the edge between two faces.
+
+A piece's corner stands where its two moved edges meet, and where they would meet further from it than a face may reach past the canvas, as at the tips of the slivers a foreshortened face is cut in, the corner is cut square a canvas pixel past it instead, since a corner held back along the line to that meeting would leave both its edges short of their reach toward it.
+
+The overlap is held to one CSS pixel, half of what a face's pieces and outline may reach past the canvas, so that a corner cut square stays within that reach: on a canvas with less than one of its pixels a CSS pixel, as on a page zoomed out on a plain screen, the pieces stand less than a canvas pixel past their edges, and what is behind can show between them, the more the fewer pixels the canvas has.
 
 A layer added to what is behind it, an invisible block's texture and its light and a device's glow, is laid in pieces that do not overlap, since it would show twice where they did, and shows no seam, since what two pieces add to a pixel they share sums to the whole.
 

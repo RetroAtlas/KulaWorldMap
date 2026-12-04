@@ -244,8 +244,9 @@ function glowPasses(sk) {
   return passes;
 }
 
-// how far an opaque face's piece moves each edge out, in the canvas's pixels, closing its seams
-const OVERLAP = 0.5;
+// how far an opaque face's piece moves each edge out, in the canvas's pixels, which holds whole
+// every pixel the edge crosses
+const OVERLAP = 1;
 
 /** The pixels a face's pieces and outline can reach past where they stand. */
 export const REACH = 2;
