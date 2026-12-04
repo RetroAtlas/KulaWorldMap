@@ -228,7 +228,7 @@ export function cube(g, c, idx, colour, edge, alpha, skin, kind) {
 function cornersOf(c) {
   const { at, side } = boxOf(c, blockUnits());
   const point = ([dx, dy, dz]) => [at[0] + dx * side, at[1] + dy * side, at[2] + dz * side];
-  return { point, faces: FACES.map((f) => f.c.map(point)) };
+  return FACES.map((f) => f.c.map(point));
 }
 
 const pathOf = (pts) => {
@@ -238,35 +238,40 @@ const pathOf = (pts) => {
   return path;
 };
 
-/** The part of the canvas `g` paints that shows, in the units it is drawn in, `REACH` wider; null
-    under a turned transform. */
-function canvasArea(g) {
-  const m = g.getTransform();
-  if (m.b || m.c) return null;
+/** The part of a canvas that shows, in the units its transform `base` draws it in, `REACH` wider;
+    null under a turned transform. */
+function canvasArea([a, b, c, d, e, f], canvas) {
+  if (b || c) return null;
   return {
-    x0: -m.e / m.a - REACH,
-    y0: -m.f / m.d - REACH,
-    x1: (g.canvas.width - m.e) / m.a + REACH,
-    y1: (g.canvas.height - m.f) / m.d + REACH,
+    x0: -e / a - REACH,
+    y0: -f / d - REACH,
+    x1: (canvas.width - e) / a + REACH,
+    y1: (canvas.height - f) / d + REACH,
   };
 }
 
 /** `cube` under a lens: each face turned to the eye, cut at the near plane, its texture in pieces,
     none off the canvas and none the eye skims. */
 function lensCube(g, c, idx, colour, edge, alpha, skin, kind) {
-  const { point, faces } = cornersOf(c);
-  const area = canvasArea(g);
+  const { at, side } = boxOf(c, blockUnits());
+  const point = ([dx, dy, dz]) => [at[0] + dx * side, at[1] + dy * side, at[2] + dz * side];
+  const m = g.getTransform();
+  const base = [m.a, m.b, m.c, m.d, m.e, m.f];
+  const area = canvasArea(base, g.canvas);
   for (let i = 0; i < FACES.length; i++) {
     const f = FACES[i];
-    if (!facingAt(f.n, ...faces[i][0]) || hidden(c, idx, f, kind)) continue;
+    const [x, y, z] = f.c[0];
+    if (!facingAt(f.n, at[0] + x * side, at[1] + y * side, at[2] + z * side)) continue;
+    if (hidden(c, idx, f, kind)) continue;
     const sk = skin ? skin(i) : undefined;
     if (sk === null) continue;
-    const pts = clipFace(f.n, faces[i]);
+    const pts = clipFace(f.n, f.c.map(point));
     if (!pts || (area && beyond(pts, area))) continue;
     const path = sk && !edge ? null : pathOf(pts);
     if (sk) {
       const [c0, c1, c2] = sk.corners.map(point);
-      paintPieces(g, pts, facePieces(c0, c1, c2, area), sk, shadeOf(i, sk.world), alpha);
+      const pieces = facePieces(c0, c1, c2, area);
+      paintPieces(g, pts, pieces, sk, shadeOf(i, sk.world), alpha, base);
     } else {
       g.fillStyle = colour ? colour(i) : edge;
       g.fill(path);
@@ -282,7 +287,7 @@ function lensCube(g, c, idx, colour, edge, alpha, skin, kind) {
 /** The faces of the cube at `c` turned to the eye, cut at the near plane, none the eye skims, and
     given the index, those the frame draws. */
 function lensFaces(c, idx = null) {
-  const { faces } = cornersOf(c);
+  const faces = cornersOf(c);
   const kind = idx && kindAt(c, idx);
   return FACES.flatMap((f, i) => {
     if (!facingAt(f.n, ...faces[i][0]) || (idx && hidden(c, idx, f, kind))) return [];
@@ -441,7 +446,11 @@ export function drawBlock(ctx, c, home, key, ghost, sel, hov, scene) {
       }
       const added = !place && lights?.get(`${key}/${g}`);
       if (sk && added && !sk.add) sk.glow = deviceLight(added, sk, g, skins);
-      return sk && { ...sk, atlas, world: l.theme, corners: skins.corners[g][sk.turn] };
+      if (!sk) return sk;
+      sk.atlas = atlas;
+      sk.world = l.theme;
+      sk.corners = skins.corners[g][sk.turn];
+      return sk;
     };
   }
   cube(
@@ -483,7 +492,7 @@ const pointsOf = (f, ox, oy, s) =>
 export function facePoints(c, game) {
   if (state.lens) {
     const i = FACES.findIndex((f) => f.game === game);
-    return clipFace(FACES[i].n, cornersOf(c).faces[i]) ?? [];
+    return clipFace(FACES[i].n, cornersOf(c)[i]) ?? [];
   }
   const { ox, oy, s } = placed(c);
   return pointsOf(

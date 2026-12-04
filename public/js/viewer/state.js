@@ -232,12 +232,16 @@ export function eye() {
   return state.target.map((t, i) => t + toward[i] / lens.p + panX * right[i] - panY * up[i]);
 }
 
+// the offsets of the point in hand
+const offs = [0, 0];
+
 /** Whether a face of normal `n` through the point turns to the view, to the eye under a lens. */
 export function facingAt(n, x, y, z) {
   const { lens } = state;
   if (!lens) return facing(n);
-  const { c, X, Y, w } = viewOf(x, y, z);
-  return lens.p * (Y * dot(n, c.up) - X * dot(n, c.right)) + w * dot(n, c.toward) > 0;
+  const c = camera();
+  const w = viewTo(offs, 0, x, y, z);
+  return lens.p * (offs[1] * dot(n, c.up) - offs[0] * dot(n, c.right)) + w * dot(n, c.toward) > 0;
 }
 
 /** Whether a lens's eye stands within `SKIM` of the plane through the point, measured to the side
@@ -340,6 +344,32 @@ export const beyond = (pts, a) =>
   pts.every(([, y]) => y < a.y0) ||
   pts.every(([, y]) => y > a.y1);
 
+// the screen points of the grid of the face in hand, and a point's place
+const gx = new Float64Array((PIECES + 1) ** 2);
+const gy = new Float64Array((PIECES + 1) ** 2);
+const spot = [0, 0];
+
+// the face's point at `u`, `v` on the screen, kept at `k` of the grid in hand, and its divisor
+function gridTo(k, c0, c1, c2, u, v) {
+  const w = screenTo(
+    spot,
+    0,
+    c0[0] + (c1[0] - c0[0]) * u + (c2[0] - c0[0]) * v,
+    c0[1] + (c1[1] - c0[1]) * u + (c2[1] - c0[1]) * v,
+    c0[2] + (c1[2] - c0[2]) * u + (c2[2] - c0[2]) * v,
+  );
+  gx[k] = spot[0];
+  gy[k] = spot[1];
+  return w;
+}
+
+// whether the four points of the grid in hand all lie past one side of the area
+const past = (area, a, b, c, d) =>
+  (gx[a] < area.x0 && gx[b] < area.x0 && gx[c] < area.x0 && gx[d] < area.x0) ||
+  (gx[a] > area.x1 && gx[b] > area.x1 && gx[c] > area.x1 && gx[d] > area.x1) ||
+  (gy[a] < area.y0 && gy[b] < area.y0 && gy[c] < area.y0 && gy[d] < area.y0) ||
+  (gy[a] > area.y1 && gy[b] > area.y1 && gy[c] > area.y1 && gy[d] > area.y1);
+
 /** A face's pieces under a lens, from its texture's corners: each one's screen points and the map
     of the unit square that lays its share of the texture, a cell of the face's grid in one piece
     with its share `uv` of the square where the face stands whole before the near plane and in
@@ -347,22 +377,67 @@ export const beyond = (pts, a) =>
     face wholly outside it. */
 export function facePieces(c0, c1, c2, area = null) {
   const near = state.lens.p * NEAR;
-  const at = (u, v) => c0.map((s, k) => s + (c1[k] - s) * u + (c2[k] - s) * v);
-  const corners = [at(0, 0), at(1, 0), at(0, 1), at(1, 1)].map((p) => ({ p, w: viewW(...p) }));
-  const ws = corners.map((q) => q.w);
-  const least = Math.min(...ws);
-  const most = Math.max(...ws);
+  const w0 = gridTo(0, c0, c1, c2, 0, 0);
+  const w1 = gridTo(1, c0, c1, c2, 1, 0);
+  const w2 = gridTo(2, c0, c1, c2, 0, 1);
+  const w3 = gridTo(3, c0, c1, c2, 1, 1);
+  const least = Math.min(w0, w1, w2, w3);
+  const most = Math.max(w0, w1, w2, w3);
   if (most <= near) return [];
-  let n = PIECES;
-  if (least > near) {
-    const [a, b, c, d] = corners.map((q) => screen(...q.p));
-    const span = Math.max(
-      Math.hypot(d[0] - a[0], d[1] - a[1]),
-      Math.hypot(c[0] - b[0], c[1] - b[1]),
-    );
-    const stray = (span * Math.log(most / least)) / (4 * STRAY);
-    n = Math.max(1, Math.min(PIECES, Math.ceil(Math.sqrt(stray))));
-  }
+  if (least <= near) return cutPieces(c0, c1, c2, area, near);
+  const span = Math.max(
+    Math.hypot(gx[3] - gx[0], gy[3] - gy[0]),
+    Math.hypot(gx[2] - gx[1], gy[2] - gy[1]),
+  );
+  const stray = (span * Math.log(most / least)) / (4 * STRAY);
+  const n = Math.max(1, Math.min(PIECES, Math.ceil(Math.sqrt(stray))));
+  // the four corners in hand are the one cell's
+  if (n === 1) return area && past(area, 0, 1, 3, 2) ? [] : [cellOf(0, 1, 3, 2, 0, 0, 1, 1)];
+  for (let j = 0, k = 0; j <= n; j++)
+    for (let i = 0; i <= n; i++, k++) gridTo(k, c0, c1, c2, i / n, j / n);
+  const pieces = [];
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const k = j * (n + 1) + i;
+      if (area && past(area, k, k + 1, k + n + 2, k + n + 1)) continue;
+      pieces.push(cellOf(k, k + 1, k + n + 2, k + n + 1, i / n, j / n, (i + 1) / n, (j + 1) / n));
+    }
+  return pieces;
+}
+
+// A whole cell as one piece, from its corners in the grid in hand, round from the least of its
+// share of the unit square. Its map lands the cell's middle on the middle of its corners and each
+// side on the average of the two sides that run its way, which strays from true perspective no
+// further than its face is cut for, and misses each corner by `off`.
+function cellOf(a, b, c, d, u0, v0, u1, v1) {
+  const du = u1 - u0;
+  const dv = v1 - v0;
+  const ma = (gx[b] - gx[a] + gx[c] - gx[d]) / (2 * du);
+  const mb = (gy[b] - gy[a] + gy[c] - gy[d]) / (2 * du);
+  const mc = (gx[d] - gx[a] + gx[c] - gx[b]) / (2 * dv);
+  const md = (gy[d] - gy[a] + gy[c] - gy[b]) / (2 * dv);
+  const u = u0 + du / 2;
+  const v = v0 + dv / 2;
+  return {
+    ring: [gx[a], gy[a], gx[b], gy[b], gx[c], gy[c], gx[d], gy[d]],
+    map: [
+      ma,
+      mb,
+      mc,
+      md,
+      (gx[a] + gx[b] + gx[c] + gx[d]) / 4 - ma * u - mc * v,
+      (gy[a] + gy[b] + gy[c] + gy[d]) / 4 - mb * u - md * v,
+    ],
+    uv: [u0, v0, u1, v1],
+    off: Math.hypot(gx[a] - gx[b] + gx[c] - gx[d], gy[a] - gy[b] + gy[c] - gy[d]) / 4,
+  };
+}
+
+// The pieces of a face the near plane cuts: the cells of the finest grid in triangles, each cut
+// at the plane.
+function cutPieces(c0, c1, c2, area, near) {
+  const n = PIECES;
+  const at = (u, v) => c0.map((s, k) => s + (c1[k] - s) * u + (c2[k] - s) * v);
   const grid = [];
   for (let j = 0; j <= n; j++)
     for (let i = 0; i <= n; i++) {
@@ -378,10 +453,6 @@ export function facePieces(c0, c1, c2, area = null) {
       const quad = [grid[k], grid[k + 1], grid[k + n + 2], grid[k + n + 1]];
       const seen = quad.map((q) => q.s);
       if (area && seen.every(Boolean) && beyond(seen, area)) continue;
-      if (least > near) {
-        pieces.push(cellOf(...quad));
-        continue;
-      }
       const ring = clipRing(quad, near);
       for (let t = 1; t + 1 < ring.length; t++) {
         const piece = pieceOf(ring[0], ring[t], ring[t + 1]);
@@ -389,32 +460,6 @@ export function facePieces(c0, c1, c2, area = null) {
       }
     }
   return pieces;
-}
-
-// A whole cell as one piece, its corners round from the least of its share of the unit square. Its
-// map lands the cell's middle on the middle of its corners and each side on the average of the two
-// sides that run its way, which strays from true perspective no further than its face is cut for,
-// and misses each corner by `off`.
-function cellOf(a, b, c, d) {
-  const [du, dv] = [b.u - a.u, d.v - a.v];
-  const ma = (b.s[0] - a.s[0] + c.s[0] - d.s[0]) / (2 * du);
-  const mb = (b.s[1] - a.s[1] + c.s[1] - d.s[1]) / (2 * du);
-  const mc = (d.s[0] - a.s[0] + c.s[0] - b.s[0]) / (2 * dv);
-  const md = (d.s[1] - a.s[1] + c.s[1] - b.s[1]) / (2 * dv);
-  const [u, v] = [a.u + du / 2, a.v + dv / 2];
-  return {
-    ring: [...a.s, ...b.s, ...c.s, ...d.s],
-    map: [
-      ma,
-      mb,
-      mc,
-      md,
-      (a.s[0] + b.s[0] + c.s[0] + d.s[0]) / 4 - ma * u - mc * v,
-      (a.s[1] + b.s[1] + c.s[1] + d.s[1]) / 4 - mb * u - md * v,
-    ],
-    uv: [a.u, a.v, c.u, c.v],
-    off: Math.hypot(a.s[0] - b.s[0] + c.s[0] - d.s[0], a.s[1] - b.s[1] + c.s[1] - d.s[1]) / 4,
-  };
 }
 
 /** How far past its cell a tile reaches at least, in the canvas's pixels: as far as a pixel an

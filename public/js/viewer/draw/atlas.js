@@ -255,14 +255,22 @@ export const REACH = 2;
 // reads a little past the edge reads the edge
 const GUTTER = 32;
 
-// A texture of an atlas on a canvas of its own, its edge carried on round it.
-const textures = new Map();
+// A texture of an atlas on a canvas of its own, its edge carried on round it, kept by its atlas.
+let textures = new WeakMap();
+let held = 0;
 function textureOf(sk, shade) {
-  const key = `${sk.atlas.key}/${sk.tex}/${shade}`;
-  let cell = textures.get(key);
+  let row = textures.get(sk.atlas);
+  if (!row) textures.set(sk.atlas, (row = new Map()));
+  const n = ATLAS.size;
+  const key = sk.tex * n + shade;
+  let cell = row.get(key);
   if (!cell) {
-    if (textures.size >= KEPT) textures.clear();
-    const n = ATLAS.size;
+    if (held >= KEPT) {
+      textures = new WeakMap();
+      textures.set(sk.atlas, (row = new Map()));
+      held = 0;
+    }
+    held += 1;
     const side = n + 2 * GUTTER;
     cell = Object.assign(document.createElement("canvas"), { width: side, height: side });
     const c = cell.getContext("2d");
@@ -273,7 +281,7 @@ function textureOf(sk, shade) {
     c.drawImage(sk.atlas.img, x + n - 1, y, 1, n, GUTTER + n, GUTTER, GUTTER, n);
     c.drawImage(cell, 0, GUTTER, side, 1, 0, 0, side, GUTTER);
     c.drawImage(cell, 0, GUTTER + n - 1, side, 1, 0, GUTTER + n, side, GUTTER);
-    textures.set(key, cell);
+    row.set(key, cell);
   }
   return cell;
 }
@@ -305,145 +313,160 @@ function patternOf(g, sk, shade) {
   return pattern;
 }
 
+/** The path of the face of outline `pts`. */
+function outlined(g, pts) {
+  g.beginPath();
+  g.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+}
+
+/** Lay `image`, a texture's size, a piece at a time, each in a clip of its own: a layer that is
+    added or shows through would be laid twice where its pieces overlap. */
+function laid(g, pieces, image) {
+  const n = ATLAS.size;
+  for (const { ring, map } of pieces) {
+    g.save();
+    g.beginPath();
+    widened(g, ring, 0);
+    g.clip();
+    g.transform(map[0] / n, map[1] / n, map[2] / n, map[3] / n, map[4], map[5]);
+    g.drawImage(image, 0, 0);
+    g.restore();
+  }
+}
+
+/** Fill the path the canvas holds from the pattern it is set to, read through `map`: a pattern is
+    read through the transform at the fill, after the path is laid in the canvas's own. */
+function patterned(g, base, map) {
+  const k = 1 / (ATLAS.size - 1);
+  const a = map[0] * k;
+  const b = map[1] * k;
+  const c = map[2] * k;
+  const d = map[3] * k;
+  const e = map[4] - (a + c) * (GUTTER + 0.5);
+  const f = map[5] - (b + d) * (GUTTER + 0.5);
+  g.setTransform(
+    base[0] * a + base[2] * b,
+    base[1] * a + base[3] * b,
+    base[0] * c + base[2] * d,
+    base[1] * c + base[3] * d,
+    base[0] * e + base[2] * f + base[4],
+    base[1] * e + base[3] * f + base[5],
+  );
+  g.fill();
+}
+
+/** Fill the face's pieces from `pattern`, each `opaque` piece past its edges. */
+function filled(g, pts, pieces, base, pattern, opaque) {
+  const [A, B, C, D, E, F] = base;
+  g.fillStyle = pattern;
+  // a face in one piece is its own outline, which needs no clip and overlaps nothing
+  if (pieces.length === 1 && pieces[0].uv) {
+    outlined(g, pts);
+    patterned(g, base, pieces[0].map);
+    g.setTransform(A, B, C, D, E, F);
+    return;
+  }
+  // in the units the canvas draws in, and small enough for a corner cut square to stay in reach
+  const over = opaque ? Math.min(REACH / 2, OVERLAP / Math.hypot(A, B)) : 0;
+  g.save();
+  outlined(g, pts);
+  g.clip();
+  for (const { ring, map } of pieces) {
+    g.setTransform(A, B, C, D, E, F);
+    g.beginPath();
+    widened(g, ring, over);
+    patterned(g, base, map);
+  }
+  g.restore();
+}
+
+const tile = new Float64Array(10);
+
+/** Lay the texture on the canvas `cell` beneath a hole cut for the face: the outline is cut out of
+    what the canvas holds, as much as the face covers of each pixel, and each piece's share laid
+    under what is left in whole texels with room to spare. The hole takes of a tile only what it
+    lacks, so the tiles overlap and none is clipped. */
+function beneath(g, pts, pieces, base, cell) {
+  const n = ATLAS.size;
+  const scale = Math.hypot(base[0], base[1]);
+  let slack = 0;
+  for (const piece of pieces) slack = Math.max(slack, piece.off * scale);
+  outlined(g, pts);
+  g.globalCompositeOperation = "destination-out";
+  g.fillStyle = "#000";
+  g.fill();
+  g.globalCompositeOperation = "destination-over";
+  g.globalAlpha = 1;
+  let reached = true;
+  for (const piece of pieces) {
+    reached = tileOf(tile, piece, base, n, GUTTER, slack) && reached;
+    const x = tile[6];
+    const y = tile[7];
+    const w = tile[8];
+    const h = tile[9];
+    g.setTransform(tile[0], tile[1], tile[2], tile[3], tile[4], tile[5]);
+    g.drawImage(cell, x + GUTTER, y + GUTTER, w, h, x, y, w, h);
+  }
+  g.setTransform(base[0], base[1], base[2], base[3], base[4], base[5]);
+  // a face too thin for its texture's edge to reach round it takes the texture's mean colour in
+  // what is left of the hole along its rim
+  if (!reached) {
+    const [colour, width] = [g.strokeStyle, g.lineWidth];
+    g.closePath();
+    g.strokeStyle = meanOf(cell);
+    g.lineWidth = (2 * (RIM + 2 * slack)) / scale;
+    g.stroke();
+    g.strokeStyle = colour;
+    g.lineWidth = width;
+  }
+  g.globalCompositeOperation = "source-over";
+}
+
 // Apple's WebKit paints a canvas through CoreGraphics, which builds a tile for every fill from a
 // pattern and lays a canvas's own texels at the cost of a fill of one colour; nothing cheaper than
 // the gesture events it alone ships tells it from the other engines.
 const UNDER = typeof GestureEvent === "function";
 
-const tile = new Float64Array(10);
-
-/** `paint` under a lens, on the face of outline `pts`: each of its `pieces` lands its share of the
-    texture by its own map. With `under`, a plain texture that is not added is laid beneath a hole
-    cut for the face in what the canvas holds, which must hide all behind it there. */
-export function paintPieces(g, pts, pieces, sk, shade, alpha, under = UNDER) {
+/** `paint` under a lens, on the face of outline `pts`, on a canvas whose own transform is `base`:
+    each of its `pieces` lands its share of the texture by its own map. With `under`, a plain
+    texture that is not added is laid beneath a hole cut for the face in what the canvas holds,
+    which must hide all behind it there. */
+export function paintPieces(g, pts, pieces, sk, shade, alpha, base, under = UNDER) {
   if (!pieces.length) return;
-  const n = ATLAS.size;
-  const m = g.getTransform();
-  const base = [m.a, m.b, m.c, m.d, m.e, m.f];
-  const outline = () => {
-    g.beginPath();
-    g.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
-  };
-  // a layer that is added or shows through would be laid twice where its pieces overlap
-  const lay = (draw) => {
-    for (const { ring, map } of pieces) {
-      g.save();
-      g.beginPath();
-      widened(g, ring, 0);
-      g.clip();
-      g.transform(map[0] / n, map[1] / n, map[2] / n, map[3] / n, map[4], map[5]);
-      draw();
-      g.restore();
-    }
-  };
-  // a pattern is read through the transform at the fill, after the path is laid in the canvas's own
-  const fill = (pattern) => {
-    const [A, B, C, D, E, F] = base;
-    const k = 1 / (n - 1);
-    const through = (map) => {
-      const [a, b, c, d] = [map[0] * k, map[1] * k, map[2] * k, map[3] * k];
-      const [e, f] = [map[4] - (a + c) * (GUTTER + 0.5), map[5] - (b + d) * (GUTTER + 0.5)];
-      g.setTransform(
-        A * a + C * b,
-        B * a + D * b,
-        A * c + C * d,
-        B * c + D * d,
-        A * e + C * f + E,
-        B * e + D * f + F,
-      );
-      g.fill();
-    };
-    g.fillStyle = pattern;
-    // a face in one piece is its own outline, which needs no clip and overlaps nothing
-    if (pieces.length === 1 && pieces[0].uv) {
-      outline();
-      through(pieces[0].map);
-      g.setTransform(A, B, C, D, E, F);
-      return;
-    }
-    // in the units the canvas draws in, and small enough for a corner cut square to stay in reach
-    const over = alpha >= 1 && !sk.add ? Math.min(REACH / 2, OVERLAP / Math.hypot(A, B)) : 0;
-    g.save();
-    outline();
-    g.clip();
-    for (const { ring, map } of pieces) {
-      g.setTransform(A, B, C, D, E, F);
-      g.beginPath();
-      widened(g, ring, over);
-      through(map);
-    }
-    g.restore();
-  };
-  // The outline is cut out of what the canvas holds, as much as the face covers of each pixel,
-  // and the texture laid under what is left, each piece's share in whole texels with room to
-  // spare: the hole takes of a tile only what it wants, so the tiles overlap and none is clipped.
-  const beneath = () => {
-    const [A, B, C, D, E, F] = base;
-    const scale = Math.hypot(A, B);
-    let slack = 0;
-    for (const piece of pieces) slack = Math.max(slack, piece.off * scale);
-    const cell = textureOf(sk, shade);
-    outline();
-    g.globalCompositeOperation = "destination-out";
-    g.fillStyle = "#000";
-    g.fill();
-    g.globalCompositeOperation = "destination-over";
-    g.globalAlpha = 1;
-    let reached = true;
-    for (const piece of pieces) {
-      reached = tileOf(tile, piece, base, n, GUTTER, slack) && reached;
-      const [x, y, w, h] = [tile[6], tile[7], tile[8], tile[9]];
-      g.setTransform(tile[0], tile[1], tile[2], tile[3], tile[4], tile[5]);
-      g.drawImage(cell, x + GUTTER, y + GUTTER, w, h, x, y, w, h);
-    }
-    g.setTransform(A, B, C, D, E, F);
-    // a face too thin for its texture's edge to reach round it takes the texture's mean colour
-    // in what is left of the hole along its rim
-    if (!reached) {
-      const [colour, width] = [g.strokeStyle, g.lineWidth];
-      g.closePath();
-      g.strokeStyle = meanOf(cell);
-      g.lineWidth = (2 * (RIM + 2 * slack)) / scale;
-      g.stroke();
-      g.strokeStyle = colour;
-      g.lineWidth = width;
-    }
-    g.globalCompositeOperation = "source-over";
-  };
   if (sk.add) g.globalCompositeOperation = "lighter";
   if (!sk.shaded || sk.fill) {
     const level = sk.colour ? (sk.colour[0] + sk.colour[1] + sk.colour[2]) / 3 : NEUTRAL;
     g.globalAlpha = sk.add ? alpha * Math.min(1, level / NEUTRAL) : alpha;
-    if (sk.shaded) {
-      const face = through(
-        sk,
-        shade,
-        sk.shaded.map((v) => NEUTRAL - v),
+    if (sk.shaded)
+      laid(
+        g,
+        pieces,
+        through(
+          sk,
+          shade,
+          sk.shaded.map((v) => NEUTRAL - v),
+        ),
       );
-      lay(() => g.drawImage(face, 0, 0));
-    } else if (under && !sk.add && pieces[0].uv) beneath();
-    else fill(patternOf(g, sk, shade));
+    else if (under && !sk.add && pieces[0].uv) beneath(g, pts, pieces, base, textureOf(sk, shade));
+    else filled(g, pts, pieces, base, patternOf(g, sk, shade), alpha >= 1 && !sk.add);
   }
   if (sk.shaded) {
     g.globalAlpha = alpha;
-    const face = through(sk, shade, sk.shaded);
-    lay(() => g.drawImage(face, 0, 0));
+    laid(g, pieces, through(sk, shade, sk.shaded));
   }
   if (sk.colour && !sk.add) {
-    outline();
+    outlined(g, pts);
     colourOver(g, sk, alpha);
   }
   if (sk.glow) {
     g.globalCompositeOperation = "lighter";
     g.globalAlpha = alpha;
-    for (const pass of glowPasses(sk)) {
-      const face = litFace(sk, shade, pass);
-      lay(() => g.drawImage(face, 0, 0));
-    }
+    for (const pass of glowPasses(sk)) laid(g, pieces, litFace(sk, shade, pass));
   }
-  g.globalCompositeOperation = "source-over";
-  g.globalAlpha = 1;
+  // put back only what a layer above changed
+  if (sk.add || sk.colour || sk.glow) g.globalCompositeOperation = "source-over";
+  if (sk.add || alpha !== 1) g.globalAlpha = 1;
 }
 
 const wide = new Float64Array(16);

@@ -65,7 +65,7 @@ const topPainted = (page, under) =>
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.fillStyle = behind;
       g.fillRect(0, 0, w, h);
-      paintPieces(g, outline, pieces, sk, 0, 1, under);
+      paintPieces(g, outline, pieces, sk, 0, 1, [dpr, 0, 0, dpr, 0, 0], under);
       return g.getImageData(0, 0, cv.width, cv.height).data;
     };
     const [dark, light] = [over("#000"), over("#fff")];

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { releases } from "./fixtures.js";
 import { BASE, setCurrent, setReleases } from "../../public/js/viewer/release.js";
-import { atlasFor, landed, paintPieces } from "../../public/js/viewer/draw/atlas.js";
+import { NEUTRAL, atlasFor, landed, paintPieces } from "../../public/js/viewer/draw/atlas.js";
 
 // An image the page would fetch, recorded as it is asked for and landing only
 // when the test says so.
@@ -74,8 +74,8 @@ test("on a disc that names sheets for the world, the atlas has landed once they 
   assert.deepEqual(asked(before), ["tex/HIRO.png", "tex/eu/HIRO.png"]);
 });
 
-/** A canvas that notes what is asked of it, drawing through `base`, and the canvases a paint
-    makes beside it, each noting what is drawn on it. */
+/** A canvas that notes what is asked of it, its transform `base` to begin with, and the canvases
+    a paint makes beside it, each noting what is drawn on it. */
 function recording(t, base = [2, 0, 0, 2, 3, 5]) {
   const made = [];
   globalThis.document = {
@@ -84,7 +84,12 @@ function recording(t, base = [2, 0, 0, 2, 3, 5]) {
       made.push(calls);
       const data = new Uint8ClampedArray([40, 80, 120, 255, 60, 100, 140, 255]);
       return {
-        getContext: () => ({ drawImage: (...a) => calls.push(a), getImageData: () => ({ data }) }),
+        getContext: () => ({
+          drawImage: (...a) => calls.push(a),
+          getImageData: () => ({ data }),
+          createImageData: (w, h) => ({ data: new Uint8ClampedArray(4 * w * h) }),
+          putImageData() {},
+        }),
       };
     },
   };
@@ -97,8 +102,8 @@ function recording(t, base = [2, 0, 0, 2, 3, 5]) {
   let matrix = base;
   const kept = [];
   const g = {
-    getTransform: () => Object.fromEntries(matrix.map((v, i) => ["abcdef"[i], v])),
     setTransform: (...m) => (matrix = m),
+    transform: (...m) => (matrix = times(matrix, m)),
     save: () => kept.push(matrix),
     restore: () => (matrix = kept.pop()),
     createPattern: (image) => ({ image }),
@@ -124,6 +129,26 @@ function recording(t, base = [2, 0, 0, 2, 3, 5]) {
 const count = (calls, name) => calls.filter(([n]) => n === name).length;
 const through = ([a, b, c, d, e, f], [x, y]) => [a * x + c * y + e, b * x + d * y + f];
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+const times = ([a, b, c, d, e, f], [p, q, r, s, u, v]) => [
+  a * p + c * q,
+  b * p + d * q,
+  a * r + c * s,
+  b * r + d * s,
+  a * u + c * v + e,
+  b * u + d * v + f,
+];
+
+/** The points of each path a canvas filled, in the order it filled them. */
+function filledPaths(calls) {
+  const paths = [];
+  let path = [];
+  for (const [name, x, y] of calls) {
+    if (name === "beginPath") path = [];
+    else if (name === "moveTo" || name === "lineTo") path.push(x, y);
+    else if (name === "fill") paths.push(path);
+  }
+  return paths;
+}
 
 test("under a lens a face that stands in one piece is filled once from its texture, its own outline through no clip, and a face in more a piece at a time inside one clip to its outline, the middles of the texture's corner texels where the piece's map takes the unit square's corners", (t) => {
   const base = [2, 0, 0, 2, 3, 5];
@@ -138,7 +163,7 @@ test("under a lens a face that stands in one piece is filled once from its textu
   const map = [40, 2, 3, 38, 10, 20];
   const one = [{ ring: outline.flat(), map, uv: [0, 0, 1, 1] }];
   const paper = recording(t, base);
-  paintPieces(paper.g, outline, one, sk, 0, 1);
+  paintPieces(paper.g, outline, one, sk, 0, 1, base);
   assert.equal(count(paper.calls, "clip"), 0);
   assert.equal(count(paper.calls, "fill"), 1);
   assert.equal(count(paper.calls, "moveTo") + count(paper.calls, "lineTo"), outline.length);
@@ -167,7 +192,7 @@ test("under a lens a face that stands in one piece is filled once from its textu
     };
   });
   const other = recording(t, base);
-  paintPieces(other.g, outline, cells, sk, 0, 1);
+  paintPieces(other.g, outline, cells, sk, 0, 1, base);
   assert.equal(count(other.calls, "clip"), 1);
   assert.equal(count(other.calls, "fill"), cells.length);
   assert.ok(
@@ -198,7 +223,7 @@ test("under a lens, where the paint is told to, a plain texture is laid beneath 
     };
   });
   const paper = recording(t, base);
-  paintPieces(paper.g, outline, cells, sk, 0, 0.5, true);
+  paintPieces(paper.g, outline, cells, sk, 0, 0.5, base, true);
   const [cut, ...rest] = paper.calls.filter(([n]) => n === "fill" || n === "drawImage");
   assert.deepEqual(cut.slice(2), [base, 0.5, "destination-out"]);
   assert.equal(count(paper.calls, "clip"), 0);
@@ -241,6 +266,7 @@ test("under a lens, where the paint is told to, a plain texture is laid beneath 
     sk,
     0,
     1,
+    base,
     true,
   );
   const stroke = sliver.calls.find(([n]) => n === "stroke");
@@ -257,8 +283,61 @@ test("under a lens, where the paint is told to, a plain texture is laid beneath 
     [sk, [{ ring: [10, 20, 50, 22, 54, 60], map }]],
   ]) {
     const other = recording(t, base);
-    paintPieces(other.g, outline, pieces, skin, 0, 1, true);
+    paintPieces(other.g, outline, pieces, skin, 0, 1, base, true);
     assert.equal(count(other.calls, "drawImage"), 0);
     assert.ok(other.calls.filter(([n]) => n === "fill").every(([, style]) => style.image));
+  }
+});
+
+// a face and its four cells, cut in two a side, each with the face's map
+const QUAD = [
+  [10, 20],
+  [50, 22],
+  [54, 60],
+  [12, 58],
+];
+const QUARTERS = [0, 1, 2, 3].map((k) => {
+  const [i, j] = [k % 2, k >> 1];
+  const [x, y] = [10 + 20 * i, 20 + 19 * j];
+  return {
+    ring: [x, y, x + 20, y, x + 20, y + 19, x, y + 19],
+    map: [40, 2, 3, 38, 10, 20],
+    uv: [i / 2, j / 2, (i + 1) / 2, (j + 1) / 2],
+  };
+});
+
+test("under a lens a face of several pieces that shows what is behind it fills each piece's path as the ring's own points, none past its edges, and leaves the canvas's alpha at 1", (t) => {
+  const base = [2, 0, 0, 2, 3, 5];
+  const sk = { atlas: { key: "glass", img: {} }, tex: 2 };
+  const paper = recording(t, base);
+  paintPieces(paper.g, QUAD, QUARTERS, sk, 0, 0.5, base, false);
+  assert.deepEqual(
+    filledPaths(paper.calls),
+    QUARTERS.map(({ ring }) => ring),
+  );
+  for (const [, pattern, , alpha] of paper.calls.filter(([n]) => n === "fill")) {
+    assert.ok(pattern.image);
+    assert.equal(alpha, 0.5);
+  }
+  assert.deepEqual([paper.g.globalAlpha, paper.g.globalCompositeOperation], [1, "source-over"]);
+});
+
+test("under a lens a texture that is added, one its colour dims among them, and a face that glows are laid lighter and leave the canvas drawing source-over at an alpha of 1", (t) => {
+  const base = [2, 0, 0, 2, 3, 5];
+  const sk = { atlas: { key: "blend", img: {} }, tex: 4 };
+  const dim = [NEUTRAL / 2, NEUTRAL / 2, NEUTRAL / 2];
+  for (const skin of [
+    { ...sk, add: true },
+    { ...sk, add: true, colour: dim },
+    { ...sk, glow: [dim, dim, dim, dim] },
+  ]) {
+    const paper = recording(t, base);
+    paintPieces(paper.g, QUAD, QUARTERS, skin, 0, 1, base, false);
+    const drawn = paper.calls.filter(([n]) => n === "fill" || n === "drawImage");
+    assert.equal(drawn.at(-1).at(-1), "lighter");
+    if (skin.colour) for (const call of drawn) assert.ok(call.at(-2) < 1, `${call.at(-2)}`);
+    assert.deepEqual([paper.g.globalAlpha, paper.g.globalCompositeOperation], [1, "source-over"]);
+    assert.deepEqual(paper.now(), base);
+    assert.equal(paper.depth(), 0);
   }
 });
