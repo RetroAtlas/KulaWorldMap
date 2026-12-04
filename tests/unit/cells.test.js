@@ -9,10 +9,11 @@ import {
   inFront,
   scaleAt,
   screen,
+  sortKey,
   viewW,
 } from "../../public/js/viewer/state.js";
 import { cellKey, KIND } from "../../public/js/format/lattice.js";
-import { visible, inView, HOLDS } from "../../public/js/viewer/draw/cells.js";
+import { away, visible, inView, HOLDS } from "../../public/js/viewer/draw/cells.js";
 
 state.data = mapData;
 
@@ -31,6 +32,13 @@ function eyeOnPlusX(t, at, view = { w: 800, h: 600 }) {
   state.view = { ...view, dpr: 1 };
   state.frame = null;
   state.lens = { p: 1 / 3, dy: 0 };
+}
+
+/** A lens's eye at `point`, looking as `eyeOnPlusX` has it look. */
+function eyeAt(t, point) {
+  eyeOnPlusX(t, [0, 0, 0]);
+  const { toward } = camera();
+  state.target = point.map((v, i) => v - toward[i] / state.lens.p);
 }
 
 /** An index of plain blocks at `cells`, with `markers` by cell. */
@@ -59,7 +67,28 @@ const goingOn = (c, offset) => {
 const order = (out, find) => out.findIndex(find);
 const block = (x, y, z) => (e) => !e.thing && !e.mark && e.x === x && e.y === y && e.z === z;
 
-test("under a lens a thing at rest on a block sorts as the cell it stands in, so a wall on the next block's top, nearer the eye, paints over it", (t) => {
+test("under a lens a thing at rest on a block's top sorts as the cell it stands in, after its own block and before a wall on the next block's top, nearer the eye, and a mark with no face takes no place of its own", (t) => {
+  eyeAt(t, [13.3, 10.5, 8.4]);
+  const top = { face: 0, type: 2 };
+  const idx = indexOf(
+    [
+      [10, 10, 10],
+      [11, 10, 10],
+      [11, 10, 9],
+    ],
+    [
+      [[10, 10, 10], top],
+      [[10, 10, 10], { face: null, kind: 1 }],
+    ],
+  );
+  const out = visible(idx, null);
+  const thing = order(out, (e) => e.mark === top);
+  assert.ok(order(out, block(10, 10, 10)) < thing);
+  assert.ok(thing < order(out, block(11, 10, 9)));
+  assert.equal(out.filter((e) => e.mark).length, 1);
+});
+
+test("under a lens a travelling thing standing still on a block sorts as the cell it stands in, so a wall on the next block's top, nearer the eye, paints over it", (t) => {
   eyeOnPlusX(t, [10, 10, 9]);
   const idx = indexOf([
     [10, 10, 10],
@@ -84,6 +113,59 @@ test("under a lens a thing rolling from one block onto the next, toward the eye,
     assert.ok(order(out, block(15, 17, 17)) < thing, `${k}`);
     assert.ok(order(out, block(16, 17, 17)) < thing, `${k}`);
   }
+});
+
+test("under a lens a thing rolling toward a wall on the next block's top never sorts as the cell the wall fills, so the wall, nearer the eye, paints over it", (t) => {
+  eyeAt(t, [13.3, 10.5, 8.4]);
+  const idx = indexOf([
+    [10, 10, 10],
+    [11, 10, 10],
+    [11, 10, 9],
+  ]);
+  const out = visible(idx, goingOn([10, 10, 10], [0.3, 0, 0]));
+  const thing = order(out, (e) => e.thing);
+  assert.ok(order(out, block(10, 10, 10)) < thing);
+  assert.ok(thing < order(out, block(11, 10, 9)));
+});
+
+test("under a lens a thing standing still sorts over the block it stands on and not over a block its footprint only touches at the edge, so a wall beside it, nearer the eye than its own cell and further than the cell over the touched block, paints over it", (t) => {
+  eyeAt(t, [13.3, 12.5, 8.4]);
+  const idx = indexOf([
+    [10, 10, 10],
+    [11, 10, 10],
+    [10, 11, 10],
+    [10, 11, 9],
+  ]);
+  assert.ok(sortKey(10, 10, 9) > sortKey(10, 11, 9));
+  assert.ok(sortKey(10, 11, 9) > sortKey(11, 10, 9));
+  const out = visible(idx, goingOn([10, 10, 10], [0, 0, 0]));
+  const thing = order(out, (e) => e.thing);
+  assert.ok(order(out, block(10, 10, 10)) < thing);
+  assert.ok(thing < order(out, block(10, 11, 9)));
+});
+
+test("under a lens a face turns away where the eye stands behind the face's own plane, wherever the eye stands off the cell's middle and whatever the orbit's turn, and a thing travelling on such a face sorts behind every block it stands over", (t) => {
+  // the eye under the plane of the block's top and over the cell's middle
+  eyeAt(t, [13.3, 10.5, 10.3]);
+  const c = { x: 10, y: 10, z: 10 };
+  assert.equal(away(0, c), true);
+  assert.equal(away(1, c), false);
+  assert.equal(away(null, c), false);
+  // past the eye the sides turn the other way, which the orbit's turn does not say
+  const past = { x: 15, y: 10, z: 10 };
+  assert.deepEqual([away(1, past), away(4, past)], [true, false]);
+  const { lens } = state;
+  state.lens = null;
+  assert.deepEqual([away(0), away(1), away(4)], [false, false, true]);
+  state.lens = lens;
+  const idx = indexOf([
+    [10, 10, 10],
+    [11, 10, 10],
+  ]);
+  const out = visible(idx, goingOn([10, 10, 10], [0.5, 0, 0]));
+  const thing = order(out, (e) => e.thing);
+  assert.ok(thing < order(out, block(10, 10, 10)));
+  assert.ok(thing < order(out, block(11, 10, 10)));
 });
 
 test("under a lens things that stand in one cell are drawn further first, by the points they stand at", (t) => {
