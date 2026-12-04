@@ -10,6 +10,7 @@
 //     npm run frame -- [<ref>] [--views a,b] [--dpr 1,3] [--rate 4] [--secs 4]
 //         [--rounds 2] [--size 412x915] [--pointer hover|drag|zoom]
 //         [--show key=value,...] [--play] [--detail] [--lines <file pattern>]
+//         [--engine chromium|firefox|webkit]
 //
 // A view is one of VIEWS by name or a permalink's hash. --pointer moves the
 // mouse over the map for the whole run, pressed or not, or holds it still
@@ -23,10 +24,16 @@
 // The full Chromium draws on the GPU. The headless shell that Playwright
 // launches by default draws on SwiftShader, which puts the canvas's raster
 // on the main thread and makes it look like most of a frame.
+//
+// --engine opens the views in Firefox or WebKit, whose CPU CDP cannot slow
+// and whose frames it cannot profile: a view prints its frames a second, the
+// median frame's script, and the median of the map's draw with the canvas
+// read back after it, the script's and the raster's time together, which an
+// engine that paints off the main thread keeps out of the frame's script.
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { chromium } from "@playwright/test";
+import { chromium, firefox, webkit } from "@playwright/test";
 import { ROOT, serve, checkout, locate } from "../public.js";
 import { OUTSIDE, PARTS } from "./parts.js";
 
@@ -36,6 +43,7 @@ const VIEWS = {
   invisible: "#INCA/14/45,35/fit/33",
   lasers: "#HELL/13/45,35/fit/33",
   travellers: "#FIELD/9/45,35/fit/33",
+  hidden10: "#HELL/18/45,35/fit/33",
 };
 
 /** The parts whose function the viewer at `root` does not define, where a
@@ -82,6 +90,10 @@ const show = Object.fromEntries(
 const lines = option("--lines", null);
 const detail = flag("--detail");
 const play = flag("--play");
+const engine = option("--engine", "chromium");
+const profiled = engine === "chromium";
+// the draws timed with the canvas read back, in an engine that is not profiled
+const DRAWS = 15;
 // the view's ease into play, with room for a page slowed by the throttle
 const ARRIVE_MS = 1500;
 const ref = args[0] || null;
@@ -225,10 +237,51 @@ async function frames(page, ms) {
   });
 }
 
+/** The map's draw timed `n` times over, each with the canvas read back after
+    it, so the time is the script's and the raster's together wherever the
+    engine paints. */
+const drawn = (page, n) =>
+  page.evaluate(async (n) => {
+    const { draw } = await window.__module("render.js");
+    const cv = document.getElementById("cv");
+    const probe = Object.assign(document.createElement("canvas"), { width: 1, height: 1 });
+    const g = probe.getContext("2d", { willReadFrequently: true });
+    const times = [];
+    for (let i = 0; i < n; i++) {
+      const start = performance.now();
+      draw();
+      g.drawImage(cv, cv.width >> 1, cv.height >> 1, 1, 1, 0, 0, 1, 1);
+      g.getImageData(0, 0, 1, 1);
+      times.push(performance.now() - start);
+    }
+    return times;
+  }, n);
+
+const median = (times) => [...times].sort((a, b) => a - b)[Math.floor(times.length / 2)];
+
+/** One view at one ratio in an engine that is not profiled: how fast it
+    draws, left alone, and what a draw takes with the canvas read back. */
+async function watched(page, about) {
+  const stop = pointer ? await move(page, pointer) : null;
+  await page.waitForTimeout(500);
+  const quiet = await frames(page, secs * 1000);
+  if (stop) await stop();
+  const raster = median(await drawn(page, DRAWS));
+  await page.close();
+  return {
+    ...about,
+    fps: quiet.length / secs,
+    script: median(quiet),
+    raster,
+    frames: quiet.length,
+  };
+}
+
 /** One view at one ratio: how fast it draws, left alone, and then, under the
     profiler, where its frames' time goes. */
 async function measure(browser, base, view, dpr) {
   const { page, about } = await open(browser, base, view, dpr);
+  if (!profiled) return watched(page, about);
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate });
   const stop = pointer ? await move(page, pointer) : null;
@@ -237,16 +290,15 @@ async function measure(browser, base, view, dpr) {
   await cdp.send("Profiler.enable");
   await cdp.send("Profiler.setSamplingInterval", { interval: 200 });
   await cdp.send("Profiler.start");
-  const profiled = await frames(page, secs * 1000);
+  const sampled = await frames(page, secs * 1000);
   const { profile } = await cdp.send("Profiler.stop");
   if (stop) await stop();
   await page.close();
-  const script = [...quiet].sort((a, b) => a - b);
   return {
     ...about,
     fps: quiet.length / secs,
-    script: script[Math.floor(script.length / 2)],
-    frames: profiled.length,
+    script: median(quiet),
+    frames: sampled.length,
     ...digest(profile),
   };
 }
@@ -269,6 +321,7 @@ function report(view, dpr, sides) {
   if (names.length > 1) console.log(`  ${"".padEnd(26)}${names.map((s) => s.padEnd(24)).join("")}`);
   row("frames a second", (r) => r.fps.toFixed(1));
   row("median frame script, ms", (r) => fixed(r.script));
+  if (!profiled) return row("draw and raster, ms", (r) => fixed(r.raster));
   console.log("  ms a frame in");
   const parts = new Map();
   for (const runs of Object.values(sides))
@@ -303,9 +356,11 @@ try {
     if (unknown.length)
       console.warn(`${side} defines no ${unknown.join(", ")}: time there counts to draw`);
   }
-  browser = await chromium.launch({ channel: "chromium" });
+  browser = await { chromium, firefox, webkit }[engine].launch(
+    profiled ? { channel: "chromium" } : {},
+  );
   console.log(
-    `CPU throttled ${rate}x, ${width}x${height}, ${secs}s a run, ${ref ? rounds : 1} round${ref && rounds > 1 ? "s" : ""}` +
+    `${profiled ? `CPU throttled ${rate}x` : `${engine}, the CPU not slowed`}, ${width}x${height}, ${secs}s a run, ${ref ? rounds : 1} round${ref && rounds > 1 ? "s" : ""}` +
       (play ? ", the ball on the level" : "") +
       (pointer === "zoom" ? ", the view zooming under the mouse" : "") +
       (pointer && pointer !== "zoom"
