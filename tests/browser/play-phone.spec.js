@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { frame, overlaps, trackErrors } from "./helpers.js";
+import { drafted, frame, frozen, overlaps, stepUntil, trackErrors } from "./helpers.js";
 import {
   anchor,
   flatView,
@@ -9,6 +9,7 @@ import {
   probe,
   startPlay,
   status,
+  table,
   top,
 } from "./playhelpers.js";
 import { FOLLOWING_PAD } from "../../public/js/play/phrases.js";
@@ -67,6 +68,30 @@ test.describe("with a touch screen", () => {
     await hold(page, await top(page, [17, 12, 17]));
     await expect(page.locator("#detail")).toContainText("cell 17,12,17");
     expect((await probe(page)).playing).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test("at a phone's width, editing started with the ball on a level of your own frames the ball above the bar as the bar stands on the editor's strip, where fitting the view again leaves it", async ({
+    page,
+  }) => {
+    const errors = trackErrors(page);
+    await drafted(page, { blocks: [[[18, 17, 17], { kind: 0 }]] });
+    await page.setViewportSize({ width: 375, height: 700 });
+    const { hz } = await table(page);
+    await frozen(page);
+    await startPlay(page);
+    await stepUntil(page, { eased: true }, hz);
+    await page.keyboard.press("w");
+    await expect(page.locator("#editBtn")).toHaveAttribute("aria-pressed", "true");
+    // the strips come to rest on the page's own frames, which the held clock does not drive
+    await frame(page);
+    await stepUntil(page, { eased: true }, hz);
+    const stands = await anchor(page);
+    await page.evaluate(async () =>
+      (await import(new URL("js/viewer/chrome/navigate.js", location.href).href)).fit(),
+    );
+    const fits = await anchor(page);
+    expect([stands.x, stands.y, stands.free]).toEqual([fits.x, fits.y, fits.free]);
     expect(errors).toEqual([]);
   });
 

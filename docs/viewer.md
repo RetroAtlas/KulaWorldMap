@@ -1188,6 +1188,8 @@ The route planner is built on the same seams and loads with the boot, since a li
 
 The planner hands play the route standing through `current` in `js/viewer/chrome/course.js` and takes the way the ball has come as the route through `adoptCourse` there.
 
+The planner measures the editor's strip again for a module that frames the view above the strips, through `measureTools` in `js/viewer/chrome/course.js`, since a strip's own observer answers a change of its height only once the frame is laid out; the call does nothing until the planner's strip is wired.
+
 ### What the bus carries
 
 The viewer tells the editor, the planner and play what has changed through the `emit`/`on` pair, and they tell it and each other there, by these events:
@@ -1468,6 +1470,7 @@ The frame a level's outcome is written on leaves that word cleared, by `js/play/
 - It asks for the next frame through the frame hook while the level runs, the ending's view turns or something moves.
 - It fills the panel through `onShow`.
 - It ends editing through an event the editor listens to.
+- It has the planner's module measure the editor's strip again as it hears `editing-changed`, before it frames the view, since the turn has just changed that strip's height and the strip's own observer answers only once the frame is laid out, while at a phone's width the play bar stands on that strip.
 - It draws, behind a switch of Settings, the dust of `js/play/dust.js`, born over a block and drawn in its cell hook, on by default and neither born nor kept while its switch is off, `js/play/dust.js` checking the switch itself as it is asked for dust.
 - It draws in the frame hook, ahead of the game's bursts, the dust over a block that the burst of a gone block is kept over, on every frame no cell hook has drawn it, since that burst stands a block or more off the block and a frame may leave the block out with the burst in view.
 - It draws the game's bursts through `js/play/effects.js` in the frame hook, before the pill's screen, from the rows the rules resolved, each particle a sprite of the sheet on a square turned by its angle and added to the frame, a world effect's particles where the camera puts its place and the teleporter's particles at its point of the game's screen scaled to the canvas, the sheet fetched as the first burst needs it, which casts a world effect's light on the faces about the pickup through `lightsWith` in the colour the rules summed.

@@ -1,7 +1,7 @@
 // Play mode: the ball stood on the level and rolled by the keys, or along the planned route, the
 // camera behind it.
 import { $, el, emit, on } from "../viewer/ui/dom.js";
-import { current } from "../viewer/chrome/course.js";
+import { current, measureTools } from "../viewer/chrome/course.js";
 import { ageDust, drawDust, drawDustLeft, dustAlive, resetDust, travelDust } from "./dust.js";
 import { drawEffects, effectsWith, wireEffects } from "./effects.js";
 import { flashing, screened } from "./screen.js";
@@ -659,7 +659,11 @@ export function bootPlay() {
     if (!live || live.editing === editing) return;
     live.editing = editing;
     // the editor's tools read the view as flat from their first frame, so a lens on screen is cut
-    if (state.show.perspective || (editing && state.lens)) relook(editing);
+    if (state.show.perspective || (editing && state.lens)) {
+      // the editor's strip has just changed height, and the view is framed above the strips
+      measureTools();
+      relook(editing);
+    }
   });
   sync(live);
 }

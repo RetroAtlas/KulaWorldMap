@@ -438,8 +438,12 @@ export function measureStrip(strip, variable) {
   return set;
 }
 
+/** Measure the editor's strip again, for what frames the view above the strips before the
+    strip's observer has answered a change of its height. */
+export let measureTools = () => {};
+
 function measure(strip) {
-  measureStrip($("tools"), "--under-h");
+  measureTools = measureStrip($("tools"), "--under-h");
   measureStrip(strip, "--course-h");
 }
 
