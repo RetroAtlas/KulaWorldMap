@@ -462,18 +462,18 @@ function cutPieces(c0, c1, c2, area, near) {
   return pieces;
 }
 
-/** How far past its cell a tile reaches at least, in the canvas's pixels: as far as a pixel an
-    outline crosses reaches past the outline. */
-export const RIM = 1.5;
+/** How far past its cell a tile reaches at least, in the canvas's pixels: past every pixel an
+    outline crosses, with room for the canvas to smooth the tile's own edge. */
+export const RIM = 2;
 
 /** The tile that lays a whole cell's share of a texture under a hole cut for its face, written into
     `out`: the transform that lands a texel on the canvas, through the canvas's own `base`, and the
     tile's corner and size in whole texels. The texture is `size` texels a side with its edge
     carried on `gutter` texels round it, and `slack` is the most the face's pieces miss their
-    corners by, in the canvas's pixels. The tile reaches `RIM` and the slack twice over past the
-    cell's sides on the face's outline and toward the cells laid before it, and stops at its sides
-    toward the cells laid after it, which reach under it. Returns whether the gutter let it reach
-    that far, which a cell that stands thin on the canvas does not. */
+    corners by, in the canvas's pixels. The tile reaches `RIM` and the slack past every side of its
+    cell, so it holds every pixel the cell's sides cross whatever its neighbours hold. Returns
+    whether the gutter let it reach that far, which a cell that stands thin on the canvas does
+    not. */
 export function tileOf(out, piece, base, size, gutter, slack) {
   const { map, uv } = piece;
   const [A, B, C, D, E, F] = base;
@@ -483,19 +483,15 @@ export function tileOf(out, piece, base, size, gutter, slack) {
   const ub = (B * map[0] + D * map[1]) * k;
   const va = (A * map[2] + C * map[3]) * k;
   const vb = (B * map[2] + D * map[3]) * k;
-  const x0 = 0.5 + (size - 1) * uv[0];
-  const y0 = 0.5 + (size - 1) * uv[1];
-  const x1 = 0.5 + (size - 1) * uv[2];
-  const y1 = 0.5 + (size - 1) * uv[3];
   // the texels that reach as far across each axis
-  const reach = RIM + 2 * slack;
+  const reach = RIM + slack;
   const det = Math.abs(ua * vb - ub * va);
   const du = det > 0 ? (reach * Math.sqrt(va * va + vb * vb)) / det : Infinity;
   const dv = det > 0 ? (reach * Math.sqrt(ua * ua + ub * ub)) / det : Infinity;
-  const left = Math.floor(uv[0] > 0 ? x0 - 1 - du : x0 - du);
-  const top = Math.floor(uv[1] > 0 ? y0 - 1 - dv : y0 - dv);
-  const right = uv[2] < 1 ? Math.floor(x1) : Math.ceil(x1 + du);
-  const bottom = uv[3] < 1 ? Math.floor(y1) : Math.ceil(y1 + dv);
+  const left = Math.floor(0.5 + (size - 1) * uv[0] - du);
+  const top = Math.floor(0.5 + (size - 1) * uv[1] - dv);
+  const right = Math.ceil(0.5 + (size - 1) * uv[2] + du);
+  const bottom = Math.ceil(0.5 + (size - 1) * uv[3] + dv);
   out[0] = ua;
   out[1] = ub;
   out[2] = va;

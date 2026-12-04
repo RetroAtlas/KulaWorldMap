@@ -256,9 +256,8 @@ const [SIZE, GUTTER, BASE] = [64, 32, [2, 0, 0, 2, 7, -3]];
 const PIXEL = Math.SQRT2;
 
 /** Assert that the tile `out` holds every point within `far` canvas pixels of the side from `a`
-    to `b`, canvas points, on the side's outer hand `nx`, `ny`, short of the tile's sides toward
-    the cells laid after it, `after` saying which it has: across, down. */
-function holds(out, a, b, [nx, ny], far, after, what) {
+    to `b`, canvas points, on the side's outer hand `nx`, `ny`. */
+function holds(out, a, b, [nx, ny], far, what) {
   const [x, y, w, h] = out.slice(6);
   for (let i = 0; i <= 8; i++)
     for (const reach of [0, far / 2, far]) {
@@ -267,7 +266,6 @@ function holds(out, a, b, [nx, ny], far, after, what) {
         a[1] + ((b[1] - a[1]) * i) / 8 + ny * reach,
       ];
       const [tx, ty] = back(out, at);
-      if ((after[0] && tx > x + w - 1) || (after[1] && ty > y + h - 1)) continue;
       assert.ok(
         tx > x - 1e-9 && tx < x + w + 1e-9 && ty > y - 1e-9 && ty < y + h + 1e-9,
         `${what}: ${tx}, ${ty} outside ${[x, y, w, h]}`,
@@ -275,14 +273,14 @@ function holds(out, a, b, [nx, ny], far, after, what) {
     }
 }
 
-test("the tile of a whole cell lands a texel where the cell's map lands its place in the unit square, stands in whole texels inside the texture's gutter, holds every pixel the cell's sides on the face's outline and toward the cells laid before it can cross, and stops within a texel short of its sides toward the cells laid after", (t) => {
+test("the tile of a whole cell lands a texel where the cell's map lands its place in the unit square, stands in whole texels inside the texture's gutter, and holds its own cell whole and every pixel any side of the cell can cross, whatever the tiles beside it hold", (t) => {
   lensed(t, { p: 0.64, dy: 0 }, { yaw: 0, pitch: 22, panX: 0, panY: -0.49 });
   const wall = [
     [19, 16, 16],
     [19, 17, 16],
     [19, 16, 15],
   ];
-  let [cells, inner] = [0, 0];
+  let cells = 0;
   for (const face of [top(17, 16, 16), top(17, 13, 16), top(15, 14, 17), top(17, 17, 16), wall]) {
     const pieces = facePieces(...face);
     const slack = 2 * Math.max(...pieces.map((p) => p.off));
@@ -300,34 +298,24 @@ test("the tile of a whole cell lands a texel where the cell's map lands its plac
         near(got[0], want[0], 1e-9);
         near(got[1], want[1], 1e-9);
       }
+      // the cell's own texels, from its first side to its last
+      const [x0, y0, x1, y1] = piece.uv.map((v) => 0.5 + (SIZE - 1) * v);
+      assert.ok(x <= x0 && y <= y0 && x + w >= x1 && y + h >= y1, `${[x, y, w, h]}`);
       // the cell's corners on the canvas, and which way its ring turns
       const ring = corners.map((_, k) => through(BASE, [piece.ring[2 * k], piece.ring[2 * k + 1]]));
       const turn = Math.sign(
         (ring[1][0] - ring[0][0]) * (ring[2][1] - ring[0][1]) -
           (ring[2][0] - ring[0][0]) * (ring[1][1] - ring[0][1]),
       );
-      const [u0, v0, u1, v1] = piece.uv;
-      const after = [u1 < 1, v1 < 1];
-      // the sides from the first corner round: the top, the right, the bottom and the left
-      const reaching = [true, !after[0], !after[1], true];
       ring.forEach((a, k) => {
-        if (!reaching[k]) return;
         const b = ring[(k + 1) % 4];
         const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
         const outer = [(turn * (b[1] - a[1])) / len, (-turn * (b[0] - a[0])) / len];
-        holds(out, a, b, outer, PIXEL, after, `side ${k} of ${piece.uv}`);
+        holds(out, a, b, outer, PIXEL, `side ${k} of ${piece.uv}`);
       });
-      if (after[0]) {
-        inner += 1;
-        assert.equal(x + w, Math.floor(0.5 + (SIZE - 1) * u1));
-      }
-      if (after[1]) assert.equal(y + h, Math.floor(0.5 + (SIZE - 1) * v1));
-      if (u0 > 0) assert.ok(x < 0.5 + (SIZE - 1) * u0 - 1);
-      if (v0 > 0) assert.ok(y < 0.5 + (SIZE - 1) * v0 - 1);
     }
   }
   assert.equal(cells, 40);
-  assert.ok(inner > 20, `${inner}`);
 });
 
 test("the tile of a cell that stands too thin on the canvas for the texture's gutter to reach round it says so and stands as far as the gutter goes, its texels where the cell's map lays them, and a cell of no size at all still takes numbers a canvas can draw", () => {

@@ -415,7 +415,7 @@ function beneath(g, pts, pieces, base, cell) {
     const [colour, width] = [g.strokeStyle, g.lineWidth];
     g.closePath();
     g.strokeStyle = meanOf(cell);
-    g.lineWidth = (2 * (RIM + 2 * slack)) / scale;
+    g.lineWidth = (2 * (RIM + slack)) / scale;
     g.stroke();
     g.strokeStyle = colour;
     g.lineWidth = width;

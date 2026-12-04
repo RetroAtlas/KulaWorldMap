@@ -988,13 +988,15 @@ The pattern is the texture on a canvas of its own with its edge texels carried o
 
 In Apple's WebKit a plain texture that is not added is laid beneath a hole cut for its face in place of the pattern: the face's outline is filled out of what the canvas holds, by the face's opacity times as much of each pixel as the outline covers, and each piece's share of the texture's canvas is then drawn under what is left, in whole texels through the piece's transform.
 
-The hole takes of a tile only what it lacks, so a tile reaches past its cell, a pixel and a half and twice the most the face's pieces miss their corners by, on the sides along the face's outline and toward the tiles laid before it, the texture's carried edge filling what lies past the texture, and stops at its sides toward the tiles laid after it, which reach under it; no tile is clipped, nothing of what is behind shows between two, and a texture that shows what is behind it shows it evenly.
+The hole takes of a tile only what it lacks, so a tile reaches two pixels and the most the face's pieces miss their corners by past every side of its cell, the texture's carried edge filling what lies past the texture, and holds every pixel its cell's sides cross whatever the tiles beside it hold; no tile is clipped, nothing of what is behind shows between two, and a texture that shows what is behind it shows it evenly.
+
+A tile that left a side to the tile beside it would leave a pixel bare wherever that tile is not laid, as a cell beside the canvas's edge whose neighbour stands wholly off the canvas, or reaches less far, as a cell nearer the eye whose texels are larger than its neighbour's.
 
 That engine paints a canvas through CoreGraphics, which builds a tile afresh for every fill from a pattern at a cost that grows with the fill, and lays an image under a clip to a path, or a part of one cut between its texels, at ten times the cost of whole texels of a canvas laid under no clip, which cost it what a fill of one colour does, so a frame of play through the hole is several times as cheap there as one through the pattern and no dearer than the flat view's frame.
 
 The hole rests on the canvas hiding all that is behind it where the face is drawn, as the frame's canvas does once its ground is filled; on a canvas that showed what is behind it the texture would be laid wherever a tile reaches.
 
-A face too thin on the canvas for the texture's carried edge to reach that far past it, one under about three of the canvas's pixels thick, has what is left of the hole along its rim stroked, under what the canvas holds, in the texture's mean colour.
+A face too thin on the canvas for the texture's carried edge to reach that far past it, one under about four of the canvas's pixels thick, has what is left of the hole along its rim stroked, under what the canvas holds, in the texture's mean colour.
 
 The engine is told by the gesture events that only Apple's WebKit ships, since nothing cheaper tells it from the others: timing a canvas costs a frame and varies with the machine's load.
 
