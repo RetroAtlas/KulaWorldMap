@@ -390,7 +390,7 @@ test("a click through the game's eye selects the block drawn under the pointer, 
   expect(errors).toEqual([]);
 });
 
-test("through the game's eye nothing drawn behind a face shows between the triangles its texture is laid in", async ({
+test("through the game's eye nothing drawn behind a face shows between the pieces its texture is laid in", async ({
   page,
 }) => {
   const errors = trackErrors(page);

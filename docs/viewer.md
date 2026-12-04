@@ -956,23 +956,31 @@ A still draws the world's textures where they have landed and the world's flat t
 
 The frame draws the blocks through `js/viewer/draw/blocks.js`, which lays each world's textures from `js/viewer/draw/atlas.js` and the light a device casts on them from `js/viewer/draw/lights.js`, which casts a light a module hands it through `lightsWith` as it casts a device's light, from a cell and a face in a colour of the module's own, on the faces a device there would light and at the same levels, so that nothing on the blocks changes until a module hands one.
 
-Under a lens a textured face is drawn in triangles, each landing its share of the texture by an affine transform of its own, as the PlayStation's own primitive does, in more of them the larger the face stands on the screen and the more its depth varies over it, up to five a side.
+Under a lens a textured face is drawn in pieces, each landing its share of the texture by an affine transform of its own, as the PlayStation's own primitive does, in more of them the larger the face stands on the screen and the more its depth varies over it, up to five a side.
 
-With the ball at rest on any open top of the disc's levels, a face cut in fewer than five a side lands its texture within four and a half pixels of true perspective, and one cut in five, the floor under the ball and the faces nearest the eye among them, within 18 on a canvas of 1280 by 720 and 29 on a phone held upright.
+A face that stands whole before the near plane takes one piece for each cell of its grid, the cell's four corners where the eye sees them, and its share of the texture laid by the one transform that lands the cell's middle on the middle of those corners and each of its sides on the average of the two sides that run its way.
+
+That transform lands each corner of its cell as far from where the corner stands, a quarter of how far the fourth corner stands off the parallelogram the other three corners make, and no point of the cell further from true perspective than a quarter of the cell's longer diagonal times the log of how the depths of its corners range, the bound two triangles a cell reach along the diagonal they share, so a face is cut no finer for it and is laid in half the pieces.
+
+With the ball at rest on any open top of the disc's levels, a face cut in fewer than five a side lands its texture within three pixels of true perspective, and one cut in five, the floor under the ball and the faces nearest the eye among them, within 12 on a canvas of 1280 by 720 and 19 on a phone of 412 by 915 held upright.
 
 A face the near plane cuts takes five a side whatever its size and strays furthest, a dozen pixels at the median and more than 80 at the worst, where a wall stands beside the eye on the wider canvas, so its texture bends where its pieces meet.
 
-Under a lens an opaque texture's triangles each stand half of one of the canvas's own pixels past their edges, every edge moved out along its own normal, so every pixel an edge shared by two of them crosses lies whole, or all but whole, inside one of the two, and under a hundredth of what was drawn before the face shows through it.
+A face the near plane cuts is drawn in triangles, two for a cell that stands whole and as many as its part before the plane takes for a cell the plane cuts, each laid by the transform that lands its three corners where the eye sees them, since one transform over a cell beside the plane would be pulled by a corner that lands far off the canvas and would stray over the part of the cell that shows.
 
-A triangle's corner stands where its two moved edges meet, and where they would meet further from it than a face may reach past the canvas, as at the tips of the slivers a foreshortened face is cut in, the corner is cut square half a canvas pixel past it instead, since a corner held back along the line to that meeting would leave both its edges short of their reach toward it.
+Under a lens an opaque texture's pieces each stand half of one of the canvas's own pixels past their edges, every edge moved out along its own normal, so every pixel an edge shared by two of them crosses lies whole, or all but whole, inside one of the two, and under a hundredth of what was drawn before the face shows through it.
 
-A layer added to what is behind it, an invisible block's texture and its light and a device's glow, is laid in triangles that do not overlap, since it would show twice where they did, and shows no seam, since what two triangles add to a pixel they share sums to the whole.
+A piece's corner stands where its two moved edges meet, and where they would meet further from it than a face may reach past the canvas, as at the tips of the slivers a foreshortened face is cut in, the corner is cut square half a canvas pixel past it instead, since a corner held back along the line to that meeting would leave both its edges short of their reach toward it.
 
-A texture that shows what is behind it, as a hidden level's glass and a vanishing block do, is filled in triangles that do not overlap either, since it too would show twice, and what is behind shows a little more along their edges, where a pixel two of them share lets more through than one alone would.
+A layer added to what is behind it, an invisible block's texture and its light and a device's glow, is laid in pieces that do not overlap, since it would show twice where they did, and shows no seam, since what two pieces add to a pixel they share sums to the whole.
 
-A plain texture's triangles are filled from it as a pattern read through each one's own transform, inside one clip to the face, which costs a canvas far less than a clip for every triangle; a shaded or glowing face's other layers are drawn a triangle at a time, each in a clip of its own.
+A texture that shows what is behind it, as a hidden level's glass and a vanishing block do, is filled in pieces that do not overlap either, since it too would show twice, and what is behind shows a little more along their edges, where a pixel two of them share lets more through than one alone would.
 
-Under a lens a face, or a part of a textured face, that would land wholly off the canvas is not drawn, which leaves the picture as it was and spares the canvas the triangles it would throw away, most of them where the eye stands among the blocks.
+A plain texture's pieces are filled from it as a pattern read through each one's own transform, inside one clip to the face, which costs a canvas far less than a clip for every piece; a shaded or glowing face's other layers are drawn a piece at a time, each in a clip of its own.
+
+The pattern is the texture on a canvas of its own with its edge texels carried on 32 texels further round it, so a piece whose transform reads a little past the texture's edge, as the one transform of a whole cell does toward two of its corners, reads the edge and not the texture's far side.
+
+Under a lens a face, or a part of a textured face, that would land wholly off the canvas is not drawn, which leaves the picture as it was and spares the canvas the pieces it would throw away, most of them where the eye stands among the blocks.
 
 Under a lens a cell is painted, and laid on the pick, only where a sphere of a block and a half about its middle, which holds its block and what stands on it, reaches inside each of the four planes through the eye and a side of the canvas.
 

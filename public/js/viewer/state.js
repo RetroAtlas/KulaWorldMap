@@ -340,8 +340,11 @@ export const beyond = (pts, a) =>
   pts.every(([, y]) => y < a.y0) ||
   pts.every(([, y]) => y > a.y1);
 
-/** A face's triangles under a lens, from its texture's corners: screen points and the map of the
-    unit square, given an `area` of the screen none from a part of the face wholly outside it. */
+/** A face's pieces under a lens, from its texture's corners: each one's screen points and the map
+    of the unit square that lays its share of the texture, a cell of the face's grid in one piece
+    with its share `uv` of the square where the face stands whole before the near plane and in
+    triangles where the plane cuts the face, given an `area` of the screen none from a part of the
+    face wholly outside it. */
 export function facePieces(c0, c1, c2, area = null) {
   const near = state.lens.p * NEAR;
   const at = (u, v) => c0.map((s, k) => s + (c1[k] - s) * u + (c2[k] - s) * v);
@@ -375,6 +378,10 @@ export function facePieces(c0, c1, c2, area = null) {
       const quad = [grid[k], grid[k + 1], grid[k + n + 2], grid[k + n + 1]];
       const seen = quad.map((q) => q.s);
       if (area && seen.every(Boolean) && beyond(seen, area)) continue;
+      if (least > near) {
+        pieces.push(cellOf(...quad));
+        continue;
+      }
       const ring = clipRing(quad, near);
       for (let t = 1; t + 1 < ring.length; t++) {
         const piece = pieceOf(ring[0], ring[t], ring[t + 1]);
@@ -382,6 +389,30 @@ export function facePieces(c0, c1, c2, area = null) {
       }
     }
   return pieces;
+}
+
+// A whole cell as one piece, its corners round from the least of its share of the unit square. Its
+// map lands the cell's middle on the middle of its corners and each side on the average of the two
+// sides that run its way, which strays from true perspective no further than its face is cut for.
+function cellOf(a, b, c, d) {
+  const [du, dv] = [b.u - a.u, d.v - a.v];
+  const ma = (b.s[0] - a.s[0] + c.s[0] - d.s[0]) / (2 * du);
+  const mb = (b.s[1] - a.s[1] + c.s[1] - d.s[1]) / (2 * du);
+  const mc = (d.s[0] - a.s[0] + c.s[0] - b.s[0]) / (2 * dv);
+  const md = (d.s[1] - a.s[1] + c.s[1] - b.s[1]) / (2 * dv);
+  const [u, v] = [a.u + du / 2, a.v + dv / 2];
+  return {
+    ring: [...a.s, ...b.s, ...c.s, ...d.s],
+    map: [
+      ma,
+      mb,
+      mc,
+      md,
+      (a.s[0] + b.s[0] + c.s[0] + d.s[0]) / 4 - ma * u - mc * v,
+      (a.s[1] + b.s[1] + c.s[1] + d.s[1]) / 4 - mb * u - md * v,
+    ],
+    uv: [a.u, a.v, c.u, c.v],
+  };
 }
 
 function clipRing(ring, near) {
@@ -415,30 +446,28 @@ function pieceOf(a, b, c) {
   };
 }
 
-/** Write `ring` into `out` with each edge `over` further out, a corner past `most` cut square. */
+/** Write `ring`, a polygon's corners, into `out` with each edge `over` further out, a corner past
+    `most` cut square. */
 export function outset(out, ring, over, most) {
-  const x0 = ring[0];
-  const y0 = ring[1];
-  const x1 = ring[2];
-  const y1 = ring[3];
-  const x2 = ring[4];
-  const y2 = ring[5];
-  const ax = x2 - x1;
-  const ay = y2 - y1;
-  const bx = x0 - x2;
-  const by = y0 - y2;
-  const cx = x1 - x0;
-  const cy = y1 - y0;
-  const a = Math.sqrt(ax * ax + ay * ay);
-  const b = Math.sqrt(bx * bx + by * by);
-  const c = Math.sqrt(cx * cx + cy * cy);
-  const turn = bx * cy - by * cx;
-  const q = over / (Math.abs(turn) || 1);
-  const side = Math.sign(turn);
+  const last = ring.length - 2;
   const far = most * most;
-  let n = corner(out, 0, x0, y0, bx, by, b, cx, cy, c, q, over, far, side);
-  n = corner(out, n, x1, y1, cx, cy, c, ax, ay, a, q, over, far, side);
-  return corner(out, n, x2, y2, ax, ay, a, bx, by, b, q, over, far, side);
+  let n = 0;
+  for (let i = 0; i <= last; i += 2) {
+    const x = ring[i];
+    const y = ring[i + 1];
+    const from = i ? i - 2 : last;
+    const to = i < last ? i + 2 : 0;
+    const ix = x - ring[from];
+    const iy = y - ring[from + 1];
+    const ox = ring[to] - x;
+    const oy = ring[to + 1] - y;
+    const il = Math.sqrt(ix * ix + iy * iy);
+    const ol = Math.sqrt(ox * ox + oy * oy);
+    const turn = ix * oy - iy * ox;
+    const q = over / (Math.abs(turn) || 1);
+    n = corner(out, n, x, y, ix, iy, il, ox, oy, ol, q, over, far, Math.sign(turn));
+  }
+  return n;
 }
 
 // one corner of `outset`, from the edge that comes into it and the edge that leaves it

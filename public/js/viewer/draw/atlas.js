@@ -251,20 +251,44 @@ const OVERLAP = 0.5;
 /** The pixels a face's pieces and outline can reach past where they stand. */
 export const REACH = 2;
 
-// A texture of an atlas on a canvas of its own, as a pattern its pieces are filled from.
+// how far past each side a texture's canvas carries its edge on, in texels, so a piece whose map
+// reads a little past the edge reads the edge
+const GUTTER = 32;
+
+// A texture of an atlas on a canvas of its own, its edge carried on round it.
+const textures = new Map();
+function textureOf(sk, shade) {
+  const key = `${sk.atlas.key}/${sk.tex}/${shade}`;
+  let cell = textures.get(key);
+  if (!cell) {
+    if (textures.size >= KEPT) textures.clear();
+    const n = ATLAS.size;
+    const side = n + 2 * GUTTER;
+    cell = Object.assign(document.createElement("canvas"), { width: side, height: side });
+    const c = cell.getContext("2d");
+    c.imageSmoothingEnabled = false;
+    const [x, y] = [sk.tex * n, shade * n];
+    c.drawImage(sk.atlas.img, x, y, n, n, GUTTER, GUTTER, n, n);
+    c.drawImage(sk.atlas.img, x, y, 1, n, 0, GUTTER, GUTTER, n);
+    c.drawImage(sk.atlas.img, x + n - 1, y, 1, n, GUTTER + n, GUTTER, GUTTER, n);
+    c.drawImage(cell, 0, GUTTER, side, 1, 0, 0, side, GUTTER);
+    c.drawImage(cell, 0, GUTTER + n - 1, side, 1, 0, GUTTER + n, side, GUTTER);
+    textures.set(key, cell);
+  }
+  return cell;
+}
+
+// A texture as a pattern its pieces are filled from.
 const patterns = new WeakMap();
 function patternOf(g, sk, shade) {
   let kept = patterns.get(g);
   if (!kept) patterns.set(g, (kept = new Map()));
-  const key = `${sk.atlas.key}/${sk.tex}/${shade}`;
-  let pattern = kept.get(key);
+  const cell = textureOf(sk, shade);
+  let pattern = kept.get(cell);
   if (!pattern) {
-    if (kept.size >= 4 * KEPT) kept.clear();
-    const n = ATLAS.size;
-    const cell = Object.assign(document.createElement("canvas"), { width: n, height: n });
-    cell.getContext("2d").drawImage(sk.atlas.img, sk.tex * n, shade * n, n, n, 0, 0, n, n);
+    if (kept.size >= KEPT) kept.clear();
     pattern = g.createPattern(cell, "repeat");
-    kept.set(key, pattern);
+    kept.set(cell, pattern);
   }
   return pattern;
 }
@@ -299,7 +323,7 @@ export function paintPieces(g, path, pieces, sk, shade, alpha) {
       g.beginPath();
       widened(g, ring, over);
       const [a, b, c, d] = [map[0] * k, map[1] * k, map[2] * k, map[3] * k];
-      const [e, f] = [map[4] - (a + c) / 2, map[5] - (b + d) / 2];
+      const [e, f] = [map[4] - (a + c) * (GUTTER + 0.5), map[5] - (b + d) * (GUTTER + 0.5)];
       g.setTransform(
         A * a + C * b,
         B * a + D * b,
@@ -343,14 +367,13 @@ export function paintPieces(g, path, pieces, sk, shade, alpha) {
   g.globalAlpha = 1;
 }
 
-const wide = new Float64Array(12);
+const wide = new Float64Array(16);
 
-/** The path of the triangle `ring`, each edge moved `over` pixels out along its own normal. */
+/** The path of the piece `ring`, each edge moved `over` pixels out along its own normal. */
 function widened(g, ring, over) {
   if (!over) {
     g.moveTo(ring[0], ring[1]);
-    g.lineTo(ring[2], ring[3]);
-    g.lineTo(ring[4], ring[5]);
+    for (let i = 2; i < ring.length; i += 2) g.lineTo(ring[i], ring[i + 1]);
     return;
   }
   const n = outset(wide, ring, over, REACH);
