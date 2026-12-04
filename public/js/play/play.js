@@ -45,7 +45,7 @@ import {
   stand,
   startRun,
 } from "./rules.js";
-import { blanksOf } from "./passes.js";
+import { blanksOf, clocked, due, pace } from "./passes.js";
 import { restood, sounded, soundsOf } from "./sounds.js";
 import {
   DYING,
@@ -119,7 +119,7 @@ const BUS = "play";
 let live = null;
 const keys = keyPad();
 let last = 0;
-let owed = 0;
+const pacer = pace();
 let idle = true;
 // whether the pass last run took the lethargy pill, and whether one ran since the frame hook drew
 let lit = false;
@@ -218,10 +218,8 @@ const running = () =>
 function stepped(dt) {
   let moved = false;
   if (running()) {
-    owed += (dt * motionTable().hz) / 1000;
-    let blanks = blanksOf(live.run);
-    while (owed >= blanks && live) {
-      owed -= blanks;
+    clocked(pacer, (dt * motionTable().hz) / 1000);
+    while (live && due(pacer, blanksOf(live.run))) {
       holdSaying();
       lit = false;
       passed = true;
@@ -233,13 +231,10 @@ function stepped(dt) {
         if (done) startOver();
       } else played();
       releaseSaying();
-      if (live) {
-        stood();
-        blanks = blanksOf(live.run);
-      }
+      if (live) stood();
       moved = true;
     }
-  } else owed = 0;
+  } else pacer.owed = 0;
   if (!live) return moved;
   idle = !running();
   if (motionOn() && dustAlive()) {
@@ -297,7 +292,7 @@ function played() {
   if (b.state === REST) live.notes.length = 0;
   if (live.ended) {
     keys.clear();
-    owed = 0;
+    pacer.owed = 0;
   }
 }
 
@@ -426,7 +421,7 @@ function enter(at = null) {
   resetDust(worldTint(l.theme));
   routing(live);
   keys.clear();
-  owed = 0;
+  pacer.owed = 0;
   last = performance.now();
   state.anchored = true;
   state.frame = ball.frame;
@@ -556,7 +551,7 @@ function startOver(opts) {
   live.sound = soundsOf(live.run, levelsIn(live.level.pack).length);
   voicing(live.sound, BUS, idle);
   keys.clear();
-  owed = 0;
+  pacer.owed = 0;
   last = performance.now();
 }
 

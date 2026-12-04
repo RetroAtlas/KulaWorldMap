@@ -1,14 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { frozen, onward, trackErrors } from "./helpers.js";
 import {
-  IDENTITY,
   arcadeDraft,
   betweenFrames,
   frameAt,
   line,
   listening,
   opened,
-  probe,
   said,
   startPlay,
   station,
@@ -37,15 +35,17 @@ test("two taps of Left turn the ball twice where the second comes before the fra
   expect(errors).toEqual([]);
 });
 
-test("a key pressed while the level runs takes no time from it: every frame the clock owes is run", async ({
+test("a key pressed while the level runs takes no time from it: every frame the clock owes is run, one a draw where the draws come a little early and a little late by turns", async ({
   page,
 }) => {
   const errors = trackErrors(page);
   await opened(page);
-  await startPlay(page);
-  await expect.poll(async () => (await probe(page)).frame).toEqual(IDENTITY);
+  // held from before play starts, so that the clock owes nothing but what the test steps
   await frozen(page);
-  const ran = await page.evaluate(async () => {
+  await startPlay(page);
+  // past the level's first frame, which the frame shown does not tell from none
+  await onward(page, 1);
+  const { ran, each } = await page.evaluate(async () => {
     const at = (p) => import(new URL(`js/${p}`, location.href).href);
     const [{ draw, clock }, { motionTable }] = await Promise.all(
       ["viewer/draw/render.js", "viewer/data.js"].map(at),
@@ -62,9 +62,18 @@ test("a key pressed while the level runs takes no time from it: every frame the 
       window.__step(frame / 2);
       draw();
     }
-    return clock() - from;
+    const ran = clock() - from;
+    const each = [];
+    for (let i = 0; i < 6; i++) {
+      const at = clock();
+      window.__step(frame * (i % 2 ? 9 / 8 : 7 / 8));
+      draw();
+      each.push(clock() - at);
+    }
+    return { ran, each };
   });
   expect(ran).toBe(10);
+  expect(each).toEqual([1, 1, 1, 1, 1, 1]);
   expect(errors).toEqual([]);
 });
 

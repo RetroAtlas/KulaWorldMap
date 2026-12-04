@@ -30,6 +30,10 @@ Under a lens the viewer's target is the ball as drawn on every frame too, with n
 
 Under a lens the whole picture so moves on the game's frames alone, and where the display's rate is not the game's rate those frames fall unevenly among the display's frames: the PAL disc's fifty frames a second come on a 60 Hz display as five game frames in every six drawn, the sixth showing the picture as it stood, which is what the map shows of a game at another rate than the display's rate.
 
+On a display at the game's own rate each draw takes one game frame ([viewer.md](viewer.md)), and the picture holds or skips a frame only where the display's clock and the page's clock have drifted a whole frame apart, once in about seventeen seconds on a display at 59.94 Hz.
+
+A page that draws every second frame of such a display, as a browser saving power does, takes two game frames each draw in the same way, and a page that misses a frame of the display takes that frame's game frame with the next draw, so the picture moves by as many of the game's frames as the display's frames a draw spans.
+
 The viewer leaves a face out whole for a corner behind the eye's plane only where the eye stands within three eighths of a block of the face's own plane, and cuts it a sixteenth of a block before the eye where the eye stands further off, which keeps the floor at the foot of a canvas taller than the game's screen and a wall beside the ball at rest ([viewer.md](viewer.md)).
 
 With Perspective off the viewer's view in play is its own orbit, turned a little to one side behind the ball so that the blocks keep their depth.

@@ -2,9 +2,9 @@ import { TYPE } from "../format/lattice.js";
 // The draw's passes over the game's words: the step over the screen's words as each pass ends and
 // the effects' run after it, the screen's shake a break and the thud landing start, stepped before
 // the level's routine, the bursts a pickup and a teleporter start, the flash a send and a level
-// with no key start, the blanks a pass waits, the view's roll by the pill's word, the invincible
-// ball's glow by its counter and the sunglasses' blink, which says whether every invisible block
-// is seen.
+// with no key start, the blanks a pass waits and whether they are owed, the view's roll by the
+// pill's word, the invincible ball's glow by its counter and the sunglasses' blink, which says
+// whether every invisible block is seen.
 
 export const lastsOf = (live, type) => live.tables.motion.types[String(type)].lasts;
 const flashOf = (live, mode) => live.tables.motion.effects.flash[mode];
@@ -197,6 +197,37 @@ export function blanksOf(live) {
   if (w.screen) return lastsOf(live, TYPE.LETHARGY_PILL).blanks;
   if (w.flashing === FLASH.teleport) return flashOf(live, w.flashing).blanks;
   return 1;
+}
+
+// a blank's share a pass may run before it is owed
+const EARLY = 1 / 4;
+
+/** The clock a page's draws pace their passes by: the blanks `owed`, and of the draw under way
+    the blanks of its own time its passes have left and the passes it has run, below nothing
+    where it brought no time. */
+export const pace = () => ({ owed: 0, spare: 0, ran: -1 });
+
+/** A draw begun `gap` blanks on from the last: its time is owed on `clock`. */
+export function clocked(clock, gap) {
+  clock.owed += gap;
+  clock.spare = gap;
+  clock.ran = gap > 0 ? 0 : -1;
+}
+
+/** Whether the blanks owed on `clock` pay for the draw's next pass, which waits `blanks`, and
+    the pass taken off them where they do: once they reach what it waits, and a share of a blank
+    sooner where the pass is the draw's first or the draw's own time, less what its passes have
+    taken, comes within that share of what it waits, so that a draw a whole count of passes on
+    from the last runs that count however its time strays; a draw that brought no time runs
+    none. */
+export function due(clock, blanks) {
+  if (clock.ran < 0) return false;
+  const early = clock.ran === 0 || clock.spare >= blanks - EARLY ? EARLY : 0;
+  if (clock.owed < blanks - early) return false;
+  clock.owed -= blanks;
+  clock.spare -= blanks;
+  clock.ran += 1;
+  return true;
 }
 
 /** The view's roll under the lethargy pill, in `turn`ths of a turn, by the pill's `word` as the

@@ -10,10 +10,13 @@ import {
   FLASH,
   SCREEN,
   blanksOf,
+  clocked,
   drawn,
+  due,
   effectLights,
   glowOf,
   glowStep,
+  pace,
   particlesOf,
   rockOf,
   shaken,
@@ -296,6 +299,106 @@ test("a run and a restart of a level with a key start the screen's mode, its fad
   assert.deepEqual([a.screen, a.fade, a.flashing, a.flash], [SCREEN.off, 0, null, 0]);
   assert.deepEqual([a.shake, a.shift], [null, [0, 0]]);
   assert.equal(blanksOf(again), 1);
+});
+
+/** The passes each draw runs, as play steps them: `gaps` the blanks the clock brings each draw,
+    `owed` those it stood at, every pass waiting `blanks`. */
+function paced(gaps, owed = 0, blanks = 1) {
+  const clock = { ...pace(), owed };
+  return gaps.map((gap) => {
+    clocked(clock, gap);
+    let ran = 0;
+    while (due(clock, blanks)) ran += 1;
+    return ran;
+  });
+}
+
+test("a pass is due once the blanks owed reach those it waits, and a draw's first pass a share of a blank sooner, three sixteenths of a blank early and not five, the same share whatever the pass waits, and a pass due is taken off the blanks owed", () => {
+  for (const blanks of [1, LETHARGIC.blanks]) {
+    assert.deepEqual(paced([blanks], 0, blanks), [1]);
+    assert.deepEqual(paced([blanks - 1 / 64], 0, blanks), [1]);
+    assert.deepEqual(paced([blanks - 3 / 16], 0, blanks), [1]);
+    assert.deepEqual(paced([blanks - 5 / 16], 0, blanks), [0]);
+    for (let k = 0; k <= 64; k++)
+      assert.deepEqual(paced([blanks - k / 64], 0, blanks), paced([1 - k / 64]), `${k} 64ths`);
+    const clock = { ...pace(), owed: 1 / 2 };
+    clocked(clock, blanks - 5 / 8);
+    assert.equal(due(clock, blanks), true);
+    assert.equal(clock.owed, -1 / 8);
+    assert.equal(due(clock, blanks), false);
+    assert.equal(clock.owed, -1 / 8);
+  }
+});
+
+test("a draw's later pass is due early only where the draw's own time, less what its passes have taken, comes within the share of what it waits: a draw a blank and a half on runs one pass from three tenths of a blank owed and two from a half, the same blanks owed run two passes on a draw three sixteenths short of two blanks and one on a draw five short, and a pass that waits more than the last is held to what it waits", () => {
+  assert.deepEqual(paced([3 / 2], 3 / 10), [1]);
+  assert.deepEqual(paced([3 / 2], 1 / 2), [2]);
+  assert.deepEqual(paced([3 / 2], 1 / 2, LETHARGIC.blanks), [1]);
+  assert.deepEqual(paced([2 - 3 / 16], 0), [2]);
+  assert.deepEqual(paced([2 - 5 / 16], 1 / 8), [1]);
+  for (const [gap, ran] of [
+    [1 + LETHARGIC.blanks - 1 / 8, true],
+    [1 + LETHARGIC.blanks - 3 / 8, false],
+  ]) {
+    const clock = pace();
+    clocked(clock, gap);
+    assert.equal(due(clock, 1), true);
+    assert.equal(due(clock, LETHARGIC.blanks), ran, `a draw ${gap} blanks on`);
+  }
+});
+
+test("draws a whole count of blanks apart take that count of passes each, each draw an eighth of a blank early or late by turns, from wherever the clock stood: the same count every draw, and the counts of a page that misses the display's frames, in a round, with a pass for each of the pill's blanks under a pass that waits them", () => {
+  for (const round of [[2], [3], [15], [1, 2, 2], [2, 1, 3, 1, 4]]) {
+    const counts = Array.from({ length: 240 }, (_, i) => round[i % round.length]);
+    const strayed = (i) => (i % 2 ? 1 : -1) / 8;
+    for (let k = 0; k < 64; k++) {
+      const gaps = counts.map((n, i) => n + strayed(i));
+      assert.deepEqual(paced(gaps, k / 64), counts, `${round} from ${k} 64ths owed`);
+      const slowed = counts.map((n, i) => n * LETHARGIC.blanks + strayed(i));
+      assert.deepEqual(
+        paced(slowed, k / 64, LETHARGIC.blanks),
+        counts,
+        `${round} under the pill's blanks from ${k} 64ths owed`,
+      );
+    }
+  }
+});
+
+test("a draw that brings no time runs no pass, whatever is owed, and the blanks owed stand for the draw that next brings time", () => {
+  assert.deepEqual(paced([3 / 2, 0, 0, 1 / 4], 3 / 10), [1, 0, 0, 1]);
+  assert.deepEqual(paced([0, 0, 1], 5), [0, 0, 6]);
+  assert.equal(due({ ...pace(), owed: 5 }, 1), false);
+});
+
+test("draws a blank apart, each an eighth of a blank early or late by turns, take one pass each from wherever the clock stood, under a pass that waits one blank and under one that waits the pill's blanks", () => {
+  const gaps = Array.from({ length: 240 }, (_, i) => 1 + (i % 2 ? 1 : -1) / 8);
+  for (let k = 0; k < 64; k++) {
+    assert.ok(
+      paced(gaps, k / 64).every((ran) => ran === 1),
+      `${k} 64ths owed`,
+    );
+    const slowed = paced(gaps, k / 64, LETHARGIC.blanks);
+    assert.equal(slowed.filter((ran) => ran === 1).length, gaps.length / LETHARGIC.blanks);
+    assert.ok(slowed.every((ran) => ran <= 1));
+  }
+});
+
+test("over the draws of a display slower than the game, at its rate, faster and many times faster the passes run stay within one of the blanks the clock has brought, under either table's rate, and the PAL table's passes come five to every six draws of a display at 60", () => {
+  const pal = releases[1].objects.motion.hz;
+  assert.notEqual(pal, motion.hz);
+  for (const hz of [motion.hz, pal])
+    for (const display of [20, 30, 50, 60, 75, 120, 144]) {
+      const gaps = Array(3600).fill(hz / display);
+      let [brought, run] = [0, 0];
+      paced(gaps).forEach((ran, i) => {
+        brought += gaps[i];
+        run += ran;
+        assert.ok(Math.abs(brought - run) < 1 + 1e-9, `${hz} at ${display}, draw ${i}`);
+      });
+    }
+  const fives = paced(Array(600).fill(pal / 60));
+  for (let i = 0; i < fives.length; i += 6)
+    assert.deepEqual(fives.slice(i, i + 6).sort(), [0, 1, 1, 1, 1, 1], `draws ${i} to ${i + 5}`);
 });
 
 test("the screen's shake steps as the game's step does: started with the table's figures, the frames as the timer and the divisor, each step takes one off the timer and draws under twice the magnitude from the dice for each axis of the mask, x then y, adds the draw less the magnitude times the timer over the divisor to the display's origin, clamps the sum at nothing and shifts by that less the origin, so with the origin at nothing the picture jolts one way alone, by the magnitude less two at most, nothing on the step the timer reaches nothing, and the step below nothing lets the shake go with the shift put back", () => {
