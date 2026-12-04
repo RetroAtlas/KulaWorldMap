@@ -653,6 +653,8 @@ PLACED = {
                              "at"),
     # The input routine's tail.
     0x80037344: (0x800379f0, "the input routine's tail testing the floor ahead at 132"),
+    0x80037d44: (0x80038430, "the store of the progress's change at 328, ahead of the test that follows it on this disc, where "
+                             "the US stores it in the delay slot of the routine's return"),
     0x80037364: (0x80037a10, "and the cell at 124, on the other side"),
     0x80037384: (0x80037a30, "and the jump's request at 100"),
     # The moving platform's face routine's answers.
