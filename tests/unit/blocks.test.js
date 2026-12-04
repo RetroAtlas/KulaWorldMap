@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { objects, mapData } from "./fixtures.js";
-import { state, SKIM, facing, screen } from "../../public/js/viewer/state.js";
+import { lensed } from "./lens-view.js";
+import { state, SKIM, eye, facing, inFront, screen } from "../../public/js/viewer/state.js";
 import { setObjects, blockUnits } from "../../public/js/viewer/data.js";
 import { cellKey, KIND } from "../../public/js/format/lattice.js";
 import {
@@ -11,7 +12,9 @@ import {
   cube,
   faceAt,
   facePoints,
+  pickCube,
 } from "../../public/js/viewer/draw/blocks.js";
+import { REACH } from "../../public/js/viewer/draw/atlas.js";
 
 setObjects(objects);
 state.data = mapData;
@@ -155,15 +158,17 @@ globalThis.Path2D = class {
 };
 
 /** The points of each path cube() fills of the block at `c` under a lens, on a canvas of 800 by
-    600. */
-function filled(c, idx) {
+    600 drawn through the transform `base`, or each path the pick's paint of it fills. */
+function filled(c, idx, base = [1, 0, 0, 1, 0, 0], pick = false) {
   const paths = [];
+  const [a, b, cc, d, e, f] = base;
   const g = {
     canvas: { width: 800, height: 600 },
-    getTransform: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }),
+    getTransform: () => ({ a, b, c: cc, d, e, f }),
     fill: (path) => paths.push(path.points),
   };
-  cube(g, c, idx, () => "#fff", null, 1, null, KIND.PLAIN);
+  if (pick) pickCube(g, c, idx, "#fff");
+  else cube(g, c, idx, () => "#fff", null, 1, null, KIND.PLAIN);
   return paths;
 }
 
@@ -195,4 +200,76 @@ test("under a lens a face the eye skims, a corner of it behind the eye, is not d
   assert.deepEqual(filled(c, idx), [top]);
   assert.equal(faceAt(c, fx, fy), 0);
   assert.equal(covers(c, fx, fy, idx), true);
+});
+
+// a transform under which the canvas shows far more than a lens puts on it
+const WIDE = [1e-3, 0, 0, 1e-3, 400, 300];
+
+test("under a lens a block is drawn in the faces the eye stands on the outward side of and in no other, whichever way the orbit is turned, less a face toward a neighbour that hides it, and painted for the pick in the same faces", (t) => {
+  lensed(t, { p: 0.5, dy: 0 });
+  const e = eye();
+  const outward = (f, c) =>
+    f.n.reduce((sum, n, i) => sum + n * (e[i] - [c.x, c.y, c.z][i] - f.c[0][i]), 0) > 0;
+  let against = 0;
+  for (let x = 14; x <= 21; x++)
+    for (let y = 13; y <= 20; y++)
+      for (let z = 12; z <= 19; z++) {
+        const c = { x, y, z };
+        const whole = [0, 1, 2, 3, 4, 5, 6, 7].every((k) =>
+          inFront(x + (k & 1), y + ((k >> 1) & 1), z + ((k >> 2) & 1)),
+        );
+        if (!whole) continue;
+        const turned = FACES.filter((f) => outward(f, c));
+        const idx = indexOf([[c, KIND.PLAIN]]);
+        assert.deepEqual(
+          filled(c, idx, WIDE),
+          turned.map((f) => facePoints(c, f.game)),
+          `${x},${y},${z}`,
+        );
+        against += FACES.filter((f) => outward(f, c) !== facing(f.n)).length;
+        for (const f of turned) {
+          const nb = { x: x + f.d[0], y: y + f.d[1], z: z + f.d[2] };
+          const beside = indexOf([
+            [c, KIND.PLAIN],
+            [nb, KIND.PLAIN],
+          ]);
+          const left = turned.filter((o) => o !== f).map((o) => facePoints(c, o.game));
+          assert.deepEqual(filled(c, beside, WIDE), left, `${x},${y},${z} behind ${f.game}`);
+          assert.deepEqual(filled(c, beside, WIDE, true), left, `${x},${y},${z} behind ${f.game}`);
+        }
+      }
+  assert.ok(against > 0);
+});
+
+test("under a lens a face is drawn where its furthest point toward a side of the canvas stands on the canvas or no further past that side than a face's paint reaches, and left out past that, through a canvas's own scale and shift", (t) => {
+  lensed(t, { p: 0.5, dy: 0 });
+  const c = { x: 17, y: 16, z: 15 };
+  const idx = indexOf([[c, KIND.PLAIN]]);
+  const faces = filled(c, idx, WIDE);
+  assert.ok(faces.length > 1);
+  const [scale, hair, room] = [2, 1e-6, 10];
+  for (const pts of faces) {
+    const xs = pts.map(([x]) => x);
+    const ys = pts.map(([, y]) => y);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    assert.ok(x1 - x0 < 800 / scale - 2 * room && y1 - y0 < 600 / scale - 2 * room);
+    for (const [past, drawn] of [
+      [-hair, true],
+      [REACH - hair, true],
+      [REACH + hair, false],
+    ]) {
+      // the canvas's left, right, top and bottom side `past` beyond the face, by its shift
+      const shifts = [
+        [-scale * (x1 + past), -scale * (y0 - room)],
+        [800 - scale * (x0 - past), -scale * (y0 - room)],
+        [-scale * (x0 - room), -scale * (y1 + past)],
+        [-scale * (x0 - room), 600 - scale * (y0 - past)],
+      ];
+      for (const [k, [dx, dy]] of shifts.entries()) {
+        const shown = filled(c, idx, [scale, 0, 0, scale, dx, dy]);
+        const found = shown.some((path) => JSON.stringify(path) === JSON.stringify(pts));
+        assert.equal(found, drawn, `side ${k}, ${past} past`);
+      }
+    }
+  }
 });
