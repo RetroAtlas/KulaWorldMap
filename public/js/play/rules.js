@@ -627,6 +627,10 @@ export function restart(
   return next;
 }
 
+/** Whether a death the frame just run began can be undone, `spares` saying which endings can be:
+    not where the frame left standing an ending that cannot, which ends it whole. */
+export const undoable = (live, spares) => !live.words.outcome || spares(live.words.outcome);
+
 /** The ending undone and the ball placed back at rest, on `at` or its last rest, the lethargy
     pill's screen put back as the level's end found it and the other words kept. */
 export function revive(live, at = live.ball.rest) {

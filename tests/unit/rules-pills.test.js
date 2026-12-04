@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cellKey } from "../../public/js/format/lattice.js";
+import { TYPE, cellKey } from "../../public/js/format/lattice.js";
 import {
   HOP,
   JUMP,
@@ -12,10 +12,11 @@ import {
   cellOf,
   progressOf,
 } from "../../public/js/play/ball.js";
-import { drives, frame, heeds, latched } from "../../public/js/play/rules.js";
+import { drives, end, frame, heeds, latched, undoable } from "../../public/js/play/rules.js";
 import {
   BOUNCY,
   INVINCIBLE,
+  LETHARGY,
   ROLL,
   TOP,
   UP,
@@ -26,6 +27,7 @@ import {
   motion,
   object,
   pill,
+  play,
   row,
   start,
   steps,
@@ -41,6 +43,11 @@ const LEAP = motion.types["30"].jump;
 const button = (y) => ({ x: 17, y, z: 17, kind: 0, on: [object(0, BUTTON)] });
 
 const BOUND = motion.types[BOUNCY].lasts;
+
+const SLOW = motion.types[LETHARGY].lasts;
+
+/** Spikes on the top of the row's block at `y`. */
+const spikes = (y) => ({ x: 17, y, z: 17, kind: 0, on: [object(0, TYPE.SPIKES)] });
 
 test("the pad is dead while a self-roll's count runs, the roll asked and a turn dropped, and read again on the frame the count reaches nothing", () => {
   const live = begin(level(row(10, 18), [start()]));
@@ -446,4 +453,32 @@ test("an invincibility pill ends the bounding: the bouncy pill's word is put bac
   assert.deepEqual(blockUnder(b), [17, 14, 17]);
   frame(live, PAD.up);
   assert.equal(b.state, ROLLING, "Up alone rolls");
+});
+
+test("a death on the frame the lethargy pill's tick runs the clock out comes before the ending by time and cannot be undone where time is not spared, the frame ending whole, while a death on a frame that ends nothing, and one under an ending the ball is spared, can", () => {
+  const spared = (code) => code === play.ending.spikes || code === play.ending.lost;
+  const spiked = () => {
+    const live = begin(level(row(10, 18), [start(), spikes(17)]));
+    live.words.pills[LETHARGY] = SLOW.word;
+    return live;
+  };
+  const twin = spiked();
+  let frames = 0;
+  assert.ok(until(twin, PAD.up, (_, events) => (frames++, events.some((e) => e.dying))));
+  assert.equal(twin.words.outcome, 0);
+  assert.equal(undoable(twin, spared), true, "a death on a frame that ends nothing");
+  const live = spiked();
+  steps(live, frames - 1, PAD.up);
+  // the frame's own tick leaves what the pill's tick takes
+  live.words.clock = play.clock.tick + SLOW.ticks;
+  const events = frame(live, PAD.up).filter((e) => e.dying || e.ended);
+  assert.deepEqual(
+    events.map((e) => e.dying?.cause ?? e.ended.code),
+    ["spikes", play.clock.out],
+  );
+  assert.equal(live.words.outcome, play.clock.out);
+  assert.equal(undoable(live, spared), false, "the frame ends whole");
+  const lost = spiked();
+  end(lost, play.ending.lost, []);
+  assert.equal(undoable(lost, spared), true, "under an ending the ball is spared");
 });

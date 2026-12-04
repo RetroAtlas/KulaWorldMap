@@ -10,7 +10,7 @@ import { fit, selectLevel } from "../viewer/chrome/navigate.js";
 import { clearDetail, refreshDetail } from "../viewer/chrome/detail.js";
 import { burstDust, resetDust, travelDust } from "./dust.js";
 import { blockUnder, centreOf, faceUnder } from "./ball.js";
-import { restart, revive } from "./rules.js";
+import { restart, revive, undoable } from "./rules.js";
 import { restood } from "./sounds.js";
 import { conclude, gameOf, nextOf, perfectOf } from "./game.js";
 import {
@@ -75,7 +75,7 @@ export function happened(live, event) {
   }
   if (event.dying) {
     say(DYING[event.dying.cause]);
-    if (forgiving) forgive(live, event.dying.cause);
+    if (forgiving && undoable(live.run, spares)) forgive(live, event.dying.cause);
     return;
   }
   if (event.took) {

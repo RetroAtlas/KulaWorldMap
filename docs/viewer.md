@@ -698,6 +698,8 @@ The strip says in red what is killing the ball while the game's countdown runs, 
 
 Forgive on the strip, off until it is pressed and kept for the visit, undoes each death as it comes, putting the ball back at rest where it last rested, a lost ball too and a ball that was riding a platform set down in the level, and saying what would have happened; the clock running out is not forgiven.
 
+A death on the frame the clock runs out, where the lethargy pill's tick of the clock ends it after the death has begun, is not undone either: the level ends by time whole, as it does with Forgive off.
+
 A death Forgive undoes cuts no voice as an ending would, a fall off the level too, so a platform under way hums on until it arrives and the clock's last seconds tick on through it.
 
 A ball Forgive puts back where it dies again on the next frame, as after a jump onto spikes with a key held, sounds the catch of its first death alone, until a frame passes with no death.
@@ -1362,6 +1364,8 @@ An outcome written between frames, through `end`, clears them at once.
 
 `js/play/rules.js` keeps what that clears in the run's words, and `revive` puts it back where the ending it undoes had been written, so a death Forgive undoes leaves the pill's screen as the frame of the death left it, and a countdown undone, no outcome written, puts nothing back.
 
+`js/play/rules.js` answers through `undoable` whether a death the frame just run began can be undone, its caller saying which endings can be: not where the frame left standing an ending that cannot, so a frame that ends by time ends whole.
+
 `js/play/rules.js` holds a run's opening to the game's under the fly-in through `openingOf`, which runs the game's countdown frame by frame under the flight's table and play's under the start's wait alone: the walkers, what is under the ball, the pills' words and the devices stand on the frames from the opening's second to short of the frame before its first read of the pad, which the run keeps as its `opening` and `holds` answers for, so that by that read the platforms and the captivators have run as often as the game's by its own, and a Simon room, which opens with no flight, holds nothing.
 
 `js/play/rules.js` holds the contact walk on the frames of the opening the game's ball is not live on, which `openingOf` follows through the game's countdown and play's as the run's `asleep` and `wakes`, so the walk runs on a run's first frame and from its first read of the pad, as the game's runs on its first frame and from its own first read after the fly-in.
@@ -1553,6 +1557,7 @@ It starts the level over, or goes on to the next by its slot, the level of the r
 - It says on the strip that the ball rides a platform while it does, through a hop the platform carries back onto it too, saying nothing of the ride again, laying no dust for it and taking no stop of the way for it.
 - It says the cause of a death as its countdown starts.
 - With Forgive pressed it puts the ball back at rest instead and says what would have happened.
+- It leaves a death as it is on a frame whose ending Forgive does not undo, which `undoable` in `js/play/rules.js` answers, so the level ends there as with Forgive off.
 - It answers through `spares` whether Forgive undoes an ending, which `js/play/play.js` tells the frame's sound before the ending is answered.
 - It tells the run's sound through `restood` in `js/play/sounds.js` of each death it has undone, once the ball is back at rest.
 
