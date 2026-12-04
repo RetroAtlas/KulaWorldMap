@@ -1004,6 +1004,12 @@ Laid beneath a hole a texture is smoothed between its texels as the flat view sm
 
 Under a lens a face, or a part of a textured face, that would land wholly off the canvas is not drawn, which leaves the picture as it was and spares the canvas the pieces it would throw away, most of them where the eye stands among the blocks.
 
+Through a lens a frame of play costs Chromium from about what the flat view's frame costs it to twice that, level by level, its blocks' script between two thirds and twice the flat view's: twice on the disc's largest level, HIDDEN 10, where the game's eye sees two and a half times the faces the flat view shows from behind the ball, 350 to 143 at a phone's size.
+
+In Firefox a frame through a lens costs as much as the flat view's frame to twice as much, and in Apple's WebKit less than it, but for a level of invisible blocks, whose added textures keep the pattern and cost that engine three times the flat view's frame.
+
+`npm run frame -- --play` measures a frame through the lens, with `--show perspective=false` the flat view's frame behind the ball, and with `--engine` either of them in Firefox or WebKit ([testing.md](testing.md)).
+
 Under a lens a cell is painted, and laid on the pick, only where a sphere of a block and a half about its middle, which holds its block and what stands on it, reaches inside each of the four planes through the eye and a side of the canvas.
 
 A circle about the middle's point on the screen would not hold that sphere: off the view's axis a sphere's picture reaches further toward the screen's middle than its radius at its depth, by one over the cosine of its angle off the axis, and on a canvas much wider than it is high a circle leaves out a block at the side while a corner of it shows.
