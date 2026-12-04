@@ -182,7 +182,7 @@ test("given an area of the screen a face's pieces are its own less those of a pa
   assert.ok(reaching.every((p) => held.has(key(p))));
 });
 
-test("a piece's edges each move the overlap out along their own normals, a triangle's and a whole cell's, whichever way its corners run, and a corner they would carry further than it may move is cut square the overlap past it", () => {
+test("the edges of a piece, a triangle or a whole cell, each move the overlap out along their own normals, whichever way its corners run, and a corner they would carry further than it may move is cut square the overlap past it", () => {
   const [over, most] = [0.5, 2];
   const out = new Array(16).fill(NaN);
   // a piece of a face seen square on, of a foreshortened face and of a sheared one, a cell seen

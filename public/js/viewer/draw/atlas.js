@@ -336,7 +336,7 @@ function laid(g, pieces, image) {
 }
 
 /** Fill the path the canvas holds from the pattern it is set to, read through `map`: a pattern is
-    read through the transform at the fill, after the path is laid in the canvas's own. */
+    read through the transform at the fill, after the path is laid in the canvas's own transform. */
 function patterned(g, base, map) {
   const k = 1 / (ATLAS.size - 1);
   const a = map[0] * k;

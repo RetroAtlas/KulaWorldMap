@@ -391,7 +391,7 @@ export function facePieces(c0, c1, c2, area = null) {
   );
   const stray = (span * Math.log(most / least)) / (4 * STRAY);
   const n = Math.max(1, Math.min(PIECES, Math.ceil(Math.sqrt(stray))));
-  // the four corners in hand are the one cell's
+  // the one cell's corners are the four in hand
   if (n === 1) return area && past(area, 0, 1, 3, 2) ? [] : [cellOf(0, 1, 3, 2, 0, 0, 1, 1)];
   for (let j = 0, k = 0; j <= n; j++)
     for (let i = 0; i <= n; i++, k++) gridTo(k, c0, c1, c2, i / n, j / n);

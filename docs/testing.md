@@ -208,7 +208,7 @@ A declaration is compared only in a state where it decides, so one that another 
 
 `npm run frame -- --play` stands the ball on the level and lets the view come round behind it before it measures, so the frames are play's, the level running at rest.
 
-`npm run frame -- --engine webkit`, or `firefox`, opens the views in that engine, whose CPU the tool cannot slow and whose frames it cannot profile, and prints for each view its frames a second, the median frame's script and the median of the map's draw with the canvas read back after it, the script's and the raster's time together, since an engine that paints off the main thread keeps the raster out of the frame's script.
+`npm run frame -- --engine webkit`, or `firefox`, opens the views in that engine, whose CPU the tool cannot slow and whose frames it cannot profile, and prints for each view its frames a second, the median frame's script and the median of the map's draw with the canvas read back after it, the time of the script and of the raster together, since an engine that paints off the main thread keeps the raster out of the frame's script.
 
 Among the tool's views `hidden10` is HIDDEN 10, the level with the most blocks, which with `--play` is where the game's eye lays the most faces.
 

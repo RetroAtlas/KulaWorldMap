@@ -28,8 +28,9 @@
 // --engine opens the views in Firefox or WebKit, whose CPU CDP cannot slow
 // and whose frames it cannot profile: a view prints its frames a second, the
 // median frame's script, and the median of the map's draw with the canvas
-// read back after it, the script's and the raster's time together, which an
-// engine that paints off the main thread keeps out of the frame's script.
+// read back after it, the time of the script and of the raster together,
+// which an engine that paints off the main thread keeps out of the frame's
+// script.
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -238,8 +239,7 @@ async function frames(page, ms) {
 }
 
 /** The map's draw timed `n` times over, each with the canvas read back after
-    it, so the time is the script's and the raster's together wherever the
-    engine paints. */
+    it, so the time takes in the raster wherever the engine paints. */
 const drawn = (page, n) =>
   page.evaluate(async (n) => {
     const { draw } = await window.__module("render.js");
