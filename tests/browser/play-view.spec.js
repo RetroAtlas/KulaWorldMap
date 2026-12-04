@@ -411,9 +411,6 @@ test("through the game's eye nothing drawn behind a face shows between the piece
     ];
     const outline = clipPolygon(top);
     const pieces = facePieces(top[0], top[1], top[3]);
-    const path = new Path2D();
-    outline.forEach(([px, py], i) => (i ? path.lineTo(px, py) : path.moveTo(px, py)));
-    path.closePath();
     const { w, h, dpr } = state.view;
     const cv = Object.assign(document.createElement("canvas"), { width: w * dpr, height: h * dpr });
     const g = cv.getContext("2d");
@@ -421,10 +418,7 @@ test("through the game's eye nothing drawn behind a face shows between the piece
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.fillStyle = behind;
       g.fillRect(0, 0, w, h);
-      g.save();
-      g.clip(path);
-      paintPieces(g, path, pieces, { atlas: atlasFor(state.lvl.theme), tex: 0 }, 0, 1);
-      g.restore();
+      paintPieces(g, outline, pieces, { atlas: atlasFor(state.lvl.theme), tex: 0 }, 0, 1);
       return g.getImageData(0, 0, cv.width, cv.height).data;
     };
     const [dark, light] = [over("#000"), over("#fff")];

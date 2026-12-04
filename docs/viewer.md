@@ -978,6 +978,8 @@ A texture that shows what is behind it, as a hidden level's glass and a vanishin
 
 A plain texture's pieces are filled from it as a pattern read through each one's own transform, inside one clip to the face, which costs a canvas far less than a clip for every piece; a shaded or glowing face's other layers are drawn a piece at a time, each in a clip of its own.
 
+A face that stands in one piece, as most faces far from the eye do, takes no clip: its own outline is filled from the pattern through the piece's transform.
+
 The pattern is the texture on a canvas of its own with its edge texels carried on 32 texels further round it, so a piece whose transform reads a little past the texture's edge, as the one transform of a whole cell does toward two of its corners, reads the edge and not the texture's far side.
 
 Under a lens a face, or a part of a textured face, that would land wholly off the canvas is not drawn, which leaves the picture as it was and spares the canvas the pieces it would throw away, most of them where the eye stands among the blocks.

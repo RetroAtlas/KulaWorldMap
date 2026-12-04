@@ -263,13 +263,10 @@ function lensCube(g, c, idx, colour, edge, alpha, skin, kind) {
     if (sk === null) continue;
     const pts = clipFace(f.n, faces[i]);
     if (!pts || (area && beyond(pts, area))) continue;
-    const path = pathOf(pts);
+    const path = sk && !edge ? null : pathOf(pts);
     if (sk) {
       const [c0, c1, c2] = sk.corners.map(point);
-      g.save();
-      g.clip(path);
-      paintPieces(g, path, facePieces(c0, c1, c2, area), sk, shadeOf(i, sk.world), alpha);
-      g.restore();
+      paintPieces(g, pts, facePieces(c0, c1, c2, area), sk, shadeOf(i, sk.world), alpha);
     } else {
       g.fillStyle = colour ? colour(i) : edge;
       g.fill(path);

@@ -210,10 +210,9 @@ export function paint(g, [p0, p1, p3], sk, shade, alpha) {
   g.globalAlpha = 1;
 }
 
-/** The face's colour over what is drawn of it, on `path` or the path the canvas holds. */
-function colourOver(g, sk, alpha, path = null) {
+/** The face's colour over what is drawn of it, on the path the canvas holds. */
+function colourOver(g, sk, alpha) {
   if (!sk.colour || sk.add) return;
-  const fill = () => (path ? g.fill(path) : g.fill());
   const [r, gg, b] = sk.colour;
   if (r === gg && gg === b) {
     if (r !== NEUTRAL) {
@@ -222,13 +221,13 @@ function colourOver(g, sk, alpha, path = null) {
         r < NEUTRAL
           ? `rgba(0 0 0 / ${alpha * (1 - r / NEUTRAL)})`
           : `rgba(255 255 255 / ${alpha * Math.min(1, (r - NEUTRAL) / NEUTRAL)})`;
-      fill();
+      g.fill();
     }
   } else {
     g.globalCompositeOperation = "multiply";
     const ch = (v) => Math.min(255, Math.round((v * 255) / NEUTRAL));
     g.fillStyle = `rgba(${ch(r)} ${ch(gg)} ${ch(b)} / ${alpha})`;
-    fill();
+    g.fill();
   }
 }
 
@@ -293,12 +292,17 @@ function patternOf(g, sk, shade) {
   return pattern;
 }
 
-/** `paint` under a lens: each of the face's `pieces` lands its share of the texture by its own
-    map. */
-export function paintPieces(g, path, pieces, sk, shade, alpha) {
+/** `paint` under a lens, on the face of outline `pts`: each of its `pieces` lands its share of the
+    texture by its own map. */
+export function paintPieces(g, pts, pieces, sk, shade, alpha) {
   const n = ATLAS.size;
   const m = g.getTransform();
   const base = [m.a, m.b, m.c, m.d, m.e, m.f];
+  const outline = () => {
+    g.beginPath();
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  };
   // a layer that is added or shows through would be laid twice where its pieces overlap
   const lay = (draw) => {
     for (const { ring, map } of pieces) {
@@ -315,13 +319,7 @@ export function paintPieces(g, path, pieces, sk, shade, alpha) {
   const fill = (pattern) => {
     const [A, B, C, D, E, F] = base;
     const k = 1 / (n - 1);
-    // in the units the canvas draws in, and small enough for a corner cut square to stay in reach
-    const over = alpha >= 1 && !sk.add ? Math.min(REACH / 2, OVERLAP / Math.hypot(A, B)) : 0;
-    g.fillStyle = pattern;
-    for (const { ring, map } of pieces) {
-      g.setTransform(A, B, C, D, E, F);
-      g.beginPath();
-      widened(g, ring, over);
+    const through = (map) => {
       const [a, b, c, d] = [map[0] * k, map[1] * k, map[2] * k, map[3] * k];
       const [e, f] = [map[4] - (a + c) * (GUTTER + 0.5), map[5] - (b + d) * (GUTTER + 0.5)];
       g.setTransform(
@@ -333,8 +331,27 @@ export function paintPieces(g, path, pieces, sk, shade, alpha) {
         B * e + D * f + F,
       );
       g.fill();
+    };
+    g.fillStyle = pattern;
+    // a face in one piece is its own outline, which needs no clip and overlaps nothing
+    if (pieces.length === 1 && pieces[0].uv) {
+      outline();
+      through(pieces[0].map);
+      g.setTransform(A, B, C, D, E, F);
+      return;
     }
-    g.setTransform(A, B, C, D, E, F);
+    // in the units the canvas draws in, and small enough for a corner cut square to stay in reach
+    const over = alpha >= 1 && !sk.add ? Math.min(REACH / 2, OVERLAP / Math.hypot(A, B)) : 0;
+    g.save();
+    outline();
+    g.clip();
+    for (const { ring, map } of pieces) {
+      g.setTransform(A, B, C, D, E, F);
+      g.beginPath();
+      widened(g, ring, over);
+      through(map);
+    }
+    g.restore();
   };
   if (sk.add) g.globalCompositeOperation = "lighter";
   if (!sk.shaded || sk.fill) {
@@ -354,7 +371,10 @@ export function paintPieces(g, path, pieces, sk, shade, alpha) {
     const face = through(sk, shade, sk.shaded);
     lay(() => g.drawImage(face, 0, 0));
   }
-  colourOver(g, sk, alpha, path);
+  if (sk.colour && !sk.add) {
+    outline();
+    colourOver(g, sk, alpha);
+  }
   if (sk.glow) {
     g.globalCompositeOperation = "lighter";
     g.globalAlpha = alpha;
