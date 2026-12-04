@@ -180,7 +180,8 @@ function broke(live, { key }) {
 function fell(live, { key }) {
   const { x, y, z } = live.idx.cells.get(key);
   const over = nearestDrawn(live, [x, y, z]);
-  if (over) burstDust([x + 0.5, y + 0.5, z + 0.5], live.run.ball.n, over, AT_GONE, !motionOn());
+  if (over)
+    burstDust([x + 0.5, y + 0.5, z + 0.5], live.run.ball.n, over, AT_GONE, !motionOn(), true);
   if (state.selected?.key === key) clearDetail();
   say(GONE([x, y, z].join(",")));
   live.redraw = true;

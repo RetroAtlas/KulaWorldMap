@@ -4,7 +4,10 @@ import {
   IDENTITY,
   ahead,
   anchor,
+  arcadeDraft,
   clockLine,
+  clockOf,
+  dustOver,
   flatView,
   frameAt,
   line,
@@ -17,7 +20,7 @@ import {
   toggled,
   top,
 } from "./playhelpers.js";
-import { TYPE } from "../../public/js/format/lattice.js";
+import { KIND, TYPE } from "../../public/js/format/lattice.js";
 
 // the view's frame behind a ball on a top face facing -x
 const TURNED = [0, -1, 0, 1, 0, 0, 0, 0, 1];
@@ -120,6 +123,42 @@ const throughDrawn = (page) =>
     };
     draw();
     g.drawImage = drawImage;
+    return n;
+  });
+
+/** Whether the frame leaves the block at `c` out of the view. */
+const leftOut = (page, [x, y, z]) =>
+  page.evaluate(
+    async ([x, y, z]) => {
+      const at = (p) => import(new URL(`js/${p}`, location.href).href);
+      const [{ state }, { inView }] = await Promise.all(
+        ["viewer/state.js", "viewer/draw/cells.js"].map(at),
+      );
+      const { w, h } = state.view;
+      return !inView({ x, y, z }, { x0: 0, y0: 0, x1: w, y1: h });
+    },
+    [x, y, z],
+  );
+
+/** How many pixels of the map the dust alone paints: those the frame paints otherwise, drawn again
+    with the dust put away. */
+const dusted = (page) =>
+  page.evaluate(async () => {
+    const at = (p) => import(new URL(`js/${p}`, location.href).href);
+    const [{ draw }, { resetDust }] = await Promise.all(
+      ["viewer/draw/render.js", "play/dust.js"].map(at),
+    );
+    const cv = document.getElementById("cv");
+    const read = () => {
+      draw();
+      return cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
+    };
+    const before = read();
+    resetDust(null);
+    const after = read();
+    let n = 0;
+    for (let i = 0; i < before.length; i += 4)
+      if ([0, 1, 2].some((c) => before[i + c] !== after[i + c])) n++;
     return n;
   });
 
@@ -493,5 +532,33 @@ test("through the game's eye a face laid beneath a hole cut for it fills the hol
   expect(seen.outside).toBeGreaterThan(10000);
   expect(seen.spilt).toBe(0);
   expect(seen.clear).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test("through the game's eye the dust where a lone crumbling block has gone shows while the frame leaves out the block the dust is drawn over", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  // a crumbling block a jump on from the start's block, with nothing beside it
+  await arcadeDraft(page, { blocks: [[[17, 15, 17], { kind: KIND.CRUMBLING }]] });
+  const { play, hz } = await table(page);
+  await frozen(page);
+  await startPlay(page);
+  const clock = await clockOf(page, play);
+  await stepUntil(page, { eased: true }, hz);
+  // Up held through the landing, so that the ball rolls on and the eye comes past the start's block
+  await page.keyboard.down("ArrowUp");
+  await page.keyboard.press(" ");
+  await stepUntil(page, { moving: true }, clock);
+  await stepUntil(page, { block: [17, 15, 17] }, clock);
+  let out = false;
+  for (let i = 0; i < hz && !out; i++) {
+    await onward(page, 1);
+    out = (await dustOver(page, [17, 17, 17])) > 0 && (await leftOut(page, [17, 17, 17]));
+  }
+  await page.keyboard.up("ArrowUp");
+  expect(out).toBe(true);
+  expect(await dusted(page)).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });

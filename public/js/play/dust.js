@@ -37,6 +37,8 @@ let count = 0;
 let born = 0;
 let tint = null;
 let owed = 0;
+// the blocks a burst stands off, each with whether a block's draw has drawn its dust this frame
+let loose = new Map();
 // where the mote in hand is drawn
 const spot = [0, 0];
 
@@ -46,6 +48,7 @@ export function resetDust(hex) {
   count = 0;
   born = 0;
   owed = 0;
+  loose = new Map();
   const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex ?? "");
   tint = m ? m.slice(1).map((c) => parseInt(c, 16)) : null;
 }
@@ -74,7 +77,7 @@ function drop(p) {
   count -= 1;
 }
 
-function birth(point, n, block, still) {
+function birth(point, n, block, still, off) {
   const seq = born++;
   const next = hashes(block[0], block[1], block[2], seq);
   const unit = () => next() / 4294967296;
@@ -101,6 +104,7 @@ function birth(point, n, block, still) {
     sparkle: next() % SPARKLE === 0,
     size: between(SIZE),
     colours: palette(),
+    off,
   };
   if (count >= CAP) {
     let oldest = null;
@@ -123,15 +127,17 @@ export function travelDust(from, to, n, blockOf, still = false) {
   for (let k = 0; k < n0; k++) {
     const f = (k + 0.5) / n0;
     const point = from.map((c, i) => c + (to[i] - c) * f);
-    birth(point, n, blockOf(point), still);
+    birth(point, n, blockOf(point), still, false);
   }
 }
 
 /** A burst of `n0` motes at `point` over `block`, born still where `still`, while the dust
-    is on. */
-export function burstDust(point, n, block, n0, still) {
+    is on: `off` says the point stands off the block, where a frame may leave the block out with
+    the burst in view. */
+export function burstDust(point, n, block, n0, still, off = false) {
   if (!state.show.dust) return;
-  for (let k = 0; k < n0; k++) birth(point, n, block, still);
+  for (let k = 0; k < n0; k++) birth(point, n, block, still, off);
+  if (off && n0 > 0) loose.set(cellKey(...block), false);
 }
 
 /** Age every mote by `dt` seconds: it lifts, slows, settles and fades. */
@@ -162,6 +168,25 @@ const mix = (a, b, t) =>
 export function drawDust(ctx, key) {
   const list = byKey.get(key);
   if (!list) return;
+  if (loose.size && loose.has(key)) loose.set(key, true);
+  paint(ctx, list);
+}
+
+const standsOff = (p) => p.off;
+
+/** The dust over each block a burst stands off that no block's draw has drawn since this was
+    last asked for, which a frame asks for once its cells are drawn. */
+export function drawDustLeft(ctx) {
+  if (!loose.size) return;
+  for (const [key, drawn] of loose) {
+    const list = byKey.get(key);
+    if (!list?.some(standsOff)) loose.delete(key);
+    else if (drawn) loose.set(key, false);
+    else paint(ctx, list);
+  }
+}
+
+function paint(ctx, list) {
   const zoom = Math.max(0.5, state.cam.zoom);
   const [whole, none] = NEARING;
   const { lens } = state;

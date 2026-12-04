@@ -2,7 +2,7 @@
 // camera behind it.
 import { $, el, emit, on } from "../viewer/ui/dom.js";
 import { current } from "../viewer/chrome/course.js";
-import { ageDust, drawDust, dustAlive, resetDust, travelDust } from "./dust.js";
+import { ageDust, drawDust, drawDustLeft, dustAlive, resetDust, travelDust } from "./dust.js";
 import { drawEffects, effectsWith, wireEffects } from "./effects.js";
 import { flashing, screened } from "./screen.js";
 import { state, ZOOM_MAX } from "../viewer/state.js";
@@ -314,10 +314,11 @@ const again = () =>
             live.driver))))
   );
 
-/** The frame hook: the game's bursts over the scene, the pill's screen over them and the flash
-    over everything, and another frame while the view eases, the level runs or something moves,
-    and one more where the view has just cut. */
+/** The frame hook: the dust no cell drew and the game's bursts over the scene, the pill's screen
+    over them and the flash over everything, and another frame while the view eases, the level
+    runs or something moves, and one more where the view has just cut. */
 function more(ctx) {
+  drawDustLeft(ctx);
   drawEffects(ctx);
   const ran = passed;
   passed = false;

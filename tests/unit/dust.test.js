@@ -11,6 +11,7 @@ import {
   ageDust,
   burstDust,
   drawDust,
+  drawDustLeft,
   dustAlive,
   dustOver,
   resetDust,
@@ -37,9 +38,9 @@ const strewn = (y0, y1, still = false) => travelDust(foot(y0), foot(y1), TOP, bl
 
 const BURST = 12;
 
-/** Each core drawn over the row's block at `y`, the canvas stood in for: where, as "x,y", its
-    radius and its alpha. */
-function cores(y) {
+/** Each core `draw` draws, the canvas it is handed stood in for: where, as "x,y", its radius and
+    its alpha. */
+function coresOf(draw) {
   const out = [];
   const nothing = () => {};
   const ctx = {
@@ -53,9 +54,12 @@ function cores(y) {
     moveTo: nothing,
     lineTo: nothing,
   };
-  drawDust(ctx, cellKey(...block(y)));
+  draw(ctx);
   return out;
 }
+
+/** Each core drawn over the row's block at `y`. */
+const cores = (y) => coresOf((ctx) => drawDust(ctx, cellKey(...block(y))));
 
 /** Where each core over the row's block at `y` is drawn, as "x,y". */
 const drawn = (y) => cores(y).map((c) => c.at);
@@ -68,6 +72,23 @@ test("a burst makes its motes over the block it is given and no other, and the d
   assert.ok(dustAlive());
   assert.equal(over(14), BURST);
   for (const y of [11, 12, 13, 15]) assert.equal(over(y), 0, `${y}`);
+});
+
+test("the dust over a block a burst stands off is drawn as the frame ends where no block's draw has drawn it that frame, for as long as a mote of that burst lives, and the dust of a burst on its block never is", () => {
+  resetDust(null);
+  const left = () => coresOf(drawDustLeft).map((c) => c.at);
+  burstDust(foot(10.5), TOP, block(10), BURST, true);
+  burstDust([17.5, 12.5, 17.5], TOP, block(14), BURST, true, true);
+  const off = drawn(14);
+  assert.ok(off.length > 1);
+  assert.deepEqual(left(), []);
+  for (let frame = 0; frame < 2; frame++) assert.deepEqual(left(), off, `${frame}`);
+  assert.deepEqual(drawn(14), off);
+  assert.deepEqual(left(), []);
+  ageDust(LIFE[1]);
+  strewn(14, 15, true);
+  assert.equal(over(14), PER_BLOCK);
+  for (let frame = 0; frame < 2; frame++) assert.deepEqual(left(), [], `${frame}`);
 });
 
 test("a travel strews so many motes a block over the blocks its path crosses, and over no other", () => {
