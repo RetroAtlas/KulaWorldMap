@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { objects, mapData } from "./fixtures.js";
+import { lensed } from "./lens-view.js";
 import { FACE_NORMAL, TYPE } from "../../public/js/format/lattice.js";
 import { state, screen, camera } from "../../public/js/viewer/state.js";
 import {
@@ -170,11 +171,12 @@ test("a squash lies along the face however the body has rolled, and at rest as t
   }
 });
 
-/** A canvas context that keeps the points of every polygon filled and the placing of every sprite
-    drawn. */
+/** A canvas context that keeps the points of every polygon filled and the placing and the image of
+    every sprite drawn. */
 function recorder() {
   const polys = [];
   const sprites = [];
+  const images = [];
   let ring = [];
   let placed = null;
   const ctx = {
@@ -189,6 +191,7 @@ function recorder() {
     lineTo: (x, y) => ring.push([x, y]),
     closePath: () => {},
     fill: () => polys.push(ring),
+    clip: () => {},
     save: () => {},
     restore: () => {},
     getTransform: () => ({ transformPoint: (p) => p }),
@@ -196,17 +199,16 @@ function recorder() {
       placed = t;
     },
     fillRect: () => {},
-    drawImage: () => sprites.push(placed),
+    drawImage: (image) => {
+      sprites.push(placed);
+      images.push(image);
+    },
   };
-  return { ctx, polys, sprites };
+  return { ctx, polys, sprites, images };
 }
 
-/** LEVEL 1's start drawn as a traveller `going` at `frame`, the page's canvas and point stood in
-    for: the polygons' points and the shadow's placing. */
-function drawnBall(going, frame = 1) {
-  const l = levelNamed("LEVEL 1");
-  const [m] = startsOf(l);
-  const { ctx, polys, sprites } = recorder();
+/** What `fn` returns with the page's canvas and point stood in for, on a view of 800 by 600. */
+function onPage(fn) {
   const canvas = () => ({
     getContext: () => ({
       createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
@@ -223,6 +225,21 @@ function drawnBall(going, frame = 1) {
   const view = state.view;
   state.view = { w: 800, h: 600, dpr: 1 };
   try {
+    return fn();
+  } finally {
+    state.view = view;
+    delete globalThis.document;
+    delete globalThis.DOMPoint;
+  }
+}
+
+/** LEVEL 1's start drawn as a traveller `going` at `frame`: the polygons' points and the shadow's
+    placing and image. */
+function drawnBall(going, frame = 1) {
+  const l = levelNamed("LEVEL 1");
+  const [m] = startsOf(l);
+  const { ctx, polys, sprites, images } = recorder();
+  onPage(() => {
     const w = { c: m, m, face: m.face };
     drawThing(ctx, m, m, l, frame, m, {
       w,
@@ -231,12 +248,8 @@ function drawnBall(going, frame = 1) {
       height: 100,
       ...going,
     });
-  } finally {
-    state.view = view;
-    delete globalThis.document;
-    delete globalThis.DOMPoint;
-  }
-  return { polys, sprites };
+  });
+  return { polys, sprites, images };
 }
 
 /** LESSON's first boost button drawn at each of `frames` handed `since`, a ball hovered in reach:
@@ -298,4 +311,50 @@ test("a traveller's body is drawn in place of the thing's spin, after the squash
   const still = drawnBall({});
   assert.notDeepEqual(yawed.polys, still.polys);
   assert.deepEqual(yawed.sprites, still.sprites);
+});
+
+/** A view whose middle stands a block to the left of LEVEL 1's ball, the eye of its lens `ahead`
+    blocks of the view behind the ball's centre, the pitch as given: the ball as drawn. */
+function ballBeside(t, lens, ahead, pitch = 24) {
+  const l = levelNamed("LEVEL 1");
+  const [m] = startsOf(l);
+  const centre = lifted(m, m.face, restOf(motionOf(m), markerModel(m, l), unit));
+  lensed(t, lens, { pitch, panX: 0, panY: 0 });
+  const { right, toward } = camera();
+  state.target = centre.map((v, i) => v - right[i] + toward[i] * (ahead - 3));
+  return drawnBall({});
+}
+
+const LENS = { p: 1 / 3, dy: 0 };
+const MIDDLE = 400;
+const rightOf = ({ polys }) => polys.flat().every(([x]) => x > MIDDLE);
+
+test("under a lens a thing the eye's plane cuts is filled in no polygon a corner of which stands behind the eye, where it would land across the view's middle, and its shadow is not laid where a corner of the shadow's square stands behind the near plane", (t) => {
+  // right of the view's middle, so every point of the ball before the eye lands right of it
+  const flat = ballBeside(t, null, 2);
+  assert.ok(flat.polys.length > 0 && rightOf(flat));
+  const before = ballBeside(t, LENS, 2);
+  assert.ok(before.polys.length > 0 && rightOf(before));
+  assert.equal(before.sprites.length, 2);
+  const cut = ballBeside(t, LENS, 0);
+  assert.ok(cut.polys.length > 0 && cut.polys.length < before.polys.length, `${cut.polys.length}`);
+  assert.ok(rightOf(cut));
+  assert.deepEqual(cut.sprites, []);
+});
+
+test("under a lens a shadow is laid in two halves that meet along the diagonal of its square, each by a map of its own, and not at all on a face the eye stands behind", (t) => {
+  const { sprites, images } = ballBeside(t, LENS, 2);
+  const n = images[0].width;
+  const at = ([a, b, c, d, e, f], u, v) => [a * u + c * v + e, b * u + d * v + f];
+  const apartBy = (u, v) => {
+    const [[x0, y0], [x1, y1]] = sprites.map((map) => at(map, u, v));
+    return Math.hypot(x1 - x0, y1 - y0);
+  };
+  near(apartBy(n, 0), 0, 1e-9);
+  near(apartBy(0, n), 0, 1e-9);
+  // in perspective the square is no parallelogram, so the halves part off the diagonal
+  assert.ok(apartBy(n, n) > 1, `${apartBy(n, n)}`);
+  const under = ballBeside(t, LENS, 2, -24);
+  assert.ok(under.polys.length > 0);
+  assert.deepEqual(under.sprites, []);
 });
