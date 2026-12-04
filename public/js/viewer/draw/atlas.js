@@ -1,6 +1,6 @@
 import { emit } from "../ui/dom.js";
 import { BASE, current, releaseOf } from "../release.js";
-import { outset } from "../state.js";
+import { RIM, outset, tileOf } from "../state.js";
 
 // A world's atlas is one row per shade the game ships a texture pre-lit in
 // and, along the row, every texture of the world in order. A disc that draws
@@ -278,6 +278,18 @@ function textureOf(sk, shade) {
   return cell;
 }
 
+// A texture's mean colour, kept on its canvas.
+function meanOf(cell) {
+  if (!cell.mean) {
+    const n = ATLAS.size;
+    const { data } = cell.getContext("2d").getImageData(GUTTER, GUTTER, n, n);
+    const sum = [0, 0, 0];
+    for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) sum[c] += data[i + c];
+    cell.mean = `rgb(${sum.map((v) => Math.round((4 * v) / data.length)).join(" ")})`;
+  }
+  return cell.mean;
+}
+
 // A texture as a pattern its pieces are filled from.
 const patterns = new WeakMap();
 function patternOf(g, sk, shade) {
@@ -293,9 +305,18 @@ function patternOf(g, sk, shade) {
   return pattern;
 }
 
+// Apple's WebKit paints a canvas through CoreGraphics, which builds a tile for every fill from a
+// pattern and lays a canvas's own texels at the cost of a fill of one colour; nothing cheaper than
+// the gesture events it alone ships tells it from the other engines.
+const UNDER = typeof GestureEvent === "function";
+
+const tile = new Float64Array(10);
+
 /** `paint` under a lens, on the face of outline `pts`: each of its `pieces` lands its share of the
-    texture by its own map. */
-export function paintPieces(g, pts, pieces, sk, shade, alpha) {
+    texture by its own map. With `under`, a plain texture that is not added is laid beneath a hole
+    cut for the face in what the canvas holds, which must hide all behind it there. */
+export function paintPieces(g, pts, pieces, sk, shade, alpha, under = UNDER) {
+  if (!pieces.length) return;
   const n = ATLAS.size;
   const m = g.getTransform();
   const base = [m.a, m.b, m.c, m.d, m.e, m.f];
@@ -354,6 +375,42 @@ export function paintPieces(g, pts, pieces, sk, shade, alpha) {
     }
     g.restore();
   };
+  // The outline is cut out of what the canvas holds, as much as the face covers of each pixel,
+  // and the texture laid under what is left, each piece's share in whole texels with room to
+  // spare: the hole takes of a tile only what it wants, so the tiles overlap and none is clipped.
+  const beneath = () => {
+    const [A, B, C, D, E, F] = base;
+    const scale = Math.hypot(A, B);
+    let slack = 0;
+    for (const piece of pieces) slack = Math.max(slack, piece.off * scale);
+    const cell = textureOf(sk, shade);
+    outline();
+    g.globalCompositeOperation = "destination-out";
+    g.fillStyle = "#000";
+    g.fill();
+    g.globalCompositeOperation = "destination-over";
+    g.globalAlpha = 1;
+    let reached = true;
+    for (const piece of pieces) {
+      reached = tileOf(tile, piece, base, n, GUTTER, slack) && reached;
+      const [x, y, w, h] = [tile[6], tile[7], tile[8], tile[9]];
+      g.setTransform(tile[0], tile[1], tile[2], tile[3], tile[4], tile[5]);
+      g.drawImage(cell, x + GUTTER, y + GUTTER, w, h, x, y, w, h);
+    }
+    g.setTransform(A, B, C, D, E, F);
+    // a face too thin for its texture's edge to reach round it takes the texture's mean colour
+    // in what is left of the hole along its rim
+    if (!reached) {
+      const [colour, width] = [g.strokeStyle, g.lineWidth];
+      g.closePath();
+      g.strokeStyle = meanOf(cell);
+      g.lineWidth = (2 * (RIM + 2 * slack)) / scale;
+      g.stroke();
+      g.strokeStyle = colour;
+      g.lineWidth = width;
+    }
+    g.globalCompositeOperation = "source-over";
+  };
   if (sk.add) g.globalCompositeOperation = "lighter";
   if (!sk.shaded || sk.fill) {
     const level = sk.colour ? (sk.colour[0] + sk.colour[1] + sk.colour[2]) / 3 : NEUTRAL;
@@ -365,7 +422,8 @@ export function paintPieces(g, pts, pieces, sk, shade, alpha) {
         sk.shaded.map((v) => NEUTRAL - v),
       );
       lay(() => g.drawImage(face, 0, 0));
-    } else fill(patternOf(g, sk, shade));
+    } else if (under && !sk.add && pieces[0].uv) beneath();
+    else fill(patternOf(g, sk, shade));
   }
   if (sk.shaded) {
     g.globalAlpha = alpha;

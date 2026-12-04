@@ -32,6 +32,79 @@ async function draftPlayed(page) {
   await stepUntil(page, { eased: true }, hz);
 }
 
+/** The top under the ball painted as the frame lays it, on a canvas of its own over black and over
+    white, beneath a hole cut for it where `under`: how many pieces it takes and how many images a
+    paint lays, how many pixels stand two inside its outline and the most of what is behind that
+    one of them shows, how many stand two outside it and the most one of them changed, and how many
+    pixels are left less than opaque. */
+const topPainted = (page, under) =>
+  page.evaluate(async (under) => {
+    const at = (p) => import(new URL(`js/${p}`, location.href).href);
+    const [{ state, clipPolygon, facePieces }, { atlasFor, paintPieces }, { station }] =
+      await Promise.all(["viewer/state.js", "viewer/draw/atlas.js", "play/play.js"].map(at));
+    const [x, y, z] = station().block;
+    const top = [
+      [x, y, z],
+      [x + 1, y, z],
+      [x + 1, y + 1, z],
+      [x, y + 1, z],
+    ];
+    const outline = clipPolygon(top);
+    const pieces = facePieces(top[0], top[1], top[3]);
+    const { w, h, dpr } = state.view;
+    const cv = Object.assign(document.createElement("canvas"), { width: w * dpr, height: h * dpr });
+    const g = cv.getContext("2d");
+    const sk = { atlas: atlasFor(state.lvl.theme), tex: 0 };
+    let laid = 0;
+    const drawImage = g.drawImage;
+    g.drawImage = function (...a) {
+      laid++;
+      return drawImage.apply(this, a);
+    };
+    const over = (behind) => {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.fillStyle = behind;
+      g.fillRect(0, 0, w, h);
+      paintPieces(g, outline, pieces, sk, 0, 1, under);
+      return g.getImageData(0, 0, cv.width, cv.height).data;
+    };
+    const [dark, light] = [over("#000"), over("#fff")];
+    // how deep inside the face's outline a point stands, the outline running either way
+    const turn = Math.sign(
+      outline.reduce((sum, [ax, ay], i) => {
+        const [bx, by] = outline[(i + 1) % outline.length];
+        return sum + ax * by - bx * ay;
+      }, 0),
+    );
+    const depth = (px, py) =>
+      Math.min(
+        ...outline.map(([ax, ay], i) => {
+          const [bx, by] = outline[(i + 1) % outline.length];
+          const across = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+          return (turn * across) / Math.hypot(bx - ax, by - ay);
+        }),
+      );
+    const seen = { pieces: pieces.length, laid: laid / 2, pixels: 0, most: 0, outside: 0 };
+    Object.assign(seen, { spilt: 0, clear: 0 });
+    for (let py = 0; py < cv.height; py++)
+      for (let px = 0; px < cv.width; px++) {
+        const i = 4 * (py * cv.width + px);
+        if (light[i + 3] !== 255 || dark[i + 3] !== 255) seen.clear++;
+        const deep = depth((px + 0.5) / dpr, (py + 0.5) / dpr);
+        // two pixels off the outline a pixel stands clear of the face's own rim
+        if (deep >= 2) {
+          seen.pixels++;
+          for (let c = 0; c < 3; c++)
+            seen.most = Math.max(seen.most, (light[i + c] - dark[i + c]) / 255);
+        } else if (deep <= -2) {
+          seen.outside++;
+          for (let c = 0; c < 3; c++)
+            seen.spilt = Math.max(seen.spilt, 255 - light[i + c], dark[i + c]);
+        }
+      }
+    return seen;
+  }, under);
+
 /** How many times a frame lays a canvas the map's size over the map, which the see-through
     layer alone is. */
 const throughDrawn = (page) =>
@@ -397,64 +470,28 @@ test("through the game's eye nothing drawn behind a face shows between the piece
   await opened(page, { motion: false });
   await startPlay(page);
   await textured(page);
-  const seen = await page.evaluate(async () => {
-    const at = (p) => import(new URL(`js/${p}`, location.href).href);
-    const [{ state, clipPolygon, facePieces }, { atlasFor, paintPieces }, { station }] =
-      await Promise.all(["viewer/state.js", "viewer/draw/atlas.js", "play/play.js"].map(at));
-    const [x, y, z] = station().block;
-    // the top under the ball, as the frame lays it
-    const top = [
-      [x, y, z],
-      [x + 1, y, z],
-      [x + 1, y + 1, z],
-      [x, y + 1, z],
-    ];
-    const outline = clipPolygon(top);
-    const pieces = facePieces(top[0], top[1], top[3]);
-    const { w, h, dpr } = state.view;
-    const cv = Object.assign(document.createElement("canvas"), { width: w * dpr, height: h * dpr });
-    const g = cv.getContext("2d");
-    const over = (behind) => {
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.fillStyle = behind;
-      g.fillRect(0, 0, w, h);
-      paintPieces(g, outline, pieces, { atlas: atlasFor(state.lvl.theme), tex: 0 }, 0, 1);
-      return g.getImageData(0, 0, cv.width, cv.height).data;
-    };
-    const [dark, light] = [over("#000"), over("#fff")];
-    // how deep inside the face's outline a point stands, the outline running either way
-    const turn = Math.sign(
-      outline.reduce((sum, [ax, ay], i) => {
-        const [bx, by] = outline[(i + 1) % outline.length];
-        return sum + ax * by - bx * ay;
-      }, 0),
-    );
-    const depth = (px, py) =>
-      Math.min(
-        ...outline.map(([ax, ay], i) => {
-          const [bx, by] = outline[(i + 1) % outline.length];
-          const across = (bx - ax) * (py - ay) - (by - ay) * (px - ax);
-          return (turn * across) / Math.hypot(bx - ax, by - ay);
-        }),
-      );
-    // two pixels inside every side a pixel stands clear of the face's own rim
-    const span = (k, most) => {
-      const at = outline.map((p) => p[k] * dpr);
-      return [Math.max(0, Math.floor(Math.min(...at))), Math.min(most, Math.ceil(Math.max(...at)))];
-    };
-    const [[x0, x1], [y0, y1]] = [span(0, cv.width), span(1, cv.height)];
-    let [pixels, most] = [0, 0];
-    for (let py = y0; py < y1; py++)
-      for (let px = x0; px < x1; px++) {
-        if (depth((px + 0.5) / dpr, (py + 0.5) / dpr) < 2) continue;
-        pixels++;
-        const i = 4 * (py * cv.width + px);
-        for (let c = 0; c < 3; c++) most = Math.max(most, (light[i + c] - dark[i + c]) / 255);
-      }
-    return { pieces: pieces.length, pixels, most };
-  });
+  const seen = await topPainted(page, false);
   expect(seen.pieces).toBeGreaterThan(2);
+  expect(seen.laid).toBe(0);
   expect(seen.pixels).toBeGreaterThan(10000);
   expect(seen.most).toBeLessThan(0.02);
+  expect(errors).toEqual([]);
+});
+
+test("through the game's eye a face laid beneath a hole cut for it fills the hole, leaving nothing of what is behind inside it, what stands outside it as it was and the canvas opaque", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await opened(page, { motion: false });
+  await startPlay(page);
+  await textured(page);
+  const seen = await topPainted(page, true);
+  expect(seen.pieces).toBeGreaterThan(2);
+  expect(seen.laid).toBe(seen.pieces);
+  expect(seen.pixels).toBeGreaterThan(10000);
+  expect(seen.most).toBeLessThan(0.02);
+  expect(seen.outside).toBeGreaterThan(10000);
+  expect(seen.spilt).toBe(0);
+  expect(seen.clear).toBe(0);
   expect(errors).toEqual([]);
 });

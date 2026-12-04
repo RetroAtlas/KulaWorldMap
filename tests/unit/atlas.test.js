@@ -82,7 +82,10 @@ function recording(t, base = [2, 0, 0, 2, 3, 5]) {
     createElement: () => {
       const calls = [];
       made.push(calls);
-      return { getContext: () => ({ drawImage: (...a) => calls.push(a) }) };
+      const data = new Uint8ClampedArray([40, 80, 120, 255, 60, 100, 140, 255]);
+      return {
+        getContext: () => ({ drawImage: (...a) => calls.push(a), getImageData: () => ({ data }) }),
+      };
     },
   };
   t.after(() => delete globalThis.document);
@@ -103,10 +106,17 @@ function recording(t, base = [2, 0, 0, 2, 3, 5]) {
     moveTo: note("moveTo"),
     lineTo: note("lineTo"),
     clip: note("clip"),
+    closePath: note("closePath"),
     fill: () =>
       calls.push(["fill", g.fillStyle, matrix, g.globalAlpha, g.globalCompositeOperation]),
+    stroke: () =>
+      calls.push(["stroke", g.strokeStyle, g.lineWidth, g.globalAlpha, g.globalCompositeOperation]),
+    drawImage: (image, ...rect) =>
+      calls.push(["drawImage", rect, matrix, g.globalAlpha, g.globalCompositeOperation]),
     globalAlpha: 1,
     globalCompositeOperation: "source-over",
+    strokeStyle: "#123456",
+    lineWidth: 7,
   };
   return { g, calls, made, now: () => matrix, depth: () => kept.length };
 }
@@ -165,4 +175,90 @@ test("under a lens a face that stands in one piece is filled once from its textu
   );
   assert.deepEqual(other.now(), base);
   assert.equal(other.depth(), 0);
+});
+
+test("under a lens, where the paint is told to, a plain texture is laid beneath a hole cut for its face: the outline filled out of what the canvas holds by as much as the face shows, each piece's whole texels laid under what is left through the piece's map, and what the canvas draws with put back; a face too thin for its texture's edge to reach round it has its rim stroked under the hole in the texture's mean colour, and a texture that is added keeps its pattern", (t) => {
+  const base = [2, 0, 0, 2, 3, 5];
+  const sk = { atlas: { key: "under", img: {} }, tex: 5 };
+  const outline = [
+    [10, 20],
+    [50, 22],
+    [54, 60],
+    [12, 58],
+  ];
+  const map = [40, 2, 3, 38, 10, 20];
+  const cells = [0, 1, 2, 3].map((k) => {
+    const [i, j] = [k % 2, k >> 1];
+    const [x, y] = [10 + 20 * i, 20 + 19 * j];
+    return {
+      ring: [x, y, x + 20, y, x + 20, y + 19, x, y + 19],
+      map,
+      uv: [i / 2, j / 2, (i + 1) / 2, (j + 1) / 2],
+      off: 0.25,
+    };
+  });
+  const paper = recording(t, base);
+  paintPieces(paper.g, outline, cells, sk, 0, 0.5, true);
+  const [cut, ...rest] = paper.calls.filter(([n]) => n === "fill" || n === "drawImage");
+  assert.deepEqual(cut.slice(2), [base, 0.5, "destination-out"]);
+  assert.equal(count(paper.calls, "clip"), 0);
+  assert.equal(count(paper.calls, "stroke"), 0);
+  assert.equal(rest.length, cells.length);
+  const [, , , size, , gutter] = paper.made[0][0];
+  rest.forEach(([name, rect, laid, alpha, how], k) => {
+    assert.equal(name, "drawImage");
+    assert.deepEqual([alpha, how], [1, "destination-over"]);
+    // whole texels of the texture's canvas, drawn where they stand in the texture
+    const [sx, sy, sw, sh, dx, dy, dw, dh] = rect;
+    assert.ok(rect.every(Number.isInteger), `${rect}`);
+    assert.deepEqual([sx - gutter, sy - gutter, sw, sh], [dx, dy, dw, dh]);
+    assert.ok(sx >= 0 && sy >= 0 && sx + sw <= size + 2 * gutter && sy + sh <= size + 2 * gutter);
+    // through the piece's map: the middle of the cell's share lands where the map takes it
+    const [u0, v0, u1, v1] = cells[k].uv;
+    const [u, v] = [(u0 + u1) / 2, (v0 + v1) / 2];
+    const want = through(base, through(map, [u, v]));
+    through(laid, [0.5 + u * (size - 1), 0.5 + v * (size - 1)]).forEach((p, i) =>
+      close(p, want[i]),
+    );
+  });
+  assert.deepEqual(paper.now(), base);
+  assert.deepEqual([paper.g.globalAlpha, paper.g.globalCompositeOperation], [1, "source-over"]);
+
+  // a face a fifth of a pixel thick
+  const thin = [
+    { ring: [0, 0, 80, 0, 80, 0.1, 0, 0.1], map: [80, 0, 0, 0.1, 0, 0], uv: [0, 0, 1, 1], off: 0 },
+  ];
+  const sliver = recording(t, base);
+  paintPieces(
+    sliver.g,
+    [
+      [0, 0],
+      [80, 0],
+      [80, 0.1],
+      [0, 0.1],
+    ],
+    thin,
+    sk,
+    0,
+    1,
+    true,
+  );
+  const stroke = sliver.calls.find(([n]) => n === "stroke");
+  assert.deepEqual(stroke.slice(1, 2), ["rgb(50 90 130)"]);
+  assert.deepEqual(stroke.slice(3), [1, "destination-over"]);
+  assert.ok(stroke[2] * 2 >= 3, `${stroke[2]}`);
+  assert.ok(sliver.calls.findIndex(([n]) => n === "closePath") < sliver.calls.indexOf(stroke));
+  assert.deepEqual([sliver.g.strokeStyle, sliver.g.lineWidth], ["#123456", 7]);
+  assert.deepEqual(sliver.now(), base);
+
+  // a texture added to what is behind it, and a face the near plane cuts, keep the pattern
+  for (const [skin, pieces] of [
+    [{ ...sk, add: true }, cells],
+    [sk, [{ ring: [10, 20, 50, 22, 54, 60], map }]],
+  ]) {
+    const other = recording(t, base);
+    paintPieces(other.g, outline, pieces, skin, 0, 1, true);
+    assert.equal(count(other.calls, "drawImage"), 0);
+    assert.ok(other.calls.filter(([n]) => n === "fill").every(([, style]) => style.image));
+  }
 });

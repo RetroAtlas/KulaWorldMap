@@ -393,7 +393,8 @@ export function facePieces(c0, c1, c2, area = null) {
 
 // A whole cell as one piece, its corners round from the least of its share of the unit square. Its
 // map lands the cell's middle on the middle of its corners and each side on the average of the two
-// sides that run its way, which strays from true perspective no further than its face is cut for.
+// sides that run its way, which strays from true perspective no further than its face is cut for,
+// and misses each corner by `off`.
 function cellOf(a, b, c, d) {
   const [du, dv] = [b.u - a.u, d.v - a.v];
   const ma = (b.s[0] - a.s[0] + c.s[0] - d.s[0]) / (2 * du);
@@ -412,7 +413,55 @@ function cellOf(a, b, c, d) {
       (a.s[1] + b.s[1] + c.s[1] + d.s[1]) / 4 - mb * u - md * v,
     ],
     uv: [a.u, a.v, c.u, c.v],
+    off: Math.hypot(a.s[0] - b.s[0] + c.s[0] - d.s[0], a.s[1] - b.s[1] + c.s[1] - d.s[1]) / 4,
   };
+}
+
+/** How far past its cell a tile reaches at least, in the canvas's pixels: as far as a pixel an
+    outline crosses reaches past the outline. */
+export const RIM = 1.5;
+
+/** The tile that lays a whole cell's share of a texture under a hole cut for its face, written into
+    `out`: the transform that lands a texel on the canvas, through the canvas's own `base`, and the
+    tile's corner and size in whole texels. The texture is `size` texels a side with its edge
+    carried on `gutter` texels round it, and `slack` is the most the face's pieces miss their
+    corners by, in the canvas's pixels. The tile reaches `RIM` and the slack twice over past the
+    cell's sides on the face's outline and toward the cells laid before it, and stops at its sides
+    toward the cells laid after it, which reach under it. Returns whether the gutter let it reach
+    that far, which a cell that stands thin on the canvas does not. */
+export function tileOf(out, piece, base, size, gutter, slack) {
+  const { map, uv } = piece;
+  const [A, B, C, D, E, F] = base;
+  const k = 1 / (size - 1);
+  // a texel's step across and down, in the canvas's pixels
+  const ua = (A * map[0] + C * map[1]) * k;
+  const ub = (B * map[0] + D * map[1]) * k;
+  const va = (A * map[2] + C * map[3]) * k;
+  const vb = (B * map[2] + D * map[3]) * k;
+  const x0 = 0.5 + (size - 1) * uv[0];
+  const y0 = 0.5 + (size - 1) * uv[1];
+  const x1 = 0.5 + (size - 1) * uv[2];
+  const y1 = 0.5 + (size - 1) * uv[3];
+  // the texels that reach as far across each axis
+  const reach = RIM + 2 * slack;
+  const det = Math.abs(ua * vb - ub * va);
+  const du = det > 0 ? (reach * Math.sqrt(va * va + vb * vb)) / det : Infinity;
+  const dv = det > 0 ? (reach * Math.sqrt(ua * ua + ub * ub)) / det : Infinity;
+  const left = Math.floor(uv[0] > 0 ? x0 - 1 - du : x0 - du);
+  const top = Math.floor(uv[1] > 0 ? y0 - 1 - dv : y0 - dv);
+  const right = uv[2] < 1 ? Math.floor(x1) : Math.ceil(x1 + du);
+  const bottom = uv[3] < 1 ? Math.floor(y1) : Math.ceil(y1 + dv);
+  out[0] = ua;
+  out[1] = ub;
+  out[2] = va;
+  out[3] = vb;
+  out[4] = A * map[4] + C * map[5] + E - (ua + va) / 2;
+  out[5] = B * map[4] + D * map[5] + F - (ub + vb) / 2;
+  out[6] = Math.max(-gutter, left);
+  out[7] = Math.max(-gutter, top);
+  out[8] = Math.min(size + gutter, right) - out[6];
+  out[9] = Math.min(size + gutter, bottom) - out[7];
+  return left >= -gutter && top >= -gutter && right <= size + gutter && bottom <= size + gutter;
 }
 
 function clipRing(ring, near) {

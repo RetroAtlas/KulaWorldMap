@@ -11,6 +11,7 @@ import {
   viewW,
   beyond,
   outset,
+  tileOf,
 } from "../../public/js/viewer/state.js";
 
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
@@ -238,4 +239,127 @@ test("a piece's edges each move the overlap out along their own normals, a trian
     [0, 0, 0, 0, 10, 5, 10, 5],
   ])
     assert.ok(out.slice(0, outset(out, flat, over, most)).every(Number.isFinite), `${flat}`);
+});
+
+// --- the tile laid under a face's hole ----------------------------------------------------------
+
+/** A point through a transform of six numbers, and back through it. */
+const through = ([a, b, c, d, e, f], [x, y]) => [a * x + c * y + e, b * x + d * y + f];
+const back = ([a, b, c, d, e, f], [x, y]) => {
+  const det = a * d - b * c;
+  return [(d * (x - e) - c * (y - f)) / det, (a * (y - f) - b * (x - e)) / det];
+};
+
+// a texture's size and the gutter its canvas carries, a canvas of two pixels a unit, and how far
+// off an outline a pixel the outline crosses can reach
+const [SIZE, GUTTER, BASE] = [64, 32, [2, 0, 0, 2, 7, -3]];
+const PIXEL = Math.SQRT2;
+
+/** Assert that the tile `out` holds every point within `far` canvas pixels of the side from `a`
+    to `b`, canvas points, on the side's outer hand `nx`, `ny`, short of the tile's sides toward
+    the cells laid after it, `after` saying which it has: across, down. */
+function holds(out, a, b, [nx, ny], far, after, what) {
+  const [x, y, w, h] = out.slice(6);
+  for (let i = 0; i <= 8; i++)
+    for (const reach of [0, far / 2, far]) {
+      const at = [
+        a[0] + ((b[0] - a[0]) * i) / 8 + nx * reach,
+        a[1] + ((b[1] - a[1]) * i) / 8 + ny * reach,
+      ];
+      const [tx, ty] = back(out, at);
+      if ((after[0] && tx > x + w - 1) || (after[1] && ty > y + h - 1)) continue;
+      assert.ok(
+        tx > x - 1e-9 && tx < x + w + 1e-9 && ty > y - 1e-9 && ty < y + h + 1e-9,
+        `${what}: ${tx}, ${ty} outside ${[x, y, w, h]}`,
+      );
+    }
+}
+
+test("the tile of a whole cell lands a texel where the cell's map lands its place in the unit square, stands in whole texels inside the texture's gutter, holds every pixel the cell's sides on the face's outline and toward the cells laid before it can cross, and stops within a texel short of its sides toward the cells laid after", (t) => {
+  lensed(t, { p: 0.64, dy: 0 }, { yaw: 0, pitch: 22, panX: 0, panY: -0.49 });
+  const wall = [
+    [19, 16, 16],
+    [19, 17, 16],
+    [19, 16, 15],
+  ];
+  let [cells, inner] = [0, 0];
+  for (const face of [top(17, 16, 16), top(17, 13, 16), top(15, 14, 17), top(17, 17, 16), wall]) {
+    const pieces = facePieces(...face);
+    const slack = 2 * Math.max(...pieces.map((p) => p.off));
+    for (const piece of pieces) {
+      cells += 1;
+      const out = new Array(10).fill(NaN);
+      assert.equal(tileOf(out, piece, BASE, SIZE, GUTTER, slack), true, `${face[0]}`);
+      const [x, y, w, h] = out.slice(6);
+      assert.ok([x, y, w, h].every(Number.isInteger), `${[x, y, w, h]}`);
+      assert.ok(x >= -GUTTER && y >= -GUTTER && x + w <= SIZE + GUTTER && y + h <= SIZE + GUTTER);
+      const corners = shareOf(piece.uv);
+      for (const [u, v] of corners) {
+        const got = through(out, [0.5 + (SIZE - 1) * u, 0.5 + (SIZE - 1) * v]);
+        const want = through(BASE, through(piece.map, [u, v]));
+        near(got[0], want[0], 1e-9);
+        near(got[1], want[1], 1e-9);
+      }
+      // the cell's corners on the canvas, and which way its ring turns
+      const ring = corners.map((_, k) => through(BASE, [piece.ring[2 * k], piece.ring[2 * k + 1]]));
+      const turn = Math.sign(
+        (ring[1][0] - ring[0][0]) * (ring[2][1] - ring[0][1]) -
+          (ring[2][0] - ring[0][0]) * (ring[1][1] - ring[0][1]),
+      );
+      const [u0, v0, u1, v1] = piece.uv;
+      const after = [u1 < 1, v1 < 1];
+      // the sides from the first corner round: the top, the right, the bottom and the left
+      const reaching = [true, !after[0], !after[1], true];
+      ring.forEach((a, k) => {
+        if (!reaching[k]) return;
+        const b = ring[(k + 1) % 4];
+        const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const outer = [(turn * (b[1] - a[1])) / len, (-turn * (b[0] - a[0])) / len];
+        holds(out, a, b, outer, PIXEL, after, `side ${k} of ${piece.uv}`);
+      });
+      if (after[0]) {
+        inner += 1;
+        assert.equal(x + w, Math.floor(0.5 + (SIZE - 1) * u1));
+      }
+      if (after[1]) assert.equal(y + h, Math.floor(0.5 + (SIZE - 1) * v1));
+      if (u0 > 0) assert.ok(x < 0.5 + (SIZE - 1) * u0 - 1);
+      if (v0 > 0) assert.ok(y < 0.5 + (SIZE - 1) * v0 - 1);
+    }
+  }
+  assert.equal(cells, 40);
+  assert.ok(inner > 20, `${inner}`);
+});
+
+test("the tile of a cell that stands too thin on the canvas for the texture's gutter to reach round it says so and stands as far as the gutter goes, its texels where the cell's map lays them, and a cell of no size at all still takes numbers a canvas can draw", () => {
+  // a face a third of a pixel thick, one with no thickness, one whose sides lie along one line,
+  // a sheared sliver, a face smaller than a pixel and two of no size across
+  const thin = [
+    [100, 0, 0, 0.3, 50, 40],
+    [100, 0, 0, 0, 50, 40],
+    [100, 0, 60, 0, 50, 40],
+    [80, 30, 79, 29.8, 50, 40],
+    [0.4, 0.1, -0.1, 0.3, 50, 40],
+    [0, 0, 0, 0, 50, 40],
+    [0, 0, 30, 40, 50, 40],
+  ];
+  for (const map of thin) {
+    const out = new Array(10).fill(NaN);
+    assert.equal(tileOf(out, { map, uv: [0, 0, 1, 1] }, BASE, SIZE, GUTTER, 0), false, `${map}`);
+    assert.ok(out.every(Number.isFinite), `${map}: ${out}`);
+    const [x, y, w, h] = out.slice(6);
+    assert.ok(x >= -GUTTER && y >= -GUTTER && x + w <= SIZE + GUTTER && y + h <= SIZE + GUTTER);
+    assert.ok(x === -GUTTER || y === -GUTTER, `${map}: ${[x, y, w, h]}`);
+    for (const [u, v] of shareOf([0, 0, 1, 1])) {
+      const got = through(out, [0.5 + (SIZE - 1) * u, 0.5 + (SIZE - 1) * v]);
+      const want = through(BASE, through(map, [u, v]));
+      near(got[0], want[0], 1e-9);
+      near(got[1], want[1], 1e-9);
+    }
+  }
+  // a face ten pixels thick has room
+  const out = new Array(10).fill(NaN);
+  assert.equal(
+    tileOf(out, { map: [100, 0, 0, 5, 50, 40], uv: [0, 0, 1, 1] }, BASE, SIZE, GUTTER, 0),
+    true,
+  );
 });
