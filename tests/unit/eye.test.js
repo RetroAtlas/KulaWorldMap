@@ -695,6 +695,55 @@ test("with Perspective on the ending's eye stands the level's radius and the tab
   }
 });
 
+test("with Perspective on the ending's eye clears the pan the view behind the ball stood at, so it stands off the level's middle along the view alone", () => {
+  fresh(true, true);
+  const live = playOn(levelNamed("LEVEL 1"));
+  frameBall(live.level, live, drawnBall(live), 600);
+  assert.notEqual(state.cam.panY, 0);
+  state.cam.panX = 0.7;
+  ended(live);
+  frameBall(live.level, live, drawnBall(live), 600);
+  assert.deepEqual([state.cam.panX, state.cam.panY], [0, 0]);
+  const { toward } = camera();
+  const centre = levelCentre(live.level);
+  near(
+    eye(),
+    centre.map((v, i) => v + toward[i] / state.lens.p),
+    "the eye: ",
+  );
+});
+
+test("the view as it stands is read with a copy of its lens, so the view brought round from the game's eye starts on the lens on screen and carries it to none, and brought round to the game's eye starts flat and lands on the lens framed", () => {
+  fresh(true, true);
+  const live = playOn();
+  const s = drawnBall(live);
+  frameBall(live.level, live, s, 500);
+  const eyed = viewNow();
+  assert.ok(eyed.lens.p > 0 && eyed.lens.dy < 0);
+  assert.deepEqual(eyed.lens, state.lens);
+  assert.notEqual(eyed.lens, state.lens);
+  state.show.perspective = false;
+  frameBall(live.level, live, s, 500);
+  assert.equal(viewNow().lens, null);
+  arrive(live, eyed, () => s.centre, 1000);
+  assert.deepEqual(state.lens, eyed.lens);
+  assert.equal(easing(1000), false);
+  assert.deepEqual(state.lens, eyed.lens);
+  easing(1300);
+  assert.ok(state.lens.p > 0 && state.lens.p < eyed.lens.p, `${state.lens.p}`);
+  assert.equal(easing(1600), true);
+  assert.equal(state.lens, null);
+  const flat = viewNow();
+  state.show.perspective = true;
+  frameBall(live.level, live, s, 500);
+  arrive(live, flat, () => s.centre, 2000);
+  assert.equal(state.lens, null);
+  easing(2300);
+  assert.ok(state.lens.p > 0 && state.lens.p < eyed.lens.p, `${state.lens.p}`);
+  assert.equal(easing(2600), true);
+  assert.deepEqual(state.lens, eyed.lens);
+});
+
 test("the ease carries the lens from none to the one it goes to and back by the same share as the rest, lands on that lens or on none, and an ease between flat views carries none", () => {
   fresh();
   const flat = { rot: viewOf(null, 45, 35), zoom: 1, panX: 0, panY: 0, target: [17, 17, 17] };
