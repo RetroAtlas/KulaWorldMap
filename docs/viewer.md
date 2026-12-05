@@ -1243,7 +1243,7 @@ The order of the calls is behaviour: listeners on one target hear an event in th
 
 Nothing derives that order from what each module needs: the first part's is the order the import graph once evaluated its modules in, and no order within it is known to show, since two of its modules that hear one event each answer it over state of their own.
 
-The order is known to decide three things, none within the first part.
+The order is known to decide three things on the page, none within the first part.
 
 - `wireRelease` leads the second part: it takes the release kept from the last visit where the link names no level, and the worlds' list, built behind it, is titled as that release has it.
 - `wireCourse` follows `wireDisplay`: the planner listens on its own switch and on the reset beside the switches, and reads there the state their own listeners, registered first, have just set.
@@ -1255,7 +1255,13 @@ What a module does as it is imported is declare and look things up, none of whic
 
 A primitive with nothing to hear until it is first used wires itself on that use and has no function for the boot to call: `js/viewer/ui/dialog.js` its key trap and its popstate listener as the first dialog opens, `js/viewer/ui/keycap.js` its keyup and blur as the first cap is lit, and `js/viewer/ui/audio.js` its visibilitychange, pagehide and statechange listeners as its context is first made, and its listeners for a press on the window whenever sound is wanted of a context it has made that is not running.
 
-`wireSound` stands in the second part, after `wireDisplay` and `wireCourse`: it reads Sound effects as the restore left it and the sound table of the disc `wireRelease` chose, to press the speaker as the switch stands and, where the switch stands on, to keep the context awake and fetch that disc's bank ahead, and it hears the switch's `show-changed`, which the switch's own listener says once it has set the switch.
+`wireSound` stands in the second part, after `wireDisplay` and `wireCourse`: as it is wired it reads Sound effects as the restore left it and whether the browser can sound, to press the speaker as the switch stands and, where the switch stands on, to keep the context awake and to wait on the shown world's textures, behind which it fetches the bank ahead.
+
+It reads the sound table of the disc shown only later, in what it hears, from the first level's `level-changed` on, and as it fetches a bank, so of the order it needs the restore ahead of it and the reading of the link behind it, and nothing of where `wireRelease` stands.
+
+It hears the switch's `show-changed`, which the switch's own listener says once it has set the switch, so its place by `wireDisplay` decides nothing.
+
+Off the page its place decides one thing more: `warmOthers`, wired after it, hears `atlas-loaded` after it, and with the switch on as the page opens each queues a fetch for the page's idle as the shown world's textures land, so the bank is asked for just ahead of the first of the other worlds' textures, both at a low priority, which no visitor meets.
 
 ### Loading the editor and play mode
 
