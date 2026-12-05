@@ -1591,7 +1591,9 @@ A world effect's light is cast on the faces about the pickup as a device's light
 
 The flash is kept as two words, its mode and its strength. A send starts it in the teleport's mode at the table's strength, and a run of a level with no key, the Simon rooms apart, starts it in the opening's mode at that mode's strength as the run begins, a restart included, as the game's load does. Each pass, the ending's view's passes included, takes the mode's step off the strength and clears it below nothing.
 
-The run steps the opening's flash so through the passes the game's draw runs before play's first frame, those the game's first read comes after play's, as it stands what the draw steps where the game's stands, so on every disc the flash has gone as the run starts, the 42 passes it fades over, 31 on the PAL disc, running out within the 50 and 51 the game's first read comes after play's, as the game's has gone, within its fly-in, by its first read.
+As it starts, the run steps the opening's flash through the passes the game's draw runs before play's first frame, which are the frames the game's first read comes after play's first read, 50 on this disc and the Japanese disc and 51 on the PAL disc. So the flash starts where the game's flash stands at its first read, as everything else the draw steps does.
+
+The flash fades over 42 passes, 31 on the PAL disc, so on every disc it has gone as the run starts, as the game's flash has gone, within its fly-in, by its first read.
 
 While the strength stands the frame adds a white quad over everything, the bursts and the pill's screen included, to every pixel at the strength over a channel's byte, with Motion on; with it off the words run and nothing is drawn, since the frames run only while the ball is driven and the quad would stand. So a teleport flashes the screen white over the passes the table's numbers give, while the white a level with no key opens from fades within the fly-in play leaves undrawn and is not seen in play.
 

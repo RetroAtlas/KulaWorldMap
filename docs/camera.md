@@ -185,6 +185,6 @@ The viewer stands the eye by the level's mode word in the three cases, the arcad
 
 Through the game's eye, Perspective on, the viewer stands its eye that far off the level's middle at the view in play's field, the level's radius, half its box's diagonal, standing in for the free camera's distance, whose margin past the furthest cell the table does not ship; in the flat view the zoom stands in for how large the level looks from the eye ([viewer.md](viewer.md)).
 
-The viewer's box is the lattice's own, so on LEVEL 74, LEVEL 92 and the US and PAL discs' HIDDEN 6 its ending turns about a middle 2.5 blocks, a block and half a block along y off the game's ([backlog item 41](../backlog/item-041-the-box-the-start-measures.md)).
+The viewer's box is the lattice's own, so its ending turns about a middle that stands off the game's middle along y by 2.5 blocks on LEVEL 74, a block on LEVEL 92 and half a block on the US and PAL discs' HIDDEN 6 ([backlog item 41](../backlog/item-041-the-box-the-start-measures.md)).
 
 The lattice's own box takes in the vanishing blocks that start absent, so on LEVEL 80 and FINAL 16 the viewer's ending turns about a middle half a block along z and a block along y off the game's middle on every disc ([backlog item 41](../backlog/item-041-the-box-the-start-measures.md)).

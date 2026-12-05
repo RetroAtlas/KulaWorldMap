@@ -1164,7 +1164,9 @@ The handed index may carry the blocks breaking up with the size of each in the g
 
 The handed run may shift the whole scene by a vector of canvas pixels, under which everything from the ground grid to the frame hooks is drawn and the scale bar is not, and the pick follows it, so a point of the screen finds the cell drawn under it.
 
-The handed run may give the frame a bouncing thing is posed at in place of its clock, `moved`, and the frame `since` that a boost button's count and an orbit, which the frame steps between draws, count from where they are first drawn later, in place of the frame each is first drawn at, through the argument `orbit` and `press` in `js/viewer/motion.js` take for it.
+The handed run may give, as `moved`, the frame a bouncing thing is posed at, in place of the frame's own clock.
+
+It may give, as `since`, the frame that a boost button's count and an orbit count from where they are first drawn after it, in place of the frame each is first drawn at, through the argument `orbit` and `press` in `js/viewer/motion.js` take for it; the frame steps both between draws.
 
 So what is gone from the level as it runs is neither drawn nor picked, the walkers stand where the module has stepped them and no invisible face is lit while every one is seen, while the hover, the tip and the panel read the level as installed and the frame's own clock, index and walkers are in use again once it stops.
 
@@ -1291,7 +1293,9 @@ The frame run holds a rolling ball on a block its last read found brittle short 
 
 The frame run comes down on a platform's body before a block where the probe names one a block under its centre, riding it, its position kept relative to the platform and the platform's own blocks all the probe calls solid while it rides, so that it never drops off one, and leaves the platform by the forward jump or the hop alone, its position in the level again where the probe names the platform after this frame's move.
 
-The frame run carries a hop that leaves a platform by the step the probe names the platform taking this frame, added to the centre each row, its rows under the table's catch trying that platform alone, on its body or against its end and never on a block, and names the ride a landing there starts a ride again.
+The frame run carries a hop that leaves a platform by the step the probe names the platform taking this frame, added to the centre each row.
+
+The carried hop's rows under the table's catch try that platform alone, on its body or against its end and never on a block, and the frame run says of the ride a landing there starts that it is a ride again.
 
 The frame run stands a hop's end on a block alone: where the rules have a ride and the probe names a platform at the cell under the ball's cell, whatever the probe calls solid there, it drops the ball as over nothing, and the frame's landings try it for the platform.
 
@@ -1361,7 +1365,7 @@ Placing the ball clears the mark of a platform's leave, and placing it with the 
 - That guard cleared, in a mode the disc shown does not count it in, on the frame after those the opening holds where the ball stands off a boost button and Cross is up, without a read of the pad, as the game's input routine, which runs only with the ball off a boost button and first on the frame after those its fly-in holds, tests the guard before it asks whether the ball is live, which it is not yet.
 - The wait that holds the pad off and clears the ball's requests.
 - The pad read, a press a key held now and not on the frame before, whose word is kept whether or not that frame read the pad, as the game's loop keeps it.
-- The walkers stepped on the game's draw's frames and the captivators' moves counted, but on the frames the opening holds them.
+- The walkers stepped on the game's draw's frames and the captivators' moves counted, except on the frames the opening holds them.
 - What is under the ball on the ground, the block a level with no key marks or the exit the ball leaves by with no key left.
 - The pills' words run down.
 - The devices under the ball and a riding ball's travel taken afresh from its platform's travel.
@@ -1386,7 +1390,9 @@ An outcome written between frames, through `end`, clears them at once.
 
 `js/play/rules.js` keeps in the run's `opening` the frames the game's first read comes after play's as well, none in a Simon room, and lays the walkers at the game's frame they give as a run starts and starts again, so what the draw steps stands at the game's frames from the first.
 
-A run's clock starts where the game's stands at its first read, the frames the game's read comes after play's ticked off the fill as the run starts, but on a clock face and in a Simon room, where the clock stands, and short of running out, a tick left of a clock the flight would run out.
+A run's clock starts where the game's clock stands at its first read: as the run starts, the frames the game's read comes after play's read are ticked off the fill.
+
+Nothing is ticked off on a clock face or in a Simon room, where the clock stands, and the ticking stops a tick short of running out a clock the flight would run out.
 
 `js/play/rules.js` starts a run with the ball on the station it is put on, where Play from here puts it, before it reads the cells the clock face is judged by, the run keeping the level's start, or the station a level with none stood the ball on, as where it starts again.
 

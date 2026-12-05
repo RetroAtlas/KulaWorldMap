@@ -762,14 +762,14 @@ test("camera.md's lines on the box the start measures name the levels whose runs
     );
   assert.ok(named, "camera.md has no line on the levels the measure's box reaches past");
   const off =
-    /^The viewer's box is the lattice's own, so on (LEVEL \d+), (LEVEL \d+) and the US and PAL discs' (HIDDEN \d+) its ending turns about a middle ([\d.]+) blocks, (a block) and (half a block) along y off the game's /m.exec(
+    /^The viewer's box is the lattice's own, so its ending turns about a middle that stands off the game's middle along y by ([\d.]+) blocks on (LEVEL \d+), (a block) on (LEVEL \d+) and (half a block) on the US and PAL discs' (HIDDEN \d+) /m.exec(
       camera,
     );
   assert.ok(off, "camera.md has no line on the middle the viewer's box gives those levels");
   const titles = named.slice(1);
-  assert.deepEqual(off.slice(1, 4), titles, "the same three levels");
+  assert.deepEqual([off[2], off[4], off[6]], titles, "the same three levels");
   const along = Object.fromEntries(
-    titles.map((title, i) => [title, BLOCKS[off[4 + i]] ?? number(off[4 + i])]),
+    titles.map((title, i) => [title, BLOCKS[off[1 + 2 * i]] ?? number(off[1 + 2 * i])]),
   );
   const wider = releases.flatMap((r) =>
     mapData.levels
