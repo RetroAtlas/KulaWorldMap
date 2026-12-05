@@ -753,9 +753,11 @@ The keys are let go as any level starts again, the press that starts it among th
 
 ### The ending
 
-When the time runs out, the ball is lost or the level is done, the level has ended: the ball is gone, the keys and the pad move nothing, the strip says how the level ended, in the word the game's end screen shows for a death or the clock running out, and the view lets go of the ball and turns about the level's middle as the game's view does at an ending.
+When the time runs out, the ball is lost or the level is done, the level has ended: the ball is gone, the keys and the pad move nothing, the strip says how the level ended, in the word the game's end screen shows for a death or the clock running out, and the view lets go of the ball and turns about the middle of the box round the level's blocks, as the game's view turns at an ending about the middle of the box it measures.
 
-With Perspective on the ending's eye stands off the level's middle at the game's field of view, the level's radius standing in for the game's own distance, and swings nearer and further as the game's does; in the flat view the zoom stands in for it.
+The two middles are one on every level but those the game's box differs on ("The view at an ending" in [camera.md](camera.md)).
+
+With Perspective on the ending's eye stands off the middle the view turns about, at the game's field of view, the level's radius standing in for the game's own distance, and swings nearer and further as the game's eye does; in the flat view the zoom stands in for it.
 
 The ending lasts until Space, Enter or a tap on the pad, or the time one of the slower swings takes, near six seconds on any level, and the level then starts again from its start, as the game loads a level after an ending, unless a run goes on to the level the game picks.
 
@@ -1550,6 +1552,7 @@ Leaving without the view going back also gives the orbit the parked view's yaw a
 Which view gave the orbit its turn is noted as the game's eye or the flat view first frames the view behind the ball, and the note stands where another level's fit or an ending's view frames in its place, since neither gives a turn, so a turn the flat view gave stays where editing ends by a change of level, and a turn the eye gave is still taken away where Perspective was turned off at an ending.
 
 - Once the level has ended, by its clock, the ball lost off the lattice, a death, the exit or the last block of a level with no key, it shows no ball, reads no key, lets the camera's frame go and turns the view about the level's middle by the game's own angles, the yaw by the third of the three, which the game turns about the lattice's upright, and the pitch by the first, which it turns about the view's own across, the second, whose axis the orbit has not, left out, and the eye standing the level's radius, which stands in for the free camera's distance, and the table's offset off the middle and swinging its reach nearer and further by turns, in the flat view with the zoom standing in for it, since the orbit has none, the zoom following how large the level would look from it, for the length of one swing of an arcade level's eye, whichever figures the level's own eye swings by, or until Space, Enter or a tap of the pad starts the level again, the view easing back behind the ball.
+- The level's middle is the middle of the box round its blocks, which is the game's middle on every level but those the game's box differs on ("The view at an ending" in [camera.md](camera.md)).
 - It takes the camera through the frame, the anchored target and the parked view in `js/viewer/state.js` and frames it in the fit's place through `js/viewer/chrome/navigate.js`.
 - Each frame of the ending's view steps the screen's shake, breaks the crumbling blocks on and steps the screen's words, as the game's loop and its draw run them on through an ending, so a block breaking as the level ends shrinks and goes on the frames it would have, its fall handed to the page as an event.
 
