@@ -434,6 +434,8 @@ A browser test of play holds the page's clock before its first step of the game,
 
 A browser test of play whose subject is not the view, and which reads the flat view's figures or a point the ball covers through the game's eye, turns Perspective off through `flatView` in `playhelpers.js` before play starts, since play opens through the game's eye.
 
+A path the map takes only in Apple's WebKit is drawn in Chromium by a page that reads to the map as that engine: the test of a frame laid beneath holes, in `play-view.spec.js`, opens a second page whose init script defines `GestureEvent` before the modules load, draws the same frame on both and reads the two canvases against each other, so it holds what Chromium paints along that path and nothing of what Apple's own painter makes of it.
+
 With the page's clock running, a key tapped to move the ball while a level's opening holds the pad dead is pressed through `betweenFrames` in `playhelpers.js`, which holds the clock over the press: Playwright sends a key's down and its up as two events, and a frame of the opening that runs between them takes the key as held, so the tap is not kept for the frame that reads the pad.
 
 A browser test of play that reads the frame the map draws at, through `frameAt` in `playhelpers.js` or a `frame` of `stepUntil`, counts on from the run's own frame by `ahead` in `playhelpers.js`, since the map draws a run at the game's frames, the frames play's opening leaves out ahead of it.

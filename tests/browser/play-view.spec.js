@@ -162,6 +162,60 @@ const dusted = (page) =>
     return n;
   });
 
+// HIDDEN 10, a level of glass
+const GLASS = "/#HELL/18/45,35/fit/33";
+const PHONE = { width: 412, height: 915 };
+
+/** The map drawn afresh, as an image's address. */
+const frameDrawn = (page) =>
+  page.evaluate(async () => {
+    const { draw } = await import(new URL("js/viewer/draw/render.js", location.href).href);
+    draw();
+    return document.getElementById("cv").toDataURL();
+  });
+
+/** The map drawn afresh beside the frame at `url`: how many holes the draw cuts in the canvas for
+    a face that shows what is behind it, how many of that frame's pixels are opaque and how many of
+    those the draw leaves less than opaque, how many pixels stand more than `far` of a channel's
+    range from that frame's, and how many pixels there are. */
+const frameBeside = (page, url, far) =>
+  page.evaluate(
+    async ([url, far]) => {
+      const { draw } = await import(new URL("js/viewer/draw/render.js", location.href).href);
+      const cv = document.getElementById("cv");
+      const g = cv.getContext("2d");
+      const seen = { glass: 0, solid: 0, clear: 0, far: 0, pixels: cv.width * cv.height };
+      const fill = g.fill;
+      g.fill = function (...a) {
+        if (this.globalCompositeOperation === "destination-out" && this.globalAlpha < 1)
+          seen.glass++;
+        return fill.apply(this, a);
+      };
+      draw();
+      g.fill = fill;
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const other = Object.assign(document.createElement("canvas"), {
+        width: cv.width,
+        height: cv.height,
+      });
+      const og = other.getContext("2d");
+      og.drawImage(image, 0, 0);
+      const theirs = og.getImageData(0, 0, cv.width, cv.height).data;
+      const ours = g.getImageData(0, 0, cv.width, cv.height).data;
+      for (let i = 0; i < ours.length; i += 4) {
+        if (theirs[i + 3] === 255) {
+          seen.solid++;
+          if (ours[i + 3] !== 255) seen.clear++;
+        }
+        if ([0, 1, 2].some((c) => Math.abs(ours[i + c] - theirs[i + c]) > far * 255)) seen.far++;
+      }
+      return seen;
+    },
+    [url, far],
+  );
+
 test("with Motion on the view eases in and out, and turns round the ball over the game's frames", async ({
   page,
 }) => {
@@ -533,6 +587,35 @@ test("through the game's eye a face laid beneath a hole cut for it fills the hol
   expect(seen.spilt).toBe(0);
   expect(seen.clear).toBe(0);
   expect(errors).toEqual([]);
+});
+
+test("through the game's eye a frame of a hidden level's glass at a phone's size, laid beneath holes as it is where the engine is Apple's WebKit, leaves the canvas opaque wherever the frame filled from patterns does and draws that frame's picture", async ({
+  page,
+}) => {
+  const holed = await page.context().newPage();
+  const errors = [trackErrors(page), trackErrors(holed)];
+  // the map reads the engine as its modules load
+  await holed.addInitScript(() => {
+    window.GestureEvent = function GestureEvent() {};
+  });
+  await Promise.all(
+    [page, holed].map(async (p) => {
+      await p.setViewportSize(PHONE);
+      await opened(p, { motion: false, hash: GLASS });
+      // the textures, which opening turned off
+      await p.keyboard.press("t");
+      await startPlay(p);
+      await textured(p);
+    }),
+  );
+  const seen = await frameBeside(holed, await frameDrawn(page), 0.1);
+  expect(seen.glass).toBeGreaterThan(0);
+  expect(seen.solid).toBeGreaterThan(0);
+  expect(seen.clear).toBe(0);
+  // the two smooth a face's edge and blend its glass a shade apart
+  expect(seen.far).toBeLessThan(seen.pixels / 1000);
+  expect(await frameBeside(page, await frameDrawn(page), 0.1)).toMatchObject({ glass: 0, far: 0 });
+  expect(errors).toEqual([[], []]);
 });
 
 test("through the game's eye the dust where a lone crumbling block has gone shows while the frame leaves out the block the dust is drawn over", async ({
