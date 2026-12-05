@@ -152,6 +152,10 @@ The Japanese call takes numbers under 130 through a table at `0x80075f48`, its r
 
 `0x8004e560` lowers a tagged voice's two sides by 200 a call, no lower than nothing, writing the left into the right side and the right into the left; its one caller is the world-loading loop's fade (`0x8003fed8`), outside a level (`0x8004e584` to `0x8004e664`).
 
+The voice that fade lowers is one the game loop calls: as a world's load begins the loop plays 111 at 8000 under tag 888, a number the table takes to sample 22, a loop, outside a level, so the map plays none of it (`0x80040314`, `0x8004032c` to `0x8004033c`).
+
+The loop makes that call only where the word at `0x800a341c` is not nothing, and where it is nothing calls the routine at `0x8004675c` in the call's place and sets the word, which the executable loads as nothing and nothing else reads or writes, so the first load after the executable starts makes no call (`0x80040308` to `0x80040320`).
+
 `0x8004e690` cuts a tagged voice, freeing its entry and keying it off, `0x8004e730` does so to every voice that sounds and whose tag is not 0, and `0x8004e7e8` to every voice that sounds (`0x8004e6b0` to `0x8004e718`, `0x8004e74c` to `0x8004e7a8`, `0x8004e804` to `0x8004e848`).
 
 A press of Start, which asks the pause, and the outcome's first frame cut the tagged voices (`0x800371dc`, `0x80041ba0`), so every tagged voice stops as a level pauses or ends while an untagged one rings on, and every voice is cut once the level's loop returns (`0x8004069c`).
@@ -344,7 +348,7 @@ Play sounds both loops as the game does, and a thing's panel and a pick play a l
 
 ## What moves, heard from where it stands
 
-Five calls of a level are handed where what sounds stands rather than a vector of nothing, so each falls off with its distance and leans to the side its x lies ("The sound call" above): the moving spikes' two, heard through the view, and a platform's, the fast star's, the corkscrew's and the wandering ball's, heard from the ball.
+Five calls of a level are handed where what sounds stands rather than a vector of nothing, so each falls off with its distance and leans to the side its x lies ("The sound call" above): the moving spikes' call, which plays both their numbers, heard through the view, and the calls of a platform, the fast star, the corkscrew and the wandering ball, heard from the ball.
 
 ### The two listeners
 
@@ -376,7 +380,9 @@ The Japanese disc's spikes make the calls the US disc's spikes make: their routi
 
 A platform hums 107 at 8000 on the last frame of its dwell, as the count the routine takes down each frame stands at 1, and moves from the frame after (`0x80032b14`, `0x80032b5c` to `0x80032bc8`).
 
-Its tag is its record's offset in the routine's halfwords plus 1, 128 times the level's records before it plus 1, so each platform's voice is its own (`0x80032b6c`, `0x80032b8c`, `0x80032e98`).
+Its tag is its record's offset in the routine's halfwords plus 1, 128 times the level's records before it plus 1, so each platform's voice is its own among the platforms (`0x80032b6c`, `0x80032b8c`, `0x80032e98`).
+
+A platform that is a level's first record takes tag 1, which is fire's tag ("Fire and ice under the ball" above), so on a level that holds fire too a follow or a cut under that tag finds whichever of the two voices stands first among the 24, which no level of the three discs meets, those that open on a platform, LEVEL 149 and the US and PAL discs' HIDDEN 6, holding no fire, and a level of your own can.
 
 On each frame it moves its voice is followed from where it stands less the ball's centre, and as it arrives the voice is cut by its tag and the dwell laid again, 48 frames (`0x80032be8` to `0x80032c34`, `0x80032e50` to `0x80032e80`), so a platform hums from the frame before it leaves an end to the frame it reaches the other, at its full level on the first and at half from the first follow on ("The helpers" above).
 
