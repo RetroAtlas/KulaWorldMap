@@ -135,6 +135,27 @@ test("a loop whose repeat would leave another history than its first pass is ref
   assert.throws(() => decodeSample(last), /repeat leaves another history/);
 });
 
+test("a loop whose repeat would leave one word of its first pass's history otherwise, the last sample alone or the one before it alone, is refused", () => {
+  // a loop of two blocks of nothing under the filters given but for the last block's last byte
+  const looping = (a, b, tail) => {
+    const body = new Uint8Array(3 * BLOCK);
+    body.set([a << 4, 6], BLOCK);
+    body.set([b << 4, 3], 2 * BLOCK);
+    body[3 * BLOCK - 1] = tail;
+    return body;
+  };
+  const cases = [
+    [looping(3, 2, 0x78), [false, true]],
+    [looping(1, 1, 0x80), [true, false]],
+  ];
+  for (const [body, same] of cases) {
+    const first = decodeBlocks(body);
+    const repeat = decodeBlocks(body.subarray(BLOCK), first.old, first.older);
+    assert.deepEqual([repeat.old === first.old, repeat.older === first.older], same);
+    assert.throws(() => decodeSample(body), /repeat leaves another history/, `${same}`);
+  }
+});
+
 test("a release's sound table ships each sample of the bank it names as a voice plays it: its note word, the samples through its last block heard and, for a loop, where its repeat goes back to", () => {
   for (const r of releases) {
     const sound = r.objects.motion.sound ?? objects.motion.sound;
