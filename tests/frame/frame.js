@@ -315,14 +315,17 @@ function report(view, dpr, sides) {
   const [first] = Object.values(sides)[0];
   console.log(`\n${view}: ${first.level}, ${first.canvas} at DPR ${dpr} on ${first.gpu}`);
   const names = Object.keys(sides);
+  // a side's column, with room for every round's figure
+  const wide = Math.max(24, 8 * sides[names[0]].length);
   const row = (label, value) =>
     console.log(
       `  ${label.padEnd(26)}` +
-        names.map((s) => sides[s].map(value).join("  ").padEnd(24)).join(""),
+        names.map((s) => sides[s].map(value).join("  ").padEnd(wide)).join(""),
     );
   if (Object.values(sides).some((runs) => runs.some((r) => !r.frames)))
     console.log("  drew no animation frames on a run: nothing moves there, or Motion is off");
-  if (names.length > 1) console.log(`  ${"".padEnd(26)}${names.map((s) => s.padEnd(24)).join("")}`);
+  if (names.length > 1)
+    console.log(`  ${"".padEnd(26)}${names.map((s) => s.padEnd(wide)).join("")}`);
   row("frames a second", (r) => r.fps.toFixed(1));
   row(`${profiled ? "median" : "mean"} frame script, ms`, (r) => fixed(r.script));
   if (!profiled) return row("draw and raster, ms", (r) => fixed(r.raster));
