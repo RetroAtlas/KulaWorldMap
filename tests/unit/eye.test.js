@@ -48,6 +48,7 @@ import {
   TOP,
   UP,
   begin,
+  bounded,
   level,
   motion,
   opened,
@@ -232,7 +233,7 @@ test("each frame of the ending's view turns the yaw by the game's third angle an
   assert.equal(ran, false);
   assert.equal(state.cam.yaw, 45.87890625);
   assert.equal(state.cam.pitch, 34.296875);
-  while (!ran) ran = turning(live);
+  for (const more = bounded(); !ran && more();) ran = turning(live);
   assert.equal(live.ended.frame, 341);
 });
 
@@ -268,7 +269,7 @@ test("each frame of the ending's view breaks the crumbling blocks on as the game
   frameEnding(live, 600);
   const out = [];
   let frames = 1;
-  while (!out.some((e) => e.fell)) {
+  for (const more = bounded(); !out.some((e) => e.fell) && more();) {
     turning(live, out);
     frames += 1;
     if (block.size >= 0) assert.equal(run.world.breaking.get(key), block.size);

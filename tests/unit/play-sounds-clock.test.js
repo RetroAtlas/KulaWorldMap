@@ -5,6 +5,7 @@ import { end, frame, revive } from "../../public/js/play/rules.js";
 import { secondsOf } from "../../public/js/play/phrases.js";
 import { sounded, soundsOf, tickOf } from "../../public/js/play/sounds.js";
 import { begin, level, motion, play, row, start } from "./hazards-level.js";
+import { bounded } from "./rules-level.js";
 import { CLOCK, LETHARGY, PAL, SOUND, eyeOf, sides, stepped } from "./play-sounds-run.js";
 
 /** The row run down from `time` seconds over `sound`: its clock before and after each frame, with
@@ -16,7 +17,7 @@ function countedDown(time, sound = SOUND, ready = () => {}) {
   const s = soundsOf(live);
   const { number } = sound.moments.clock;
   const frames = [{ clock: live.words.clock, calls: [] }];
-  while (!live.words.outcome && live.words.frame < 2 * time * motion.hz) {
+  for (const more = bounded(2 * time * motion.hz); !live.words.outcome && more();) {
     sounded(s, live, frame(live, 0), eyeOf(live));
     const calls = s.voices.filter((v) => v?.start === s.time && v.number === number);
     frames.push({ clock: live.words.clock, calls: calls.map((v) => ({ ...v })) });

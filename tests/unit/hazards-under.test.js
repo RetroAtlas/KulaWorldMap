@@ -42,6 +42,7 @@ import {
   start,
   trace,
 } from "./hazards-level.js";
+import { bounded } from "./rules-level.js";
 
 const ICE = 2;
 
@@ -534,7 +535,7 @@ test("a lit beam kills a riding ball in the cell its platform has carried it to,
   const live = standing(l, { cell: [17, 17, 17], face: TOP, h: UP });
   const key = cellKey(17, 15, 17);
   const w = live.world.walkers.get(`${key}/null`);
-  while (!(w.pos[0] === 17 * UNIT && w.dwell > 0)) frame(live, 0);
+  for (const more = bounded(); !(w.pos[0] === 17 * UNIT && w.dwell > 0) && more();) frame(live, 0);
   frame(live, PAD.up | PAD.cross);
   const landing = trace(live, 40, 0, (l) => l.ball.riding !== null);
   assert.ok(has(landing.at(-1), "rode"));
@@ -584,7 +585,7 @@ test("the captivators' hit test takes the ball's position words as they stand, r
   const live = standing(l, { cell: [17, 17, 17], face: TOP, h: UP });
   const key = cellKey(17, 15, 17);
   const w = live.world.walkers.get(`${key}/null`);
-  while (!(w.pos[0] === 17 * UNIT && w.dwell > 0)) frame(live, 0);
+  for (const more = bounded(); !(w.pos[0] === 17 * UNIT && w.dwell > 0) && more();) frame(live, 0);
   frame(live, PAD.up | PAD.cross);
   const landing = trace(live, 40, 0, (l) => l.ball.riding !== null);
   assert.ok(has(landing.at(-1), "rode"));
@@ -606,7 +607,7 @@ test("the captivators' hit test takes the ball's position words as they stand, r
   );
   const entry = (c) => live.world.walkers.get(c.slot)?.pos ?? c.at;
   const seen = [];
-  while (!dying(live) && live.words.frame < 900) {
+  for (let at = live.words.frame; at < 900 && !dying(live); at++) {
     frame(live, 0);
     const words = b.pos.map((v, i) => v - home[i] + bias);
     seen.push({

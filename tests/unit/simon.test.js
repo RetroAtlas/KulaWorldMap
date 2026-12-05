@@ -22,6 +22,7 @@ import {
   TOP,
   UP,
   begin,
+  bounded,
   counted,
   done,
   fresh,
@@ -279,7 +280,7 @@ test("a done round carries the match into the room started again with the count 
   assert.equal(match.sequence[0], bits.forward, "the sequence as it was");
   // nothing is read while the verdict stands: Up held through the turn sets no latch and the
   // idle count stays where the turn put it
-  while (b.ramp) {
+  for (const more = bounded(); b.ramp && more();) {
     frame(third, PAD.up);
     assert.deepEqual(
       [w.idle, w.latch.count, w.latch.up, b.forward],

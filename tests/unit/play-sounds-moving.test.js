@@ -34,6 +34,7 @@ import {
   standing,
   start,
 } from "./hazards-level.js";
+import { bounded } from "./rules-level.js";
 import {
   SOUND,
   begun,
@@ -509,7 +510,7 @@ test("the captivators stand while a catch's ending stands, so a fast star caught
   const twin = beside(STAR);
   const ahead = soundsOf(twin);
   let at = 0;
-  while (!swaying(ahead) && twin.words.frame < motion.turn)
+  for (const more = bounded(motion.turn); !swaying(ahead) && more();)
     at = stepped(twin, ahead, 1) && twin.words.frame - 1;
   const live = beside(STAR);
   const s = soundsOf(live);

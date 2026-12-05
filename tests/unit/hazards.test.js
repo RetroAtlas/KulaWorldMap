@@ -51,6 +51,7 @@ import {
   start,
   trace,
 } from "./hazards-level.js";
+import { bounded } from "./rules-level.js";
 
 const ACID = 4;
 
@@ -712,7 +713,7 @@ test("a captivator catches the ball within its reach of its position as the rule
   const { square } = motion.types[String(SLOW_STAR)].catch;
   const seen = [];
   let out = [];
-  while (!out.some((e) => e.dying) && live.words.frame < 400) {
+  for (const more = bounded(); !out.some((e) => e.dying) && more();) {
     out = frame(live, 0);
     seen.push({ star: [...star.pos], d2: squared(live.ball.pos, star.pos), rail: [...rail.pos] });
   }
@@ -762,7 +763,7 @@ test("a captivator catches the ball within its reach of its position as the rule
   const own = motion.types[String(WANDERER)].catch.square;
   const near = [];
   out = [];
-  while (!out.some((e) => e.dying) && wandering.words.frame < 4000) {
+  for (const more = bounded(4000); !out.some((e) => e.dying) && more();) {
     out = frame(wandering, 0);
     near.push(squared(wandering.ball.pos, ball.pos));
   }
@@ -869,7 +870,7 @@ test("the corkscrew's bounce takes a move on each frame the captivators move, so
   const [c] = live.world.captivators;
   const point = () => [...pointOf(live, c, live.world.moved)];
   const held = [];
-  while (!dying(live) && live.words.frame < 400) {
+  for (const more = bounded(); !dying(live) && more();) {
     const [was, at, holding] = [live.world.moved, point(), holds(live)];
     frame(live, 0);
     if (holding) held.push(live.words.frame - 1);

@@ -8,7 +8,7 @@ import { SCREEN, blanksOf } from "../../public/js/play/passes.js";
 import { sounded, soundsOf } from "../../public/js/play/sounds.js";
 import { stopOf } from "../../public/js/viewer/sounds.js";
 import { TOP, UP, begin, level, motion, on, row, standing, start } from "./hazards-level.js";
-import { begin as beginRun, room } from "./rules-level.js";
+import { begin as beginRun, bounded, room } from "./rules-level.js";
 import {
   FIRE,
   LETHARGY,
@@ -127,7 +127,7 @@ test("the outcome's first frame cuts every voice under a tag, and the voices wit
   const s = soundsOf(live);
   const [begun] = s.voices.filter(Boolean);
   let burning = false;
-  while (!live.words.outcome && live.words.frame < 400) {
+  for (const more = bounded(); !live.words.outcome && more();) {
     sounded(s, live, frame(live, 0));
     burning ||= !!tagged(s, burn.tag);
   }

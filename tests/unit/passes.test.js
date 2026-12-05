@@ -34,6 +34,7 @@ import {
   TOP,
   UNIT,
   begin,
+  bounded,
   circuits,
   counted,
   level,
@@ -675,7 +676,7 @@ test("stepped on each frame the pill's word is not negative after the frame, as 
   assert.ok(until(live, PAD.up, (_, events) => taken(events, Number(INVINCIBLE))));
   let counter = 0;
   let frames = 0;
-  while (w.pills[INVINCIBLE] >= 0) {
+  for (const more = bounded(2 * word); w.pills[INVINCIBLE] >= 0 && more();) {
     counter = glowStep(counter, GLOW);
     frames += 1;
     frame(live, 0);

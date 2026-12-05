@@ -24,6 +24,7 @@ import {
 import {
   INVINCIBLE,
   begin,
+  bounded,
   level,
   motion,
   pill,
@@ -127,7 +128,7 @@ test("rolled onto the invincibility pill, the ball's light is the plain light ra
     const w = run.words;
     assert.ok(until(run, PAD.up, (_, events) => taken(events, Number(INVINCIBLE))));
     const seen = [];
-    while (w.pills[INVINCIBLE] >= 0) {
+    for (const more = bounded(2 * word); w.pills[INVINCIBLE] >= 0 && more();) {
       drawn(live, 1);
       seen.push({ tint: tintOf(live, w), lift: glowOf(counter, GLOW, motion.turn) });
       frame(run, 0);
@@ -207,7 +208,7 @@ test("a turn in place leaves the body handed to the frame standing through the t
   const held = bodyOf(b).map(round);
   assert.notDeepEqual(held, before);
   let frames = 0;
-  while (b.ramp) {
+  for (const more = bounded(); b.ramp && more();) {
     frame(live, 0);
     frames++;
     assert.deepEqual(bodyOf(b).map(round), held, `frame ${frames}`);
