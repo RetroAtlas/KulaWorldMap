@@ -1,5 +1,6 @@
 """Unit tests for the moments of a level the game sounds: python3 -m unittest discover -s tools/tests"""
 
+import re
 import struct
 import sys
 import unittest
@@ -41,6 +42,10 @@ JP_WORDS = {
 }
 HELD_TO = (OUTCOME_READ, START_CALL, FIRST_CUT, FIRST_GATE, *FAILED)    # the base's instructions those are held to
 ALONE_KEYS = [key for _, key, *_ in ALONE_IMMEDIATES] + ["heard.alone"]
+SOUND_DOC = Path(__file__).resolve().parents[2] / "docs" / "sound.md"
+# The lines of sound.md on the bound the end screen's count rises under and on the count the pause screen lays.
+BOUND = re.compile(r"^Each pass the routine counts a word at `0x[0-9a-f]+` up by \d+ while it stands under (\d+),", re.M)
+PAUSED = re.compile(r"^The pause screen lays the count at (\d+) on every pass", re.M)
 
 
 def executable(words, store=None):
@@ -345,6 +350,15 @@ class GameEnd(unittest.TestCase):
                 with self.subTest(release=release, moved=f"0x{moved:08x}"):
                     with self.assertRaises(SystemExit):
                         over_laid(started(release, moved))
+
+    def test_sound_md_gives_the_count_s_bound_and_the_pause_screen_s_count_as_the_bound_each_map_holds_for_both_its_discs(self):
+        said = [pattern.search(SOUND_DOC.read_text()) for pattern in (BOUND, PAUSED)]
+        self.assertNotIn(None, said, "sound.md has no line on the count's bound or none on the pause screen's count")
+        for release in ("eu", "jp"):
+            bound = next(row for row in Map.read(release)["rows"].values() if row.get("key") == "over.bound")
+            for line in said:
+                with self.subTest(release, line=line[0]):
+                    self.assertEqual((int(line[1]), int(line[1])), (bound["us"], bound["value"]))
 
 
 class Alone(unittest.TestCase):
