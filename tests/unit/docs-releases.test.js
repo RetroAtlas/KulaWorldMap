@@ -900,7 +900,7 @@ test("the hourglass's notes and annotations.md's lines on play's take give what 
   assert.match(glass.releases.jp.note, /scores nothing/);
   assert.equal(takes[2].points, 0);
   const m =
-    /^So taken as soon as the ball can move on a 99-second level, .*?, with the clock at (\d+) ticks on the US disc, (\d+) on the PAL disc and (\d+) on the Japanese, whose start fills such a level's clock to (\d+), it leaves (\d+) ticks and scores (\d+) on the US disc, (\d+) ticks and (\d+) on the PAL disc and (\d+) ticks and (\w+) on the Japanese\.$/m.exec(
+    /^On a 99-second level the clock then stands at (\d+) ticks on the US disc, (\d+) on the PAL disc and (\d+) on the Japanese disc, whose start fills such a level's clock to (\d+), so the take leaves (\d+) ticks and scores (\d+) on the US disc, (\d+) ticks and (\d+) on the PAL disc and (\d+) ticks and (\w+) on the Japanese disc\.$/m.exec(
       reasons,
     );
   assert.ok(m, "annotations.md has no line on play's take as the ball can first move");

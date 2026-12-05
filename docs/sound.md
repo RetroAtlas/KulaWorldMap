@@ -88,9 +88,13 @@ The PAL and the Japanese discs' loaders set the same figures, the Japanese one t
 
 The note-to-pitch routine is libspu's, in one of two versions by the disc: the tabled version on the US and the Japanese discs, at `0x8006c7d0` and `0x8006f9b8`, and the stepped version on the PAL disc, at `0x8006ce34`; the reader follows SpuSetVoiceAttr's call to it (`0x8006c28c`) on each disc and reads it at its own address, telling the version by its first instruction.
 
-The tabled version adds the two notes' low bytes, carries a semitone at 128 of them and takes the note's high byte with the carry less the sample note's as the semitones, split into octaves of 12 toward minus infinity, and the semitone's entry of a table of twelve halfwords times the entry for the sum's bits under the carry of a table of 128, shifted down by 16, is the pitch once it is shifted down by 2 less the octaves with half its last bit added first, or 16383 where that shift is nothing or less (`0x8006c7d0` to `0x8006c89c`).
+The tabled version adds the two notes' low bytes, carries a semitone at 128 of them and takes the note's high byte with the carry less the sample note's high byte as the semitones, split into octaves of 12 toward minus infinity (`0x8006c7d0` to `0x8006c89c`).
 
-Its tables lie at `0x800a2998` and `0x800a29b0` on the US disc and at `0x8009e034` and `0x8009e04c` on the Japanese, the same halfwords.
+It multiplies the semitone's entry of a table of twelve halfwords by the entry, in a table of 128, for the sum's seven bits under the carry, and shifts the product down by 16.
+
+The pitch is that product shifted down again by 2 less the octaves and rounded to the nearest, a half going up, or 16383 where that shift is nothing or less.
+
+The two tables lie at `0x800a2998` and `0x800a29b0` on the US disc and at `0x8009e034` and `0x8009e04c` on the Japanese, the same halfwords.
 
 The stepped version counts each note in 128ths of a semitone, its high byte shifted up 7 bits with its low byte added, and takes the note's count less the sample note's: octaves of 1536 of them make the base, 4096 shifted up by those of a note above, or down by those of a note under and one more where it does not end on an octave, the rest then taken from 1536, the base kept to a halfword (`0x8006ce34` to `0x8006cec0`).
 
@@ -280,7 +284,11 @@ A block marked on a level with no key plays 116 at 5000, where the marking sets 
 
 A level's start plays 30 just before the level's loop is entered, where the game's mode word is nothing, the arcade's, or 2, the time trial's, with the word at `0x800a5928` at 1, so never in the Simon rooms (`0x80040634` to `0x8004066c`).
 
-Ahead of the mode word the start reads the word at `0x800a3438` and makes no call where it is nothing or 4 (`0x80040618` to `0x80040628`), the 4 that the game's end in the arcade, a Simon match's end, the time trial's end with the word at `0x800a5928` at 2 and a press in the demo write to tell the game's loop the game is over (`0x80041ec0`, `0x80041ec4`, `0x8004ada4`, `0x8004b5bc`, `0x800482c4`) and that the game loop puts back to nothing (`0x800406bc` to `0x800406cc`).
+Ahead of the mode word the start reads the word at `0x800a3438` and makes no call where it is nothing or 4 (`0x80040618` to `0x80040628`).
+
+Four things write that 4 to tell the game's loop the game is over: the game's end in the arcade, a Simon match's end, the time trial's end with the word at `0x800a5928` at 2, and a press in the demo (`0x80041ec0`, `0x80041ec4`, `0x8004ada4`, `0x8004b5bc`, `0x800482c4`).
+
+The game loop puts the word back to nothing (`0x800406bc` to `0x800406cc`).
 
 The menus raise the word by one from that nothing as they start a game (`0x80048c44`, `0x80048c80` to `0x80048c90`), so every level of a started game, its first among them, passes the gate.
 
@@ -360,7 +368,7 @@ The table ships the two as type 11's `rise` and `retract`, after its catch, each
 
 On the PAL disc they call on the frames of its 119-frame cycle, the rise on 51, 22, 110 and 81 and the retraction 30 frames on, on 81, 52, 21 and 111 (`SCES_010.00`, `0x8002c53c`, `0x8002c614`).
 
-The Japanese disc's spikes call as the US's, building the view's address once at the routine's head and adding the low halves of its translation's words, all the halfwords handed keep (`SCPS_100.64`, `0x8002c150`, `0x8002c318`).
+The Japanese disc's spikes make the calls the US disc's spikes make: their routine builds the view's address once at its head and adds only the low half of each word of the view's translation, which is all that the halfwords it hands the call keep (`SCPS_100.64`, `0x8002c150`, `0x8002c318`).
 
 ### The platforms
 
@@ -420,9 +428,11 @@ The loop reads the clock the clock's routine ticks and calls where it stands und
 
 The loop keeps the clock each pass in a word only it writes, which the executable loads as nothing (`0x800414a8`), so a level's first pass weighs its clock against the last level's last.
 
-So the one level whose clock starts under 1200 ticks, `/ARCTIC/ARCTIC.PAK` at index 2, 20 seconds, sounds on its first pass, as its clock first ticks to 999, where the clock kept from whatever was played last has a remainder under 25, at 1010 a semitone low; on the PAL disc its 999 sounds the same way at 510, and on the Japanese disc, whose clock starts at 1200, its 1199 takes a voice silently.
+So the one level whose clock starts under 1200 ticks, `/ARCTIC/ARCTIC.PAK` at index 2, 20 seconds, sounds on its first pass, as its clock first ticks to 999, where the clock kept from whatever was played last has a remainder under 25, at a volume of 1010 and a semitone low; on the PAL disc the call at 999 sounds the same way at a volume of 510, and on the Japanese disc, whose clock starts at 1200, the call at 1199 takes a voice silently.
 
-Its tag is 37000, past the 32768 that lowers a voice a semitone ("The sound call" above), where the clock's remainder by 100 is 60 or more, and nothing otherwise (`0x80041430` to `0x80041474`), so the calls at 1199, 1139, 1079, 1019 and 959 play low, as they are, low, as they are and as they are, and every 300 ticks the same.
+Its tag is 37000, past the 32768 that lowers a voice a semitone ("The sound call" above), where the clock's remainder by 100 is 60 or more, and nothing otherwise (`0x80041430` to `0x80041474`).
+
+So the calls at 1199 and 1079 play a semitone low and those at 1139, 1019 and 959 at the sample's own note, and the pattern repeats every 300 ticks.
 
 Its volume is 8000 less 10 for each tick the clock stands over 300, so it grows louder as the clock runs down, to 10,410 at 59 (`0x80041480` to `0x80041498`).
 
@@ -446,7 +456,9 @@ On the outcome's first frame the Japanese disc's level loop sounds the ending by
 
 It does so once its next-level routine has run and the tagged voices are cut, reading the outcome word again and calling the sound routine by it (`SCPS_100.64`, `0x80041ab8`, `0x80041ac0`, `0x80041ad8` to `0x80041b9c`).
 
-A way out, an outcome above nothing, plays 119 where the game's mode word is nothing and the word the loop keeps the perfect routine's answer in on that first frame is the 1 its routine keeps, the test by which the end screen letters the way out Perfect! ([motion.md](motion.md), `0x80041aa4`, `0x80041aac`, `0x80040564`, `0x80041ae0` to `0x80041b04`), and 118 on any other way out, a Simon room done among them, its outcome the exit's 1 in the Simon rooms' mode (`0x80041b0c`, `0x80041b10`).
+A way out, an outcome above nothing, plays 119 where the game's mode word is nothing and the perfect routine answered 1 on that first frame (`0x80041ae0` to `0x80041b04`), and 118 on any other way out, a Simon room done among them, its outcome the exit's 1 in the Simon rooms' mode (`0x80041b0c`, `0x80041b10`).
+
+The loop keeps the routine's answer in a word of its own on that frame and tests the word against a 1 the level's routine keeps from before its loop, and the end screen letters the way out Perfect! by the same word ([motion.md](motion.md), `0x80041aa4`, `0x80041aac`, `0x80040564`).
 
 The time trial, the game's mode 2, plays 119 by a time test of its own, where the time the trial keeps for the player, at `0x800a1ed0` by the player's word at `0x800a1ee4`, over 60 toward nothing, plus the difficulty's word at `0x8009f564`, is nothing or less, and 118 otherwise (`0x80041b14` to `0x80041b5c`); the end screen tests the same time in frames ([motion.md](motion.md)).
 
@@ -468,19 +480,21 @@ The Japanese disc's level routine plays 111 under 888, the world-loading loop's 
 
 ## The game's end
 
-As the end screen turns from a death's word to Game Over!, it plays 110 at 8000 with no tag, so no cut of the tagged voices reaches it, on a vector of nothing at `0x800a300c`, which no store reaches, on all three discs (`0x80016138` to `0x80016150`, "The helpers" above).
+As the end screen turns from a death's lettering to Game Over!, it plays 110 at 8000 with no tag, so no cut of the tagged voices reaches it, on a vector of nothing at `0x800a300c`, which no store reaches, on all three discs (`0x80016138` to `0x80016150`, "The helpers" above).
 
 The table takes 110 to sample 21, a one-shot.
 
-The level's loop calls the end screen on every pass of an ending ([motion.md](motion.md), `0x80041bf0`), which keeps a state at `0x800a3038`, 256 past gp: its word's loader starts it at 1 on a death on an ordinary level of the arcade, the game's mode word and the level's both at nothing, where the total stands below nothing once the pass's points are settled, and letters Game Over! once it stands at 3 (`0x800157c0` to `0x800157e4`).
+The level's loop calls the end screen on every pass of an ending ([motion.md](motion.md), `0x80041bf0`), which keeps a state at `0x800a3038`, 256 past gp: the loader of its lettering starts it at 1 on a death on an ordinary level of the arcade, the game's mode word and the level's both at nothing, where the total stands below nothing once the pass's points are settled, and letters Game Over! once it stands at 3 (`0x800157c0` to `0x800157e4`).
 
-Each pass the routine counts a word at `0x800a5acc` up by 3 while it stands under 256, and in the states under 2 takes its fade at `0x800a303c` to be that count less half the line its word is drawn on, cut toward nothing (`0x80016014` to `0x800160e8`).
+Each pass the routine counts a word at `0x800a5acc` up by 3 while it stands under 256, and in the states under 2 takes its fade at `0x800a303c` to be that count less half the line its lettering is drawn on, cut toward nothing (`0x80016014` to `0x800160e8`).
 
 It holds the fade at nothing and at 128 (`0x8001611c` to `0x80016168`) and turns the state from 1 to 2 on the pass the fade stands at 128 (`0x80016170` to `0x80016190`); in state 2 it lowers the fade by 3 a pass, and on the pass the fade falls below nothing it turns the state to 3 and makes the call (`0x800160ec` to `0x80016150`).
 
-It writes the fade into the colour of both sprites of its word (`0x800161c4` to `0x800162b8`), so the death's word comes up as the count climbs and goes out again from full, and Game Over! comes up in its place from the call's pass, the fade climbing back by 3 a pass in state 3 (`0x80016104` to `0x80016110`).
+It writes the fade into the colour of both sprites of its lettering (`0x800161c4` to `0x800162b8`), so the death's lettering comes up as the count climbs and goes out again from full, and Game Over! comes up in its place from the call's pass, the fade climbing back by 3 a pass in state 3 (`0x80016104` to `0x80016110`).
 
-The loader draws a death's word in the arcade 3 lines down the screen, and the word at index 12, the acid's and the last final's completion's, 50 lines down as it draws a way out's (`0x80015b38`, `0x80015b68` to `0x80015b74`, `0x80015e64`), so the fade lags the count by 1, and by 25 for the acid.
+The loader draws a death's lettering in the arcade 3 lines down the screen (`0x80015b38`, `0x80015e64`), so the fade lags the count by 1.
+
+It draws the lettering at index 12, which a death by acid and the last final's completion share, 50 lines down, as far down as it draws a way out's lettering (`0x80015b68` to `0x80015b74`), so after a death by acid the fade lags the count by 25.
 
 Just ahead of a level's start the game loop calls a routine whose last call lays the end screen's state and its count at nothing (`0x80040610`, `0x80011480`, `0x800156c8` to `0x800156d4`; `SCES_010.00`, `0x80040dec`, `0x80012334`, `0x800164dc` to `0x800164e8`; `SCPS_100.64`, `0x80040110`, `0x8001e5fc`, `0x8001e788` to `0x8001e794`), so every level opens with the count at nothing, a game's first level, a level started again after a death and the next level of a world alike.
 
@@ -496,11 +510,17 @@ The pause screen lays the count at 256 on every pass the level's loop draws it o
 
 The tally's button held, ✕ or the Japanese disc's ○, lays the count at 256 and the fade at 128 and puts a game's end straight into state 3, so Game Over! stands at once and the call is never made (`0x8004abe0` to `0x8004abf8`, `0x80015f94` to `0x80015fdc`; `SCES_010.00`, `0x8004b370` to `0x8004b388`; `SCPS_100.64`, `0x80049850` to `0x8004985c`).
 
-The PAL disc's end screen is the US one at addresses of its own, its call at `0x80016f58` to `0x80016f68` on a vector of nothing at `0x800a2ab4`, and its loader draws a death's word 5 lines down, lower on its screen of 256 lines, so its fade lags the count by 2 and its game's end sounds on the ending's 87th pass, the acid's on the 94th (`SCES_010.00`, `0x80016954`).
+The PAL disc's end screen is the US one at addresses of its own, its call at `0x80016f58` to `0x80016f68` on a vector of nothing at `0x800a2ab4`, and its loader draws a death's lettering 5 lines down, lower on its screen of 256 lines, so its fade lags the count by 2 and its game's end sounds on the ending's 87th pass, the acid's on the 94th (`SCES_010.00`, `0x80016954`).
 
 The Japanese disc's is the US one, its call at `0x80016a20` to `0x80016a30` on a vector of nothing at `0x8009f144` (`SCPS_100.64`).
 
-The reader holds the state a death starts to the one the fade comes full in, the state the fade falls in to the one it turns to there and the state it turns to below nothing to the one the loader letters Game Over! in, the fade's full to the value it is held at, short of the count's bound, the word a load hands the end screen to the one that lays its count at nothing, the word drawn lower to the one the last final's completion picks and the count's store at a level's start to the word the end screen counts and, through the reset it stands in, to the routine the game loop calls just ahead of the start's first read.
+The reader holds the end screen's states to each other: the state a death starts is the state the fade comes full in, the state the fade falls in is the state it turns to there, and the state it turns to below nothing is the state the loader letters Game Over! in.
+
+It holds the fade's full to the value the fade is held at, and holds that full, with the longest lag added, under the count's bound.
+
+It holds the word a load hands the end screen to the word that lays its count at nothing, and the lettering drawn lower to the lettering the last final's completion picks.
+
+It holds the count's store at a level's start to the word the end screen counts and, through the reset the store stands in, to the routine the game loop calls just ahead of the start's first read.
 
 The motion table ships it as the level's own `over` under `sound.moments`: its number and its volume, the count a level's start lays as its `laid`, the count's step as its `rise`, the fade's full as its `full`, its fall a pass as its `fall`, and how far the fade lags the count, by each death's outcome, as its `lag`.
 
@@ -576,7 +596,9 @@ Play sounds the clock's last seconds as the level's loop does, after the moving 
 
 A tick plays under the moment's `tag`, a semitone low, where the clock's remainder by `tagged.of` is `tagged.from` or more, and at its `volume` less `louder.per` for each tick the clock stands over `louder.under`, so a tick whose volume comes to nothing or below is silent and takes its voice all the same.
 
-The game weighs a level's first pass against the clock it kept from whatever was played before, which the map cannot know, and play's clock starts where the game's stands at its first read of the pad ([motion.md](motion.md)), so play weighs a run's first frame against the clock its start leaves, its opening runs through the clock the last frames of the game's flight do, and the calls of the game's first pass and of the flight's frames before those fall before play's first frame.
+The game weighs a level's first pass against the clock it kept from whatever was played before, which the map cannot know, and play's clock starts where the game's clock stands at its first read of the pad ([motion.md](motion.md)), so play weighs a run's first frame against the clock its start leaves.
+
+Play's opening runs through the clock the last frames of the game's flight run through, so the calls the game makes on its first pass and on the flight's earlier frames come before play's first frame.
 
 So of the one level whose clock starts under the bound ("The clock's last seconds" above), play sounds none of the ticks the game's first pass and its flight make on the US and PAL discs, whose flights cross 960 and 950 before the frames play's opening runs through, and on the Japanese disc takes the silent voice of the tick at 1139 on its 11th frame, as the game's flight takes it on its 61st.
 

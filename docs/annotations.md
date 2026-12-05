@@ -269,7 +269,9 @@ On the Japanese disc the hourglass's case (`SCPS_100.64`, `0x80039684` to `0x800
 
 Play turns and scores the hourglass by the rules of the disc shown as the level's clock stands, which the start fills by that disc's rules and play's opening starts where the game's stands at its first read of the pad ([motion.md](motion.md)).
 
-So taken as soon as the ball can move on a 99-second level, on the frame of that first read, the first after the opening that the ball's contact walk runs on, as the game's runs on its first read after the fly-in ([motion.md](motion.md)), with the clock at 4880 ticks on the US disc, 4879 on the PAL disc and 7070 on the Japanese, whose start fills such a level's clock to 7140, it leaves 1119 ticks and scores 220 on the US disc, 120 ticks and 20 on the PAL disc and 129 ticks and nothing on the Japanese.
+A take as soon as the ball can move is on the frame of that first read, the first frame after the opening on which the ball's contact walk runs, as the game's contact walk first runs on its first read after the fly-in ([motion.md](motion.md)).
+
+On a 99-second level the clock then stands at 4880 ticks on the US disc, 4879 on the PAL disc and 7070 on the Japanese disc, whose start fills such a level's clock to 7140, so the take leaves 1119 ticks and scores 220 on the US disc, 120 ticks and 20 on the PAL disc and 129 ticks and nothing on the Japanese disc.
 
 Taken with a tick left it scores 1190 on the US disc, 990 on the PAL disc and nothing on the Japanese.
 

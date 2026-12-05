@@ -754,18 +754,18 @@ test("sound.md's clock sounds its last seconds as it crosses each count under th
   ).map(number);
   assert.deepEqual([clock.tag, clock.tagged], [tag, { of, from }]);
   assert.ok(tag > base.tag.over);
-  const [calls, tones, period] = line(
-    /so the calls at ((?:\d+, )*\d+ and \d+) play ((?:[a-z ]+, )*[a-z ]+ and [a-z ]+), and every (\d+) ticks the same\.$/m,
+  const [low, plain, [period]] = line(
+    /^So the calls at (\d+ and \d+) play a semitone low and those at ((?:\d+, )*\d+ and \d+) at the sample's own note, and the pattern repeats every (\d+) ticks\.$/m,
     "the clock's tones",
-  );
-  const toneOf = (t) => (t.tag === clock.tag ? "low" : "as they are");
-  const said = list(calls).map(number);
+  ).map((s) => list(s).map(number));
+  const lowered = (t) => t.tag === clock.tag;
+  const said = all.slice(0, low.length + plain.length);
   assert.deepEqual(
-    all.slice(0, said.length).map((t) => [t.clock, toneOf(t)]),
-    said.map((c, i) => [c, list(tones)[i]]),
+    [said.filter(lowered), said.filter((t) => !lowered(t))].map((ts) => ts.map((t) => t.clock)),
+    [low, plain],
   );
-  const back = (t) => all.find((u) => u.clock === t.clock + number(period));
-  assert.ok(all.every((t) => !back(t) || toneOf(back(t)) === toneOf(t)));
+  const back = (t) => all.find((u) => u.clock === t.clock + period);
+  assert.ok(all.every((t) => !back(t) || lowered(back(t)) === lowered(t)));
   const [volume, per, mark, loudest, last] = line(
     /^Its volume is (\d+) less (\d+) for each tick the clock stands over (\d+), so it grows louder as the clock runs down, to ([\d,]+) at (\d+)/m,
     "the clock's volume",
@@ -810,7 +810,7 @@ test("sound.md's PAL clock retunes its last seconds to its own count, bound, tag
 
 test("sound.md's one level that starts under the clock's bound sounds on its first pass as each disc's sound gives it", () => {
   const [index, seconds, ticked, remainder, heardAt, palAt, japaneseStart, japaneseFirst] = line(
-    /^So the one level whose clock starts under \d+ ticks, `\/ARCTIC\/ARCTIC\.PAK` at index (\d+), (\d+) seconds, sounds on its first pass, as its clock first ticks to (\d+), where the clock kept from whatever was played last has a remainder under (\d+), at (\d+) a semitone low; on the PAL disc its \d+ sounds the same way at (\d+), and on the Japanese disc, whose clock starts at (\d+), its (\d+) takes a voice silently\.$/m,
+    /^So the one level whose clock starts under \d+ ticks, `\/ARCTIC\/ARCTIC\.PAK` at index (\d+), (\d+) seconds, sounds on its first pass, as its clock first ticks to (\d+), where the clock kept from whatever was played last has a remainder under (\d+), at a volume of (\d+) and a semitone low; on the PAL disc the call at \d+ sounds the same way at a volume of (\d+), and on the Japanese disc, whose clock starts at (\d+), the call at (\d+) takes a voice silently\.$/m,
     "the short level",
   ).map(number);
   const { clock } = moments;
@@ -902,7 +902,7 @@ const overLine = (pattern, what) => {
 test("sound.md's game's end plays the number at the volume every disc's table ships, untagged, to a one-shot, its count, its fade and its lags by each death as each table ships them", () => {
   const { over } = moments;
   const [played, volume] = overLine(
-    /^As the end screen turns from a death's word to Game Over!, it plays (\d+) at (\d+) with no tag/m,
+    /^As the end screen turns from a death's lettering to Game Over!, it plays (\d+) at (\d+) with no tag/m,
     "the call",
   ).map(number);
   assert.deepEqual(Object.keys(over), ["number", "volume", "laid", "rise", "full", "fall", "lag"]);
@@ -934,7 +934,7 @@ test("sound.md's game's end plays the number at the volume every disc's table sh
     .sort(byCode);
   const lagsOf = (table) => Object.keys(table.moments.over.lag).map(Number).sort(byCode);
   const [lag, acid] = overLine(
-    /so the fade lags the count by (\d+), and by (\d+) for the acid\.$/m,
+    /, so the fade lags the count by (\d+)\.\n\nIt draws the lettering at index \d+, .*?, so after a death by acid the fade lags the count by (\d+)\.$/m,
     "the lags",
   ).map(number);
   const [palLag] = overLine(
