@@ -674,7 +674,7 @@ The frame a level's outcome is written on leaves the word at nothing, play's rul
 
 Each draw, a voice so marked starts on play's bus and into the hall as well, its two sides into a convolver of the hall's response, and a preview never does.
 
-`public/js/viewer/reverb.js` runs the SPU's formula over the registers the table ships in floating point, each product divided by 0x8000 and each value written held to 16 bits, leaving out the SPU's rounding of each to a whole step, which lies under the floor below, and the half of a 44,100 Hz sample by which the SPU works the right side after the left.
+`public/js/viewer/reverb.js` runs the SPU's formula over the registers the table ships in floating point, each product divided by 0x8000 and each value written held to 16 bits, leaving out the SPU's rounding of each to a whole step, which lies under the floor below, and the 44,100 Hz sample, half a pass of the reverb, by which the SPU works the right side after the left.
 
 The hall's response is the formula's output to an impulse on each side, true stereo, left to left, left to right, right to left and right to right, at 22,050 Hz and before the depth: the left's first sound 992 samples after its input, 45 ms, the right's 1,016, and each other side's at 6,136 and 6,128, by the reflection across.
 
@@ -686,7 +686,9 @@ A convolver takes its response at the context's own rate, so the map interpolate
 
 psx-spx gives those taps and not their scale on the way up, so the map takes the scale at which the interpolation neither raises nor lowers the hall, as emulators of the SPU do: the middle tap, 0x4000, passes every other sample whole and the taps about it, which sum to 0x3ffe, lay the sample between at the same level, where half that scale would lay the hall 6 dB lower, and no console has been heard to settle the scale, or the hall's sign ("The SPU's formula" above).
 
-The SPU takes the reverb's input down to 22,050 Hz through the same taps, which the map leaves to the response, since it holds nothing above half the reverb's rate for an input to reach.
+The SPU takes the reverb's input down to 22,050 Hz through the same taps, a way the map leaves out: the response holds nothing above half the reverb's rate for an input to reach, but the taps take a share off an input under that rate too, so the map's hall stands over the SPU's hall from about 9 kHz up, by 2 dB at 10 kHz and by up to 6 dB at half the reverb's rate.
+
+Each way through the 39 taps, worked on the samples as they come, sets what passes it 19 samples of 44,100 Hz back, so the SPU's hall sounds 38 samples, 0.86 ms, after the map's hall, whose interpolation stands centred on each sample and which takes no way down.
 
 The convolver, its normalisation off, is laid ahead on a level that holds a lethargy pill, at the page's idle or a twentieth of a second on where that is sooner, once play's sounds can first start there, with the switch on and the bank landed, or the first time a voice rings in the hall where that comes sooner, and kept, from the table of the disc shown, every disc laying the same hall, and joins the master at the depth as a gain of full scale, 0x7fff of 0x8000.
 
