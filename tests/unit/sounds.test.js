@@ -285,6 +285,22 @@ test("a one-shot a frame past its call starts at its sample's beginning, as ever
   }
 });
 
+test("under the PAL disc's table a draw starts a voice as far into its sample as its frames have taken at that table's frames a second, further than as many frames take at the base's rate", () => {
+  const { hz, sound } = eu.objects.motion;
+  assert.notEqual(hz, HZ);
+  const sampleAt = (loops) => sound.samples.findIndex((s) => (s.loop !== null) === loops);
+  const shot = voiceOf(sampleAt(false), { tag: sound.tag.none });
+  const loop = voiceOf(sampleAt(true), { tag: sound.tag.none });
+  const late = sound.passes.ended;
+  const out = voiced(new Map(), { voices: [shot, loop], time: late, hz }, ALLOWED, sound);
+  const at = (v, rate) => heardAt(v.sample, late / rate, v.tag, sound);
+  assert.deepEqual(begins(out), [
+    [shot, at(shot, hz)],
+    [loop, at(loop, hz)],
+  ]);
+  for (const v of [shot, loop]) assert.ok(at(v, hz) > at(v, HZ), `sample ${v.sample}`);
+});
+
 test("a one-shot new to the table while the switch is off, the bank is on its way or the context neither runs nor is waking is never heard late, where a loop starts once all three allow, as far into its repeat as its frames have taken", () => {
   for (const not of ["on", "landed", "running"]) {
     const shot = voiceOf(SHOT);
