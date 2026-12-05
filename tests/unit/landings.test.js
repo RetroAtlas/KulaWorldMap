@@ -194,6 +194,20 @@ test("a platform's landing alone takes the ball onto a platform and never onto a
   assert.deepEqual(told, [{ rode: { key: "rail" } }, { at: "landed" }], "another platform's carry");
 });
 
+test("a hop's landings try a platform where the arc's count stands under the table's catch and not at it", () => {
+  const { catch: bound } = table.jump;
+  const hopping = (count) => {
+    const at = [17 * UNIT, 18 * UNIT, 17 * UNIT - 356];
+    const { b, probe } = fallen(lattice(), TOP, UP, [[17, 18, 17]], [0, 0, 0], at, 0);
+    Object.assign(b, { state: HOP, count });
+    const out = [];
+    landings(b, probe, out);
+    return [b.state, out];
+  };
+  assert.deepEqual(hopping(bound), [HOP, []]);
+  assert.deepEqual(hopping(bound - 1), [REST, [{ rode: { key: "rail" } }, { at: "landed" }]]);
+});
+
 const LONE = [17, 18, 15];
 const RADIUS = table.rolling.resume;
 
