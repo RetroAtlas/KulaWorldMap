@@ -636,6 +636,8 @@ Space held hops the ball again as each hop ends, as the US and PAL discs' games 
 
 With Hold to hop off, as it is by default, the Japanese disc plays as its game does: each jump and each hop takes a new press, a press made while the ball is in the air is kept for the landing and sends it on again there where Space is still held, a hop that follows another at once starts from the face rather than a little lower, and a move in a Simon room takes a new press as well.
 
+The map does not follow that disc's turns pressed away from rest: it takes a turn pressed while the ball hops, jumps or rolls as it does on the other two discs, so a hop is turned in the air there, which that disc's game allows only under the bouncy pill ("Not settled" in [motion.md](motion.md)).
+
 The ball leaves golden dust behind it, which comes from the map and not from the game, until Settings puts the dust away.
 
 ### Keep and Follow
