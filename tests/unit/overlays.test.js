@@ -1,27 +1,23 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { state, NEAR, ZOOM_MAX, camera, eye, scaleAt } from "../../public/js/viewer/state.js";
-import { drawRails, RAIL_NEAREST } from "../../public/js/viewer/draw/overlays.js";
+import { mapData, annotations, objects, releases } from "./fixtures.js";
+import { lensed, eyeBefore, blockAt, recorder } from "./lens-view.js";
+import { state, NEAR, ZOOM_MAX, scaleAt } from "../../public/js/viewer/state.js";
+import { setAnnotations, setObjects } from "../../public/js/viewer/data.js";
+import { setReleases } from "../../public/js/viewer/release.js";
+import {
+  drawCamera,
+  drawRails,
+  startCamera,
+  MARK_NEAREST,
+} from "../../public/js/viewer/draw/overlays.js";
+
+setAnnotations(annotations);
+setObjects(objects);
+setReleases(releases);
+state.data = mapData;
 
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
-
-/** A canvas context that keeps each stroked line's width, dashes and dash offset. */
-function recorder() {
-  const strokes = [];
-  let dash = [];
-  const ctx = {
-    save: () => {},
-    restore: () => {},
-    beginPath: () => {},
-    moveTo: () => {},
-    lineTo: () => {},
-    setLineDash: (d) => {
-      dash = d;
-    },
-    stroke: () => strokes.push({ width: ctx.lineWidth, dash, offset: ctx.lineDashOffset }),
-  };
-  return { ctx, strokes };
-}
 
 const CELL = [17, 17, 17];
 const MIDDLE = CELL.map((v) => v + 0.5);
@@ -44,48 +40,46 @@ function strokeOf(axis) {
   return strokes[0];
 }
 
-/** Stand a lens's eye so that `CELL`'s middle is `depth` before the eye's plane. */
-function eyeAt(depth) {
-  const { toward } = camera();
-  state.lens = { p: 1 / AWAY, dy: 0 };
-  state.target = MIDDLE.map((v, i) => v + toward[i] * (depth - AWAY));
-}
-
-/** A block's pixels `depth` before the eye of the lens that stands. */
-function blockAt(depth) {
-  const { toward } = camera();
-  return scaleAt(...eye().map((v, i) => v - toward[i] * depth));
-}
-
 test("under a lens a platform's route is the flat view's line at the target's depth and larger nearer the eye as a block is, down to the least depth it takes its scale from and no larger nearer, its cell's middle at the eye's plane and behind it too", (t) => {
-  const was = structuredClone({ cam: state.cam, target: state.target, view: state.view });
-  t.after(() => {
-    Object.assign(state.cam, was.cam);
-    state.target = was.target;
-    state.view = was.view;
-    state.lens = null;
-  });
-  Object.assign(state.cam, VIEW);
-  state.view = { w: 1280, h: 720, dpr: 1 };
-  state.frame = null;
-  state.lens = null;
+  lensed(t, null, VIEW);
   const flat = strokeOf(ACROSS);
   const block = scaleAt(...MIDDLE);
   for (const [axis, depth] of [
     [ACROSS, AWAY],
     [ACROSS, AWAY / 2],
-    [ACROSS, RAIL_NEAREST],
+    [ACROSS, MARK_NEAREST],
     [ACROSS, 0.3],
     [ACROSS, 2 * NEAR],
     [ALONG, NEAR],
     [ALONG, 0],
     [ALONG, -0.25],
   ]) {
-    eyeAt(depth);
-    const times = blockAt(Math.max(depth, RAIL_NEAREST)) / block;
+    eyeBefore(MIDDLE, depth, AWAY);
+    const times = blockAt(Math.max(depth, MARK_NEAREST)) / block;
     const line = strokeOf(axis);
     near(line.width, flat.width * times);
     line.dash.forEach((d, i) => near(d, flat.dash[i] * times));
     near(line.offset / line.dash[0], flat.offset / flat.dash[0]);
   }
+});
+
+test("under a lens the start camera's eye mark is the flat view's disc at the target's depth and larger nearer the eye as a block is, down to the least depth a mark takes its scale from and no larger nearer, and is left out behind the near plane", (t) => {
+  lensed(t, null, VIEW);
+  const l = mapData.levels.find(({ name }) => name === "LEVEL 1");
+  const mark = startCamera(l).eye;
+  const discs = () => {
+    const { ctx, arcs } = recorder();
+    drawCamera(ctx, l);
+    return arcs;
+  };
+  const [flat] = discs();
+  const block = scaleAt(...mark);
+  for (const depth of [AWAY, AWAY / 2, MARK_NEAREST, 0.3, 0.1, 2 * NEAR]) {
+    eyeBefore(mark, depth, AWAY);
+    const drawn = discs();
+    assert.equal(drawn.length, 1);
+    near(drawn[0], (flat * blockAt(Math.max(depth, MARK_NEAREST))) / block);
+  }
+  eyeBefore(mark, NEAR / 2, AWAY);
+  assert.deepEqual(discs(), []);
 });

@@ -12,8 +12,15 @@ import { cellKey, FACE_NORMAL } from "../../format/lattice.js";
 import { startsOf, markerHeading, cross, viewInPlay } from "../data.js";
 import { bow, arrow } from "./arrow.js";
 
-/** The least depth before a lens's eye that a route's line takes its scale from, in blocks. */
-export const RAIL_NEAREST = 1 / 2;
+/** The least depth before a lens's eye that a mark takes its scale from, in blocks. */
+export const MARK_NEAREST = 1 / 2;
+
+/** The divisor a mark at a point takes its scale by: the point's own under a lens, and no smaller
+    than at the least depth; 1 without a lens. */
+export function markW(x, y, z) {
+  const { lens } = state;
+  return lens ? Math.max(viewW(x, y, z), lens.p * MARK_NEAREST) : 1;
+}
 
 // A route is drawn a cell at a time, its dashes carried across the cells so it
 // reads as one line, and left out inside the platform's own blocks wherever
@@ -21,7 +28,7 @@ export const RAIL_NEAREST = 1 / 2;
 export function drawRails(ctx, c, ghost, moving) {
   const { lens } = state;
   // the divisor at the cell's middle, and no smaller than at the least depth
-  const w = lens ? Math.max(viewW(c.x + 0.5, c.y + 0.5, c.z + 0.5), lens.p * RAIL_NEAREST) : 1;
+  const w = lens ? Math.max(viewW(c.x + 0.5, c.y + 0.5, c.z + 0.5), lens.p * MARK_NEAREST) : 1;
   const zoom = state.cam.zoom / w;
   for (const { a, b, axis, cell, length } of c.rails) {
     const lo = Math.min(a[axis], b[axis]) + 0.5;
@@ -171,7 +178,7 @@ export function drawCamera(ctx, l) {
   if (inFront(...camera.eye)) {
     const [ex, ey] = screen(...camera.eye);
     ctx.beginPath();
-    ctx.arc(ex, ey, Math.max(3, 3 * (state.cam.zoom / viewW(...camera.eye))), 0, 7);
+    ctx.arc(ex, ey, Math.max(3, 3 * (state.cam.zoom / markW(...camera.eye))), 0, 7);
     ctx.fill();
   }
   ctx.restore();

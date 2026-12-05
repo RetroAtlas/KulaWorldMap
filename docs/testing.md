@@ -462,6 +462,8 @@ A loop of a unit test that steps a run until something comes counts its own turn
 
 A unit test of a lens stands its view through `lensed` in `tests/unit/lens-view.js`, which turns and pans the view off the orbit's rest, hands the frame the test's lens, and puts the camera, the target, the view and the lens back as the test found them once it is done.
 
+A unit test of a mark drawn through a lens stands the eye a depth before the mark's point through `eyeBefore` in the same file, reads a block's pixels at a depth before that eye through `blockAt`, and draws into the context `recorder` hands it, which keeps each stroke's width, dashes and dash offset and each arc's radius.
+
 A unit test that measures a run against a cycle the game's draw steps, a moving spike's, a vanishing block's or the frame a mark or a flip is stamped with, reads the run's frame as the game's through `drawnAt` in `public/js/play/world.js`, which neither helper puts back, and one that measures the corkscrew reads the captivators' moves the run's world counts.
 
 A feature commit adds a unit test where the change is arithmetic, one assertion to the browser test of the same behaviour where it is wiring, and a new browser test only for a new behaviour the browser alone shows; its body names the unit test, by file and title, that holds what the change computes.

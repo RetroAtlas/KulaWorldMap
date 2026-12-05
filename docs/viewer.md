@@ -1621,6 +1621,8 @@ Under a lens a block's pixels are the zoom's at the target's depth and more near
 
 Under a lens a platform's route is as wide, and its dashes as long, as a block's pixels at the middle of each cell it runs through make them, and where that middle stands nearer the eye's plane than half a block, or behind it, as a block's pixels half a block before the plane make them: half a block is as far as a cell's stretch of the route reaches from the middle, so the bound holds wherever the eye's plane can cut the stretch, where the middle's own scale would draw the line hundreds of pixels wide as the eye passes through a route.
 
+Under a lens the dashes of a laser's beam while it is switched off, the plain line a lit beam is without the game's table for it, and the dot at the start camera's eye take the same bound, the scale half a block before the eye's plane where the middle of the beam's cell or the camera's eye stands nearer the plane, or the middle behind it: the dot's own scale would draw it hundreds of pixels across as play's eye comes up behind the start, and the dashes' own scale would draw the beam solid just before the plane and finely dotted behind it.
+
 Under a lens the pick paints a block's faces as the frame draws them, leaving out a face behind a neighbour, which an eye inside that neighbour would otherwise pick, and a thing past the eye is not picked.
 
 Under a lens the wheel, a pinch and `+` and `-` bring the eye nearer the target or take it further along the line through it, the target holding its place on the screen and the focal length kept, from half a block to 32 blocks off, and an eye a module stood past that reach comes back to it at the wheel's pace.

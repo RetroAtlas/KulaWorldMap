@@ -1,7 +1,8 @@
-import { state, clipPolygon, clipSegment, viewW, effectsOn } from "../state.js";
+import { state, clipPolygon, clipSegment, effectsOn } from "../state.js";
 import { kindMotion, litNow, circuitColour } from "../data.js";
 import { seed } from "../hash.js";
 import { outlineStroke } from "./blocks.js";
+import { markW } from "./overlays.js";
 import { KIND } from "../../format/lattice.js";
 
 const BLOCK = 512; // the game's units to a block
@@ -41,20 +42,18 @@ export function drawBeams(ctx, c, ghost, frame) {
     const ends = clipSegment(at(-reach, 0, 0), at(reach, 0, 0));
     if (!ends) continue;
     const [p, q] = ends;
-    const zoom = state.cam.zoom / viewW(...centre);
     ctx.save();
     ctx.globalAlpha = ghost ? 0.16 : 1;
-    if (!lit) {
-      outlineStroke(ctx, circuitColour(ray.colour) ?? `rgb(${INK.join(" ")})`, DARK_DASH, zoom);
-      ctx.globalAlpha *= DARK_ALPHA;
-      ctx.lineDashOffset = k * Math.hypot(q[0] - p[0], q[1] - p[1]);
-      line(ctx, p, q);
-      ctx.restore();
-      continue;
-    }
-    if (!beam) {
-      ctx.strokeStyle = `rgb(${INK.join(" ")})`;
-      ctx.lineWidth = Math.max(1, 1.2 * zoom);
+    if (!lit || !beam) {
+      const zoom = state.cam.zoom / markW(...centre);
+      if (lit) {
+        ctx.strokeStyle = `rgb(${INK.join(" ")})`;
+        ctx.lineWidth = Math.max(1, 1.2 * zoom);
+      } else {
+        outlineStroke(ctx, circuitColour(ray.colour) ?? `rgb(${INK.join(" ")})`, DARK_DASH, zoom);
+        ctx.globalAlpha *= DARK_ALPHA;
+        ctx.lineDashOffset = k * Math.hypot(q[0] - p[0], q[1] - p[1]);
+      }
       line(ctx, p, q);
       ctx.restore();
       continue;
