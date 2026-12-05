@@ -154,7 +154,7 @@ A module a row names is held to being imported from that row's folder, so a row 
 
 `stylesheet.test.js` holds the partials under `public/css` to their names, the stylesheet links of the page and of the page for a missing path to them, in name order and after the page's inline script, the list of partials in `docs/viewer.md` to the folder, and every custom property the page for a missing path reads to a partial it links.
 
-`stylesheet.test.js` holds the blocks under a phone's width and under reduced motion, any `@media` block that names `max-width`, writes `width <` or names `prefers-reduced-motion`, to the partial linked last too, since a rule under either query wins a tie against the rule it narrows by coming later, and leaves a block for a pointer that hovers with its surface.
+`stylesheet.test.js` holds the blocks under a phone's width, in a short window and under reduced motion, any `@media` block that names `max-width` or `max-height`, writes `width <` or `height <`, or names `prefers-reduced-motion`, to the partial linked last too, since a rule under any of those queries wins a tie against the rule it narrows by coming later, and leaves a block for a pointer that hovers with its surface.
 
 `npm run test:browser` runs the browser tests under `tests/browser` with Playwright in Chromium, at 1280 by 720, against the site served from `public/` on port 8480; every test opens its own page, so the tests of one file run spread over the workers as the files do.
 

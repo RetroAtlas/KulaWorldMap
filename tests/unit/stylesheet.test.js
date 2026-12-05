@@ -32,13 +32,15 @@ test("a partial is named NN-word.css, its rank first", () => {
   for (const name of partials) assert.match(name, /^\d\d-[a-z]+\.css$/, name);
 });
 
-// A rule under either query wins a tie against the rule it narrows by coming later.
-test("no partial but the one linked last opens a block under a phone's width or under reduced motion", () => {
+// A rule under such a query wins a tie against the rule it narrows by coming later.
+test("no partial but the one linked last opens a block under a phone's width, in a short window or under reduced motion", () => {
   const narrow = (name) =>
     [...text(`public/css/${name}`).matchAll(/@media\b([^{]*)\{/g)]
       .map(([, query]) => query.trim())
-      .filter((query) => /max-width|\bwidth\s*<|prefers-reduced-motion/.test(query));
-  assert.ok(narrow(partials.at(-1)).length > 0, "a block under either query in the last partial");
+      .filter((query) =>
+        /max-width|\bwidth\s*<|max-height|\bheight\s*<|prefers-reduced-motion/.test(query),
+      );
+  assert.ok(narrow(partials.at(-1)).length > 0, "a block under such a query in the last partial");
   for (const name of partials.slice(0, -1)) assert.deepEqual(narrow(name), [], name);
 });
 
