@@ -35,6 +35,14 @@ async function draftPlayed(page) {
   await stepUntil(page, { eased: true }, hz);
 }
 
+/** The view on screen as the corner's readout writes it. */
+const viewSaid = (page) =>
+  page.evaluate(async () => {
+    const { state } = await import(new URL("js/viewer/state.js", location.href).href);
+    const { zoom, yaw, pitch } = state.cam;
+    return `×${zoom.toFixed(2)}  ${Math.round(yaw)}° / ${Math.round(pitch)}°`;
+  });
+
 /** The top under the ball painted as the frame lays it, on a canvas of its own over black and over
     white, beneath a hole cut for it where `under`: how many pieces it takes and how many images a
     paint lays, how many pixels stand two inside its outline and the most of what is behind that
@@ -479,6 +487,25 @@ test("Perspective turned off while the ball is on the level takes the flat view 
   expect(flat.lens).toBeNull();
   await toggled(page, "playPerspective", "");
   expect((await probe(page)).lens).not.toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test("with Motion off the corner's readout says the view on screen once Perspective is turned off with the ball on the level, and once it is turned on again", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await opened(page, { motion: false });
+  await startPlay(page);
+  const readout = page.locator("#readout");
+  const eyed = await viewSaid(page);
+  await expect(readout).toContainText(eyed);
+  await toggled(page, "playPerspective", "on by default");
+  const flat = await viewSaid(page);
+  expect(flat).not.toBe(eyed);
+  await expect(readout).toContainText(flat);
+  await toggled(page, "playPerspective", "");
+  expect(await viewSaid(page)).toBe(eyed);
+  await expect(readout).toContainText(eyed);
   expect(errors).toEqual([]);
 });
 

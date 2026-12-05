@@ -511,14 +511,15 @@ export function togglePlay() {
 }
 
 /** Take the game's eye or the flat view as Perspective or editing turns, easing round behind the
-    ball from the view on screen, or at once with `cut`, the view then said to have changed. */
+    ball from the view on screen, or at once with `cut`; a view taken at once is said to have
+    changed, as an ease says of the view it lands on. */
 function relook(cut = false) {
   const from = viewNow();
   finishEase();
   live.framed = false;
   fit();
-  if (cut) writeHash();
-  else if (!live.ended) arrive(live, from, () => shown(live).centre, performance.now());
+  if (!cut && !live.ended) arrive(live, from, () => shown(live).centre, performance.now());
+  if (!easeOn()) writeHash();
   invalidatePick();
   drawSoon();
 }
