@@ -684,6 +684,8 @@ It ends after its last sample at the least step of a 16-bit sample, 1/0x8000 of 
 
 A convolver takes its response at the context's own rate, so the map interpolates the response to the SPU's 44,100 Hz by the 39 taps psx-spx gives for the SPU's interpolation of its reverb, every other sample its own, and from there linearly to the context's rate, each sample taken by the reverb's rate over the context's, so that a convolution at that rate keeps the hall's level.
 
+psx-spx gives those taps and not their scale on the way up, so the map takes the scale at which the interpolation neither raises nor lowers the hall, as emulators of the SPU do: the middle tap, 0x4000, passes every other sample whole and the taps about it, which sum to 0x3ffe, lay the sample between at the same level, where half that scale would lay the hall 6 dB lower, and no console has been heard to settle the scale, or the hall's sign ("The SPU's formula" above).
+
 The SPU takes the reverb's input down to 22,050 Hz through the same taps, which the map leaves to the response, since it holds nothing above half the reverb's rate for an input to reach.
 
 The convolver, its normalisation off, is laid ahead on a level that holds a lethargy pill, at the page's idle or a twentieth of a second on where that is sooner, once play's sounds can first start there, with the switch on and the bank landed, or the first time a voice rings in the hall where that comes sooner, and kept, from the table of the disc shown, every disc laying the same hall, and joins the master at the depth as a gain of full scale, 0x7fff of 0x8000.
