@@ -227,6 +227,18 @@ class TheRefusals(unittest.TestCase):
                          "sample 0's repeat leaves block 2 on another history than its first pass, so a later repeat "
                          "would decode otherwise")
 
+    def test_a_loop_whose_repeat_leaves_one_word_of_its_first_passes_history_otherwise_is_refused(self):
+        for word, body, same in (
+                ("the last sample", loop(block(filt=3), block([0] * 26 + [-8, 7], filt=2)), (False, True)),
+                ("the one before it", loop(block(filt=1), block([0] * 27 + [-8], filt=1)), (True, False))):
+            with self.subTest(word=word):
+                left = decode(body)[1]
+                again = decode(body[BLOCK:], *left)[1]
+                self.assertEqual(tuple(a == b for a, b in zip(again, left)), same)
+                self.assertEqual(self.stopped(laid(body)),
+                                 "sample 0's repeat leaves block 2 on another history than its first pass, so a "
+                                 "later repeat would decode otherwise")
+
     def test_the_first_sample_and_the_first_block_that_do_not_hold_are_named(self):
         bad = one_shot(block(filt=5), block(shift=13))
         self.assertEqual(self.stopped(laid(one_shot(block()), bad, bad)),
