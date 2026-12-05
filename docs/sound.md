@@ -4,7 +4,9 @@ This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads i
 
 Every figure of the bank is measured on the discs with `tools/kula_sfx.py`, which reads the US disc's bank unless `--release` names another, and its `--check` holds that disc's bank to the readings below.
 
-Every figure of the executable's is `tools/kula_motion_sound.py`'s or `tools/kula_motion_moments.py`'s, which `python3 tools/kula_motion.py` prints with the address each is read at, the US disc's unless `--release` names another, and composes into the motion table's `sound`, which the build ships for each disc ([tools.md](tools.md)).
+The figures of the executable that the motion table ships as its `sound` are read by `tools/kula_motion_sound.py` or by `tools/kula_motion_moments.py`, and `python3 tools/kula_motion.py` prints each with the address it is read at, the US disc's unless `--release` names another, and composes them into that table, which the build ships for each disc ([tools.md](tools.md)).
+
+The rest is read with `python3 tools/mips.py --at` at the addresses given beside it, the US disc's unless a line names another disc's executable, and no tool holds it but where a line says a reader does: the sound of the contact walk's case for type 27, what writes and what clears the word a level's start reads, the time trial's prompt, what the cheats' call waits for, what the world-loading loop's sound plays, and what the load's blanks, the menu and the tally do to the end screen's count among it.
 
 `tools/kula_motion_calls.py` counts the calls of the sound routine, a count the same run holds each disc to and prints and no table ships ("The silences" below).
 
