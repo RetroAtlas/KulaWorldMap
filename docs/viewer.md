@@ -1012,7 +1012,7 @@ Under a lens a face, or a part of a textured face, that would land wholly off th
 
 Through a lens a frame of play costs Chromium from about what the flat view's frame costs it to twice that, level by level, and its blocks take between two thirds of what the flat view's blocks take and twice that: twice on the disc's largest level, HIDDEN 10, where the game's eye sees two and a half times the faces the flat view shows from behind the ball, 350 to 143 at a phone's size.
 
-In Firefox a frame through a lens costs as much as the flat view's frame to twice as much, and in Apple's WebKit less than it, but for a level of invisible blocks, whose added textures keep the pattern and cost that engine three times the flat view's frame.
+In Firefox a frame through a lens costs as much as the flat view's frame to twice as much, and in Apple's WebKit less than it, but for a level of invisible blocks, whose added textures keep the pattern and cost that engine three times the flat view's frame ([backlog item 46](../backlog/item-046-an-added-texture-through-the-games-eye-in-webkit.md)).
 
 `npm run frame -- --play` measures a frame through the lens, with `--show perspective=false` the flat view's frame behind the ball, and with `--engine` either of them in Firefox or WebKit ([testing.md](testing.md)).
 
