@@ -640,6 +640,10 @@ The three seconds bound a browser that leaves the press unanswered: Firefox has 
 
 A press that asks again while the context still has not run begins no second wait, so a context a phone holds through a call is waking for three seconds after the first press at most and no longer, however many presses follow, and the sounds called through the call do not all ring out as it ends.
 
+A one-shot started while the context did not run sounds from its sample's beginning as the context comes to run, later than its call by as long as that took, so the draw that finds its voice freed after its sound's end leaves it to end by itself, at its sample's end on the context's clock, where a stop on that draw would take that much off the end of the sound; leaving play, starting the level again or turning the switch off still stops it at once.
+
+A voice whose context has not run since the voice started stops with no ramp, at the time the context's clock stands at, so that nothing of it sounds as the context next runs, where a ramp laid past a standing clock would let the voice's first 5 ms out then.
+
 While play's frames stand, as with Motion off and the ball at rest or while an ending waits for a key, play's loops fade out over 30 ms and its one-shots ring on, and the loops sound again as the frames run.
 
 Play marks a voice as sent to the hall as it calls it where the lethargy pill's mode word stands as the game's call reads it, and the voice keeps the mark for its life: the word as the frame found it for the calls of the ball's routine, standing from the pill's own take on in its contact walk and for the moving spikes in the draw, and as the frame leaves it for the clock's last seconds, the Japanese disc's endings and the game's end ("The hall under the lethargy pill" above).

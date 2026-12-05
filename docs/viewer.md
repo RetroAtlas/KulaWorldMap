@@ -1050,6 +1050,8 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/sounds.js` also decides what a draw does with a game's voice table through `voiced`, from what the draws before left sounding, whether Sound effects is on, the bank has landed, the context runs or is waking and the caller's frames are held: the voices to start, each at its gains and its rate, as far into its sample as the table's frames since its call have taken through `heardAt` but a one-shot from its sample's beginning where those frames are fewer than `sound.passes.ended` ([sound.md](sound.md)), the voices to stop, gone from the table, silenced after a cut or every one sounding while the switch is off, the loops to fade while the frames are held, and the sounding voices to move to the gains the table has set since; a one-shot new while sound cannot start is never heard late, a loop starting once it can, and a cut voice sounds on until its silence and never starts.
 
+`js/viewer/sounds.js` says through `stopOf` how a draw stops a sounding voice: with no fade where the context has not run since the voice began, not at all where the voice is a one-shot begun on a context that did not run and the reaper's passes have freed it after its sound's end, and over the fade asked otherwise ([sound.md](sound.md)).
+
 `voiced` starts nothing for a voice that carries no tag and stands at both sides nothing, a call the game plays silent that no follow can raise, so the page builds no source for it and decodes no sample; a voice under a tag starts at whatever its sides are, nothing among them, since a follow may raise it.
 
 `js/viewer/sounds.js` also says whether a level rings in the hall through `ringsHall`, which is whether it holds a lethargy pill, the one thing whose take sends voices there ([sound.md](sound.md)).
@@ -1063,6 +1065,8 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 `js/viewer/reverb.js`, at the model's root too, runs the SPU's reverb by psx-spx's formula over the hall the motion table ships as `sound.reverb`: `responseOf` gives its true-stereo response to the floor of a 16-bit step at the reverb's rate, the SPU's own that its caller hands it from the table over `DOWN`, `responseAt` that response at another rate, by the SPU's interpolation and then linearly, `depthOf` its depth as a gain, and `ring` what the formula gives out over any number of passes ([sound.md](sound.md)).
 
 `js/viewer/ui/audio.js`, a primitive that knows nothing of the map, holds the one audio context, made or woken by `unlock` within a press, a master with headroom into a limiter, the named buses into the master, buffers at the rate their caller gives, the SPU's own as the sound table ships it, and the voices, each a source at its pitch's playback rate into two gains, its left and its right, merged into its bus, its gains eased with `setTargetAtTime`, rising from nothing with a time constant of 2 ms where the voice starts past its buffer's start, and stopped with a short fade.
+
+A voice of `js/viewer/ui/audio.js` says through `stands` whether the context's clock still stands where the voice began, nothing of the voice heard yet.
 
 `js/viewer/ui/audio.js` lays a send as a voice is first sent to it, or ahead of that through `laySend`, a bus into a convolver of the true-stereo response its caller gives at the context's rate, normalisation off, joined to the master at the gain it gives, and `hushSends` fades every send out until a voice is next sent to it.
 
@@ -1107,6 +1111,8 @@ The stop is made while the clock stands rather than as the context says it runs,
 `js/viewer/chrome/sound.js` hides the speaker and greys the switch on `sound-refused` too, the switch as it stands by then: on where the press that met the refusal found it on or was the press that turned it on, and off where Play sound met the refusal with the switch off.
 
 `js/viewer/chrome/sound.js` sounds a game's voice table through `voicing`, once a draw, on the bus its caller names, carrying out what `voiced` in `js/viewer/sounds.js` decides: it starts a voice at its sides' gains and its rate, as far into its sample as the decision says, a loop playing its first pass and then its repeat over and over, ramps a voice it stops down over 5 ms and fades a held loop over 30 ms; turning the switch off decides on the last table handed with the switch off, which stops them too, and `voices` says them with the preview's.
+
+`js/viewer/chrome/sound.js` stops a game's voice as `stopOf` in `js/viewer/sounds.js` says, keeping whether the context ran as the voice began and reading the voice's `stands` as it stops: a one-shot left to its source stays on `voices` until its sample ends, and is stopped at once where the switch is turned off, another table is handed or none is.
 
 `js/viewer/chrome/sound.js` starts a voice the table marks as sent to the reverb into the hall as well, a send of `js/viewer/ui/audio.js` whose response it makes through `js/viewer/reverb.js` from the shown disc's table, every disc's the same, and turning the switch off fades the hall out with the voices.
 

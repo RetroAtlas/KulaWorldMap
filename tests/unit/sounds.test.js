@@ -37,6 +37,7 @@ import {
   sampleOf,
   secondsOf,
   sidesOf,
+  stopOf,
   voiced,
 } from "../../public/js/viewer/sounds.js";
 import { KIND, TYPE, cellKey } from "../../public/js/format/lattice.js";
@@ -392,6 +393,20 @@ test("turning the switch off stops every sounding voice, a loop starting again o
   assert.deepEqual(voiced(seen, table, { ...ALLOWED, on: false }).stops, [shot, loop]);
   table.time = 5;
   assert.deepEqual(begins(voiced(seen, table, ALLOWED)), [[loop, heardAt(LOOP, 5 / HZ)]]);
+});
+
+test("a voice whose context has not run since it began stops with no fade, a one-shot begun on a context that did not run is left to its source once the reaper's passes have freed it, and every other voice fades as asked", () => {
+  const FADE = 0.25;
+  const freed = { passes: base.passes.ended };
+  const standing = { passes: base.passes.ended - 1 };
+  const [late, unheard] = [true, true];
+  assert.equal(stopOf(voiceOf(SHOT, freed), FADE, late, !unheard), null);
+  assert.equal(stopOf(voiceOf(SHOT, freed), FADE, late, unheard), 0, "never heard");
+  assert.equal(stopOf(voiceOf(SHOT, freed), FADE, !late, unheard), 0, "never heard");
+  assert.equal(stopOf(voiceOf(SHOT, freed), FADE, !late, !unheard), FADE, "begun as it ran");
+  assert.equal(stopOf(voiceOf(SHOT, standing), FADE, late, !unheard), FADE, "in the table yet");
+  assert.equal(stopOf(voiceOf(LOOP, { passes: 0 }), FADE, late, !unheard), FADE, "a loop");
+  assert.equal(stopOf(voiceOf(SHOT, freed), FADE, late, !unheard, null), FADE, "no table");
 });
 
 test("a one-shot past its sound's end starts nothing, and with no table every voice a draw has seen stops", () => {

@@ -218,7 +218,8 @@ export function bufferOf(pcm, rate) {
     samples, from `offset` and for `length` seconds of the buffer where given, and through the send
     `send` makes as well where given; null with no context. Begun past the buffer's start, its gains
     rise from nothing. Its `level` eases the gains, its `stop` fades them over `fade` seconds from
-    `from` and ends it. */
+    `from` and ends it, and its `stands` says whether the context's clock stands where the voice
+    began, nothing of it heard yet. */
 export function voice(
   buffer,
   { bus: name, rate = 1, left = 1, right = 1, loop, offset = 0, length, send },
@@ -255,6 +256,7 @@ export function voice(
   return {
     at,
     ended,
+    stands: () => context.currentTime <= at,
     level(l, r) {
       [l, r].forEach((level, i) => sides[i].gain.setTargetAtTime(level, context.currentTime, EASE));
     },

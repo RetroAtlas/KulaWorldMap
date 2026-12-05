@@ -16,6 +16,8 @@ Every check of the repo lives where what it checks is computed: a unit test for 
 
 `sounds.test.js` also holds how long a sound started on a context that does not run gives the context to run in, through `graceOf`: what is left of a pick's or a press's allowance, and no bound for a sound started on a context that runs or asked for by Play sound.
 
+`sounds.test.js` also holds how a draw stops a sounding voice, through `stopOf`: with no fade where the context has not run since the voice began, not at all for a one-shot begun on a context that did not run once the reaper's passes have freed it, and over the fade asked for every other voice.
+
 `sounds.test.js` also holds which levels ring in the hall through `ringsHall`: one with a lethargy pill on any of its blocks, and none for any other thing a face can hold.
 
 `audio.test.js` holds the wait `js/viewer/ui/audio.js` says through `waking` over a browser of the test's own, a clock it steps, the browser's word on whether it has counted a press, and a context that stands suspended and keeps each resume asked of it until the test turns its state: a press's resume waking the context until `WAKE` has passed, a press that asks again beginning no second wait, a change of state or a resume that settles ending it, and a resume asked before the browser has counted a press beginning none.
@@ -41,6 +43,8 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 `play-sounds-events.test.js` holds the calls each frame makes from its events and the run's words, what the ball takes and meets, its landings, a block marked and the level's start, and the gates no level reaches driven with events of the test's own.
 
 `play-sounds-voices.test.js` holds the voices those calls take and free, the voice table's counts driven with events of the test's own, and a run started again starting its voices afresh.
+
+`play-sounds-voices.test.js` holds `stopOf` in `js/viewer/sounds.js` to the reaper too: a one-shot begun on a context that did not run is stopped on every frame it stands in the table, and left to its source on the frame the reaper has freed it.
 
 `play-sounds-voices.test.js` holds a cut voice the same way, the outcome's first frame cutting every tagged voice, a cut voice standing in the table until the reaper's next pass silences it, its entry taken by a call later in the frame of its cut under the US disc's table and held until its silence under the Japanese disc's.
 
@@ -381,6 +385,8 @@ The test of such a link in a browser set to save data waits for the textures of 
 A test that suspends the page's sound keeps the page's audio context as it is made, through `keepingContext` in `soundhelpers.js`, and suspends and resumes it from the page, since `js/viewer/ui/audio.js` hands its context to nothing.
 
 The tests of play's sounds on an audio context that does not run stand in `play-suspended.spec.js`, apart from `play-sounds.spec.js`: the coin taken while the page's sound is suspended, and the level's start on a visit's first press.
+
+`play-suspended.spec.js` holds how a voice begun on such a context stops as well, read off the audio's nodes through `voicesOf`: the level's start, begun on the context `yetToRun` stands, is stepped through `freedIn` at the head of the spec to the frame play's table has freed its voice by, once the context's own clock has moved, and its source's `stop` is never called; a coin's take, begun on a context the test suspends, every resume asked of it left unsettled, before the press that rolls the ball onto the coin, is stepped as far with Motion on, so that play's frames run with the ball at rest, and is stopped with both gains set to nothing over no time.
 
 The test of a pick's sound dropped on a context that does not run, in `sounds.spec.js`, suspends the context once a first pick has made it, and has the browser run it no more through `holding` at the head of the spec, which refuses every resume asked from then on, since the press of the pick it reads would otherwise wake the context and the sound would play.
 

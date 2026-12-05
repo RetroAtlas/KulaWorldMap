@@ -28,6 +28,7 @@ import {
   rateOf,
   ringsHall,
   sampleOf,
+  stopOf,
   voiced,
 } from "../sounds.js";
 import { depthOf, responseAt, responseOf } from "../reverb.js";
@@ -59,6 +60,8 @@ const seen = new Map();
 // each voice of a game's table that sounds, by its handle and what voices says of it
 const games = new Map();
 const sounding = new Set();
+// each voice left to end by its source's own clock, as `games` keeps one
+const ringing = new Set();
 // the game's voice table, its bus and whether its frames are held, as the last draw handed them
 let game = null;
 // whether the hall is laid, or waits to be
@@ -255,9 +258,9 @@ function layHall() {
   else setTimeout(lay, HALL_BY);
 }
 
-/** Start a game's voice as the draw decided, on `bus` and into the hall where it rings there;
-    whether it sounds. */
-function begun(bank, { v, at, rate, gains: [left, right] }, bus) {
+/** Start a game's voice as the draw decided, on `bus` and into the hall where it rings there,
+    `late` where the context does not run; whether it sounds. */
+function begun(bank, { v, at, rate, gains: [left, right] }, bus, late) {
   try {
     const made = decoded(bank, v.sample);
     if (!made) return false;
@@ -268,21 +271,32 @@ function begun(bank, { v, at, rate, gains: [left, right] }, bus) {
     if (!handle) return false;
     const { number, sample, reverb } = v;
     const now = { bus, number, sample, loop: !!loop, reverb, left, right };
-    games.set(v, { handle, now });
+    const mine = { handle, now, late };
+    games.set(v, mine);
     sounding.add(now);
-    handle.ended.then(() => sounding.delete(now));
+    handle.ended.then(() => {
+      sounding.delete(now);
+      ringing.delete(mine);
+    });
     return true;
   } catch {
     return false;
   }
 }
 
-function stopped(v, fade) {
-  const { handle, now } = games.get(v) ?? {};
-  if (!handle) return;
+function cut({ handle, now }, fade) {
   handle.stop(fade);
   sounding.delete(now);
+}
+
+/** Stop a game's voice as `stopOf` decides, `running` whether the context runs. */
+function stopped(v, fade, running, sound) {
+  const mine = games.get(v);
+  if (!mine) return;
   games.delete(v);
+  const over = stopOf(v, fade, mine.late, !running && mine.handle.stands(), sound);
+  if (over === null) ringing.add(mine);
+  else cut(mine, over);
 }
 
 function sided(v, [left, right]) {
@@ -299,13 +313,22 @@ export function voicing(table, bus, held = false) {
   const on = Boolean(state.show.sound);
   const bank = sound && landed.get(sound.bank);
   if (table && on && !bank) fetchBank();
-  game = table && { table, bus, held };
+  const same = Boolean(game) && game.table === table;
+  if (same) {
+    game.bus = bus;
+    game.held = held;
+  } else game = table && { table, bus, held };
   const now = { on, landed: Boolean(bank), running: running(), waking: waking(), held };
+  // what is left to ring belongs to the table it began in, while the switch is on
+  if (ringing.size && !(on && table && same)) {
+    for (const mine of ringing) cut(mine, KEY_OFF);
+    ringing.clear();
+  }
   const { starts, stops, fades, moves } = voiced(seen, table, now, sound);
-  for (const v of stops) stopped(v, KEY_OFF);
-  for (const v of fades) stopped(v, HELD);
+  for (const v of stops) stopped(v, KEY_OFF, now.running, sound);
+  for (const v of fades) stopped(v, HELD, now.running, sound);
   for (const { v, gains } of moves) sided(v, gains);
-  for (const start of starts) if (!begun(bank, start, bus)) seen.set(start.v, null);
+  for (const start of starts) if (!begun(bank, start, bus, !now.running)) seen.set(start.v, null);
   if (!hallLaid && table && on && bank && now.running && levelRings()) layHall();
 }
 

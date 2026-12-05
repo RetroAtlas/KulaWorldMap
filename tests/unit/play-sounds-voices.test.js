@@ -6,6 +6,7 @@ import { PAD } from "../../public/js/play/ball.js";
 import { frame, restart } from "../../public/js/play/rules.js";
 import { SCREEN, blanksOf } from "../../public/js/play/passes.js";
 import { sounded, soundsOf } from "../../public/js/play/sounds.js";
+import { stopOf } from "../../public/js/viewer/sounds.js";
 import { TOP, UP, begin, level, motion, on, row, standing, start } from "./hazards-level.js";
 import { begin as beginRun, room } from "./rules-level.js";
 import {
@@ -66,6 +67,20 @@ test("a voice is keyed off on the first frame whose time reaches its sound's end
   assert.equal(full.frames, full.reached + SOUND.passes.ended - 1);
   assert.equal(slow.frames, slow.reached + SOUND.passes.ended - 1);
   assert.ok(slow.frames < full.frames, `${slow.frames} < ${full.frames}`);
+});
+
+test("a one-shot begun on a context that did not run is one a draw leaves to its source once the reaper has freed it, and one it stops while the voice stands in the table", () => {
+  const FADE = 0.25;
+  const live = beginRun(room());
+  const s = soundsOf(live);
+  sounded(s, live, [{ marked: {} }]);
+  const [v] = s.voices;
+  for (let frames = 0; s.voices[0] === v && frames < 400; frames++) {
+    assert.equal(stopOf(v, FADE, true, false, SOUND), FADE, `standing at ${s.time}`);
+    sounded(s, live, []);
+  }
+  assert.equal(s.voices[0], null);
+  assert.equal(stopOf(v, FADE, true, false, SOUND), null);
 });
 
 test("a frame's time runs on by the blanks the run's words asked as the frame before left them: one a frame until the lethargy pill is taken, the pill's blanks from the frame after its take, and one again once its screen has cleared", () => {

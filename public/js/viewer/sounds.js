@@ -160,6 +160,16 @@ export function voiced(seen, table, { on, landed, running, waking, held }, sound
   return out;
 }
 
+/** The seconds a draw fades a sounding voice `v` over as it stops it, `fade` where nothing says
+    otherwise: nothing where the voice is `unheard`, its context not having run since it began; and
+    null, no stop at all, for a voice begun `late`, on a context that did not run, once the reaper
+    has freed it past its sound's end, since its source began with the context and ends itself by
+    that clock. */
+export function stopOf(v, fade, late, unheard, sound = soundTable()) {
+  if (unheard) return 0;
+  return late && v.passes >= sound?.passes.ended ? null : fade;
+}
+
 /** Whether level `l` holds a lethargy pill, whose take alone sends a game's voices to the hall. */
 export const ringsHall = (l) =>
   l.records.some((r) => r.on.some((o) => o.type === TYPE.LETHARGY_PILL));
