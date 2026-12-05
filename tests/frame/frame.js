@@ -27,10 +27,11 @@
 //
 // --engine opens the views in Firefox or WebKit, whose CPU CDP cannot slow
 // and whose frames it cannot profile: a view prints its frames a second, the
-// median frame's script, and the median of the map's draw with the canvas
+// mean of its frames' script, and the mean of the map's draw with the canvas
 // read back after it, the time of the script and of the raster together,
 // which an engine that paints off the main thread keeps out of the frame's
-// script.
+// script. Their clock reads whole milliseconds, so the draws are timed as one
+// span and the frames' script is summed over the run.
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -238,26 +239,29 @@ async function frames(page, ms) {
   });
 }
 
-/** The map's draw timed `n` times over, each with the canvas read back after
-    it, so the time takes in the raster wherever the engine paints. */
+/** What one draw of the map takes over `n` of them timed as one span, each
+    with the canvas read back after it, so the time takes in the raster
+    wherever the engine paints. */
 const drawn = (page, n) =>
   page.evaluate(async (n) => {
     const { draw } = await window.__module("render.js");
     const cv = document.getElementById("cv");
     const probe = Object.assign(document.createElement("canvas"), { width: 1, height: 1 });
     const g = probe.getContext("2d", { willReadFrequently: true });
-    const times = [];
-    for (let i = 0; i < n; i++) {
-      const start = performance.now();
+    const read = () => {
       draw();
       g.drawImage(cv, cv.width >> 1, cv.height >> 1, 1, 1, 0, 0, 1, 1);
       g.getImageData(0, 0, 1, 1);
-      times.push(performance.now() - start);
-    }
-    return times;
+    };
+    // the probe's first read is not a draw's cost
+    read();
+    const start = performance.now();
+    for (let i = 0; i < n; i++) read();
+    return (performance.now() - start) / n;
   }, n);
 
 const median = (times) => [...times].sort((a, b) => a - b)[Math.floor(times.length / 2)];
+const mean = (times) => times.reduce((sum, t) => sum + t, 0) / times.length;
 
 /** One view at one ratio in an engine that is not profiled: how fast it
     draws, left alone, and what a draw takes with the canvas read back. */
@@ -266,12 +270,12 @@ async function watched(page, about) {
   await page.waitForTimeout(500);
   const quiet = await frames(page, secs * 1000);
   if (stop) await stop();
-  const raster = median(await drawn(page, DRAWS));
+  const raster = await drawn(page, DRAWS);
   await page.close();
   return {
     ...about,
     fps: quiet.length / secs,
-    script: median(quiet),
+    script: mean(quiet),
     raster,
     frames: quiet.length,
   };
@@ -320,7 +324,7 @@ function report(view, dpr, sides) {
     console.log("  drew no animation frames on a run: nothing moves there, or Motion is off");
   if (names.length > 1) console.log(`  ${"".padEnd(26)}${names.map((s) => s.padEnd(24)).join("")}`);
   row("frames a second", (r) => r.fps.toFixed(1));
-  row("median frame script, ms", (r) => fixed(r.script));
+  row(`${profiled ? "median" : "mean"} frame script, ms`, (r) => fixed(r.script));
   if (!profiled) return row("draw and raster, ms", (r) => fixed(r.raster));
   console.log("  ms a frame in");
   const parts = new Map();
