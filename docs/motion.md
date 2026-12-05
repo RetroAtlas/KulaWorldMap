@@ -306,6 +306,8 @@ The bounce starts the fall down at −10 where the word at 326, the ball's rise 
 
 The PAL and the Japanese bounces read the word at 326 and start the fall by it as this disc's does (`SCES_010.00`, `0x80031234` to `0x8003124c`; `SCPS_100.64`, `0x80030ac0` to `0x80030ad8`).
 
+On the Japanese disc a wall met on the frame a jump from the rest height drops back out of the cell over its own, its 21st frame, whose rise that disc's measure puts at nothing (below), leaves the fall's speed as it stood (`SCPS_100.64`, `0x80030ac0`, `0x80030acc`), where this disc's bounce reads a rise of 492 on that frame and starts the fall at −10.
+
 The word at 328 is the change of the centre's progress, its measure into its cell along the heading, since the last measure: the measure routine keeps the progress at 336 (`0x80037af8` to `0x80037ba8`), the one before it at 344 (`0x80037af4`) and the change at 328 (`0x80037d20`, `0x80037d30` to `0x80037d44`), as it keeps the rise at 326 (below).
 
 On a row that follows another row of the jump the word is the row's own advance wherever the progress is 412 or more, the centre having stayed in its cell, and on the first row it is that advance too wherever the last measure was taken where the jump began.
@@ -351,6 +353,12 @@ On the PAL disc a hop from a block is thrown down neither way: a hop ends at the
 On the Japanese disc a hop's start lays the centre 100 off its face (above), so no string of hops sinks it, while a hop takes a turn, its branch tries the test on every row and the test reads those two cells as here (`SCPS_100.64`, `0x8002f830` to `0x8002f858`, `0x800308c8` to `0x800308fc`, `0x80030b68` to `0x80030b9c`), over this disc's arc ([ggi.md](ggi.md)).
 
 That disc's input routine asks no turn of a ball in a hop unless the bouncy pill is on ("Not settled" below), so without the pill no hop is turned in the air there, nor thrown down for a turn.
+
+The Japanese measure puts a rise of exactly 492 at nothing once it has stored it (`SCPS_100.64`, `0x8003842c`, `0x80038434` to `0x80038444`), where this disc's measure and the PAL disc's measure store the rise and return (`0x80037d3c`, `0x80037d40`; `SCES_010.00`, `0x800385c0`, `0x800385c4`).
+
+A rise of 492 is the one read on the frame a hop or a jump from the rest height drops back out of the cell over its own, the hop's 20th frame and the jump's 21st frame (above), so on that disc the test for a block above runs on that frame at no rise (`0x80030b38`, `0x80030b40`), and a block it meets sets the ball back by nothing and drops it at nothing (`0x80030bcc` to `0x80030c58`), with the sound and the shudder of a block met above: the ball falls from where it stands, 499 into its own cell, toward its floor.
+
+So of the two hops this disc throws down through the floor the Japanese disc throws neither: a hop from a block turned in the air, which that disc turns under the bouncy pill alone, starts from the rest height, its start laying the centre, and is dropped on its 20th frame where it stands, and the eighth of a string of held hops, whose rise of 457 that measure keeps, never comes about there, no string of hops sinking.
 
 Hopping, the landings try a platform alone while the count is under the jump's 12, never a block (`0x8003078c` to `0x800307a8`), and then that test for a block above on every row the count leaves (`0x800307b0` to `0x800307c0`), the mark at 488 asked nowhere on the way, so a hop off a platform is dropped under a block above as a hop from a block is ("The blocks under the ball" below).
 
@@ -449,6 +457,8 @@ On either of those two frames the viewer reads the cell ahead of the cell the ce
 The viewer swaps the ball's frame as its intents take a turn, ahead of the frame's state and landings, where the game's view routine swaps it once they have run, so the viewer's test reads a turn on the frame it is asked and throws the ball for a turn asked from the hop's 10th frame to its 20th frame, where the game throws its ball for one asked from the 9th frame to the 19th frame.
 
 The viewer's bounce off a wall starts the fall at the bounce's −10 where the rise it measured is above nothing and leaves the fall's speed as it stood where it is not, as the game's does by the word at 326, so a bounce met falling, at no rise or on the frame the centre rises into the cell over its own, whose measure reads as nearly a block's fall, falls on from that speed.
+
+The viewer's measure keeps a rise of 492 under every table, as this disc's measure does, where the Japanese measure puts it at nothing (above), so under the Japanese table it throws down a ball that disc's game drops where it stands ("Not settled" below).
 
 The viewer reads the change of the progress as the game does: it keeps the progress of the measure before, tries the wall, and a way that differs with it, only where the progress has changed by nothing or more since, and sets the ball back by twice that change, so the first frame of a jump off a platform reads the progress in the level against the progress the ride measured on the platform, as the game's word at 328 does.
 
@@ -779,6 +789,8 @@ A block over the run drops a carried hop as a block above drops any hop, and the
 A block two over the run drops a carried hop too, where the rows carry the centre into it while it stands in the cell over its own, from the hop's 10th frame to its 19th, the hop's branch testing no wall: on the 20th the centre drops back into its own cell, the test for a block above reads the block in the cell over it at a rise of 492 ("The ball's roll" above) and throws the ball down 984, through the platform's own cell, uncarried, where it would have boarded on its 30th frame.
 
 On the PAL disc the step is 30, the hop's 27th row stands at the face's level, and every hop boards on its 27th frame (`SCES_010.00`, `0x8002ff60`, `0x80030960`, `0x80030fb8`); the Japanese disc carries the hop and boards it as this disc does (`SCPS_100.64`, `0x80032794`, `0x80030284`, `0x800308d0`).
+
+On the Japanese disc the measure puts that 20th frame's rise of 492 at nothing ("The ball's roll" above), so a block two over the run sets a hop carried from the rest height back by nothing and drops it at nothing, uncarried, from where it stands.
 
 The table ships the bias and the rumble as kind 5's `ride`, and the hop tries a platform under the jump's `catch`, the same 12.
 
@@ -1693,6 +1705,14 @@ On the Japanese disc the landing's point lies a unit deeper (`SCPS_100.64`, `0x8
 Whether a ball standing on a crumbling block is seen to drop two frames after the block goes, which the state's word and the order the frame runs in say ("The ball's roll" above), is for the emulator to show.
 
 Whether the game's ball is seen thrown down through its floor on the eighth of a string of held hops before a block one high, and on the 20th frame of a hop turned in the air beside a block one above its level, which the measure, the hop's branch, the hop's turn and the test for a block above say ("The ball's roll" above), is for the emulator to show: both are read off the instructions and neither has been counted on the console or an emulator.
+
+On the Japanese disc the measure puts a rise of exactly 492 at nothing (`SCPS_100.64`, `0x80038434` to `0x80038444`), the rise read on the 20th frame of a hop from the rest height, so of those two hops that disc's game throws neither: the hop turned in the air it drops where it stands, set back by nothing, and the eighth of a string of held hops, whose rise of 457 the rule leaves alone, its hops never reach, none of them sinking ("The ball's roll" above).
+
+The viewer does not follow that reading: its measure keeps a rise of 492 under every table, so under the Japanese table a hop turned in the air beside a block one above the ball's level is thrown down through its floor on its 20th frame and lost, with the pill or without it, a hop a platform carries into a block two over the run is thrown down through the platform, and a jump a wall throws back on its 21st frame starts its fall at the bounce's −10, where that disc's game drops the first two where they stand and leaves the third's fall at the speed it stood at.
+
+With Hold to hop on in Settings the viewer throws the eighth of a string of held hops down under the Japanese table too, the switch letting hops sink there as that disc's game never does.
+
+The table ships no word for the Japanese measure's rule, and whether that disc's ball is seen dropped where it stands is for the emulator to show, the rule read off the instructions and not counted on the console or an emulator ([backlog item 34](../backlog/item-034-what-play-leaves-to-read.md)).
 
 On the Japanese disc the arcade's reading asks a turn only of a ball at rest with no turn running, or of one under the bouncy pill, its word at 552 not negative (`SCPS_100.64`, `0x80036ea8` to `0x80036ed0`, `0x80036fb4` to `0x80037008`), and away from rest asks none, the request at 92 left at nothing, where this disc's routine asks a new press's turn in any state while no turn runs (`0x80036c3c`, `0x80036ca4` to `0x80036cf4`).
 

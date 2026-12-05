@@ -638,6 +638,8 @@ With Hold to hop off, as it is by default, the Japanese disc plays as its game d
 
 The map does not follow that disc's turns pressed away from rest: it takes a turn pressed while the ball hops, jumps or rolls as it does on the other two discs, so a hop is turned in the air there, which that disc's game allows only under the bouncy pill ("Not settled" in [motion.md](motion.md)).
 
+Nor does the map follow that disc's measure of the ball's rise: a hop turned in the air beside a block one above the ball's level throws the ball down through its floor there as on the US disc, where that disc's game drops the ball where it stands ("Not settled" in [motion.md](motion.md)).
+
 The ball leaves golden dust behind it, which comes from the map and not from the game, until Settings puts the dust away.
 
 ### Keep and Follow
