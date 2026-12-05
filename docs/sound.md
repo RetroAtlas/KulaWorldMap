@@ -692,6 +692,12 @@ A level that holds no lethargy pill has no hall laid ahead for it, since no soun
 
 The hall rings on as the SPU's does once the voices sent to it are cut, as a level ends or starts again or play is left, its tail running out by itself, and turning Sound effects off fades it out with them.
 
+The SPU plays no decoded sample as it stands: each sample a voice puts out, at the SPU's own rate, is the four decoded samples its pitch counter last reached, weighed by a Gaussian table of 512 words that psx-spx gives under "4-Point Gaussian Interpolation", at every pitch, which takes 3.3 dB off a sample at a quarter of its own rate and 13.9 dB at its half, and on the sample note, where one index of the table weighs every sample, by 4807, 22963 and 4871 of 0x8000, 3.1 dB and 7.8 dB.
+
+The map leaves that interpolation out: it lays a sample's buffer as decoded and plays it at a playback rate, so each browser's own resampler makes the pitch, and a sample on the sample note passes as decoded where the page's audio context runs at the SPU's rate.
+
+So the map plays the top of every sample's band brighter than the game does, by an amount that turns on the browser's resampler and on its output's rate, the most on the sample note: as decoded, a key's and a coin's takes sound up to about 3 dB louder as a whole than the SPU plays them, and fire's loop, the brightest sample off that note, up to 3.4 dB louder, where a landing differs by a tenth of a dB ([backlog item 45](../backlog/item-045-the-spus-interpolation-of-a-voice.md)).
+
 The sounds run through a master gain of a half, for headroom, into a limiter, so sounds that add up past full scale are held under it rather than clipped, as the SPU clamps its sum.
 
 A disc's bank is fetched the first time a press, a pick or play wants one of its sounds, where the fetch ahead has not brought it already, the US and the PAL discs sharing theirs, held as it lands to its table's `sound.samples`, its count and each sample's note word and shape, and a sample is decoded the first time it plays.
