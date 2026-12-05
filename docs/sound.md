@@ -536,6 +536,8 @@ Play sounds it on every disc as the game does, while no panel has a button for i
 
 ## What the map plays
 
+### What the build ships
+
 The build ships each disc's bank whole, header and all, as the disc stores it, once the bank holds to the shapes `--check` holds: the US disc's at `public/sfx/HIRO.sfx`, and for a disc whose bank is not the US one byte for byte a bank of its own under `public/sfx/<id>/`, the Japanese disc's at `public/sfx/jp/HIRO.sfx`, any bank an earlier build left there removed.
 
 The motion table's sound names the bank its numbers take their samples from as `sound.bank`, a path under `public/`, the PAL disc's naming the US file, which its bank is byte for byte, so no disc's numbers are read against another disc's samples.
@@ -545,6 +547,8 @@ It ships each sample of that bank as a voice plays it as `sound.samples`, by its
 Beside them it ships the SPU's own output rate, 44,100 Hz, at which a sample plays on its sample note, a figure of the hardware read off no disc, as `sound.rate`, by which the map times a voice and lays a sample's buffer and the hall's response.
 
 `public/js/viewer/adpcm.js` reads a bank's header and decodes a sample as `kula_sfx.py` does, a one-shot through its last block heard and a loop's first pass followed by one repeat, with where the repeat begins and ends, holding the header and every block to the same shapes; `tests/unit/adpcm.test.js` holds it to the vectors `--vectors` writes and to every sample of the banks the build ships.
+
+### The panel's buttons and a pick
 
 A thing's panel, and a block's where its kind sounds, has a button for each moment the motion table ships under its type or its kind, the one the ball's meeting plays first where there is one, and none for a moment whose number takes no sample or whose level is nothing, which the game plays silent ([viewer.md](viewer.md)).
 
@@ -568,13 +572,19 @@ A press or a pick plays its moment's sample centred, both sides at the moment's 
 
 One sound plays at a time, each cutting the one before it with a fade of 30 ms, and a loop plays its first pass alone, fading over its last 100 ms where the game would go back to its block 1.
 
+### The moments at the ball in play
+
 With Sound effects on, play sounds every moment heard at the ball as the game sounds it, each game frame making the game's calls from what happened in it: a thing's take by its type, the last key's in place of a key's as it opens the exits, a switch's throw by the state it stood in, a teleporter's send, a boost button's launch, a crumbling block's break once, as the ball first stands on the block whole, the spikes' and a captivator's catch and never the hedgehog's, every landing, a block marked on a level with no key, and the level's start as the run begins, never in the Simon rooms.
 
 Play sounds the moving spikes' and a captivator's catch only where the death takes, so two calls the game makes are silent in play, each on one frame: the moving spikes' for a ball that has just landed on them deadly while another death's wait runs, the game making that call before it tests the wait (`0x8003b144`, `0x8003b158`), and a captivator's on the frame an outcome is set, the game's catch testing the ending and never the outcome (`0x800367b8`, `0x800367cc`).
 
+A landing on a block sounds only on a frame the game's ball is live on, which `awake` in `js/play/rules.js` answers for the landing as for the contact walk ([motion.md](motion.md)): a run's first frame and every frame from its first read of the pad, and every frame of a Simon room, with no teleporter's mark and the start's guard down, while a landing on a platform, a hop's end and a block met in the air sound whatever those hold.
+
 Play plays every level as one of a started game, its start's first word past nothing and short of the game's end's 4, so the start sounds as the gate lets it ("The ball and the level" above).
 
 Play sounds fire's and ice's loops as the game does, each under its tag, by the word for what the ball stood on as the frame before left it, on the frames whose hazards run: fire's called where its count stands at nothing on a frame on fire on the ground, the count set to its hold there, neither restarting nor falling in the air over fire and falling a frame on anything else, the loop cut as the count reaches nothing; ice's called on the first frame on ice on the ground and cut on the first frame the word is anything else.
+
+### What moves in play
 
 Play sounds what moves as the game does, read off what travels as the rules step it and called before the hazards' calls, where the ball's routine moves it: a platform's hum under its record's tag on the last frame of its dwell, followed on each frame it moves, the frame it arrives on among them, and cut as it arrives, the fast star's whirr under its entry's tag on the frames its sway's angle stands at either end of its swing, followed on every other frame, the corkscrew's landing on the frame its bounce's angle wraps, and the wandering ball's dash on the frame its shake ends.
 
@@ -600,6 +610,8 @@ Where a level of your own is edited with the ball on it, the level is laid again
 
 While play's opening holds the platforms and the captivators' moves, nothing of what moves sounds, the corkscrew's landings among them, its bounce standing with the moves, as the game's ball routine moves none of it through its fly-in ([motion.md](motion.md)).
 
+### The clock in play
+
 Play sounds the clock's last seconds as the level's loop does, after the moving spikes' calls and ahead of the cut on the outcome's first frame, the Japanese disc's endings and the game's end, by the figures of the disc shown: on a frame the run's clock, in the ticks the table's `play.clock` counts, stands under `below` and above nothing, its remainder by `every` at `past` or more where the clock the frame before had one under `before`, so each time it crosses a multiple of `every` as the HUD's count drops, and never once an outcome stands.
 
 A tick plays under the moment's `tag`, a semitone low, where the clock's remainder by `tagged.of` is `tagged.from` or more, and at its `volume` less `louder.per` for each tick the clock stands over `louder.under`, so a tick whose volume comes to nothing or below is silent and takes its voice all the same.
@@ -609,6 +621,8 @@ The game weighs a level's first pass against the clock it kept from whatever was
 Play's opening runs through the clock the last frames of the game's flight run through, so the calls the game makes on its first pass and on the flight's earlier frames come before play's first frame.
 
 So of the one level whose clock starts under the bound ("The clock's last seconds" above), play sounds none of the ticks the game's first pass and its flight make on the US and PAL discs, whose flights cross 960 and 950 before the frames play's opening runs through, and on the Japanese disc takes the silent voice of the tick at 1139 on its 11th frame, as the game's flight takes it on its 61st.
+
+### The outcome's cut and the endings
 
 The outcome's first frame cuts every voice whose tag is not nothing, the loops among them, and the others ring on.
 
@@ -628,6 +642,8 @@ Play's ending runs one swing of the arcade's eye, longer on every disc than the 
 
 Play opens every level with the count the table's `laid` gives, as the game's start lays it, and has no pause to raise it, so its game's end always sounds on the pass the game sounds it on a level never paused, and play, having no tally, has no held button to turn the screen to Game Over! at once.
 
+### Forgive and a ball put on a face
+
 Forgive is the map's own control and no part of the game, and play's sound reads the frame of an ending Forgive undoes, a fall off the level or a death whose countdown has run out, as a frame with no outcome: it makes no cut for the ending, calls the clock's tick where one is due and keeps no outcome, so no call of the frame after is passed over for an outcome kept.
 
 Once Forgive has put the ball back, or Play from here or the route's first stop has put it on a face ([viewer.md](viewer.md)), play reads again what its next frame takes from the frame before, the word for what the ball stands on, whether it is in the air, whether a captivator holds it and its centre, so fire's and ice's loops and what moves are called and heard from where the ball now stands.
@@ -636,7 +652,7 @@ With those play reads again the lethargy pill's screen's word and the blanks its
 
 A death that comes on the frame after a death Forgive undid calls no catch, so a ball put back where it dies again on every frame, as one that jumps onto spikes with a key held and is put back on them, sounds the catch once rather than once a frame until every voice holds it, and a death that follows a frame with none, or a ball put on a face, sounds its catch again.
 
-A landing on a block sounds only on a frame the game's ball is live on, which `awake` in `js/play/rules.js` answers for the landing as for the contact walk ([motion.md](motion.md)): a run's first frame and every frame from its first read of the pad, and every frame of a Simon room, with no teleporter's mark and the start's guard down, while a landing on a platform, a hop's end and a block met in the air sound whatever those hold.
+### Play's voices on the page
 
 Play keeps the game's 24 voices in the game's frames whether the switch is on or not: a call whose number takes no sample takes no voice, a call with no voice free plays nothing, and a voice is freed the reaper's passes after its sound ends, the sound lasting its sample's heard samples at the rate its note plays at in the SPU's own time, so where the game's passes wait longer, under the lethargy pill's screen or a teleport's flash, a voice is freed in fewer frames.
 
@@ -676,6 +692,8 @@ A voice whose context has not run since the voice started stops with no ramp, at
 
 While play's frames stand, as with Motion off and the ball at rest or while an ending waits for a key, play's loops fade out over 30 ms and its one-shots ring on, and the loops sound again as the frames run.
 
+### The hall in play
+
 Play marks a voice as sent to the hall as it calls it where the lethargy pill's mode word stands as the game's call reads it, and the voice keeps the mark for its life: the word as the frame found it for the calls of the ball's routine, standing from the pill's own take on in its contact walk and for the moving spikes in the draw, and as the frame leaves it for the clock's last seconds, the Japanese disc's endings and the game's end ("The hall under the lethargy pill" above).
 
 The frame a level's outcome is written on leaves the word at nothing, play's rules clearing the pill's screen at that frame's end, as the game's loop clears the mode word on the outcome's first frame ([motion.md](motion.md)), so play sends no ending's call and no game's end to the hall, and the game's end comes the ending's passes on at one blank each.
@@ -704,6 +722,8 @@ A level that holds no lethargy pill has no hall laid ahead for it, since no soun
 
 The hall rings on as the SPU's does once the voices sent to it are cut, as a level ends or starts again or play is left, its tail running out by itself, and turning Sound effects off fades it out with them.
 
+### A voice's interpolation and the master gain
+
 The SPU plays no decoded sample as it stands: each sample a voice puts out, at the SPU's own rate, is the four decoded samples its pitch counter last reached, weighed by a Gaussian table of 512 words that psx-spx gives under "4-Point Gaussian Interpolation", at every pitch, which takes 3.3 dB off a sample at a quarter of its own rate and 13.9 dB at its half, and on the sample note, where one index of the table weighs every sample, by 4807, 22963 and 4871 of 0x8000, 3.1 dB and 7.8 dB.
 
 The map leaves that interpolation out: it lays a sample's buffer as decoded and plays it at a playback rate, so each browser's own resampler makes the pitch, and a sample on the sample note passes as decoded where the page's audio context runs at the SPU's rate.
@@ -711,6 +731,8 @@ The map leaves that interpolation out: it lays a sample's buffer as decoded and 
 So the map plays the top of every sample's band brighter than the game does, by an amount that turns on the browser's resampler and on its output's rate, the most on the sample note: as decoded, a key's and a coin's takes sound up to about 3 dB louder as a whole than the SPU plays them, and fire's loop, the brightest sample off that note, up to 3.4 dB louder, where a landing differs by a tenth of a dB ([backlog item 45](../backlog/item-045-the-spus-interpolation-of-a-voice.md)).
 
 The sounds run through a master gain of a half, for headroom, into a limiter, so sounds that add up past full scale are held under it rather than clipped, as the SPU clamps its sum.
+
+### The bank's fetch
 
 A disc's bank is fetched the first time a press, a pick or play wants one of its sounds, where the fetch ahead has not brought it already, the US and the PAL discs sharing theirs, held as it lands to its table's `sound.samples`, its count and each sample's note word and shape, and a sample is decoded the first time it plays.
 
@@ -727,6 +749,8 @@ Choosing another disc while the switch is on fetches that disc's bank at once, a
 A link that brings another disc to a page already open fetches that disc's bank once the map has drawn the textures of the link's level and the page is idle, at a low priority, never where the browser is set to save data, and not where the disc shown before the link plays from the same bank.
 
 The link a visit opens on fetches no bank as it opens.
+
+### The press the sound starts from
 
 The map asks the browser for its sound within the press that first has a sound due, as a browser starts a page's sound only from a press: Play sound, the switch turned on, and while the switch is on a pick of a thing that sounds, a switch's button, the exits' button as it opens them, and the press that asks for the ball.
 
