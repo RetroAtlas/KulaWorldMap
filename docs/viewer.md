@@ -1074,7 +1074,9 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `wantSound` makes no context, and until `unlock` has made one it listens for no press: making the first context of a browser since its launch holds the press that makes it, about a twentieth to a fifth of a second, so only a press that has a sound due pays for it, and a press that sounds nothing, a turn or a pan of the level among them, runs nothing of the sound.
 
-`js/viewer/ui/audio.js` says through `waking` that a press has asked the context to run and it has yet to, so that a voice started meanwhile sounds as the context comes to run: the wait begins with the first resume `unlock` asks since the context was made or its state last changed, and ends as that resume settles, the state changes or `WAKE`, half a second, has passed.
+`js/viewer/ui/audio.js` says through `waking` that a press has asked the context to run and it has yet to, so that a voice started meanwhile sounds as the context comes to run: the wait begins with the first resume `unlock` asks since the context was made or its state last changed, and ends as that resume settles, the state changes or `WAKE`, three seconds, has passed.
+
+`js/viewer/ui/audio.js` promises the end of that wait through `wakeOver`, settled already where no wait is on, with a timer of its own for what is left of `WAKE`, set only as the promise is asked for.
 
 A resume `unlock` asks before the browser has counted any press as activating the page, as on a click a script makes, begins no wait, which `navigator.userActivation` says where the browser has it, so the wait is left for the press that can wake the context.
 
@@ -1092,7 +1094,7 @@ The bank `landing` settles to holds the bank's bytes, its samples laid out and t
 
 `js/viewer/chrome/sound.js` plays a pick's sound as it hears `picked` and a press's through `aloud`, each only while Sound effects is on and its bank was not lost, and dropped where the bank keeps it waiting past `LATE`, the pick's never while editing, which it hears from the editor's `editing-changed`; turning the switch off cuts what the previews' bus plays.
 
-`js/viewer/chrome/sound.js` sets a timer of the length `graceOf` gives as it starts a pick's or a press's sound on a context that does not run, and where the context still does not run as the timer ends it stops the sound with no fade at the time the context's clock stands at, the time the sound starts at where the context has not run since, so that nothing more of it plays whenever the context runs, and `voices` says it no more; a sound started on a context that runs sets no timer.
+`js/viewer/chrome/sound.js` sets a timer of the length `graceOf` gives as it starts a pick's or a press's sound on a context that does not run, and where the context still does not run as the timer ends, and still does not once `wakeOver` settles where a press's wait on the context is on then, it stops the sound with no fade at the time the context's clock stands at, the time the sound starts at where the context has not run since, so that nothing more of it plays whenever the context runs, and `voices` says it no more; a sound started on a context that runs sets no timer.
 
 The stop is made while the clock stands rather than as the context says it runs, since a browser renders a block or two of a source, some 5 ms in Chromium and Firefox, before it tells the page that the context runs, and a stop made then would let that much of a stale sound out.
 

@@ -7,8 +7,8 @@ import { OFF_LATTICE, exitsOpen, isExit, markerNow, soundTable } from "./data.js
 import { parseBank, shapeOf } from "./adpcm.js";
 import { TYPE, cellKey } from "../format/lattice.js";
 
-/** Milliseconds a pick's or a press's sound may wait, on its bank and then on a context that does
-    not run, before it is dropped. */
+/** Milliseconds a pick's or a press's sound may wait, on its bank and then on a context that
+    neither runs nor is waking, before it is dropped. */
 export const LATE = 500;
 
 /** The sample the game plays for sound `number`, or null where it plays none. */

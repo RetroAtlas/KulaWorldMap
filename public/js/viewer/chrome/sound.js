@@ -10,6 +10,7 @@ import {
   running,
   unlock,
   voice,
+  wakeOver,
   waking,
   wantSound,
 } from "../ui/audio.js";
@@ -145,7 +146,8 @@ function dropped(handle) {
 }
 
 /** Start `moment` centred on the previews' bus, cutting the preview before it, and dropped where
-    the context still does not run at the deadline `by`; its end, done or cut. */
+    the context still does not run at the deadline `by` and once no press's wait on it is on; its
+    end, done or cut. */
 function start(bank, moment, sound, by) {
   const sample = sampleOf(moment.number, sound);
   const made = decoded(bank, sample);
@@ -179,7 +181,7 @@ function start(bank, moment, sound, by) {
     if (playing?.handle === handle) playing = null;
   });
   const grace = graceOf(by, performance.now(), running());
-  if (grace !== null) setTimeout(() => running() || dropped(handle), grace);
+  if (grace !== null) setTimeout(() => wakeOver().then(() => running() || dropped(handle)), grace);
   return { ended: handle.ended };
 }
 

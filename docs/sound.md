@@ -532,6 +532,8 @@ The sound of a pick, or of a switch's or an exit's button, that cannot start wit
 
 The sound of a pick or of a button that starts where the page's audio context does not run, as a phone leaves the context through a call, gives the context what is left of that half second to run in, and past it is stopped where the context's clock stands, so that nothing more of it is heard whenever the context next runs, where the sound Play sound asks for is heard as the context runs, however late.
 
+Where a press has asked the context to run and the context is still waking as that half second ends, the sound waits on until the context is waking no more, and is then heard where the context has come to run and stopped the same way where it has not, since a browser on a busy machine can take over a second to run a context from the press that asks.
+
 Play sound pressed while a pick's or a button's sound of the same moment waits on its bank takes that sound over, which then waits as long as Play sound's would.
 
 A press or a pick plays its moment's sample centred, both sides at the moment's level, its volume times the options' level over the divisor, as a gain of the full side, and at the pitch the table gives the sample's note over the pitch it gives the sample note, the PAL disc's pitches on that disc.
@@ -632,9 +634,11 @@ Each draw, a voice the table has followed since it started moves its sides to th
 
 A one-shot called while the switch is off, the bank is on its way or the page's audio context neither runs nor is waking, as a phone leaves it through a call, is never heard, where a loop standing in the table starts once the switch is on, the bank has landed and the context runs or is waking, as far into its repeat as the frames since its call take it.
 
-The context is waking from the press that asks it to run, the first the browser counts since it was made or its state last changed, until it runs, the browser refuses or half a second has passed, and a voice started meanwhile sounds as the context comes to run, so the level's start is heard where the press that begins play is the first press of a visit, in a browser that runs a context some tens of milliseconds after the press that makes it, as Firefox does.
+The context is waking from the press that asks it to run, the first the browser counts since it was made or its state last changed, until it runs, the browser refuses or three seconds have passed, and a voice started meanwhile sounds as the context comes to run, so the level's start is heard where the press that begins play is the first press of a visit, in a browser that runs a context some tens of milliseconds after the press that makes it, as Firefox does.
 
-A press that asks again while the context still has not run begins no second wait, so a context a phone holds through a call is waking for half a second after the first press and no longer, however many presses follow, and the sounds called through the call do not all ring out as it ends.
+The three seconds bound a browser that leaves the press unanswered: Firefox has taken over a second on a busy machine to run a context from the press that made it.
+
+A press that asks again while the context still has not run begins no second wait, so a context a phone holds through a call is waking for three seconds after the first press at most and no longer, however many presses follow, and the sounds called through the call do not all ring out as it ends.
 
 While play's frames stand, as with Motion off and the ball at rest or while an ending waits for a key, play's loops fade out over 30 ms and its one-shots ring on, and the loops sound again as the frames run.
 

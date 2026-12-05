@@ -20,6 +20,8 @@ Every check of the repo lives where what it checks is computed: a unit test for 
 
 `audio.test.js` holds the wait `js/viewer/ui/audio.js` says through `waking` over a browser of the test's own, a clock it steps, the browser's word on whether it has counted a press, and a context that stands suspended and keeps each resume asked of it until the test turns its state: a press's resume waking the context until `WAKE` has passed, a press that asks again beginning no second wait, a change of state or a resume that settles ending it, and a resume asked before the browser has counted a press beginning none.
 
+`audio.test.js` holds the end of that wait as `wakeOver` promises it too, over timers the test keeps and runs itself: settled already with no wait on, and settling as the resume settles or is refused, as the state changes, or by a timer of what is left of `WAKE`.
+
 `audio-refused.test.js` holds what `js/viewer/ui/audio.js` does with a context the browser refuses, in a file of its own since a refusal stands for the module's life, over a browser of the test's own that refuses every context asked of it and keeps what listens on its window: the unlock that meets the refusal says `sound-refused` once on the bus, after which `canSound` says no, no press is listened for and none asks for another context.
 
 `audio-presses.test.js` holds the presses `js/viewer/ui/audio.js` listens for on the window, each walk in a browser `audio-browser.js` beside it stands: wanting sound listens for no press and asks for no context until an unlock makes one, and from then each press `PRESSES` in `audio-browser.js` names, and no other, heard ahead of the page's own listeners, wakes the context while it does not run and sound is wanted.
@@ -129,6 +131,8 @@ Of the other conventions, `docs.test.js`, `docs-releases.test.js`, `docs-sound.t
 `docs-sound.test.js` holds a figure of `docs/sound.md` that the map computes to what the module computing it gives over the shipped tables, the clock's ticks through `tickOf` and the game's end's passes through `fullOf` and `overOf` in `js/play/sounds.js`, the sides of a call made from where a platform stands through `sidesOf` in `js/viewer/sounds.js` and a level's starting clock through `clockFilled` in `js/viewer/release.js`, so it derives none of their arithmetic again.
 
 `docs-sound-bank.test.js` holds what `docs/sound.md` says of the bank to the banks the build ships and each release's sound table, in rows of a label, the value those files hold and the pattern of the sentence that gives it: a bank's size, its count and where its first sample opens, a block's size, the ranges, the filters and the flags the blocks name and what a block decodes to, the one-shots and the loops with the flags each ends or repeats on, the note words, which disc plays the US bank and what the Japanese bank shares with it, changes and adds, each bank read through `bankOf` in `js/viewer/sounds.js` as the page holds it to its table and decoded through `js/viewer/adpcm.js`, and the wait of a pick's sound on its bank to `LATE` in `js/viewer/sounds.js`.
+
+`docs-sound-bank.test.js` also holds the seconds `docs/sound.md` gives a press to run the context in to `WAKE` in `js/viewer/ui/audio.js`.
 
 A figure of the bank that no shipped file holds takes no row there and stays prose: the decoder's shifts, its clamp and its filters' weights, which `adpcm.test.js` holds the decoder to through the fixture's vectors, and what `kula_sfx.py` alone measures or computes.
 
@@ -378,9 +382,11 @@ A test that suspends the page's sound keeps the page's audio context as it is ma
 
 The tests of play's sounds on an audio context that does not run stand in `play-suspended.spec.js`, apart from `play-sounds.spec.js`: the coin taken while the page's sound is suspended, and the level's start on a visit's first press.
 
-The test of a pick's sound dropped on a context that does not run, in `sounds.spec.js`, suspends the context once a first pick has made it, and has the browser run it no more through `holding` at the head of the spec, which leaves every resume asked from then on unsettled, since the press of the pick it reads would otherwise wake the context and the sound would play.
+The test of a pick's sound dropped on a context that does not run, in `sounds.spec.js`, suspends the context once a first pick has made it, and has the browser run it no more through `holding` at the head of the spec, which refuses every resume asked from then on, since the press of the pick it reads would otherwise wake the context and the sound would play.
 
 That test waits through `quiet` for the page to say the sound no more and then reads that the context is still suspended, so that the sound was dropped and did not end by playing.
+
+The test of a pick's sound that waits on a waking context has `holding` leave each resume unsettled, as a browser slow to answer a press does, and installs Playwright's clock, which it moves on past the pick's allowance to read the sound still standing and then past `WAKE` to read it dropped, so it waits out neither on the wall clock; `pickedThenHeld` at the head of the spec stands both tests on their held context.
 
 The suite runs in Chromium, where Playwright grants the page activation and a context runs as it is made, so no browser test holds the unlock a press makes in a browser that starts a page's sound only from a press; `js/viewer/ui/audio.js` keeps the unlock within the press, before anything is awaited.
 
@@ -398,7 +404,7 @@ The test of the level's start on a visit's first press stands the page in a brow
 
 `yetToRun` also keeps the page from hearing the context's `statechange`, since Chromium tells of a context's running a moment after it makes one, which would end the wait `js/viewer/ui/audio.js` keeps for a waking context.
 
-That test holds the clock before the press, since `js/viewer/ui/audio.js` counts a context as waking for half a second of the page's clock from its press, and play's modules load on that press, over as long as the machine takes.
+That test holds the clock before the press, since `js/viewer/ui/audio.js` counts a context as waking for three seconds of the page's clock from its press, and play's modules load on that press, over as long as the machine takes.
 
 The tests that hear the page, in `heard.spec.js`, read what its audio puts out through `hearing` in `soundhelpers.js`, which wraps `AudioNode.prototype.connect` before the page loads and hangs a `ChannelSplitterNode`, and behind it an `AnalyserNode` a side, on whatever the page joins to its context's destination.
 

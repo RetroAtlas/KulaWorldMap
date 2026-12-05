@@ -11,7 +11,7 @@ const RISE = 0.002;
 const FADE = 0.03;
 
 /** Milliseconds a press's resume may take to run the context and still count as waking it. */
-export const WAKE = 500;
+export const WAKE = 3000;
 
 const PRESSES = ["pointerup", "touchend", "click", "keydown"];
 
@@ -25,6 +25,8 @@ let wanted = false;
 let armed = false;
 // when the wait a press began ends, null with none begun since the state last changed
 let wakeBy = null;
+// what the end of that wait settles
+const ends = [];
 
 const Context = () => globalThis.AudioContext ?? globalThis.webkitAudioContext;
 
@@ -36,6 +38,22 @@ export const running = () => context?.state === "running";
 
 /** Whether a press's resume has yet to run the context, a voice started now sounding as it does. */
 export const waking = () => wakeBy !== null && performance.now() < wakeBy;
+
+/** The end of the wait a press began, as its resume settles, the context's state changes or `WAKE`
+    passes: a promise, settled already with no wait on. */
+export function wakeOver() {
+  if (!waking()) return Promise.resolve();
+  return new Promise((end) => {
+    ends.push(end);
+    setTimeout(end, wakeBy - performance.now());
+  });
+}
+
+// End the wait a press began, `by` standing in its place.
+function ended(by) {
+  wakeBy = by;
+  for (const end of ends.splice(0)) end();
+}
 
 function made() {
   if (context || !canSound()) return context;
@@ -81,7 +99,7 @@ function watch() {
   });
   addEventListener("pagehide", hide);
   context.addEventListener("statechange", () => {
-    wakeBy = null;
+    ended(null);
     if (context.state === "running") disarm();
     else if (wanted && !document.hidden) arm();
   });
@@ -89,7 +107,7 @@ function watch() {
 
 // A resume that settles ends the wait a press began.
 function settled() {
-  if (wakeBy !== null) wakeBy = 0;
+  if (wakeBy !== null) ended(0);
 }
 
 /** Make the context or wake it, run within a press before anything is awaited, since a browser

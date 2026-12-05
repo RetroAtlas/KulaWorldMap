@@ -23,6 +23,7 @@ import {
 } from "./soundhelpers.js";
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
 import { LATE } from "../../public/js/viewer/sounds.js";
+import { WAKE } from "../../public/js/viewer/ui/audio.js";
 
 // LEVEL 1, whose coins and key each stand alone on a plain block, and LESSON, whose switch, exit
 // and lethargy pill do
@@ -48,15 +49,43 @@ async function silenced(page) {
   await expect(box).toHaveAccessibleDescription(SILENT);
 }
 
-/** Have the browser run no audio context once `window.__held` is set, as a phone holds one through
-    a call, from before the page loads. */
+/** Have the browser run no audio context once `window.__held` is set, from before the page loads:
+    it refuses each resume, as a phone does through a call, or leaves each unsettled where `__held`
+    is "unsettled", as a browser slow to answer a press does. */
 const holding = (page) =>
   page.addInitScript(() => {
     const resume = AudioContext.prototype.resume;
     AudioContext.prototype.resume = function () {
-      return window.__held ? new Promise(() => {}) : resume.call(this);
+      if (!window.__held) return resume.call(this);
+      if (window.__held === "unsettled") return new Promise(() => {});
+      return Promise.reject(new DOMException("held", "InvalidStateError"));
     };
   });
+
+/** A coin of LEVEL 1 picked once on a context that runs, its sound over, and the context then
+    suspended and held as `held` says: the coin's point. */
+async function pickedThenHeld(page, held) {
+  await keepingContext(page);
+  await holding(page);
+  await soundOn(page);
+  const bank = banked(page);
+  await page.goto(LEVEL);
+  await settle(page);
+  await bank;
+  const at = await pickable(page, TYPE.COIN);
+  const first = firstSounds(page);
+  await page.mouse.click(at.x, at.y);
+  expect(await first).toHaveLength(1);
+  await quiet(page);
+  await page.evaluate(async (held) => {
+    window.__held = held;
+    const context = window.__context;
+    const turned = new Promise((done) => context.addEventListener("statechange", done));
+    await context.suspend();
+    await turned;
+  }, held);
+  return at;
+}
 
 /** Have the browser refuse the page an audio context as it asks for one, from before it loads. */
 const refusing = (page) =>
@@ -321,25 +350,25 @@ test("Play sound pressed while a pick's sound of the same thing waits on its ban
 test("a pick's sound started on a context that does not run is dropped as its allowance passes with the context still not running", async ({
   page,
 }) => {
-  await keepingContext(page);
-  await holding(page);
-  await soundOn(page);
-  const bank = banked(page);
-  await page.goto(LEVEL);
-  await settle(page);
-  await bank;
-  const at = await pickable(page, TYPE.COIN);
-  const first = firstSounds(page);
-  await page.mouse.click(at.x, at.y);
-  expect(await first).toHaveLength(1);
-  await quiet(page);
-  await page.evaluate(() => {
-    window.__held = true;
-    return window.__context.suspend();
-  });
+  const at = await pickedThenHeld(page, "refused");
   const heard = firstSounds(page);
   await page.mouse.click(at.x, at.y);
   expect(await heard).toHaveLength(1);
+  await quiet(page);
+  expect(await page.evaluate(() => window.__context.state)).toBe("suspended");
+});
+
+test("a pick's sound started on a context a press is waking waits on past its allowance, and is dropped as the press's wait ends with the context still not running", async ({
+  page,
+}) => {
+  await page.clock.install();
+  const at = await pickedThenHeld(page, "unsettled");
+  const heard = firstSounds(page);
+  await page.mouse.click(at.x, at.y);
+  expect(await heard).toHaveLength(1);
+  await page.clock.fastForward(LATE + 50);
+  expect(await firstSounds(page, 0)).toHaveLength(1);
+  await page.clock.fastForward(WAKE);
   await quiet(page);
   expect(await page.evaluate(() => window.__context.state)).toBe("suspended");
 });

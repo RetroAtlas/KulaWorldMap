@@ -6,6 +6,7 @@ import { objects, releases } from "./fixtures.js";
 import { decodeBlocks, decodeSample } from "../../public/js/viewer/adpcm.js";
 import { discWord } from "../../public/js/viewer/release.js";
 import { LATE, bankOf } from "../../public/js/viewer/sounds.js";
+import { WAKE } from "../../public/js/viewer/ui/audio.js";
 
 const at = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 const sound = readFileSync(at("docs/sound.md"), "utf8");
@@ -266,4 +267,10 @@ test("sound.md's wait of a pick's sound on its bank is the one the page drops th
   const m = /that cannot start within (\w+) a second/.exec(sound);
   assert.ok(m, "sound.md has no sentence on a sound that cannot start in time");
   assert.equal({ half: 1000 / 2 }[m[1]], LATE);
+});
+
+test("sound.md's seconds a press is given to run the context in are the ones the page counts the context as waking for", () => {
+  const m = /the browser refuses or (\w+) seconds have passed/.exec(sound);
+  assert.ok(m, "sound.md has no sentence on how long a context is waking");
+  assert.equal(WORDS.indexOf(m[1]) * 1000, WAKE);
 });

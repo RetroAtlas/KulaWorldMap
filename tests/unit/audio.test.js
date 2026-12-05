@@ -1,10 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { WAKE, running, unlock, waking } from "../../public/js/viewer/ui/audio.js";
+import { WAKE, running, unlock, wakeOver, waking } from "../../public/js/viewer/ui/audio.js";
 
-// The browser the module expects, its clock stepped and its context turned by the tests.
+// The browser the module expects, its clock stepped, its timers kept and its context turned by the
+// tests.
 let now = 0;
 performance.now = () => now;
+const timers = [];
+globalThis.setTimeout = (run, ms) => timers.push({ run, ms });
 const browser = { userActivation: { hasBeenActive: true } };
 Object.defineProperty(globalThis, "navigator", { value: browser, configurable: true });
 globalThis.document = { hidden: false, addEventListener() {} };
@@ -98,4 +101,32 @@ test("a resume asked before the browser has counted a press begins no wait and l
   delete browser.userActivation;
   unlock();
   assert.equal(waking(), true);
+});
+
+/** Whether `promise` has settled by now. */
+async function over(promise) {
+  let done = false;
+  promise.then(() => (done = true));
+  await null;
+  return done;
+}
+
+test("the end of a press's wait is promised, settled already with no wait on, and settling as the resume settles, as the context's state changes, or by a timer of what is left of the time a resume may take", async () => {
+  stopped();
+  assert.equal(await over(wakeOver()), true, "no wait on");
+  for (const end of ["run", "refuse", "turn", "timer"]) {
+    const asked = stopped();
+    unlock();
+    now += 1000;
+    const waited = wakeOver();
+    assert.equal(await over(waited), false, end);
+    assert.equal(timers.at(-1).ms, WAKE - 1000, end);
+    if (end === "turn") context.turn("interrupted");
+    else if (end === "timer") timers.at(-1).run();
+    else asked.at(-1)[end]();
+    await null;
+    assert.equal(await over(waited), true, end);
+  }
+  now += WAKE;
+  assert.equal(await over(wakeOver()), true, "the time up");
 });
