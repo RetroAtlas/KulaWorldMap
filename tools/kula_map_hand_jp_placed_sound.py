@@ -19,11 +19,11 @@ PLACED = {
     0x8004dc44: (0x80050c48, "the left side stored at full, at 8, once the sides and their modes are cleared"),
     0x8004dc48: (0x80050c4c, "and the right at 10"),
     0x8004dc9c: (0x80050c54, "the attack's mode stored at 36, from t3 where the US stores t4"),
-    0x8004dca8: (0x80050c58, "the sustain's at 40, from t1"),
-    0x8004dcb4: (0x80050c5c, "and the release's at 44"),
+    0x8004dca8: (0x80050c58, "the sustain's mode at 40, from t1"),
+    0x8004dcb4: (0x80050c5c, "and the release's mode at 44"),
     0x8004dcc0: (0x80050c60, "the attack's rate cleared at 48"),
     0x8004dccc: (0x80050c64, "the decay's rate stored at 50, from t0"),
-    0x8004dcd8: (0x80050c68, "and the sustain's at 52"),
+    0x8004dcd8: (0x80050c68, "and the sustain's rate at 52"),
     0x8004dce4: (0x80050c6c, "the sustain level stored at 56"),
     0x8004dcf0: (0x80050c70, "the first envelope word cleared at 58"),
     0x8004dcfc: (0x80050c74, "and the second at 60"),
@@ -90,12 +90,12 @@ PLACED = {
     0x80038b10: (0x80039124, "a gem's volume, in the delay slot of its call as on the US"),
     0x80038b54: (0x80039168, "a coin's number, after its effect's call"),
     0x80038c64: (0x80039278, "a fruit of type 43's number, after its effect's call"),
-    0x80038d0c: (0x80039328, "44's"),
-    0x80038db4: (0x800393d8, "45's"),
-    0x80038e5c: (0x80039488, "46's"),
-    0x80038f04: (0x80039538, "and 47's"),
+    0x80038d0c: (0x80039328, "the number of type 44"),
+    0x80038db4: (0x800393d8, "of type 45"),
+    0x80038e5c: (0x80039488, "of type 46"),
+    0x80038f04: (0x80039538, "and of type 47"),
     0x8003b068: (0x8003b57c, "the spikes' vector's low half, before their call"),
-    0x8003b1b4: (0x8003b688, "the moving spikes' for a ball that stands, before their call"),
+    0x8003b1b4: (0x8003b688, "the moving spikes' vector's low half for a ball that stands, before their call"),
     0x8002dcc4: (0x8002dec8, "the marking hands the call the vector on its stack beside the call, where the US sets it "
                              "in a delay slot at the marking's first test"),
     # Fire and ice under the ball.
@@ -143,7 +143,7 @@ PLACED = {
     # The clock's last seconds.
     0x8003b4b0: (0x8003bb08, "the clock's high half for the clock's routine's store, as on the US"),
     0x80041470: (0x80041138, "the call's tag of nothing, set in the delay slot of the branch on the hundred's remainder, "
-                             "where the US sets it in the jump's"),
+                             "where the US sets it in the delay slot of the jump"),
     # The game's end.
     0x80015e64: (0x80016388, "the line the word is drawn on stored at 10 off the sprite's address in s0, in the delay "
                              "slot of the call after its x is stored at 8, where the US stores it at its own address off "

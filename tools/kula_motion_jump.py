@@ -356,7 +356,7 @@ DIVISORS = []
 GREYS = []
 SCANS = []
 
-# What a release alone reads, at its own addresses: a check's sentence and text, or a reading's, each by release.
+# What a release alone reads, at its own addresses: a check's sentence and text, or those of a reading, each by release.
 PRESS_CHECKS = [
     # The jump asked by a new press of a face button, a press made in the air kept for the frame out of it.
     ("the input routine takes the pad before off the pad now once at its head", "xor $v0, $v0, $v1", {"jp": 0x80036e60}),
@@ -364,8 +364,8 @@ PRESS_CHECKS = [
     ("the arcade reads the face buttons for the jump by the ball's state", "lw $v1, 408($s0)", {"jp": 0x80037130}),
     ("keeping a new press in the fall's state", "addiu $v0, $zero, 6", {"jp": 0x80037134}),
     ("", "beq $v1, $v0, 0x80037154", {"jp": 0x80037138}),
-    ("in the hop's", "beq $v1, $zero, 0x80037154", {"jp": 0x80037140}),
-    ("and in the jump's", "addiu $a0, $zero, 1", {"jp": 0x80037148}),
+    ("in the hop's state", "beq $v1, $zero, 0x80037154", {"jp": 0x80037140}),
+    ("and in the jump's state", "addiu $a0, $zero, 1", {"jp": 0x80037148}),
     ("", "bne $v1, $a0, 0x80037198", {"jp": 0x8003714c}),
     ("and in any other reading the press kept", "lw $v0, 1104($gp)", {"jp": 0x80037198}),
     ("where one is kept", "bne $v0, $a0, 0x80037214", {"jp": 0x800371a0}),
@@ -379,8 +379,8 @@ PRESS_CHECKS = [
     ("and the face buttons for Cross's latch by the ball's state", "lw $v1, 408($s0)", {"jp": 0x800372cc}),
     ("keeping a new press in the fall's state", "addiu $v0, $zero, 6", {"jp": 0x800372d0}),
     ("", "beq $v1, $v0, 0x800372f0", {"jp": 0x800372d4}),
-    ("in the hop's", "beq $v1, $zero, 0x800372f0", {"jp": 0x800372dc}),
-    ("and in the jump's", "addiu $a0, $zero, 1", {"jp": 0x800372e4}),
+    ("in the hop's state", "beq $v1, $zero, 0x800372f0", {"jp": 0x800372dc}),
+    ("and in the jump's state", "addiu $a0, $zero, 1", {"jp": 0x800372e4}),
     ("", "bne $v1, $a0, 0x80037334", {"jp": 0x800372e8}),
     ("and in any other reading the press kept", "lw $v0, 1104($gp)", {"jp": 0x80037334}),
     ("where one is kept", "bne $v0, $a0, 0x80037384", {"jp": 0x8003733c}),
@@ -438,11 +438,11 @@ LONG = [3, 2]             # the long jump takes each row times the first over th
 def pressed(code):
     """The readings the release alone has of the face buttons a new press of which asks the jump, each read at its own
     address once the checks it has pass, every one None on a release that has none: the four the input routine holds
-    the start's guard by, each tested alone, in one order, in every way of the arcade's reading and of the Simon
-    rooms', each of which reads the ball's state straight after the base's store before it reads Cross and stores what
+    the start's guard by, each tested alone, in one order, in every way of the arcade's and the Simon rooms'
+    reading, each of which reads the ball's state straight after the base's store before it reads Cross and stores what
     a button asks as the base stores what Cross held asks, there among its stores of a new press; and the word a new
     press made in the air is kept in, which those ways' stores in the air, the two that let it go and the level's
-    start's alone write. A release with none reads no state of the ball between those two stores of the base's."""
+    start's alone write. A release with none reads no state of the ball between those two stores of the base."""
     release = code.release
     out = {key: None for _, key, *_ in PRESS_IMMEDIATES}
     if release not in PRESSES:
@@ -519,7 +519,7 @@ def jump(r):
     landing; with the face buttons a new press of which asks the jump, null
     where Cross held asks it, read with the word a press made in the air is
     kept in and held to Cross being among them, and the height the hop's
-    start lays the centre at, null where it lays none, held to the rest's."""
+    start lays the centre at, null where it lays none, held to the height of the rest."""
     if r["jump.speed"] != r["roll.top"]:
         sys.exit("the jump does not start at the roll's top speed")
     if r["jump.rows"] != 4 * r["jump.row"] or r["jump.step"] != -1:

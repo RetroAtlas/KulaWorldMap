@@ -100,7 +100,7 @@ def loading(x=1044, y=1046, z=1048):
 
 
 def ticking(ticked=CLOCK, store=None):
-    """An executable whose level's loop reads the clock and keeps it as the US's does, the clock's routine ticking the
+    """An executable whose level's loop reads the clock and keeps it as the US one does, the clock's routine ticking the
     one at `ticked`."""
     gp = Code(b"").gp
     return executable({CLOCK_READ[0]: lui("a3", CLOCK >> 16 & 0x7FFF), CLOCK_READ[1]: lw("a3", "a3", CLOCK & 0xFFFF),

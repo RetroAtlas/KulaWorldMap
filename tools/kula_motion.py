@@ -172,7 +172,7 @@ SCANS = [
     *kula_motion_moments.SCANS,
 ]
 
-# What a release alone has, read at its own addresses: a check's sentence and text, or a reading's, each by release.
+# What a release alone has, read at its own addresses: a check's sentence and text, or those of a reading, each by release.
 ALONE_CHECKS = [
     *kula_motion_jump.ALONE_CHECKS,
     *kula_motion_run.ALONE_CHECKS,
@@ -293,7 +293,7 @@ def table(r, platform_speed, hz):
     the sound call, its table, the pitch of a note, its voices and the hall it
     sends a voice to under the lethargy pill, under `sound`, with the moments
     of a level by type, by kind and the ball's
-    and the level's own, and the two places a moving one is heard from; the
+    and the level's own moments, and the two places a moving one is heard from; the
     frames of a second ship as given.
     """
     bob = {"rate": r["coin.bob"], "reach": r["coin.bob.reach"]}
@@ -531,7 +531,7 @@ def show_readings(code, hz):
     rows.append(("moving platform", "the platforms' load lays every dwell at this count", code.at(DWELL_LAID),
                  run["platform.laid"]))
     rows.append(("moving platform", "their routine runs this many times before a level's first frame, the load's run "
-                 "and the start's", code.at(AHEAD[0]), run["platform.ahead"]))
+                 "and the start's run", code.at(AHEAD[0]), run["platform.ahead"]))
     rows.append(("what moves", "the vector the platforms' load hands their routine in the ball's position's place",
                  code.at(LOAD_FROM[0][0]), f"0x{run['hum.loaded']:08x}"))
     for at, names in run["heard.laid"].items():

@@ -1,13 +1,13 @@
 """The moments of a level the game sounds, each a call of the sound routine
 read at its site as a number and a volume, by what plays it: those heard at
 the ball, each handed a vector of nothing, the loops fire and ice play under
-it, each under a tag of its own, fire's held on by a count and ice's by a
+it, each under a tag of its own, one held on by a count and the other by a
 flag, what moves, each handed where it stands, through the view to the eye
 or less the ball's centre, on the frames its own motion gives, the clock's
 last seconds, as the clock crosses each count of its ticks, the calls a
 release alone makes, where the base has no instruction for them, read at
 that release's own addresses, the Japanese disc's endings by the outcome on
-an ending's first pass and its failed Simon room, and the end screen's as it
+an ending's first pass and its failed Simon room, and the end screen as it
 turns to the game's end, on the pass its fade falls below nothing: "The
 moments heard at the ball", "Fire and ice under the ball", "What moves,
 heard from where it stands", "The clock's last seconds", "The endings on the
@@ -27,7 +27,7 @@ from kula_motion_sound import UNTAGGED
 
 CHECKS = [
     # The moments heard at the ball.
-    (0x800387fc, "j 0x80038a90", "the lethargy pill's take goes on to the call a key's makes while keys are left"),
+    (0x800387fc, "j 0x80038a90", "the lethargy pill's take goes on to the call a key's take makes while keys are left"),
     (0x80038a90, "addu $a1, $zero, $zero", "with no tag"),
     (0x80038a94, "lui $a2, 0x000a", "and a vector of nothing for the position"),
     (0x80038a98, "addiu $a2, $a2, 13148", ""),
@@ -40,23 +40,23 @@ CHECKS = [
     (0x800388a8, "lui $a2, 0x000a", ""),
     (0x800388ac, "addiu $a2, $a2, 13148", ""),
     (0x800388bc, "jal 0x8004ddbc", ""),
-    (0x800388d0, "addu $a1, $zero, $zero", "the sunglasses'"),
+    (0x800388d0, "addu $a1, $zero, $zero", "the sunglasses' take"),
     (0x800388d4, "lui $a2, 0x000a", ""),
     (0x800388d8, "addiu $a2, $a2, 13148", ""),
     (0x800388dc, "jal 0x8004ddbc", ""),
-    (0x80038a48, "addu $a1, $zero, $zero", "the last key's"),
+    (0x80038a48, "addu $a1, $zero, $zero", "the last key's take"),
     (0x80038a4c, "lui $a2, 0x000a", ""),
     (0x80038a50, "addiu $a2, $a2, 13148", ""),
     (0x80038a80, "jal 0x8004ddbc", ""),
-    (0x80038ae8, "addu $a1, $zero, $zero", "a gem's"),
+    (0x80038ae8, "addu $a1, $zero, $zero", "a gem's take"),
     (0x80038aec, "lui $a2, 0x000a", ""),
     (0x80038af0, "addiu $a2, $a2, 13148", ""),
     (0x80038b0c, "jal 0x8004ddbc", ""),
-    (0x80038b58, "addu $a1, $zero, $zero", "a coin's"),
+    (0x80038b58, "addu $a1, $zero, $zero", "a coin's take"),
     (0x80038b5c, "lui $a2, 0x000a", ""),
     (0x80038b60, "addiu $a2, $a2, 13148", ""),
     (0x80038b64, "jal 0x8004ddbc", ""),
-    (0x80038c68, "addu $a1, $zero, $zero", "each fruit's"),
+    (0x80038c68, "addu $a1, $zero, $zero", "each fruit's take"),
     (0x80038c6c, "lui $a2, 0x000a", ""),
     (0x80038c70, "addiu $a2, $a2, 13148", ""),
     (0x80038c74, "jal 0x8004ddbc", ""),
@@ -76,7 +76,7 @@ CHECKS = [
     (0x80038f0c, "lui $a2, 0x000a", ""),
     (0x80038f10, "addiu $a2, $a2, 13148", ""),
     (0x80038f14, "jal 0x8004ddbc", ""),
-    (0x8003904c, "addu $a1, $zero, $zero", "and the hourglass's"),
+    (0x8003904c, "addu $a1, $zero, $zero", "and the hourglass's take"),
     (0x80039050, "lui $a2, 0x000a", ""),
     (0x80039054, "addiu $a2, $a2, 13148", ""),
     (0x80039058, "jal 0x8004ddbc", ""),
@@ -110,7 +110,7 @@ CHECKS = [
     (0x8003b288, "lui $a2, 0x000a", ""),
     (0x8003b28c, "addiu $a2, $a2, 13148", ""),
     (0x8003b290, "jal 0x8004ddbc", ""),
-    (0x800367b8, "beq $v0, $s0, 0x80036820", "a captivator's catch, passing over a ball whose ending is the catch's already"),
+    (0x800367b8, "beq $v0, $s0, 0x80036820", "a captivator's catch, passing over a ball whose ending is a catch already"),
     (0x800367bc, "addu $a1, $zero, $zero", ""),
     (0x800367c4, "lui $a2, 0x000a", ""),
     (0x800367c8, "addiu $a2, $a2, 13148", ""),
@@ -160,7 +160,7 @@ CHECKS = [
     (0x800401f0, "addiu $s0, $zero, 1", "the main routine keeps 1"),
     (0x80040618, "lw $v1, 1280($gp)", "a level's start first reads the word the game's end tells the game's loop"),
     (0x80040620, "beq $v1, $zero, 0x80040674", "calling nowhere it is nothing"),
-    (0x80040628, "beq $v1, $v0, 0x80040674", "or the game's end's"),
+    (0x80040628, "beq $v1, $v0, 0x80040674", "or the value of the game's end"),
     (0x80040634, "lw $v1, 13232($v1)", "and then reads the game's mode word"),
     (0x8004063c, "beq $v1, $zero, 0x8004065c", "calling in the arcade's mode"),
     (0x80040640, "addiu $v0, $zero, 2", ""),
@@ -231,7 +231,7 @@ CHECKS = [
     (0x80032b7c, "bne $v0, $s0, 0x80032bcc", "stands at the 1 kept"),
     (0x80032b6c, "sll $v1, $a1, 1", "takes the routine's halfwords to the record"),
     (0x80032b84, "lhu $v0, 238($a2)", "and hums from its position"),
-    (0x80032b88, "lhu $v1, 32($sp)", "less the ball's"),
+    (0x80032b88, "lhu $v1, 32($sp)", "less the ball's position"),
     (0x80032b94, "sh $v0, 6500($gp)", ""),
     (0x80032ba8, "sh $v0, 6502($gp)", ""),
     (0x80032bc0, "sh $v0, 6504($gp)", ""),
@@ -250,7 +250,7 @@ CHECKS = [
     (0x8003c0ec, "lw $a1, 7552($gp)", "the fast star keeps its entry's index"),
     (0x8003c190, "sh $v0, -23414($at)", "steps its angle"),
     (0x8003c19c, "lhu $v0, -23564($at)", "and lays its position"),
-    (0x8003c1a0, "lhu $v1, 40($sp)", "less the ball's"),
+    (0x8003c1a0, "lhu $v1, 40($sp)", "less the ball's position"),
     (0x8003c1ac, "sh $v0, 7588($gp)", ""),
     (0x8003c1c8, "sh $v0, 7590($gp)", ""),
     (0x8003c1e8, "sh $v0, 7592($gp)", ""),
@@ -262,14 +262,14 @@ CHECKS = [
     (0x8003c218, "jal 0x8004ddbc", "it calls"),
     (0x8003c228, "jal 0x8004e2b8", "and on any other frame follows its voice"),
     (0x8003c2a8, "addu $a1, $zero, $zero", "the corkscrew's landing calls with no tag"),
-    (0x8003c2b0, "sh $v0, 7588($gp)", "from its position less the ball's"),
+    (0x8003c2b0, "sh $v0, 7588($gp)", "from its position less the ball's position"),
     (0x8003c2d0, "sh $v0, 7590($gp)", ""),
     (0x8003c2ec, "sh $v0, 7592($gp)", ""),
     (0x8003c2c4, "lui $a2, 0x000a", ""),
     (0x8003c2c8, "addiu $a2, $a2, 19676", ""),
     (0x8003cb18, "bne $v0, $zero, 0x8003cbd0", "the wandering ball's shake run out"),
     (0x8003cb80, "addu $a1, $zero, $zero", "it calls with no tag"),
-    (0x8003cb88, "sh $v0, 7588($gp)", "from its position less the ball's"),
+    (0x8003cb88, "sh $v0, 7588($gp)", "from its position less the ball's position"),
     (0x8003cba8, "sh $v0, 7590($gp)", ""),
     (0x8003cbc4, "sh $v0, 7592($gp)", ""),
     (0x8003cb9c, "lui $a2, 0x000a", ""),
@@ -339,33 +339,33 @@ CHECKS = [
 IMMEDIATES = [
     ("the moments heard at the ball", "heard.lethargy", "the lethargy pill's take plays this", 0x80038800,
      "addiu $a0, $zero, {}"),
-    ("the moments heard at the ball", "heard.key", "a key's while keys are left this", 0x80038a40, "addiu $a0, $zero, {}"),
+    ("the moments heard at the ball", "heard.key", "a key's take while keys are left this", 0x80038a40, "addiu $a0, $zero, {}"),
     ("the moments heard at the ball", "heard.key.volume", "the two at this volume", 0x80038aa0, "addiu $a3, $zero, {}"),
-    ("the moments heard at the ball", "heard.invincible", "the invincibility pill's this", 0x8003883c,
+    ("the moments heard at the ball", "heard.invincible", "the invincibility pill's take this", 0x8003883c,
      "addiu $a0, $zero, {}"),
     ("the moments heard at the ball", "heard.invincible.volume", "at this volume", 0x8003885c, "addiu $a3, $zero, {}"),
-    ("the moments heard at the ball", "heard.bouncy", "the bouncy pill's this", 0x800388a0, "addiu $a0, $zero, {}"),
+    ("the moments heard at the ball", "heard.bouncy", "the bouncy pill's take this", 0x800388a0, "addiu $a0, $zero, {}"),
     ("the moments heard at the ball", "heard.bouncy.volume", "at this volume", 0x800388c0, "addiu $a3, $zero, {}"),
-    ("the moments heard at the ball", "heard.sunglasses", "the sunglasses' this", 0x800388cc, "addiu $a0, $zero, {}"),
+    ("the moments heard at the ball", "heard.sunglasses", "the sunglasses' take this", 0x800388cc, "addiu $a0, $zero, {}"),
     ("the moments heard at the ball", "heard.sunglasses.volume", "at this volume", 0x800388e0, "addiu $a3, $zero, {}"),
-    ("the moments heard at the ball", "heard.key.last", "the last key's, as the exits open, this", 0x80038a44,
+    ("the moments heard at the ball", "heard.key.last", "the last key's take, as the exits open, this", 0x80038a44,
      "addiu $a0, $zero, {}"),
     ("the moments heard at the ball", "heard.key.last.volume", "at this volume", 0x80038a54, "addiu $a3, $zero, {}"),
-    ("the moments heard at the ball", "heard.gem", "a gem's this", 0x80038ae4, "addiu $a0, $zero, {}"),
+    ("the moments heard at the ball", "heard.gem", "a gem's take this", 0x80038ae4, "addiu $a0, $zero, {}"),
     ("the moments heard at the ball", "heard.gem.volume", "at this volume", 0x80038b10, "addiu $a3, $zero, {}"),
-    ("the moments heard at the ball", "heard.coin", "a coin's this", 0x80038b54, "addiu $a0, $zero, {}"),
+    ("the moments heard at the ball", "heard.coin", "a coin's take this", 0x80038b54, "addiu $a0, $zero, {}"),
     ("the moments heard at the ball", "heard.coin.volume", "at this volume", 0x80038b68, "addiu $a3, $zero, {}"),
-    ("the moments heard at the ball", "heard.fruit.43", "a fruit of type 43's this", 0x80038c64, "addiu $a0, $zero, {}"),
+    ("the moments heard at the ball", "heard.fruit.43", "the take of a fruit of type 43 this", 0x80038c64, "addiu $a0, $zero, {}"),
     ("the moments heard at the ball", "heard.fruit.43.volume", "at this volume", 0x80038c78, "addiu $a3, $zero, {}"),
-    ("the moments heard at the ball", "heard.fruit.44", "44's this", 0x80038d0c, "addiu $a0, $zero, {}"),
+    ("the moments heard at the ball", "heard.fruit.44", "of type 44 this", 0x80038d0c, "addiu $a0, $zero, {}"),
     ("the moments heard at the ball", "heard.fruit.44.volume", "at this volume", 0x80038d20, "addiu $a3, $zero, {}"),
-    ("the moments heard at the ball", "heard.fruit.45", "45's this", 0x80038db4, "addiu $a0, $zero, {}"),
+    ("the moments heard at the ball", "heard.fruit.45", "of type 45 this", 0x80038db4, "addiu $a0, $zero, {}"),
     ("the moments heard at the ball", "heard.fruit.45.volume", "at this volume", 0x80038dc8, "addiu $a3, $zero, {}"),
-    ("the moments heard at the ball", "heard.fruit.46", "46's this", 0x80038e5c, "addiu $a0, $zero, {}"),
+    ("the moments heard at the ball", "heard.fruit.46", "of type 46 this", 0x80038e5c, "addiu $a0, $zero, {}"),
     ("the moments heard at the ball", "heard.fruit.46.volume", "at this volume", 0x80038e70, "addiu $a3, $zero, {}"),
-    ("the moments heard at the ball", "heard.fruit.47", "and 47's this", 0x80038f04, "addiu $a0, $zero, {}"),
+    ("the moments heard at the ball", "heard.fruit.47", "and of type 47 this", 0x80038f04, "addiu $a0, $zero, {}"),
     ("the moments heard at the ball", "heard.fruit.47.volume", "at this volume", 0x80038f18, "addiu $a3, $zero, {}"),
-    ("the moments heard at the ball", "heard.hourglass", "the hourglass's this", 0x80039048, "addiu $a0, $zero, {}"),
+    ("the moments heard at the ball", "heard.hourglass", "the hourglass's take this", 0x80039048, "addiu $a0, $zero, {}"),
     ("the moments heard at the ball", "heard.hourglass.volume", "at this volume", 0x8003905c, "addiu $a3, $zero, {}"),
     ("the moments heard at the ball", "heard.switch.lit", "a switch's throw tells by its own f4 at this, lit",
      0x8003a41c, "addiu $v0, $zero, {}"),
@@ -444,7 +444,7 @@ IMMEDIATES = [
     ("what moves", "heard.retract", "and this as they start to retract", 0x8002bdbc, "addiu $a0, $zero, {}"),
     ("what moves", "heard.spikes.volume", "both at this volume", 0x8002be14, "addiu $a3, $zero, {}"),
     ("what moves", "eye.shift", "each from their block's cell shifted up by this", 0x8002bc94, "sll $v0, $v0, {}"),
-    ("what moves", "eye.shift.retract", "the retraction's by this", 0x8002bd90, "sll $v0, $v0, {}"),
+    ("what moves", "eye.shift.retract", "the retraction's cell by this", 0x8002bd90, "sll $v0, $v0, {}"),
     ("what moves", "hum.at", "a platform hums as its dwell's count stands at this", 0x80032b14, "addiu $s0, $zero, {}"),
     ("what moves", "heard.hum", "playing this", 0x80032b80, "addiu $a0, $zero, {}"),
     ("what moves", "hum.tag", "under the routine's halfwords to its record plus this", 0x80032b8c,
@@ -468,7 +468,7 @@ IMMEDIATES = [
     ("the clock's last seconds", "clock.below", "the level's loop sounds the clock under this", 0x80041388,
      "slti $v0, $a3, {}"),
     ("the clock's last seconds", "clock.past", "where its remainder is this or more", 0x800413c0, "slti $v0, $v0, {}"),
-    ("the clock's last seconds", "clock.before", "and the pass before's was under this", 0x800413fc, "slti $a0, $a0, {}"),
+    ("the clock's last seconds", "clock.before", "and that of the pass before was under this", 0x800413fc, "slti $a0, $a0, {}"),
     ("the clock's last seconds", "heard.clock", "playing this", 0x80041468, "addiu $a0, $zero, {}"),
     ("the clock's last seconds", "clock.low", "under a tag where its remainder by the hundred is this or more",
      0x80041460, "slti $v0, $v0, {}"),
@@ -505,7 +505,7 @@ IMMEDIATES = [
 MULTIPLIERS = [
     ("the clock's last seconds", "clock.every", "the remainder taking this times the quotient off the clock",
      0x800413b0, 3, "v1", "v0"),
-    ("the clock's last seconds", "clock.every.before", "and off the pass before's", 0x800413ec, 3, "v1", "v0"),
+    ("the clock's last seconds", "clock.every.before", "and off the clock of the pass before", 0x800413ec, 3, "v1", "v0"),
     ("the clock's last seconds", "clock.of", "the remainder by the hundred taking this times its quotient", 0x80041448,
      5, "v1", "v0"),
     ("the clock's last seconds", "clock.louder", "the volume less this for each tick past the mark", 0x80041484, 3,
@@ -523,7 +523,7 @@ NAMED = {"FIRE_COUNT": ("offset", FIRE_COUNT)}
 FIRE_STORES = (0x80035d80, 0x8003abb0, 0x8003ac40)      # the load's clear of the fire's count, its hold and its fall
 HALVES = 3                # the halfwords of a position the call reads
 
-# A moment's call to the lui and the addiu building its vector, the marking's to those of the vector it copies.
+# A moment's call to the lui and the addiu building its vector, the marking's call to those of the vector it copies.
 HEARD_AT = {
     0x80038a9c: (0x80038a94, 0x80038a98), 0x80038858: (0x80038844, 0x80038848), 0x800388bc: (0x800388a8, 0x800388ac),
     0x800388dc: (0x800388d4, 0x800388d8), 0x80038a80: (0x80038a4c, 0x80038a50), 0x80038b0c: (0x80038aec, 0x80038af0),
@@ -546,7 +546,7 @@ START_READ = 0x80040618                     # a level's start's first read
 OVER_LAID = 0x800156d4                      # the reset's store of the end screen's count
 OVER_READ = 0x80016014                      # the end screen's read of its count
 
-# What a release alone calls, read at its own addresses: a check's sentence and text, or a reading's, each by release.
+# What a release alone calls, read at its own addresses: a check's sentence and text, or those of a reading, each by release.
 ALONE_CHECKS = [
     # The endings.
     ("the level's routine keeps 1 before its loop", "addiu $s2, $zero, 1", {"jp": 0x80040564}),
@@ -564,7 +564,7 @@ ALONE_CHECKS = [
     ("past nothing sounding as any other way out", "bgtz $v0, 0x80041b60", {"jp": 0x80041b54}),
     ("with no tag", "addu $a1, $zero, $zero", {"jp": 0x80041b60}),
     ("and then sounds a death", "bgez $v1, 0x80041ba0", {"jp": 0x80041b7c}),
-    ("the clock's alone", "bne $v1, $v0, 0x80041ba0", {"jp": 0x80041b84}),
+    ("the clock's death alone", "bne $v1, $v0, 0x80041ba0", {"jp": 0x80041b84}),
     ("with no tag", "addu $a1, $zero, $zero", {"jp": 0x80041b8c}),
     # A failed Simon room.
     ("a failed Simon room calls with no tag", "addu $a1, $zero, $zero", {"jp": 0x800366bc}),
@@ -582,7 +582,7 @@ ALONE_IMMEDIATES = [
      {"jp": 0x80041b5c}),
     ("the endings", "heard.done.volume", "at this volume", "addiu $a3, $zero, {}", {"jp": 0x80041b70}),
     ("the endings", "ending.outcome.death", "the outcome read again this far", "lw $v1, {}($gp)", {"jp": 0x80041b74}),
-    ("the endings", "ending.clock", "where it is this, the clock's", "addiu $v0, $zero, {}", {"jp": 0x80041b80}),
+    ("the endings", "ending.clock", "where it is this, the clock's death", "addiu $v0, $zero, {}", {"jp": 0x80041b80}),
     ("the endings", "heard.time", "plays this", "addiu $a0, $zero, {}", {"jp": 0x80041b88}),
     ("the endings", "heard.time.volume", "at this volume", "addiu $a3, $zero, {}", {"jp": 0x80041b9c}),
     ("a failed Simon room", "heard.wrong", "a failed Simon room plays this", "addiu $a0, $zero, {}",
@@ -616,7 +616,7 @@ LAID = {
     "dash": (((0x8003cb9c, 0x8003cba0), (0x8003cb88, 0x8003cba8, 0x8003cbc4)),),
 }
 
-# A moment, the one a meeting plays first, to its number's keys, its volume's and each figure's, keys, a function or a word.
+# A moment, the one a meeting plays first, to the keys of its number, its volume and each figure, keys, a function or a word.
 BURN = {"burn": (("heard.burn",), ("heard.burn.volume",),
                  {"tag": ("heard.burn.tag", "heard.burn.cut"), "hold": ("fire.hold", "fire.hold.start")})}
 SLIDE = {"slide": (("heard.slide",), ("heard.slide.volume",), {"tag": ("heard.slide.tag", "heard.slide.cut")})}
@@ -764,7 +764,7 @@ def loaded(code):
     its reads take off gp one after another."""
     x, y, z = (code.immediate(at, f"lhu ${reg}, {{}}($gp)") for at, reg in LOAD_FROM)
     if (y - x, z - x) != (2, 2 * (HALVES - 1)):
-        sys.exit(f"the platforms' load hands their routine the halfwords {x}, {y} and {z} past gp, not one vector's")
+        sys.exit(f"the platforms' load hands their routine the halfwords {x}, {y} and {z} past gp, not those of one vector")
     return code.gp + x
 
 
@@ -806,8 +806,8 @@ def alone(code, r):
     """The readings the release alone has, each read at its own address once the checks it has pass, and the vectors
     its calls are handed, each to the calls handed it, every one None on a release that has none: an ending's first
     pass reading the outcome the clock's last seconds read and the game's mode word, each call the sound call the
-    level's start makes, an ending's made on its first pass once the tagged voices are cut and a failed Simon room's
-    where its ending is written, its wait stored in the call's delay slot."""
+    level's start makes, an ending's call made on its first pass once the tagged voices are cut and a failed Simon
+    room's call where its ending is written, its wait stored in the call's delay slot."""
     release = code.release
     out = {key: None for _, key, *_ in ALONE_IMMEDIATES}
     calls = alone_calls(release)
@@ -879,7 +879,7 @@ def moments(r):
     before its count's bound, falls below nothing in the state a death's state turns to, into the state the loader
     letters the game's end in, and the release's own read whole or not at all, an
     ending's perfect word the one the loop keeps the perfect routine's answer in, its trial the mode the end screen
-    letters the trial's words in, its death the clock's and every call of them handed a still call's vector."""
+    letters the trial's words in, its death the clock's death and every call of them handed a still call's vector."""
     if any(any(v) for v in r["heard.at"].values()) or r["heard.writes"]:
         sys.exit("a moment's call is handed a vector that is not nothing, or that a store writes")
     absent = {r.get(key) is None for _, key, *_ in ALONE_IMMEDIATES} | {r.get("heard.alone") is None}
@@ -892,7 +892,7 @@ def moments(r):
         if {r["ending.trial"], r["ending.trial.again"]} != {r["words.trial"]}:
             sys.exit("an ending's first pass tells the trial by another mode than the one the end screen letters it in")
         if r["ending.clock"] != r["end.time"]:
-            sys.exit("an ending's first pass sounds another death than the clock's")
+            sys.exit("an ending's first pass sounds another death than the clock's death")
         if not set(r["heard.alone"]) <= set(r["heard.at"]):
             sys.exit("a call the executable alone makes is handed a vector no still call is handed")
     if r["heard.switch.lit"] != r["take.open"]:

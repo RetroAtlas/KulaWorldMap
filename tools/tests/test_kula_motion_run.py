@@ -24,7 +24,7 @@ GATED = [key for _, key, *_ in ALONE_IMMEDIATES]
 
 def japanese(change=None, rows=None):
     """The Japanese executable as its gate's words lay it, read through its committed map with `rows` written over the
-    map's, the word at an address changed where `change` gives the two."""
+    map's rows, the word at an address changed where `change` gives the two."""
     data = Map.read("jp")
     data = {**data, "rows": {**data["rows"], **(rows or {})}}
     blob = bytearray(SIZE["jp"])

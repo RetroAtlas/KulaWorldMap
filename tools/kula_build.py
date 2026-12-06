@@ -15,7 +15,7 @@ types its mesh file draws otherwise and the jump's arc where that differs,
 and, where the release has a map under maps/, what its executable's motion
 and skins tables change from the US tables, kept from its committed file
 while the map has rows pending, its sound naming the bank the release plays,
-the US one where its disc's is that one byte for byte and its own, laid
+the US one where its disc's bank is that one byte for byte and its own, laid
 under public/sfx/<id>/, where it is not, and each sample of that bank as a
 voice plays it.
 
@@ -279,7 +279,7 @@ def release_objects(g, base, readings, sheet=None, motion=None, skins=None):
 
 
 def bank_at(release):
-    """Where a release's own sound bank stands, the base's at the banks' root and another's under its id."""
+    """Where a release's own sound bank stands, the base's bank at the banks' root and any other under its id."""
     return BANK if release == BASE else BANKS / release / BANK_NAME
 
 
@@ -495,7 +495,7 @@ def other_release(disc, release):
     and the tables are the base's. A map with rows pending is read as no map
     but for the tables and the readings, which the release's committed file
     keeps, the base's only where that lacks a key. Its sound bank is held to its
-    shapes and to the committed base's, which the release names where the two
+    shapes and to the committed base's bank, which the release names where the two
     are one byte for byte, and its own bytes come back where they are not."""
     missing = [p.name for p in (OUT, OBJECTS, SPARKS, RELEASE_FILES[BASE], BANK) if not p.exists()]
     if missing:

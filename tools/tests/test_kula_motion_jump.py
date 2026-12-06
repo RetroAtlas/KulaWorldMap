@@ -55,7 +55,7 @@ RIDES = {"us": {0x8002f704: beq("v0", "zero", 0x8002f704, 0x8002f71c)},
 
 def executable(release, words, as_release=None, rows=None):
     """The release's executable with `words` laid at their addresses, read through its committed map where it has one
-    with `rows` written over the map's, as the release `as_release` where one is given."""
+    with `rows` written over the map's rows, as the release `as_release` where one is given."""
     blob = bytearray(SIZE[release])
     for at, word in words.items():
         struct.pack_into("<I", blob, at - RELEASES[release]["base"], word)

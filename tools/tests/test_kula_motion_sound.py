@@ -32,7 +32,7 @@ TABLED = {
               34358, 34373, 34389, 34404, 34420, 34435, 34451, 34466, 34482, 34497, 34513, 34528, 34544, 34560, 34575,
               34591, 34606, 34622, 34638, 34653, 34669, 34685, 34700],
 }
-# The stepped version's, as the PAL executable holds them.
+# The stepped version's figures, as the PAL executable holds them.
 STEPPED = {"fine": 7, "octave": 1536, "one": 4096, "base": 65535, "step": 4155, "shift": 12, "quarter": 5, "part": 31,
            "most": 16383}
 SAMPLE = 0x2400

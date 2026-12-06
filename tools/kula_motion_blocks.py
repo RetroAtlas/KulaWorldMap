@@ -7,7 +7,7 @@ rolling ball short of its free edge, the shake's start and its step by the
 game's dice and the display's origin the step offsets, as the game lays it,
 the moving platform that carries the ball in a lattice of its own, its
 dwell, the count its load lays the dwell at, the runs of its routine
-before a level's first frame, the load's as it ends and the start's, the
+before a level's first frame, the load's run as it ends and the start's run, the
 scaling of its speed and the step it takes each frame, the
 leave that lays the ball back in the level by the position this frame's
 move left, and the landings onto it, guarded by the ride alone, the body
@@ -245,7 +245,7 @@ CHECKS = [
     # The platform's run in the level's lattice, and the questions that find a platform along it.
     (0x80032844, "lw $t2, 23152($t2)", "the loader takes the level's lattice"),
     (0x80032858, "lh $a1, 0($a0)", "and each record's kind"),
-    (0x80032860, "bne $a1, $v0, 0x80032a94", "and for a platform's"),
+    (0x80032860, "bne $a1, $v0, 0x80032a94", "and for a platform's kind"),
     (0x80032874, "lh $v1, 4($a0)", "reads the axis word"),
     (0x80032884, "beq $v1, $v0, 0x80032940", "filling the run along y for one"),
     (0x80032894, "beq $v1, $v0, 0x800328b4", "along x for another"),
@@ -475,14 +475,14 @@ CRUMBLING = 6
 DWELL_LAID = 0x80032a78   # the platforms' load's store of every dwell
 LOAD_WALK = 160           # instructions back from that store past the load's loop, where a register it stores is set
 LOAD_CALL = 0x80035d9c    # the level's start's call of the platforms' load
-AHEAD = (0x80032ad4, 0x80035dd0)    # the runs of the platforms' routine before a level's first frame, the load's and the start's
+AHEAD = (0x80032ad4, 0x80035dd0)    # the runs of the platforms' routine before a level's first frame, the load's run and the start's run
 EVERY = 0x800366bc        # and the ball's routine's call of it, on every frame
 
 
 def runs(code):
     """How many times the platforms' routine runs before a level's first frame: every call of it the executable makes,
     held to be the one the load makes as it ends, which the level's start calls, the start's own after that call, with
-    no return between, and the ball's routine's, which runs it every frame."""
+    no return between, and the ball's routine's run, which runs it every frame."""
     own = code.own()
     routine, load = code.immediate(EVERY, "jal {}"), code.immediate(LOAD_CALL, "jal {}")
     calls = sorted(code.at(a) for a in (*AHEAD, EVERY))
@@ -521,7 +521,7 @@ def blocks(r):
     held to the record's slot order, the loader's fill of a run to the axes
     the body test measures along, and the slack the read of the cells about
     the ball and the question after a platform overhead take to the end
-    landing's."""
+    landing's slack."""
     if r["ice.kind"] != ICE or r["arrow.type"] != ARROW or r["ride.kind"] != PLATFORM \
             or r["crumble.under"] != CRUMBLING_UNDER or r["crumble.code.input"] != CRUMBLING_UNDER:
         sys.exit("ice, the arrow, the crumbling block or the platform is not read from its own kind or type")
@@ -575,7 +575,7 @@ def blocks(r):
         sys.exit("the read of the cells about the ball or the question after a platform overhead finds no platform's kind")
     if {r["ride.read.tolerance"], r["ride.overhead.tolerance"]} != {r["ride.end.tolerance"]}:
         sys.exit("the read of the cells about the ball or the question after a platform overhead runs the body test with "
-                 "another slack than the end landing's")
+                 "another slack than the end landing's slack")
     return {
         ICE: {"chill": -r["heat.chill"],
               "cold": {"gain": r["cold.gain"], "over": over, "back": r["cold.back"], "wane": -r["cold.wane"]}},

@@ -398,7 +398,7 @@ DIVISORS = [
 GREYS = []
 SCANS = []
 
-# What a release alone reads, at its own addresses: a check's sentence and text, or a reading's, each by release.
+# What a release alone reads, at its own addresses: a check's sentence and text, or those of a reading, each by release.
 ALONE_CHECKS = [
     # The start's guard, counted in one mode alone.
     ("the ball's routine passes over the start's guard's count outside the mode it reads", "bne $a0, $v0, 0x800366f8",

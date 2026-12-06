@@ -157,7 +157,7 @@ CHECKS = [
     (0x8004dd38, "lui $a0, 0x000a", "hands the common attributes to the library"),
     (0x8004dd3c, "addiu $a0, $a0, 20836", ""),
     (0x8004dd54, "jal 0x8006bcf0", ""),
-    (0x8004dd5c, "lui $a0, 0x000a", "the reverb's to its mode"),
+    (0x8004dd5c, "lui $a0, 0x000a", "the reverb's call to its mode"),
     (0x8004dd60, "addiu $a0, $a0, 23388", ""),
     (0x8004dd64, "jal 0x8006aae0", ""),
     (0x8004dd74, "lui $a0, 0x000a", "then to its depth"),
@@ -221,7 +221,7 @@ IMMEDIATES = [
 MULTIPLIERS = [
     ("the sound call", "sound.falloff", "the fall-off is the root of the squares' sum times this", 0x8004dee8, 2,
      "v0", "v1"),
-    ("the helpers", "follow.falloff", "as the follow's is", 0x8004e38c, 2, "v0", "a1"),
+    ("the helpers", "follow.falloff", "as the follow's fall-off is", 0x8004e38c, 2, "v0", "a1"),
 ]
 DIVISORS = [
     ("the sound call", "sound.over", "the volume times the options' level over this is the level", 0x8004deb0,
@@ -314,12 +314,12 @@ TABLED = (
     (0x00, "addu $a3, $a3, $a1", None, "the tabled version sums the two notes' low bytes"),
     (0x10, "srl $v0, $v1, {}", "carry", "the sum carries a semitone at this many bits"),
     (0x14, "addu $a2, $a2, $v0", None, "into the note's high byte"),
-    (0x18, "subu $a2, $a2, $a0", None, "less the sample note's"),
+    (0x18, "subu $a2, $a2, $a0", None, "less the sample note's high byte"),
     (0x28, "andi $a3, $v1, {}", "fine", "the sum's bits under the carry pick the fine step"),
     (0x3c, "addiu $a2, $a1, {}", "base", "the octaves the semitones make, less this, is the shift"),
     (0x5c, "addiu $v1, $a0, {}", "wrap", "a remainder under nothing takes this"),
     (0x60, "addiu $a2, $a1, {}", "below", "and the shift this"),
-    (0x90, "mult $v1, $v0", None, "the semitone's entry times the fine step's"),
+    (0x90, "mult $v1, $v0", None, "the semitone's entry times the fine step's entry"),
     (0xa4, "sra $a1, $t0, {}", "shift", "shifted down by this"),
     (0xac, "addiu $a1, $zero, {}", "most", "a shift of nothing or more gives this"),
     (0xbc, "sllv $v0, $v0, $v1", None, "else the bit under the shift"),
@@ -343,9 +343,10 @@ def tabled_routine(own, at, rows):
 
 def tabled_pitch(t, sample, note):
     """The pitch the tabled version gives a note word against the sample note: the note's high byte, with the carry of
-    the two low bytes' sum, less the sample note's is the semitones, split into octaves toward minus infinity, and the
-    semitone's entry of one table times the fine step's of the other, shifted down, then shifted down by the octaves'
-    distance under the base with the bit under that shift added first, is the pitch, the most at the base or past it."""
+    the two low bytes' sum, less the sample note's high byte is the semitones, split into octaves toward minus infinity,
+    and the semitone's entry of one table times the fine step's entry of the other, shifted down, then shifted down by
+    the octaves' distance under the base with the bit under that shift added first, is the pitch, the most at the base
+    or past it."""
     low = (note & 0xFF) + (sample & 0xFF)
     octave, semitone = divmod((note >> 8) + (low >> t["carry"]) - (sample >> 8), t["semitones"])
     shift = -t["base"] - octave
@@ -358,7 +359,7 @@ def tabled_pitch(t, sample, note):
 STEPPED = (
     (0x00, "addiu $sp, $sp, -8", None, "the stepped version"),
     (0x08, "sll $a0, $a0, {}", "fine", "lays the sample note's high byte this many bits up its low byte"),
-    (0x18, "sll $a2, $a2, {}", "fine.note", "and the note's"),
+    (0x18, "sll $a2, $a2, {}", "fine.note", "and the note's high byte"),
     (0x24, "subu $a2, $a2, $a0", None, "takes their difference"),
     (0x30, "subu $a1, $zero, $a2", None, "and its size"),
     (0x64, "subu $v1, $a1, $v0", None, "less the octaves is the rest"),
@@ -616,7 +617,7 @@ def switched(code, own, switch, on, rows):
         rows.append(("the main routine resets the sound ahead of the loader, turning the reverb off", call, len(off)))
     for a in calls:
         if a not in off and own.immediate_at(a + 4, "addiu $a0, $zero, {}") != on:
-            sys.exit(f"0x{a:08x} hands the reverb's switch another word than the loader's")
+            sys.exit(f"0x{a:08x} hands the reverb's switch another word than the loader's word")
     rows.append(("calls of the switch, every one turning the reverb on", switch, len(calls) - len(off)))
 
 
