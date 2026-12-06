@@ -22,7 +22,7 @@ The PAL and the Japanese discs' transforms hold the same tests of the flag (`SCE
 
 The table ships the view's pitch and the two depths of its translation as the ball's `look`, its `pitch`, `below` and `ahead`, beside the further pitch a fall gives the view, which the paragraphs after this read; the fly-in's own copies of the three are held equal to them.
 
-The viewer's view in play, with Perspective on, is this view: no yaw and this pitch, the eye where this translation puts it, and the field the screen's figures give, which comes out 90 degrees across and 77 from top to bottom on all three discs, the PAL disc's taller screen and unscaled height seeing as far down as this disc's; the game's screen fills the map's width or the height the strip leaves, the map showing more beyond it at the sides or above and below ([viewer.md](viewer.md)).
+The viewer's view in play, with Perspective on, is this view: no yaw and this pitch, the eye where this translation puts it, and the field the screen's figures give, which comes out 90 degrees across and 77 from top to bottom on all three discs, the PAL disc's taller screen and unscaled height seeing as far down as this disc's screen; the game's screen fills the map's width or the height the strip leaves, the map showing more beyond it at the sides or above and below ([viewer.md](viewer.md)).
 
 The game lays the view's target on the ball's centre on every frame and eases nothing: `0x8002f3c0` sums the centre and the platform's travel, the view copies the sum (`0x80034f30` to `0x80034f54`), a copy written nowhere else, and writes its translation from it (`0x800354fc` to `0x80035550`), so the ball holds one place on the game's screen as it rolls.
 
@@ -64,7 +64,7 @@ On the PAL disc both words load as 4096 and are put back to it (`SCES_010.00`, `
 
 The PAL and Japanese discs' loops do the same on that pass, each calling its disc's routine after its cut, and each routine clears its disc's mode word (`SCES_010.00`, `0x8004229c`, `0x800422a4`, `0x80020b14`; `SCPS_100.64`, `0x80041ac0`, `0x80041ac8`, `0x80025710`).
 
-The table ships the words as they load as `play.screen.scale`, which the map reads with the screen's height for how far down the view sees: the PAL disc's 256 lines unscaled see as far down as this disc's 240 at 3840, 77 degrees, so the start camera the map draws and play's view through the game's eye see as high on every disc.
+The table ships the words as they load as `play.screen.scale`, which the map reads with the screen's height for how far down the view sees: the PAL disc's 256 lines unscaled see as far down as this disc's 240 lines at 3840, 77 degrees, so the start camera the map draws and play's view through the game's eye see as high on every disc.
 
 The view routine reads the lethargy pill's word at 548 of the record, `0x800ba338` ([motion.md](motion.md)), and while it is positive (`0x80035268`, `0x8003531c`) rolls the view about its line of sight (`0x80035360`, `0x80035364`) by the sine of 64 times the word, taken modulo a turn (`0x80035324`, `0x80035334` to `0x80035340`, `0x8003533c`), rounded toward nothing and shifted down by 5 (`0x80035344`, `0x8003534c`, `0x80035358`): 128 either way at most, 11 degrees, a cycle every 32 passes as the word comes down by 2, over the 180 passes the word is positive, 6 s at the two-blank wait the pill brings.
 
@@ -145,9 +145,9 @@ The table ships the flight as `play`'s `flight`: the hold and the gate it holds 
 
 The viewer leaves the fly-in out, its flight undrawn and the pad's long wait with it. The map's flat view is an orthographic orbit about its target with a zoom for its distance ([viewer.md](viewer.md)), with no eye to fly along the curve, so there the flight could only be faked as a turning and zooming orbit, a different picture from the game's swoop in from far off, upside down and to the ball's left, and one that adds nothing to how a level plays; and a pad dead for 69 frames with no flight to watch would read as lag, so the pad's wait goes with the flight.
 
-Play keeps the flight's hold of the platforms, the captivators' moves and the hazards in its shorter opening, standing them from its second frame to short of its 19th, so that by its first read of the pad they have run as often as the game's by its own, and starts the level's clock where the game's stands at its first read ([motion.md](motion.md)).
+Play keeps the flight's hold of the platforms, the captivators' moves and the hazards in its shorter opening, standing them from its second frame to short of its 19th, so that by its first read of the pad they have run as often as they have in the game by its own read, and starts the level's clock where the game's clock stands at its first read ([motion.md](motion.md)).
 
-Play steps what the game's draw steps through the flight, the moving spikes, the vanishing blocks, the turns, the lights and the glints, on the game's frames rather than its own, and poses the corkscrew's bounce, which the flight holds with the captivators' moves, by those moves, so that at its first read all of them stand where the game's stand at its own ([motion.md](motion.md)).
+Play steps what the game's draw steps through the flight, the moving spikes, the vanishing blocks, the turns, the lights and the glints, on the game's frames rather than its own, and poses the corkscrew's bounce, which the flight holds with the captivators' moves, by those moves, so that at its first read all of them stand where they stand in the game at its own ([motion.md](motion.md)).
 
 The view through the game's eye, Perspective on, has an eye that could fly the curve, and drawing the flight there, with the pad's long wait, is an open question ([backlog item 40](../backlog/item-040-the-fly-in-through-the-games-eye.md)).
 
@@ -167,11 +167,11 @@ The PAL and Japanese starts call the same routine after their loads of the platf
 
 The PAL and Japanese loads run the same loader of the vanishing block ahead of their starts, and it writes the same −1 by the same test (`SCES_010.00`, `0x800265c4`, `0x80027a08`, `0x800294a0`, `0x80029534`, `0x8002953c`; `SCPS_100.64`, `0x80026140`, `0x80027404`, `0x80028cc4`, `0x80028d50`, `0x80028d58`).
 
-The word is the ball's record plus 386 on every disc, the record standing at `0x800b9bbc` on the PAL disc and `0x800d2fa8` on the Japanese where the ball's routine takes it (`SCES_010.00`, `0x800370e4`; `SCPS_100.64`, `0x80036654`; here `0x8003688c`), which puts the word at `0x800b9d3e` and `0x800d312a`, each tested where this disc's is (`0x80034bbc`, `0x800347e8`; here `0x80034360`); the cheats that set it on this disc and the PAL disc are in [level-format.md](level-format.md).
+The word is the ball's record plus 386 on every disc, the record standing at `0x800b9bbc` on the PAL disc and `0x800d2fa8` on the Japanese where the ball's routine takes it (`SCES_010.00`, `0x800370e4`; `SCPS_100.64`, `0x80036654`; here `0x8003688c`), which puts the word at `0x800b9d3e` and `0x800d312a`, each tested where this disc's word is (`0x80034bbc`, `0x800347e8`; here `0x80034360`); the cheats that set it on this disc and the PAL disc are in [level-format.md](level-format.md).
 
 The Japanese input routine sets the word on a new press of Select outside the Simon rooms' mode, 1 in the game's mode word, at `0x8009f4ac` there ([motion.md](motion.md)), while the ball's state word at 408 reads −1, the rest state, and a halfword at `0x8009f068`, which the routine that starts an effect sets as it starts one of kind 3 and the effects' run clears at its head and sets again where an entry's word at 168 matches a word at `0x800a0824` whose meaning is not read, is at nothing (`SCPS_100.64`, `0x80037994` to `0x800379e4`; `0x80011970`, `0x800119c4`, `0x80011c28` to `0x80011c3c`), and clears it on another new press outside that mode (`0x8003780c` to `0x8003784c`), the level's start clearing it too (`0x800361d8`).
 
-The PAL input routine clears the word on a new press of Circle while it stands and sets it on no button (`SCES_010.00`, `0x80037a58` to `0x80037a7c`), and this disc's reads the word to gate the camera's keys and reads no button for it (`0x800371ec`).
+The PAL input routine clears the word on a new press of Circle while it stands and sets it on no button (`SCES_010.00`, `0x80037a58` to `0x80037a7c`), and this disc's routine reads the word to gate the camera's keys and reads no button for it (`0x800371ec`).
 
 ## The view at an ending
 
@@ -185,6 +185,6 @@ The viewer stands the eye by the level's mode word in the three cases, the arcad
 
 Through the game's eye, Perspective on, the viewer stands its eye that far off the level's middle at the view in play's field, the level's radius, half its box's diagonal, standing in for the free camera's distance, whose margin past the furthest cell the table does not ship; in the flat view the zoom stands in for how large the level looks from the eye ([viewer.md](viewer.md)).
 
-The viewer's box is the lattice's own, so its ending turns about a middle that stands off the game's middle along y by 2.5 blocks on LEVEL 74, a block on LEVEL 92 and half a block on the US and PAL discs' HIDDEN 6 ([backlog item 41](../backlog/item-041-the-box-the-start-measures.md)).
+The viewer's box is the lattice's own box, so its ending turns about a middle that stands off the game's middle along y by 2.5 blocks on LEVEL 74, a block on LEVEL 92 and half a block on the US and PAL discs' HIDDEN 6 ([backlog item 41](../backlog/item-041-the-box-the-start-measures.md)).
 
 The lattice's own box takes in the vanishing blocks that start absent, so on LEVEL 80 and FINAL 16 the viewer's ending turns about a middle half a block along z and a block along y off the game's middle on every disc ([backlog item 41](../backlog/item-041-the-box-the-start-measures.md)).

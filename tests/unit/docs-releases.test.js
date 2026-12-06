@@ -56,7 +56,7 @@ const figure = (s) => (s === "nothing" ? 0 : number(s));
 
 test("level-format.md's hourglass sentence gives the other discs' figures as their rules make them", () => {
   const m =
-    /^The hourglass scores differently on the other two discs, read off their executables: the PAL disc's turns the clock round from (\d+) ticks rather than (\d+) and scores (\d+) at most, and the Japanese disc's turns it round from (\d+) and scores (\w+)\.$/m.exec(
+    /^The hourglass scores differently on the other two discs, read off their executables: the PAL disc's hourglass turns the clock round from (\d+) ticks rather than (\d+) and scores (\d+) at most, and the Japanese disc's hourglass turns it round from (\d+) and scores (\w+)\.$/m.exec(
       format,
     );
   assert.ok(m, "level-format.md has no sentence on the hourglass's points on the other discs");
@@ -159,7 +159,7 @@ test("motion.md's PAL lines on the ball give the figures the PAL table holds", (
   );
 });
 
-test("motion.md's lines on the hop a platform carries give the frames the ball rides its platform again on, under the US disc's table and the PAL disc's", () => {
+test("motion.md's lines on the hop a platform carries give the frames the ball rides its platform again on, under the US disc's and the PAL disc's tables", () => {
   const us = heldHops(travelling(objects.motion.kinds["5"].speed), 4).map((h) => h.k);
   const rules = {
     ...RULES,
@@ -201,7 +201,7 @@ test("motion.md's PAL lines on the pills, the platform, the spikes, the vanishin
   assert.deepEqual(
     said(
       motion,
-      /^On the PAL disc those words run as this disc's do: .* the bouncy pill's hold is (\d+)/m,
+      /^On the PAL disc those words run as this disc's words do: .* the bouncy pill's hold is (\d+)/m,
       "the hold",
     ),
     [types["33"].lasts.hold],
@@ -328,7 +328,7 @@ test("motion.md's PAL lines on the level's end and the effects give the words, t
   assert.deepEqual(
     said(
       motion,
-      /^On the PAL disc the points lie on a screen (\d+) lines high \(.*?\): the clock's at (\d+) and (\d+) \(.*?\), the icons' at (\d+) and (\d+), (\d+) and (\d+), (\d+) and (\d+), (\d+) and (\d+) and (\d+) and (\d+) \(.*?\) and the teleport's at (\d+) and (\d+)/m,
+      /^On the PAL disc the points lie on a screen (\d+) lines high \(.*?\): the clock's point at (\d+) and (\d+) \(.*?\), the icons' points at (\d+) and (\d+), (\d+) and (\d+), (\d+) and (\d+), (\d+) and (\d+) and (\d+) and (\d+) \(.*?\) and the teleport's point at (\d+) and (\d+)/m,
       "the HUD's points",
     ),
     [play.screen.high, ...effects.hud.clock, ...effects.hud.fruit.flat(), ...effects.hud.teleport],
@@ -497,7 +497,7 @@ test("motion.md's Japanese lines on the clock, the end screen and the ending's v
   );
 });
 
-test("motion.md's Japanese lines on the Simon match and the landing and tgi.md's on the hiding tests give the figures the Japanese table and its map hold", () => {
+test("motion.md's Japanese lines on the Simon match and the landing and tgi.md's lines on the hiding tests give the figures the Japanese table and its map hold", () => {
   assert.deepEqual(
     saidJp(
       motion,
@@ -534,7 +534,7 @@ test("motion.md's Japanese lines on the Simon match and the landing and tgi.md's
 
 const sound = text("docs/sound.md");
 /** Each disc's motion table composed as the viewer composes it, the release's keys over the
-    base's. */
+    base's keys. */
 const composed = releases.map(({ objects: { motion: own } }) => ({
   ...objects.motion,
   ...own,
@@ -568,7 +568,7 @@ const worded = (doc, pattern, what) => {
   return m.slice(1).map((v) => WORDED[v] ?? number(v));
 };
 
-test("motion.md's game opening and play's held to it: by the game's first read the platforms have run four times and its clock ticked to the read's frame, and play's opening holds them so that its platform has run as often by its own first read, on every disc, its clock the frames behind it started from", () => {
+test("motion.md's game opening and play's opening held to it: by the game's first read the platforms have run four times and its clock ticked to the read's frame, and play's opening holds them so that its platform has run as often by its own first read, on every disc, its clock the frames behind it started from", () => {
   const [read, runs, ticked, palTicked, palRead] = worded(
     motion,
     /^So by the first read of the pad, on the (\d+)th frame, every platform has run (four) times, .*? has ticked (\d+) times; on the PAL disc, .*? the read and the clock's (\d+)st tick come on the (\d+)st\.$/m,
@@ -581,7 +581,7 @@ test("motion.md's game opening and play's held to it: by the game's first read t
   );
   const [behind, palBehind] = said(
     motion,
-    /^Play's clock starts where the game's stands at its first read, .*?, (\d+) on this disc and the Japanese and (\d+) on the PAL,/m,
+    /^Play's clock starts where the game's clock stands at its first read, .*?, (\d+) on this disc and the Japanese and (\d+) on the PAL,/m,
     "play's clock",
   );
   const openings = composed.map((m) => openingOf(m.play));
@@ -686,7 +686,7 @@ test("sound.md's line on the short level's ticks in play gives the calls play's 
 
 const viewer = text("docs/viewer.md");
 
-test("viewer.md's lines on the level line and play's clock give the figure each disc's HUD counts as a 99-second level opens, the seconds its clock runs, and the figures play's HUD opens at and comes to the ball's first move at, a second under the level line's on every disc", (t) => {
+test("viewer.md's lines on the level line and play's clock give the figure each disc's HUD counts as a 99-second level opens, the seconds its clock runs, and the figures play's HUD opens at and comes to the ball's first move at, a second under the level line's figure on every disc", (t) => {
   t.after(() => setReleases([]));
   setReleases(releases);
   const [time, ...line] = worded(
@@ -709,7 +709,7 @@ test("viewer.md's lines on the level line and play's clock give the figure each 
   );
   const figures = worded(
     viewer,
-    /^Play's HUD opens a 99-second level at (\d+) on the US disc, (\d+) on the PAL and (\d+) on the Japanese, .*?, and by the ball's first move it reads what the game's does then, (\d+), (\d+) and (\d+), a second under the level line's figure on every disc\.$/m,
+    /^Play's HUD opens a 99-second level at (\d+) on the US disc, (\d+) on the PAL and (\d+) on the Japanese, .*?, and by the ball's first move it reads what the game's clock does then, (\d+), (\d+) and (\d+), a second under the level line's figure on every disc\.$/m,
     "viewer.md's play's HUD",
   );
   const [opens, moves] = [figures.slice(0, 3), figures.slice(3)];
@@ -755,14 +755,14 @@ const boxOf = (cells) => ({
   max: [0, 1, 2].map((i) => Math.max(...cells.map((c) => c[i]))),
 });
 
-test("camera.md's lines on the box the start measures name the levels whose runs and beams reach past the lattice's own blocks on each disc, the US and PAL discs' HIDDEN 6 and no other level of the Japanese's among them, and how far along y the middle of the lattice's own box stands off the middle of that wider box on each", () => {
+test("camera.md's lines on the box the start measures name the levels whose runs and beams reach past the lattice's own blocks on each disc, the US and PAL discs' HIDDEN 6 and no other level of the Japanese disc among them, and how far along y the middle of the lattice's own box stands off the middle of that wider box on each", () => {
   const named =
     /so the box takes in every run and every beam, past the lattice's own blocks on (LEVEL \d+), (LEVEL \d+) and the US and PAL discs' (HIDDEN \d+)\.$/m.exec(
       camera,
     );
   assert.ok(named, "camera.md has no line on the levels the measure's box reaches past");
   const off =
-    /^The viewer's box is the lattice's own, so its ending turns about a middle that stands off the game's middle along y by ([\d.]+) blocks on (LEVEL \d+), (a block) on (LEVEL \d+) and (half a block) on the US and PAL discs' (HIDDEN \d+) /m.exec(
+    /^The viewer's box is the lattice's own box, so its ending turns about a middle that stands off the game's middle along y by ([\d.]+) blocks on (LEVEL \d+), (a block) on (LEVEL \d+) and (half a block) on the US and PAL discs' (HIDDEN \d+) /m.exec(
       camera,
     );
   assert.ok(off, "camera.md has no line on the middle the viewer's box gives those levels");

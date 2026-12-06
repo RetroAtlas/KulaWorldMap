@@ -58,7 +58,7 @@ Where the browser cannot play sound the panel has no Play sound.
 
 A pressed button waits, dimmed, until its sound starts, as the first press of a disc's sounds fetches them, a second press meanwhile doing nothing more, and is marked while its sound plays, until it ends or something cuts it; where the sounds do not arrive the map says so once, and the next press tries again, as turning Sound effects on does.
 
-With Sound effects on in Settings, a pick that opens the panel, a click no tool takes, a right click or a long press, plays the first sound of the thing on the face picked, for a switch the throw its next press would make, or, where no thing there sounds, the block's own where its kind sounds, in play as well, and nothing while a level is edited.
+With Sound effects on in Settings, a pick that opens the panel, a click no tool takes, a right click or a long press, plays the first sound of the thing on the face picked, for a switch the throw its next press would make, or, where no thing there sounds, the block's own sound where its kind sounds, in play as well, and nothing while a level is edited.
 
 With Sound effects on, a switch's button sounds the throw it makes, from the state the switch stands in, and the exits' button sounds the last key as it opens them and nothing as it shuts them; Play sound plays whatever the switch says.
 
@@ -115,7 +115,7 @@ A few of the game's sounds are left out of play, and "What the map plays" in [so
 
 The speaker under the menu button turns Sound effects on and off as its switch does, drawn with its waves and pressed while the switch is on, and struck through while it is off.
 
-The speaker stands at the map's top left with the page's own controls rather than at the bottom right with the level's and the ball's, where the level line and play's HUD start clear of it.
+The speaker stands at the map's top left with the page's own controls rather than at the bottom right with the level's and the ball's controls, where the level line and play's HUD start clear of it.
 
 In a window 520px tall or less the speaker stands beside the menu button rather than under it, no lower than the menu button, so the pad, the strips and the sheets that stack up from the map's foot reach it only once they reach the menu button too.
 
@@ -211,7 +211,7 @@ A press shows the level on screen as that disc ships it, most levels being the s
 
 A level that differs on the disc shown carries that disc's own note under the line, saying what its level there has or lacks.
 
-A level that is the same on the disc shown keeps its note, and carries that disc's own where the note speaks for the US release alone or that disc has no way into the level.
+A level that is the same on the disc shown keeps its note, and carries that disc's own note where the note speaks for the US release alone or that disc has no way into the level.
 
 The line reads the disc's best score where one is known for that disc, and the whole total otherwise.
 
@@ -227,7 +227,7 @@ While the ball is on the level the bar is disabled, since play holds the level i
 
 A level of your own stays on screen under any disc, since it belongs to none until it is put on one.
 
-The artwork follows the disc too: a world the chosen disc paints otherwise is drawn in that disc's own textures ([tgi.md](tgi.md)), and its colour, which its swatch, its untextured blocks and the dust the ball raises take, is that disc's own.
+The artwork follows the disc too: a world the chosen disc paints otherwise is drawn in that disc's own textures ([tgi.md](tgi.md)), and its colour, which its swatch, its untextured blocks and the dust the ball raises take, is that disc's own colour.
 
 The objects follow the disc too: a thing the chosen disc models otherwise is drawn, on the map and in the legend, with that disc's own model ([ggi.md](ggi.md)).
 
@@ -237,11 +237,11 @@ The motion follows the disc too: the PAL disc runs fifty frames a second, in pla
 
 Play's clock follows the disc shown, filled as that disc's game fills it and counted as its HUD counts it, so a 99-second level's clock runs 82.5 seconds on the US disc, its 99 on the PAL disc and 119 on the Japanese disc, where every 99-second level runs 119.
 
-Play's HUD opens a 99-second level at 82 on the US disc, 98 on the PAL and 119 on the Japanese, where the game's clock stands as play's shorter opening begins ("The clock and the opening" below), and by the ball's first move it reads what the game's does then, 82, 98 and 118, a second under the level line's figure on every disc.
+Play's HUD opens a 99-second level at 82 on the US disc, 98 on the PAL and 119 on the Japanese, where the game's clock stands as play's shorter opening begins ("The clock and the opening" below), and by the ball's first move it reads what the game's clock does then, 82, 98 and 118, a second under the level line's figure on every disc.
 
-Play's strip gives an ending in the word the disc shown's end screen letters for it, so the Japanese disc's are in Japanese, with that disc's Perfect! where its end screen shows one.
+Play's strip gives an ending in the word the disc shown's end screen letters for it, so the Japanese disc's words are in Japanese, with that disc's Perfect! where its end screen shows one.
 
-The sounds follow the disc too: each disc's own bank at its own pitches, the PAL disc's a little flat, the PAL disc's clock ticking its last seconds by figures of its own, and the endings only the Japanese disc sounds, for a way out, a perfect one, the clock run out and a Simon room failed ([sound.md](sound.md)).
+The sounds follow the disc too: each disc's own bank at its own pitches, the PAL disc's sounds a little flat, the PAL disc's clock ticking its last seconds by figures of its own, and the endings only the Japanese disc sounds, for a way out, a perfect one, the clock run out and a Simon room failed ([sound.md](sound.md)).
 
 ## Your levels
 
@@ -411,7 +411,7 @@ It takes a level saved by the community's level viewer too, read in the world on
 
 It takes a patch the disc box made too, a PPF or an xdelta, which asks for the disc image it was made for, since a patch carries only what it changes and its levels come back whole only over that image, and opens the levels the patch puts on the disc as drafts on their slots.
 
-`open a link…` beside it makes a level of your own out of a link that carries a level, the map's own or one shared from the community's level viewer, where following the map's link shows the level without keeping it.
+`open a link…` beside it makes a level of your own out of a link that carries a level, the map's own link or one shared from the community's level viewer, where following the map's link shows the level without keeping it.
 
 The Bundle row's `add to a bundle…` puts the level last in a bundle this browser holds or in a new one, a level standing in one bundle at most, and `take out` leaves it in none.
 
@@ -471,7 +471,7 @@ The sidebar's "Community levels", after Your levels, lists the levels players ma
 
 The levels are read from this site when the fold is first opened, or once the map has drawn where the fold was left open, or at the start where the link names one of them, and never on a plain visit; nothing of them is kept in this browser until one is copied.
 
-Each is a tile as a level of your own is, its picture, its title, its author and its world, newest first, and a bundle of levels is one tile, with its first level's picture, its title, its author and how many levels it holds; choosing a tile shows the level, or the bundle's first, marked "Community" on the level line.
+Each is a tile as a level of your own is, its picture, its title, its author and its world, newest first, and a bundle of levels is one tile, with its first level's picture, its title, its author and how many levels it holds; choosing a tile shows the level, or the bundle's first level, marked "Community" on the level line.
 
 Once there are two or more, a row above them offers a sort, newest first, by title, by author or by world, and a filter, which start afresh on every visit.
 
@@ -610,7 +610,7 @@ While the ball is on the level, Follow on the play strip rolls it along the rout
 
 Either way the map takes the ball's view: the camera stands behind the ball and above it, looking the way it faces, with the face it stands on for the floor.
 
-With Perspective on in Settings it is the game's own camera, its eye a block and a quarter behind the ball's centre and a block above it, looking down as the game's does and seeing as much as the game's screen, which fills the map's width or the height the strip leaves, the map showing more beyond it at the sides or above and below ([camera.md](camera.md)).
+With Perspective on in Settings it is the game's own camera, its eye a block and a quarter behind the ball's centre and a block above it, looking down as the game's camera does and seeing as much as the game's screen, which fills the map's width or the height the strip leaves, the map showing more beyond it at the sides or above and below ([camera.md](camera.md)).
 
 With Perspective off the view is the map's own flat one, a little to one side so that the blocks keep their depth.
 
@@ -721,13 +721,13 @@ What is under the ball acts as it does in the game:
 - A crumbling block breaks the moment the ball stands on it and is gone a third of a second later, dropping a ball still on it.
 - A vanishing block carries the ball while it is there and drops it as it goes.
 - A moving platform carries a ball that comes down on it from a jump or a fall, and a jump or a hop is the only way off.
-- A hop off a moving platform is carried along with it and comes down on it again, as the game's does.
-- A hop that comes down on its platform again is one ride with the one it left, by the map's choice: the strip goes on saying the ball rides, nothing is said, no dust is laid and the way the ball has come takes no stop for it, while the landing sounds as the game's does.
-- A jump or a hop under a moving platform's run is stopped as under a block above where the ball lies along the platform, or a little past either end of it, wherever the platform is drawn at that moment, as the game's is.
-- A jump off a platform, and every jump after it until one ends on a block, rises into a block above rather than dropping under it, as the game's does, the ball drawn inside the block as the game draws it and showing through it faintly, as through any block that covers it.
+- A hop off a moving platform is carried along with it and comes down on it again, as the game's hop does.
+- A hop that comes down on its platform again is one ride with the one it left, by the map's choice: the strip goes on saying the ball rides, nothing is said, no dust is laid and the way the ball has come takes no stop for it, while the landing sounds as the game's landing does.
+- A jump or a hop under a moving platform's run is stopped as under a block above where the ball lies along the platform, or a little past either end of it, wherever the platform is drawn at that moment, as it is in the game.
+- A jump off a platform, and every jump after it until one ends on a block, rises into a block above rather than dropping under it, as the game's jump does, the ball drawn inside the block as the game draws it and showing through it faintly, as through any block that covers it.
 - A boost button launches the ball three blocks on, with the game's sound and without the pad's shudder.
 
-A block that has gone is gone from the map, with a burst of dust where it stood, which is the map's own.
+A block that has gone is gone from the map, with a burst of dust where it stood, which is the map's own addition.
 
 ### The Simon rooms
 
@@ -741,11 +741,11 @@ With Play on through the levels on in Settings the rooms play the game's match, 
 
 The level's clock counts down as the game's clock does while the ball is on the level, and the level opens with the view coming to the ball and the keys live after the game's own short hold, with no fly-in ([camera.md](camera.md)).
 
-As the game holds its moving platforms, its captivators and what lies under the ball through its fly-in, play holds them through most of its short opening, so that when the keys come live the platforms and the captivators stand where the game's stand as its keys come live.
+As the game holds its moving platforms, its captivators and what lies under the ball through its fly-in, play holds them through most of its short opening, so that when the keys come live the platforms and the captivators stand where they stand in the game as its keys come live.
 
-The clock stands where the game's does as the keys come live, so play's HUD reads the game's figure then, a second under the level line's figure ("The three discs" above).
+The clock stands where the game's clock does as the keys come live, so play's HUD reads the game's figure then, a second under the level line's figure ("The three discs" above).
 
-What the game goes on drawing through its fly-in, the moving spikes, the vanishing blocks, the turning pickups and exits, the lights and the glints, play runs on the game's frames rather than its own, and the corkscrew's bounce, which the game holds with its captivators, it holds with them, so when the keys come live those stand where the game's stand too.
+What the game goes on drawing through its fly-in, the moving spikes, the vanishing blocks, the turning pickups and exits, the lights and the glints, play runs on the game's frames rather than its own, and the corkscrew's bounce, which the game holds with its captivators, it holds with them, so when the keys come live those stand where they stand in the game too.
 
 On the Japanese disc, Space down from the frame before the keys come live on a level of the arcade that starts again, or follows another in a run, holds the ball still, taking nothing and harmed by nothing but a captivator, until Space is let go, as that disc's game does with any of its pad's four buttons on the right.
 
@@ -801,7 +801,7 @@ Through the game's eye the ease brings the eye in from afar as play starts, the 
 
 ### What play sounds
 
-With Sound effects on in Settings, play sounds what the ball takes and meets as the game does, with the game's own samples at its pitch and volume: a thing's take, the last key as it opens the exits, a switch's throw, a teleporter's send, a boost button's launch, a crumbling block's break, the spikes' and a captivator's catch, every landing, a block marked on a level with no key, the level's start, and the loops fire and ice play while the ball is on them, which an ending cuts as the game's does while the rest ring on.
+With Sound effects on in Settings, play sounds what the ball takes and meets as the game does, with the game's own samples at its pitch and volume: a thing's take, the last key as it opens the exits, a switch's throw, a teleporter's send, a boost button's launch, a crumbling block's break, the spikes' and a captivator's catch, every landing, a block marked on a level with no key, the level's start, and the loops fire and ice play while the ball is on them, which an ending cuts as the game's ending does while the rest ring on.
 
 Play sounds what moves about the ball as the game does too: a platform's hum from the moment it sets off until it arrives, the fast star's whirr at the ends of its swing, the corkscrew's landing, the wandering ball's dash and the moving spikes as they rise and retract.
 
@@ -813,7 +813,7 @@ An edit of a level of your own with the ball on it lays every platform again whe
 
 Play sounds the clock's last seconds too, a tick each time the HUD's count drops in them, louder as the time runs out and some a semitone low, as the game plays them on the disc shown, and none once the level has ended; the first ones are silent on the US and Japanese discs, as in the game.
 
-On the Japanese disc play sounds the level's ending as the game does, the moment the level ends: a way out a sound of its own, another where the end screen calls the way out Perfect!, the clock running out a third, and a Simon room the wrong move's as its round is lost; the US and PAL discs make none of those sounds as a level ends, and neither does play on them.
+On the Japanese disc play sounds the level's ending as the game does, the moment the level ends: a way out a sound of its own, another where the end screen calls the way out Perfect!, the clock running out a third, and a Simon room the wrong move's sound as its round is lost; the US and PAL discs make none of those sounds as a level ends, and neither does play on them.
 
 On every disc play sounds the game's end as the game does, where a death with Play on through the levels on takes the run's total below nothing: a second and a half or so into the ending, as the game's end screen turns from the death's word to Game Over!, unless a key cuts the ending short first; with Motion off the ending stands and nothing sounds.
 
@@ -920,13 +920,13 @@ The US release is built into the model, so the map shows it under its own name w
 
 Once that world's textures have landed and the page is idle, the other worlds' textures are fetched one at a time behind whatever the page asks for itself, from the next world on, unless the browser is set to save data, so a change of world finds them here; `js/viewer/draw/atlas.js` keeps every atlas for the visit, and a frame redraws for a landing only when it is the shown world's atlas.
 
-A disc that draws a world otherwise names sheets of the atlas's size, transparent but for the cells its textures change, which the page does not preload: they are fetched with the world's atlas when a level of that world is first drawn on that disc, or ahead behind the atlas as the other worlds' are, and composited over the atlas once all have landed, while a world the disc names no sheet for draws the atlas itself, with no canvas and no extra fetch.
+A disc that draws a world otherwise names sheets of the atlas's size, transparent but for the cells its textures change, which the page does not preload: they are fetched with the world's atlas when a level of that world is first drawn on that disc, or ahead behind the atlas as the other worlds' sheets are, and composited over the atlas once all have landed, while a world the disc names no sheet for draws the atlas itself, with no canvas and no extra fetch.
 
 A module may ask `js/viewer/draw/atlas.js` whether a world's textures have landed on the disc shown, the sheets drawn over them where the disc names any, without starting their fetch, so what paints a world's blocks before its textures arrive can draw them flat and wait on `atlas-loaded` rather than put the atlas ahead of whatever the page asks for itself.
 
 Beside the worlds' atlases under `tex/` the build lays the sheet of the seven sprites the game's effects draw, for play alone, which the page does not preload.
 
-A disc's sound bank under `sfx/`, the game's own as the disc stores it and named by the disc's sound table, is fetched the first time a sound of that disc is pressed, picked or played in play, where the fetch ahead has not brought it already, and never where the browser cannot play sound, the US and PAL discs sharing one.
+A disc's sound bank under `sfx/`, the game's own bank as the disc stores it and named by the disc's sound table, is fetched the first time a sound of that disc is pressed, picked or played in play, where the fetch ahead has not brought it already, and never where the browser cannot play sound, the US and PAL discs sharing one.
 
 A browser that refuses the page its sound does so only at a press, so the bank fetched ahead may have come by then, and none is fetched after.
 
@@ -964,7 +964,7 @@ A level under the drafts' pack carries its store id as `draft` beside the tag, t
 
 `js/viewer/draw/cells.js` puts the cells in the painter's order, back to front, and paints them in it, each block with what stands on it and the frame's block and cell hooks run on it, handing back what is to show through the blocks and whether anything it drew is moving, so the one loop can paint a level into any canvas.
 
-`js/viewer/draw/still.js` paints a level frozen at its first frame into any canvas through the cell painter, the frame's camera, view, slice, switches, hidden kinds, circuits, selection and hover swapped for the still's own and given back once the paint returns or throws, with the stores and the registrations the frame keeps set aside through the seams, so a tile has a picture and the frame none of the paint.
+`js/viewer/draw/still.js` paints a level frozen at its first frame into any canvas through the cell painter, the frame's camera, view, slice, switches, hidden kinds, circuits, selection and hover swapped for those of the still and given back once the paint returns or throws, with the stores and the registrations the frame keeps set aside through the seams, so a tile has a picture and the frame none of the paint.
 
 A still is framed as the social card's levels are, turned to the card's yaw and pitch with a slim margin, the labels, the grid, the camera and see-through off, and unlike the card it draws none of the outlines, the lines `b` puts on, since the broken outlines among them lie thick at a tile's size.
 
@@ -1006,7 +1006,7 @@ In Apple's WebKit a plain texture that is not added is laid beneath a hole cut f
 
 The hole takes of a tile only what it lacks, so a tile reaches two pixels and the most the face's pieces miss their corners by past every side of its cell, the texture's carried edge filling what lies past the texture, and holds every pixel its cell's sides cross whatever the tiles beside it hold; no tile is clipped, nothing of what is behind shows between two, and a texture that shows what is behind it shows it evenly.
 
-A tile that left a side to the tile beside it would leave a pixel bare wherever that tile is not laid, as a cell beside the canvas's edge whose neighbour stands wholly off the canvas, or reaches less far, as a cell nearer the eye whose texels are larger than its neighbour's.
+A tile that left a side to the tile beside it would leave a pixel bare wherever that tile is not laid, as a cell beside the canvas's edge whose neighbour stands wholly off the canvas, or reaches less far, as a cell nearer the eye whose texels are larger than its neighbour's texels.
 
 That engine paints a canvas through CoreGraphics, which builds a tile afresh for every fill from a pattern at a cost that grows with the fill, and lays an image under a clip to a path, or a part of one cut between its texels, at ten times the cost of whole texels of a canvas laid under no clip, which cost it what a fill of one colour does, so a frame of play through the hole is several times as cheap there as one through the pattern and no dearer than the flat view's frame.
 
@@ -1042,9 +1042,9 @@ Where the index the frame draws from marks a block, with the frame of its mark, 
 
 It draws what stands on them through `js/viewer/draw/things.js`, a laser's beam through `js/viewer/draw/beams.js`, and what is neither, from a platform's route and the ground grid to the scale bar and the lettering of a label, through `js/viewer/draw/overlays.js`, which draws the arrow to where a teleporter leads with `js/viewer/draw/arrow.js`, a link drawn as OddworldMap draws its links and knowing nothing of either map.
 
-A disc's models reach `js/viewer/draw/things.js`, the legend's icons and play through `js/viewer/data.js`, which hands out each type's model list and the jump's arc from the release shown's file where that file carries them and from the base's otherwise, the file's own objects every time, so what draws a thing carries no branch for the disc and its caches keyed by model hold.
+A disc's models reach `js/viewer/draw/things.js`, the legend's icons and play through `js/viewer/data.js`, which hands out each type's model list and the jump's arc from the release shown's file where that file carries them and from the base's file otherwise, the file's own objects every time, so what draws a thing carries no branch for the disc and its caches keyed by model hold.
 
-A disc's motion and skins tables reach the frame, the legend and play the same way, through `js/viewer/data.js`, which composes a release's file over the base's tables by the release's id, the disc shown's for the frame, the legend and play and any disc's for the editor's card, an entry of the motion table's types and kinds whole and every other key whole, once per release, so what reads a table carries no branch for the disc and an entry the file does not carry stays the base's own object, which the caches keyed by an entry rest on.
+A disc's motion and skins tables reach the frame, the legend and play the same way, through `js/viewer/data.js`, which composes a release's file over the base's tables by the release's id, the disc shown's file for the frame, the legend and play and any disc's file for the editor's card, an entry of the motion table's types and kinds whole and every other key whole, once per release, so what reads a table carries no branch for the disc and an entry the file does not carry stays the base's own object, which the caches keyed by an entry rest on.
 
 The caches keyed by a level or its index, the light sets in `js/viewer/data.js`, the invisible block's light in `js/viewer/draw/blocks.js` and the devices' takes in `js/viewer/draw/lights.js`, are keyed first by the table they read, so a slot the discs share never serves another disc's sets or takes after a change of disc.
 
@@ -1056,7 +1056,7 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/adpcm.js`, at the model's root, reads a bank's header and decodes a sample as the SPU plays it, holding both to the shapes the bank's reader under `tools/` holds, and reads how a voice plays a sample off its blocks undecoded through `shapeOf` ([sound.md](sound.md)).
 
-`js/viewer/sounds.js`, at the model's root too, reads the sound table of the disc shown through `soundTable` in `js/viewer/data.js`, which lays a release's table over the base's as the rest of the motion table is laid: the sample a number names, the rate a note plays at, how long a voice sounds and what of its sample it plays when, at the SPU's output rate the table ships as `sound.rate`, a moment's level and its gain, and the moments a thing or a block's kind sounds, in the table's order, through `momentsOf`.
+`js/viewer/sounds.js`, at the model's root too, reads the sound table of the disc shown through `soundTable` in `js/viewer/data.js`, which lays a release's table over the base's table as the rest of the motion table is laid: the sample a number names, the rate a note plays at, how long a voice sounds and what of its sample it plays when, at the SPU's output rate the table ships as `sound.rate`, a moment's level and its gain, and the moments a thing or a block's kind sounds, in the table's order, through `momentsOf`.
 
 `js/viewer/sounds.js` also gives the two sides the sound call plays a moment at from where it is heard, by libgte's root as the table ships it, `sidesOf`, the sides a follow sets, `followedOf`, and a voice's sides as gains, `gainsOf`.
 
@@ -1068,7 +1068,7 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/sounds.js` also says whether a level rings in the hall through `ringsHall`, which is whether it holds a lethargy pill, the one thing whose take sends voices there ([sound.md](sound.md)).
 
-`js/viewer/sounds.js` also says what a pick plays, read off the index the panel reads, the moment of the thing on the face picked that `meetingOf` gives, its first or a switch's next throw, else the first of the block's kind, and what a press of the panel's button plays, a switch's throw from its state and the last key's as the exits open.
+`js/viewer/sounds.js` also says what a pick plays, read off the index the panel reads, the moment of the thing on the face picked that `meetingOf` gives, its first or a switch's next throw, else the first of the block's kind, and what a press of the panel's button plays, a switch's throw from its state and the last key's take as the exits open.
 
 `js/viewer/sounds.js` also holds a bank as it lands to its disc's table through `bankOf`, its count and each sample's note word and shape, and keeps a sound waiting on its bank: `LATE`, how long a pick's or a button's sound may wait, `deadlineOf`, the deadline a sound asked keeps, raised where a later ask of the same moment may wait longer, and `inTime`, whether it still starts.
 
@@ -1076,7 +1076,7 @@ The frame's run keeps the time the level's clock started at and reads its frame 
 
 `js/viewer/reverb.js`, at the model's root too, runs the SPU's reverb by psx-spx's formula over the hall the motion table ships as `sound.reverb`: `responseOf` gives its true-stereo response to the floor of a 16-bit step at the reverb's rate, the SPU's own that its caller hands it from the table over `DOWN`, `responseAt` that response at another rate, by the SPU's interpolation and then linearly, `depthOf` its depth as a gain, and `ring` what the formula gives out over any number of passes ([sound.md](sound.md)).
 
-`js/viewer/ui/audio.js`, a primitive that knows nothing of the map, holds the one audio context, made or woken by `unlock` within a press, a master with headroom into a limiter, the named buses into the master, buffers at the rate their caller gives, the SPU's own as the sound table ships it, and the voices, each a source at its pitch's playback rate into two gains, its left and its right, merged into its bus, its gains eased with `setTargetAtTime`, rising from nothing with a time constant of 2 ms where the voice starts past its buffer's start, and stopped with a short fade.
+`js/viewer/ui/audio.js`, a primitive that knows nothing of the map, holds the one audio context, made or woken by `unlock` within a press, a master with headroom into a limiter, the named buses into the master, buffers at the rate their caller gives, the SPU's own rate as the sound table ships it, and the voices, each a source at its pitch's playback rate into two gains, its left and its right, merged into its bus, its gains eased with `setTargetAtTime`, rising from nothing with a time constant of 2 ms where the voice starts past its buffer's start, and stopped with a short fade.
 
 A voice of `js/viewer/ui/audio.js` says through `stands` whether the context's clock still stands where the voice began, nothing of the voice heard yet.
 
@@ -1108,7 +1108,7 @@ A press that asks again of a context that has not run begins no second wait, so 
 
 The bank `landing` settles to holds the bank's bytes, its samples laid out and the buffer of each sample decoded so far, off which the browser tests read a sample's bytes and find the source that plays its buffer.
 
-`js/viewer/chrome/sound.js` plays a pick's sound as it hears `picked` and a press's through `aloud`, each only while Sound effects is on and its bank was not lost, and dropped where the bank keeps it waiting past `LATE`, the pick's never while editing, which it hears from the editor's `editing-changed`; turning the switch off cuts what the previews' bus plays.
+`js/viewer/chrome/sound.js` plays a pick's sound as it hears `picked` and a press's sound through `aloud`, each only while Sound effects is on and its bank was not lost, and dropped where the bank keeps it waiting past `LATE`, the pick's sound never while editing, which it hears from the editor's `editing-changed`; turning the switch off cuts what the previews' bus plays.
 
 `js/viewer/chrome/sound.js` sets a timer of the length `graceOf` gives as it starts a pick's or a press's sound on a context that does not run, and where the context still does not run as the timer ends, and still does not once `wakeOver` settles where a press's wait on the context is on then, it stops the sound with no fade at the time the context's clock stands at, the time the sound starts at where the context has not run since, so that nothing more of it plays whenever the context runs, and `voices` says it no more; a sound started on a context that runs sets no timer.
 
@@ -1122,11 +1122,11 @@ The stop is made while the clock stands rather than as the context says it runs,
 
 `js/viewer/chrome/sound.js` hides the speaker and greys the switch on `sound-refused` too, the switch as it stands by then: on where the press that met the refusal found it on or was the press that turned it on, and off where Play sound met the refusal with the switch off.
 
-`js/viewer/chrome/sound.js` sounds a game's voice table through `voicing`, once a draw, on the bus its caller names, carrying out what `voiced` in `js/viewer/sounds.js` decides: it starts a voice at its sides' gains and its rate, as far into its sample as the decision says, a loop playing its first pass and then its repeat over and over, ramps a voice it stops down over 5 ms and fades a held loop over 30 ms; turning the switch off decides on the last table handed with the switch off, which stops them too, and `voices` says them with the preview's.
+`js/viewer/chrome/sound.js` sounds a game's voice table through `voicing`, once a draw, on the bus its caller names, carrying out what `voiced` in `js/viewer/sounds.js` decides: it starts a voice at its sides' gains and its rate, as far into its sample as the decision says, a loop playing its first pass and then its repeat over and over, ramps a voice it stops down over 5 ms and fades a held loop over 30 ms; turning the switch off decides on the last table handed with the switch off, which stops them too, and `voices` says them with the preview's voices.
 
 `js/viewer/chrome/sound.js` stops a game's voice as `stopOf` in `js/viewer/sounds.js` says, keeping whether the context ran as the voice began and reading the voice's `stands` as it stops: a one-shot left to its source stays on `voices` until its sample ends, and is stopped at once where the switch is turned off, another table is handed or none is.
 
-`js/viewer/chrome/sound.js` starts a voice the table marks as sent to the reverb into the hall as well, a send of `js/viewer/ui/audio.js` whose response it makes through `js/viewer/reverb.js` from the shown disc's table, every disc's the same, and turning the switch off fades the hall out with the voices.
+`js/viewer/chrome/sound.js` starts a voice the table marks as sent to the reverb into the hall as well, a send of `js/viewer/ui/audio.js` whose response it makes through `js/viewer/reverb.js` from the shown disc's table, every disc's response the same, and turning the switch off fades the hall out with the voices.
 
 `js/viewer/chrome/sound.js` lays the hall ahead of the first voice sent to it, once a game's voices can sound, the switch on, the bank landed and the context running, where the level shown holds a lethargy pill, and where a voice is sent sooner the send is laid then, in that voice's frame.
 
@@ -1166,7 +1166,7 @@ It may run its paint through `apart` in `js/viewer/motion.js`, under which the b
 
 A module that runs the level may hand the frame, through `runWith`, the clock it draws at, the index of cells and things it draws from, shaped as the level's own index with a thing only on a block it holds, and what travels, each standing in for the frame's own counterpart while it is registered, and may say that every invisible block is seen.
 
-The handed index may carry the blocks breaking up with the size of each in the game's units, which the frame draws as cubes of that side about their middles, every face turned to the camera drawn and the faces of the blocks beside them toward them shown, a platform's apart, the pick following the shrunk cube.
+The handed index may carry the blocks breaking up with the size of each in the game's units, which the frame draws as cubes of that side about their middles, every face turned to the camera drawn and the faces of the blocks beside them toward them shown, a platform's faces apart, the pick following the shrunk cube.
 
 The handed run may shift the whole scene by a vector of canvas pixels, under which everything from the ground grid to the frame hooks is drawn and the scale bar is not, and the pick follows it, so a point of the screen finds the cell drawn under it.
 
@@ -1245,13 +1245,13 @@ A layer that loads later is wired by its boot, which `js/main.js` calls on the l
 
 The order of the calls is behaviour: listeners on one target hear an event in the order they were registered, so the calls are the order the modules answer `level-changed`, `atlas-loaded`, a key and the rest in, and the order each seam's list is filled in.
 
-Nothing derives that order from what each module needs: the first part's is the order the import graph once evaluated its modules in, and no order within it is known to show, since two of its modules that hear one event each answer it over state of their own.
+Nothing derives that order from what each module needs: the first part's order is the one the import graph once evaluated its modules in, and no order within it is known to show, since two of its modules that hear one event each answer it over state of their own.
 
 The order is known to decide three things on the page, none within the first part.
 
 - `wireRelease` leads the second part: it takes the release kept from the last visit where the link names no level, and the worlds' list, built behind it, is titled as that release has it.
 - `wireCourse` follows `wireDisplay`: the planner listens on its own switch and on the reset beside the switches, and reads there the state their own listeners, registered first, have just set.
-- The segments at a link's tail are written in the order their modules registered them, the release's and then the route's, with a carried level's own behind them where the community layer arrived after the boot and ahead of them where the page opened on its link; a link is read by the shape of its segments, in any order.
+- The segments at a link's tail are written in the order their modules registered them, the release's segment and then the route's segment, with a carried level's own segment behind them where the community layer arrived after the boot and ahead of them where the page opened on its link; a link is read by the shape of its segments, in any order.
 
 What a module does as it is imported is declare and look things up, none of which changes the page: a handle on a static element through `$`, a canvas's context and a canvas of its own, a media query, the hash the page opened on, a collator, a set or a table built from the lattice.
 
@@ -1323,7 +1323,7 @@ The frame run measures the centre in its cell once its state has run and again w
 
 On those last two frames the frame run reads the cells ahead of and behind the cell the centre has just left as on any other frame, from the wall's progress and to the ball's radius, so the eighth held hop throws a ball down through its floor where the ball rests that far along its cell before a block at its level, and a hop turned in the air throws one that stands as far off its cell's middle beside a block one above its level, as the game's instructions do ([motion.md](motion.md)).
 
-A bounce off a wall starts the ball's fall at the bounce's speed only where that measure has risen since the last, and leaves the fall's speed as it stood elsewhere, as the game's does.
+A bounce off a wall starts the ball's fall at the bounce's speed only where that measure has risen since the last, and leaves the fall's speed as it stood elsewhere, as the game's bounce does.
 
 The frame run tries a jump for a wall, and for a way that differs, only where the centre's progress has changed by nothing or more since the last measure, and a bounce sets the ball back by twice that change and drops it at the change reversed, as the game's bounce does, so the first frame of a jump off a platform reads the change against the measure the ride took on the platform, and a way stands through a frame the wall is not tried on.
 
@@ -1345,7 +1345,7 @@ Placing the ball clears the mark of a platform's leave, and placing it with the 
 
 `js/play/landings.js` also tries a platform's landings alone, on its body or against its end, through `aboard`, which is all a carried hop's last rows try.
 
-`js/play/landings.js` picks the landings the frame run tries by the state the frame has left, through `landings`: the jump's, a platform or a block in the arc's last rows, the wall and the block above, the hop's, a platform alone in its last rows and the block above, and the fall's, a platform and then a block, and the hold off a block at the ball's level where neither takes it.
+`js/play/landings.js` picks the landings the frame run tries by the state the frame has left, through `landings`: the jump's landings, a platform or a block in the arc's last rows, the wall and the block above, the hop's landings, a platform alone in its last rows and the block above, and the fall's landings, a platform and then a block, and the hold off a block at the ball's level where neither takes it.
 
 `js/play/measure.js` is what the ball's motion and its landings both read, pure too: the ball's states, the cell a point of the ball lies in, its centre in the level, with the platform's travel added while it rides one, how far into its cell the centre has come along its heading, its side and its normal, the game's measure of the centre in its cell, with the measure along the normal's rise since the last, the centre laid at a progress into its cell along the heading and off the face plane nearest it along the normal, the jump's rows as the long jump's word scales them, and the vector arithmetic they rest on.
 
@@ -1355,13 +1355,13 @@ Placing the ball clears the mark of a platform's leave, and placing it with the 
 
 `js/play/world.js` is the level as play holds it, pure as well, the lattice's words and kinds by cell, the faces' types, where each pickup stands with its points and the angles the draw gives it, the devices, the crumbling blocks, the platforms, the blocks a level with no key counts, what travels and the dice, laid once from the level and its index, and the count of the captivators' moves, which the rules step.
 
-`js/play/world.js` is the probe the ball's rules ask of it, which answers the lattice as the last frame's step left it, the one the frame drawn before showed, as the game's read of the cells about the ball does, a vanishing block there on the frame after each it is drawn there, a block that has gone never and a platform's body where the platform stands now, its home cell empty while it is away, and names a platform at every cell of its run, wherever its body stands, the later record's where a draft's runs cross, with how far it has carried it, and what the ball stands on by the game's own word.
+`js/play/world.js` is the probe the ball's rules ask of it, which answers the lattice as the last frame's step left it, the one the frame drawn before showed, as the game's read of the cells about the ball does, a vanishing block there on the frame after each it is drawn there, a block that has gone never and a platform's body where the platform stands now, its home cell empty while it is away, and names a platform at every cell of its run, wherever its body stands, the later record's platform where a draft's runs cross, with how far it has carried it, and what the ball stands on by the game's own word.
 
 `js/play/world.js`'s probe names a platform by its key too, through `carrier`, with how far it has carried it and the step its walker took this frame, which is what a hop the platform carries is carried by.
 
 `js/play/world.js` lays a platform's run as the loader fills it, from the record's two ends and its count of blocks through `cellsAlong` in `js/format/lattice.js`, which the editor's checks lay a run by too, and the run names the platform to the landings, the test for a block above and a hop's end alone, an empty cell of it neither filled nor solid.
 
-`js/play/world.js` gives the frame of the game's draw a run's frame stands at through `drawnAt`, the frames the game's first read comes after play's added from the run's `opening`, by which the probe, the hazards, the contact walk, the sounds and the frame drawn read what the draw steps, and `frameShown` is the last frame run, at that frame.
+`js/play/world.js` gives the frame of the game's draw a run's frame stands at through `drawnAt`, the frames the game's first read comes after play's first read added from the run's `opening`, by which the probe, the hazards, the contact walk, the sounds and the frame drawn read what the draw steps, and `frameShown` is the last frame run, at that frame.
 
 `js/play/world.js` is what the ball has taken and marked, each mark with the frame it is first drawn on, the blocks breaking up with the size of each, and the blocks that have gone.
 
@@ -1396,11 +1396,11 @@ An outcome written between frames, through `end`, clears them at once.
 
 `js/play/rules.js` answers through `undoable` whether a death the frame just run began can be undone, its caller saying which endings can be: not where the frame left standing an ending that cannot, so a frame that ends by time ends whole.
 
-`js/play/rules.js` holds a run's opening to the game's under the fly-in through `openingOf`, which runs the game's countdown frame by frame under the flight's table and play's under the start's wait alone: the walkers, what is under the ball, the pills' words and the devices stand on the frames from the opening's second to short of the frame before its first read of the pad, which the run keeps as its `opening` and `holds` answers for, so that by that read the platforms and the captivators have run as often as the game's by its own, and a Simon room, which opens with no flight, holds nothing.
+`js/play/rules.js` holds a run's opening to the game's opening under the fly-in through `openingOf`, which runs the game's countdown frame by frame under the flight's table and play's countdown under the start's wait alone: the walkers, what is under the ball, the pills' words and the devices stand on the frames from the opening's second frame to short of the frame before its first read of the pad, which the run keeps as its `opening` and `holds` answers for, so that by that read the platforms and the captivators have run as often as they have in the game by its own read, and a Simon room, which opens with no flight, holds nothing.
 
-`js/play/rules.js` holds the contact walk on the frames of the opening the game's ball is not live on, which `openingOf` follows through the game's countdown and play's as the run's `asleep` and `wakes`, so the walk runs on a run's first frame and from its first read of the pad, as the game's runs on its first frame and from its own first read after the fly-in.
+`js/play/rules.js` holds the contact walk on the frames of the opening the game's ball is not live on, which `openingOf` follows through the game's and play's countdowns as the run's `asleep` and `wakes`, so the walk runs on a run's first frame and from its first read of the pad, as the game's walk runs on its first frame and from its own first read after the fly-in.
 
-`js/play/rules.js` keeps in the run's `opening` the frames the game's first read comes after play's as well, none in a Simon room, and lays the walkers at the game's frame they give as a run starts and starts again, so what the draw steps stands at the game's frames from the first.
+`js/play/rules.js` keeps in the run's `opening` the frames the game's first read comes after play's first read as well, none in a Simon room, and lays the walkers at the game's frame they give as a run starts and starts again, so what the draw steps stands at the game's frames from the first.
 
 A run's clock starts where the game's clock stands at its first read: as the run starts, the frames the game's read comes after play's read are ticked off the fill.
 
@@ -1497,7 +1497,7 @@ The frame a level's outcome is written on leaves that word cleared, by `js/play/
 
 `js/play/play.js` stands the ball on the map as one of the frame's travellers, built by `js/play/traveller.js`:
 
-- It steps the game's frames from the frame's under hook by the wall clock, each through the rules with the pad as the keys give it, the words of a driver following the planner's route, read through an export of its chrome, added to it while one runs and the driver let go on an arrow, Space or a press of the pad, the level running while the ball rests with Motion on and only while the ball moves, a key is held, a driver runs or the guard waits without it, so that a level whose guard no count clears runs its opening by itself.
+- It steps the game's frames from the frame's `under` hook by the wall clock, each through the rules with the pad as the keys give it, the words of a driver following the planner's route, read through an export of its chrome, added to it while one runs and the driver let go on an arrow, Space or a press of the pad, the level running while the ball rests with Motion on and only while the ball moves, a key is held, a driver runs or the guard waits without it, so that a level whose guard no count clears runs its opening by itself.
 - It runs a game frame for the blanks the clock owes, up to a share of a blank before a frame is owed with the debt left owed, as `due` in `js/play/passes.js` answers: a draw's first frame, and a later frame where the draw's own time, less what its frames have taken, comes within that share of paying for it.
 - A draw a whole count of the game's frames on from the last so takes that count however its time strays, one on a display at the game's rate, two where the page draws every second frame of that display and as many as the display's frames a draw spans where the page misses some, where a draw a hair early would take one fewer and the next draw one more; over time the frames run stay those the clock owes, at any rate of draws.
 - It runs no game frame on a draw that brings no time, so a clock held still holds the level still.
@@ -1507,7 +1507,7 @@ The frame a level's outcome is written on leaves that word cleared, by `js/play/
 - It stops saying on the strip that the ball rides on the frame the ball neither rides a platform nor is carried by a hop off one.
 - It jolts the picture by the game's shake, through the shift it hands the frame, as a crumbling block breaks under the ball and as the ball lands from the fall's top speed, the hit test following the picture.
 - It shows the cause of a death in red on the strip while its countdown runs.
-- It runs the run's sound of `js/play/sounds.js` on every game frame it steps, the ending's view's among them, made afresh as each run starts with the levels of the run's pack, handing it on each frame the rules run what builds the game's view of `js/play/eye.js`, which the sound asks for only on a frame the moving spikes sound, and hands its voices to `js/viewer/chrome/sound.js` through `voicing` on each draw, on play's own bus, saying that its frames are held while the level stands, which leaving play hushes.
+- It runs the run's sound of `js/play/sounds.js` on every game frame it steps, the frames of the ending's view among them, made afresh as each run starts with the levels of the run's pack, handing it on each frame the rules run what builds the game's view of `js/play/eye.js`, which the sound asks for only on a frame the moving spikes sound, and hands its voices to `js/viewer/chrome/sound.js` through `voicing` on each draw, on play's own bus, saying that its frames are held while the level stands, which leaving play hushes.
 - It tells the run's sound with each frame the rules run whether Forgive is to undo the frame's ending, which `spares` in `js/play/events.js` answers.
 - It tells the run's sound through `restood` in `js/play/sounds.js` that the ball stands again once it has put it on a face, as Play from here and the route's first stop have it do.
 - It asks for the next frame through the frame hook while the level runs, the ending's view turns or something moves.
@@ -1526,7 +1526,7 @@ The frame a level's outcome is written on leaves that word cleared, by `js/play/
 `js/play/traveller.js` is the ball as the frame draws it, pure too: the ball as one of the frame's travellers, keyed as nothing on the level is and handed the body's turn relative to the axes the frame lays it on, what the frame draws at and with while the ball is on the map, the ball's tint, the start the game takes and the ball as it last stood, which Motion off draws, each reaching the map through a seam `js/play/play.js` registers.
 
 - It hands the frame play's own clock, the frame the rules last ran as the game's draw stands at it, which is the one the game's frame draws after its step, the captivators' moves, which the corkscrew is posed by, the level's first frame, which a boost button's count and an orbit count from, the level's index less what the ball has taken and less the hidden exits while a key remains, the walkers as the rules stepped them and whether every invisible block is seen through `runWith`, so the phases, the lights and what travels draw as the game's frame draws them, a taken thing is neither drawn nor picked and the face it stood on is painted bare, and while the sunglasses last, and in the on spells of their blink, the blocks light no invisible face and every one keeps the look the map draws it in out of the light.
-- It hands the frame the shake's shift of the scene, the words' offset in the game's screen pixels scaled to the canvas by the lesser of the canvas's width over the game's screen's and its height over it and rounded to whole pixels, as the game's display jolts, right and down where its origin rests at nothing and up as well on the PAL disc, and nothing with Motion off, when the words run and the picture stands still.
+- It hands the frame the shake's shift of the scene, the words' offset in the game's screen pixels scaled to the canvas by the lesser of the canvas's width over the game's screen's width and its height over it and rounded to whole pixels, as the game's display jolts, right and down where its origin rests at nothing and up as well on the PAL disc, and nothing with Motion off, when the words run and the picture stands still.
 - Through the game's eye it scales the shake's offset by the game's screen as the lens lays it, fitted to the canvas and the height the lens's drop leaves free, which holds while the lens eases.
 - Through the game's eye it shows the ball through a block that stands between it and the eye, short of the block the eye stands in, which hides nothing.
 - It tints the ball through the traveller's tint by its heat, its melt and its cold as the game tints the ball's light, each into its own channel and off the other two, raises it red, green and blue in turn by the game's counter while the invincibility pill's word stands, the counter stepping on each frame the ball is drawn under the pill and kept for the page's life as the game keeps it, and flashes it between white and black by the game's own angle while it is marked dying.
@@ -1560,11 +1560,11 @@ Which view gave the orbit its turn is noted as the game's eye or the flat view f
 
 `js/play/screen.js` is the pill's screen and the flash on the canvas, painted in the frame hook over the game's bursts: the flash of white on the pill's own pass, the frame last drawn as a ghost at half strength over the scene on each pass the pill works and on the end's pass, and a white glow at the fade's level on each pass after, the frame drawn kept, tinted by the table's colour over its grey, for the next pass's ghost, on a canvas made as the first is kept and let go as the screen is off, and the flash's quad, white added over everything at the strength the pass left, a byte a channel, on every frame it stands above nothing with Motion on, the words running and nothing drawn with it off, with the run, whether a pass ran since the frame hook last drew and whether the pass last run took the pill handed in by `js/play/play.js`.
 
-The frame kept for the ghost was drawn under the shake's shift of its own frame, so the ghost is laid back by that shift under the frame's own and stays on the scene, as the game's frame before does under the display's offset now.
+The frame kept for the ghost was drawn under the shake's shift of its own frame, so the ghost is laid back by that shift under the frame's own shift and stays on the scene, as the game's frame before does under the display's offset now.
 
 ### Play's chrome
 
-`js/play/strip.js` is play's chrome, the strip, the HUD, the pad, the keys and the live region: the strip's line, the ball's block, face and heading or that the level has ended, and its status, a notice, the route's word or the verdict, in red while a death's countdown runs, the HUD's title, the level's as the level line names it with the disc's word where the disc shown is not the US one, and the HUD's figures, each written only where it changed, with the key drawn as the legend draws it where keys are counted.
+`js/play/strip.js` is play's chrome, the strip, the HUD, the pad, the keys and the live region: the strip's line, the ball's block, face and heading or that the level has ended, and its status, a notice, the route's word or the verdict, in red while a death's countdown runs, the HUD's title, the level's title as the level line names it with the disc's word where the disc shown is not the US one, and the HUD's figures, each written only where it changed, with the key drawn as the legend draws it where keys are counted.
 
 Beside those stand Keep and Follow as the route stands, the pad, shown on a touch screen until its button puts it away, `p`, the arrow keys, Space, Enter and Esc, read into the keys the frame samples or passed to the handlers it is wired with, Forgive's flag, the height the strip takes from the map for the camera's framing, and the sentences the live region is told, one an animation frame, those a game frame says held until the frame is done so that only its last is heard, with the live level handed in by `js/play/play.js`, which wires it once with its handlers.
 
@@ -1598,12 +1598,12 @@ It starts the level over, or goes on to the next by its slot, the level of the r
 
 `js/play/phrases.js` is what play says, pure too: every sentence the strip, the HUD and the live region say, composed from what each names, the level's title, the ball's block, face and heading, the run's words, the thing or the circuit at hand, the table's words and the disc's rules for the seconds the clock shows, and nothing of the page.
 
-- The stop the ball comes to, its block and face, with what happened on the way to it, which a sentence of its own said mid-roll would lose to the stop's within the frame, and the face that is underfoot after a turn round an edge.
+- The stop the ball comes to, its block and face, with what happened on the way to it, which a sentence of its own said mid-roll would lose to the stop's sentence within the frame, and the face that is underfoot after a turn round an edge.
 - What happens on the way: the thing taken with its points, the switch thrown with its circuit, the hourglass's turn of the clock, the crumbling block's break and its fall, the last key's opening of the exits, the boost button's launch, the platform the ball rides, the teleporter sending the ball and where it is sent, the sunglasses wearing off and the arrow that refuses the roll.
 - Where the ball stands and which way it faces, as play opens, as the ball is put on a face and as the level starts again or the next is gone on to, the strip's line while the ball is on the map, and what leaving says.
 - The route's words: the ball following it, the pad named while it shows, the ball put on its first stop, why the route is done, the way the ball has come kept as the route, and a route that already stands.
 - The cause of a death, read from the words' ending while its countdown runs, and what Forgive spared the ball.
-- The verdict: how the level ended, the end screen's word for the ending or the map's for a way out, on the Japanese disc with that disc's 大変良くできました Perfect! after the map's sentence where its end screen shows it, a room's with whether the round is done or lost and whose point it is, the points and the seconds left, what the ending did to the run's total, the penalty taken or the points banked, the total and the game's word where the total has gone below nothing, or that a won match starts afresh, and what a key goes on to, the level the game loads next or this one again, the pad named while it shows.
+- The verdict: how the level ended, the end screen's word for the ending or the map's word for a way out, on the Japanese disc with that disc's 大変良くできました Perfect! after the map's sentence where its end screen shows it, a room's verdict with whether the round is done or lost and whose point it is, the points and the seconds left, what the ending did to the run's total, the penalty taken or the points banked, the total and the game's word where the total has gone below nothing, or that a won match starts afresh, and what a key goes on to, the level the game loads next or this one again, the pad named while it shows.
 - The HUD's figures: the time as the game's HUD counts it, one more than the whole seconds the clock holds by the disc's rules, the keys or the blocks left with the title that says which, the points, and in a Simon room the round and its moves, with the match's turn and points where a match is on, else the run's total where a run is on.
 
 ### The compass's canvas
@@ -1616,7 +1616,7 @@ The camera is a plain orbit: a yaw and a pitch give three unit vectors, and ever
 
 A module may hand `js/viewer/state.js` a frame, a rotation in world coordinates, and the three are then turned about it, so the yaw and pitch count from the frame's axes rather than the world's axes and the compass turns with them; and a module may park the camera, the target, the framing and the slice as they were and frame the view in the fit's place through `fitWith` in `js/viewer/chrome/navigate.js`, so that `f`, the button and a resize go through it, the button is dim while it holds the view, and a link written meanwhile carries the parked view rather than the one on screen.
 
-A module may hand `js/viewer/state.js` a lens, one over the eye's distance from the target's depth and how far the view's middle stands below the canvas's, and every point is then projected through an eye that far before the target along the view and moved by the pan, so a point at the target's depth lands where the orbit puts it, moved down by the drop, a nearer one further off the middle and a further one nearer, and through a lens with no depth and no drop exactly where the orbit puts it.
+A module may hand `js/viewer/state.js` a lens, one over the eye's distance from the target's depth and how far the view's middle stands below the canvas's middle, and every point is then projected through an eye that far before the target along the view and moved by the pan, so a point at the target's depth lands where the orbit puts it, moved down by the drop, a nearer one further off the middle and a further one nearer, and through a lens with no depth and no drop exactly where the orbit puts it.
 
 Cubes are drawn back to front by that depth, which is exact for equal cubes on a lattice, and a face is drawn only when its outward normal turns toward the camera and no block the game hides that face behind stands against it.
 
@@ -1642,7 +1642,7 @@ Three eighths of a block stands past the quarter of a block by which the eye sta
 
 A face left out so is neither picked, read under a point nor outlined, as the frame does not draw it.
 
-Under a lens a block's pixels are the zoom's at the target's depth and more nearer, which every width, mark and label drawn at a point takes, and the scale bar, which no one length would hold, is not drawn.
+Under a lens a block's pixels are what the zoom gives at the target's depth and more nearer, which every width, mark and label drawn at a point takes, and the scale bar, which no one length would hold, is not drawn.
 
 Under a lens a platform's route is as wide, and its dashes as long, as a block's pixels at the middle of each cell it runs through make them, and where that middle stands nearer the eye's plane than half a block, or behind it, as a block's pixels half a block before the plane make them: half a block is as far as a cell's stretch of the route reaches from the middle, so the bound holds wherever the eye's plane can cut the stretch, where the middle's own scale would draw the line hundreds of pixels wide as the eye passes through a route.
 
@@ -1656,6 +1656,6 @@ A still is painted through no lens, whatever lens the frame holds.
 
 Straight above and straight below, the pitch's cosine is held at exactly nothing rather than the hair a float leaves, so the four sides of every block lie exactly along the view, none of them is drawn, outlined or picked, and the blocks of a layer stand at one depth.
 
-A face toward a block the index holds as breaking up is drawn all the same, the game making the faces toward a breaking block active at the break, a platform's apart, and a breaking block's own faces are drawn whole as it shrinks about its middle, hidden by no neighbour.
+A face toward a block the index holds as breaking up is drawn all the same, the game making the faces toward a breaking block active at the break, a platform's faces apart, and a breaking block's own faces are drawn whole as it shrinks about its middle, hidden by no neighbour.
 
 Lighting comes from a fixed direction in the world rather than from the screen, so a face keeps its brightness as the view turns and the solid goes on reading as solid.

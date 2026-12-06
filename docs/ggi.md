@@ -2,7 +2,7 @@
 
 `/HIRO/HIRO.GGI` is the one file of its kind on the disc, 310,376 bytes, and it holds the meshes of everything the game draws in 3D that is not a block: the ball, every object a level places, and the things that move, each in its own colours, and after them the sprites and the lettering the game draws flat.
 
-The PAL disc's file is 309,592 bytes and the Japanese disc's 317,364, each laid out as the US file is, its thirteen header words in the same places, the same seven sections, both model tables at the same bytes and 105 models, and what each changes is read off it below: the PAL file one model, the jump's arc, the HUD's icons, the title and the copyright notice, the Japanese file six models and the lettering of the menus and the HUD.
+The PAL disc's file is 309,592 bytes and the Japanese disc's file 317,364, each laid out as the US file is, its thirteen header words in the same places, the same seven sections, both model tables at the same bytes and 105 models, and what each changes is read off it below: the PAL file one model, the jump's arc, the HUD's icons, the title and the copyright notice, the Japanese file six models and the lettering of the menus and the HUD.
 
 It is loaded once at startup rather than per world, which is why the objects look the same in every world while the blocks change.
 
@@ -10,7 +10,7 @@ It is loaded once at startup rather than per world, which is why the objects loo
 
 `tools/kula_build.py` writes what the viewer draws to `public/objects.json`: for every type some level places and that has a mesh, its models at full detail, one per variant, as vertices per frame, polygons, a colour per corner and the flags, with `sorted` on a model the game draws by depth, `blend` on one with translucent polygons and `normals` on the balls, in the game's units with a block 512 across.
 
-For the PAL and Japanese discs `tools/kula_build.py` writes, through `tools/kula_ggi.py`, the whole model list of every type whose models are not `public/objects.json`'s and the jump's arc where it is not, under `objects` in the disc's release file, which the viewer reads in place of the base's for the types and the arc it carries, so a disc's things are drawn with its own models ([viewer.md](viewer.md)).
+For the PAL and Japanese discs `tools/kula_build.py` writes, through `tools/kula_ggi.py`, the whole model list of every type whose models are not those of `public/objects.json` and the jump's arc where it is not, under `objects` in the disc's release file, which the viewer reads in place of the base's objects for the types and the arc it carries, so a disc's things are drawn with its own models ([viewer.md](viewer.md)).
 
 The types that move are keyed by their type numbers from the first table, on the reading below, and the fourteen balls come after, for the start.
 
@@ -34,7 +34,7 @@ The level packs and the artwork are loaded later and per world; this one is not.
 
 **A 13-word header, then seven sections laid end to end from byte 52.** Words 6 to 12 are the sections' sizes in `u16`, and the seventh boundary lands on the file's end exactly: S0 191,496 bytes, S1 1,920, S2 8,192, S3 8,192, S4 12, S5 204, S6 100,308.
 
-The PAL file's sections are the same sizes but S5 at 172 bytes and S6 at 99,556, the Japanese file's but S0 at 188,916 and S6 at 109,876, and S1 to S4 are the same bytes on all three.
+The PAL file's sections are the same sizes but S5 at 172 bytes and S6 at 99,556, the Japanese file's sections but S0 at 188,916 and S6 at 109,876, and S1 to S4 are the same bytes on all three.
 
 Words 13 and 14 (8 and 408) place two tables inside S0, at bytes 60 and 460.
 
@@ -64,7 +64,7 @@ The fruit a level shows is not the one its type names: the loader rewrites it to
 
 The game picks among them at `0x80035ff4`: the world's place for an arcade level, so the ball is thematic, world 0, Hiro, white with coloured panels and world 3, Arctic, white and red; for a bonus level one of entries 10 to 12, by a counter the start routine steps at every level start since the game was switched on (`0x8003601c`), restarts included, so which one a player meets depends on the path they took; for a hidden level, which the code numbers mode 2, entry 13, a glass shell of 180 translucent polygons with three shards inside, green, yellow and red, drawn from the same mesh; and in the Japanese release whatever the ball designer chose.
 
-The Japanese file holds the same fourteen balls byte for byte, its first table's entries 3 to 12 naming the US file's 4, 5, 7, 8, 10, 11, 12, 3, 6 and 9, and the map draws the US order on every disc until which ball a world shows there is settled (below).
+The Japanese file holds the same fourteen balls byte for byte, its first table's entries 3 to 12 naming the US file's entries 4, 5, 7, 8, 10, 11, 12, 3, 6 and 9, and the map draws the US order on every disc until which ball a world shows there is settled (below).
 
 The viewer takes the world's ball, the glass one for a level the hidden flag marks, and for a level with no key one of the three, in the order of the bonus slots where the level stands in one and the first elsewhere; entries 20 to 24 are a three-pointed star, the wheel at three levels of detail, a four-pointed star, the hexagonal ball and the corkscrew at three levels: types 50, 51, 52, 53 and 56, the thinner star with three points being type 50 and the fuller one with four type 52, which play settled.
 
@@ -92,7 +92,7 @@ A translucent polygon meets what is behind it in its model's blend: half of each
 
 On the Japanese disc the exit is a sign reading 出口 in place of the cross, 62 quads over 64 vertices, 364 wide and 196 tall, green and red as the cross is, with no translucent polygon and every polygon culled where it faces away.
 
-The hidden exit there is the same quads over the same points, seven of them wound the other way about, in the green exit's colours but for thirteen corners one lower in green, with the first corner's red even on every polygon where the exit's is odd and every one translucent in blend 3, so no polygon is culled where it faces away and it shows there as a faint green sign seen from both sides.
+The hidden exit there is the same quads over the same points, seven of them wound the other way about, in the green exit's colours but for thirteen corners one lower in green, with the first corner's red even on every polygon where the exit's red is odd and every one translucent in blend 3, so no polygon is culled where it faces away and it shows there as a faint green sign seen from both sides.
 
 The viewer draws a model as the game does, laid out and turned as the game lays it out and turns it, in its order or by depth as its flags say, dropping a polygon the game culls where it faces away and blending a translucent one as its model says, half and half or a quarter added, and filling a flat polygon with its first corner's colour and a Gouraud one with the mean of its corners; it sorts by the mean depth itself rather than in the game's 64 steps, and leaves out the fade with depth.
 
@@ -138,9 +138,9 @@ Entries 0 to 9 are the five fruit icons grey and lit, in the same order as types
 
 The header's six bounds (10, 17, 27, 71, 103, 116) are where these groups begin.
 
-On the PAL disc seventeen of the 148 differ: fifteen are redrawn one to three rows taller at the same width, the ten fruit icons, the two key icons and three more (116 to 118), and the title (132) and the copyright notice (133) are the PAL game's own.
+On the PAL disc seventeen of the 148 differ: fifteen are redrawn one to three rows taller at the same width, the ten fruit icons, the two key icons and three more (116 to 118), and the title (132) and the copyright notice (133) are the PAL game's own pictures.
 
-On the Japanese disc the file holds 181 uploads: the menus' 44 words are 63 at 27 to 89, most of them Japanese lettering, 29 and 30 the US file's 29 and 30 and 77 and 78 its 67 and 68 ten places on, the title, the copyright notice and two of the HUD's words (132, 133, 136 and 137 on the US file) are the Japanese game's own at 151, 152, 155 and 156, fourteen more stand at its end, 167 to 180, and every other sprite is the US picture, at its US place up to 26 and nineteen places on past the words, the shadows at 149 and 150.
+On the Japanese disc the file holds 181 uploads: the menus' 44 words are 63 at 27 to 89, most of them Japanese lettering, 29 and 30 the US file's 29 and 30 and 77 and 78 its 67 and 68 ten places on, the title, the copyright notice and two of the HUD's words (132, 133, 136 and 137 on the US file) are the Japanese game's own pictures at 151, 152, 155 and 156, fourteen more stand at its end, 167 to 180, and every other sprite is the US picture, at its US place up to 26 and nineteen places on past the words, the shadows at 149 and 150.
 
 Its header's fourth word is 63 for the 63 words, so its bounds are 10, 17, 27, 90, 122 and 135 and the sixth puts its shadows where they stand.
 
@@ -162,7 +162,7 @@ The build ships the count and the rows as `jump`.
 
 A disc whose arc differs ships its count and rows under `objects.jump` in its release file, which a planned route's jump and the ball's jump in play take under that disc ([viewer.md](viewer.md)).
 
-The PAL file's arc is 28 rows, the section's 27 and the row past them the hop's last frame reads, since the build reads a disc's file with that disc's own skip once its executable is read through its map, the PAL's none, and records the skip under `objects.readings` as read, null.
+The PAL file's arc is 28 rows, the section's 27 rows and the row past them the hop's last frame reads, since the build reads a disc's file with that disc's own skip once its executable is read through its map, the PAL disc having none, and records the skip under `objects.readings` as read, null.
 
 **The scale.** A block is 512 units: a crumbling block's record keeps its cell times 512, and the spikes and the teleporter, which cover a block's face, are 462 and 486 across. The ball is radius 100, the exit 266 wide, a coin 186.
 
