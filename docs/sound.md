@@ -4,9 +4,9 @@ This document reads the game's sound bank, `/HIRO/HIRO.SFX`, as the game loads i
 
 Every figure of the bank is measured on the discs with `tools/kula_sfx.py`, which reads the US disc's bank unless `--release` names another, and its `--check` holds that disc's bank to the readings below.
 
-The figures of the executable that the motion table ships as its `sound` are read by `tools/kula_motion_sound.py` or by `tools/kula_motion_moments.py`, and `python3 tools/kula_motion.py` prints each with the address it is read at, the US disc's unless `--release` names another, and composes them into that table, which the build ships for each disc ([tools.md](tools.md)).
+The figures of the executable that the motion table ships as its `sound` are read by `tools/kula_motion_sound.py` or by `tools/kula_motion_moments.py`, and `python3 tools/kula_motion.py` prints each with the address it is read at, the US disc's address unless `--release` names another, and composes them into that table, which the build ships for each disc ([tools.md](tools.md)).
 
-The rest is read with `python3 tools/mips.py --at` at the addresses given beside it, the US disc's unless a line names another disc's executable, and no tool holds it but where a line says a reader does: the sound of the contact walk's case for type 27, what writes and what clears the word a level's start reads, the time trial's prompt, what the cheats' call waits for, what the world-loading loop's sound plays, and what the load's blanks, the menu and the tally do to the end screen's count among it.
+The rest is read with `python3 tools/mips.py --at` at the addresses given beside it, the US disc's addresses unless a line names another disc's executable, and no tool holds it but where a line says a reader does: the sound of the contact walk's case for type 27, what writes and what clears the word a level's start reads, the time trial's prompt, what the cheats' call waits for, what the world-loading loop's sound plays, and what the load's blanks, the menu and the tally do to the end screen's count among it.
 
 `tools/kula_motion_calls.py` counts the calls of the sound routine, a count the same run holds each disc to and prints and no table ships ("The silences" below).
 
@@ -15,7 +15,7 @@ python3 tools/kula_sfx.py                        # each sample: its offset, bloc
 python3 tools/kula_sfx.py --release jp --check   # the Japanese disc's bank held to the readings, the summary alone
 python3 tools/kula_sfx.py --wav out/sfx          # each sample as a WAV, into a directory that stands
 python3 tools/kula_sfx.py --vectors tests/fixtures/adpcm-vectors.json   # the decoder's vectors, from no disc
-python3 tools/kula_motion.py --release eu        # the PAL executable's readings, the sound call's among them
+python3 tools/kula_motion.py --release eu        # the PAL executable's readings, those of the sound call among them
 ```
 
 ## The bank
@@ -28,7 +28,7 @@ It opens with a little-endian `u32` count, 33, then a pair of `u32` for each sam
 
 A sample is SPU ADPCM, a run of 16-byte blocks: a header byte whose low nibble is the range, 0 to 12, and whose high nibble is the filter, 0 to 4, a flag byte, and fourteen bytes of 28 four-bit samples, the low nibble first.
 
-A block's flags are the SPU's, bit 0 an end, bit 1 repeat and bit 2 a loop's start: after a block with bit 0 set the voice goes back to its loop's start, playing on where bit 1 is set too and with its envelope dropped to nothing where it is not, and no block sets a bit above the three.
+A block's flags are the SPU's flags, bit 0 an end, bit 1 repeat and bit 2 a loop's start: after a block with bit 0 set the voice goes back to its loop's start, playing on where bit 1 is set too and with its envelope dropped to nothing where it is not, and no block sets a bit above the three.
 
 The SPU decodes a block's nibbles in order: a nibble `t`, sign-extended, gives `(t << 12) >> range`, to which `(old * f0) >> 6` and `(older * f1) >> 6` are added, two arithmetic shifts with nothing added to round them, and the sum clamped to −32768 to 32767 is the sample, `older` taking `old` and `old` the sample; `(f0, f1)` is (0, 0), (60, 0), (115, −52), (98, −55) or (122, −60) by the filter, and the history runs on from one block into the next.
 
@@ -40,7 +40,7 @@ Every sample opens on a block of sixteen bytes of nothing, which decodes to 28 s
 
 The other six, 11, 12, 22, 23, 27 and 28, loop: block 1 is flagged 6, a loop's start with repeat, the last block 3, end and repeat, and every block between 2, repeat alone, so after the last block the voice goes back to block 1 and plays on, its envelope kept and the decoder's history carried.
 
-A repeat so decodes block 1 from the history the last block leaves rather than from the zero block's nothing, and where block 1's filter is not 0, in five of the six, all but 23, the repeat's first samples come out otherwise than the first pass's.
+A repeat so decodes block 1 from the history the last block leaves rather than from the zero block's nothing, and where block 1's filter is not 0, in five of the six, all but 23, the repeat's first samples come out otherwise than the first pass's samples.
 
 Every loop's repeat leaves its last block on the history its first pass leaves, so each repeat after the first decodes as the first, and a loop is heard as its first pass and then its repeat over and over.
 
@@ -60,7 +60,7 @@ On the PAL disc the voice plays every word of the bank but 0x2400 slower than th
 
 The PAL disc's bank is the US one byte for byte.
 
-The Japanese disc's is 472,172 bytes and holds 37 samples, the first opening at 300: 0 to 27 and 29 to 32 are the US ones byte for byte and at the same note words, 28 is another sample, a one-shot of 821 blocks at 0x1600, a pitch of 1825, 19,649 Hz, where the US disc's 28 is a loop of 190 blocks at 0x1900, and 33 to 36 are new, one-shots at 0x0700, a pitch of 767, 8,258 Hz.
+The Japanese disc's bank is 472,172 bytes and holds 37 samples, the first opening at 300: 0 to 27 and 29 to 32 are the US ones byte for byte and at the same note words, 28 is another sample, a one-shot of 821 blocks at 0x1600, a pitch of 1825, 19,649 Hz, where the US disc's sample 28 is a loop of 190 blocks at 0x1900, and 33 to 36 are new, one-shots at 0x0700, a pitch of 767, 8,258 Hz.
 
 Samples 33 to 36 set flag 4, a loop's start alone, on block 1, which changes nothing they play, since they end on the 1 and the 7 of a one-shot.
 
@@ -88,7 +88,7 @@ The PAL and the Japanese discs' loaders set the same figures, the Japanese one t
 
 ## The pitch
 
-The note-to-pitch routine is libspu's, in one of two versions by the disc: the tabled version on the US and the Japanese discs, at `0x8006c7d0` and `0x8006f9b8`, and the stepped version on the PAL disc, at `0x8006ce34`; the reader follows SpuSetVoiceAttr's call to it (`0x8006c28c`) on each disc and reads it at its own address, telling the version by its first instruction.
+The note-to-pitch routine belongs to libspu, in one of two versions by the disc: the tabled version on the US and the Japanese discs, at `0x8006c7d0` and `0x8006f9b8`, and the stepped version on the PAL disc, at `0x8006ce34`; the reader follows SpuSetVoiceAttr's call to it (`0x8006c28c`) on each disc and reads it at its own address, telling the version by its first instruction.
 
 The tabled version adds the two notes' low bytes, carries a semitone at 128 of them and takes the note's high byte with the carry less the sample note's high byte as the semitones, split into octaves of 12 toward minus infinity (`0x8006c7d0` to `0x8006c89c`).
 
@@ -98,9 +98,9 @@ The pitch is that product shifted down again by 2 less the octaves and rounded t
 
 The two tables lie at `0x800a2998` and `0x800a29b0` on the US disc and at `0x8009e034` and `0x8009e04c` on the Japanese, the same halfwords.
 
-The stepped version counts each note in 128ths of a semitone, its high byte shifted up 7 bits with its low byte added, and takes the note's count less the sample note's: octaves of 1536 of them make the base, 4096 shifted up by those of a note above, or down by those of a note under and one more where it does not end on an octave, the rest then taken from 1536, the base kept to a halfword (`0x8006ce34` to `0x8006cec0`).
+The stepped version counts each note in 128ths of a semitone, its high byte shifted up 7 bits with its low byte added, and takes the note's count less the sample note's count: octaves of 1536 of them make the base, 4096 shifted up by those of a note above, or down by those of a note under and one more where it does not end on an octave, the rest then taken from 1536, the base kept to a halfword (`0x8006ce34` to `0x8006cec0`).
 
-It then climbs the rest a quarter of a semitone, 32 of the 128ths, at a time: a multiplier that starts at 4155 is taken times 4155 and shifted down by 12 at each quarter, and the base times the multiplier at the quarter the rest reaches, with a 32nd of the way to the next quarter's for each 128th past it, shifted down by 12, is the pitch, at most 16383 (`0x8006cec4` to `0x8006cf5c`).
+It then climbs the rest a quarter of a semitone, 32 of the 128ths, at a time: a multiplier that starts at 4155 is taken times 4155 and shifted down by 12 at each quarter, and the base times the multiplier at the quarter the rest reaches, with a 32nd of the way to the next quarter's multiplier for each 128th past it, shifted down by 12, is the pitch, at most 16383 (`0x8006cec4` to `0x8006cf5c`).
 
 4155 over 4096 falls short of a quarter of a semitone and each step is cut, so the PAL disc plays every note off the sample note's octaves flat of the other two discs, the flattest a semitone under an octave, about 1% low, and the flattest word of its bank 0x2200, at 3616 against 3649.
 
@@ -144,7 +144,7 @@ Once the voice is keyed on, the call turns its reverb on where the lethargy pill
 
 The PAL disc's call and table are the US ones at addresses of their own (`SCES_010.00`, `0x8004eb6c`).
 
-The Japanese call takes numbers under 130 through a table at `0x80075f48`, its routine laid out otherwise with the same arithmetic (`SCPS_100.64`, `0x80050d30`): the table names no sample at 115, where the US's names 28, and names 28 at 118 and 33 to 36 at 119 to 122, where the US's names none or has ended.
+The Japanese call takes numbers under 130 through a table at `0x80075f48`, its routine laid out otherwise with the same arithmetic (`SCPS_100.64`, `0x80050d30`): the table names no sample at 115, where the US table names 28, and names 28 at 118 and 33 to 36 at 119 to 122, where the US table names none or has ended.
 
 ## The helpers
 
@@ -190,7 +190,7 @@ It lays the common attributes' CD reverb word at nothing, the only store to it, 
 
 SpuSetReverbModeParam takes a mode under 10, 4 bytes into the attributes, copies its preset onto its stack, 68 bytes of a table at `0x800a2ae8`, a mask word and 32 halfwords, and writes the 32 in order through `0x8006afc0` into the SPU's reverb registers, dAPF1 at `0x1f801dc0` to vRIN at `0x1f801dfe`, and the mode's start, a word of a table at `0x800a2ab8`, into mBASE at `0x1f801da2` (`0x8006ab40` to `0x8006af58`).
 
-As it sets a mode it lays the reverb's output volumes, vLOUT and vROUT at `0x1f801d84` and `0x1f801d86`, at nothing (`0x8006aeec`, `0x8006aef0`), and SpuSetReverbDepth writes the attributes' two depths into them (`0x8006b4b4` to `0x8006b4f0`), so the hall's depth is the loader's.
+As it sets a mode it lays the reverb's output volumes, vLOUT and vROUT at `0x1f801d84` and `0x1f801d86`, at nothing (`0x8006aeec`, `0x8006aef0`), and SpuSetReverbDepth writes the attributes' two depths into them (`0x8006b4b4` to `0x8006b4f0`), so the hall's depth is the loader's depth.
 
 Mode 5's preset, its mask nothing, holds dAPF1 0x01A5, dAPF2 0x0139, vIIR 0x6000, vCOMB1 0x5000, vCOMB2 0x4C00, vCOMB3 0xB800, vCOMB4 0xBC00, vWALL 0xC000, vAPF1 0x6000, vAPF2 0x5C00, mLSAME 0x15BA, mRSAME 0x11BB, mLCOMB1 0x14C2, mRCOMB1 0x10BD, mLCOMB2 0x11BC, mRCOMB2 0x0DC1, dLSAME 0x11C0, dRSAME 0x0DC3, mLDIFF 0x0DC0, mRDIFF 0x09C1, mLCOMB3 0x0BC4, mRCOMB3 0x07C1, mLCOMB4 0x0A00, mRCOMB4 0x06CD, dLDIFF 0x09C2, dRDIFF 0x05C1, mLAPF1 0x05C0, mRAPF1 0x041A, mLAPF2 0x0274, mRAPF2 0x013A, vLIN 0x8000 and vRIN 0x8000, psx-spx's Hall, and its start is 0xEA44 (`0x800a2c40`, `0x800a2acc`).
 
@@ -198,7 +198,7 @@ Its work area runs from that start, in the SPU's units of 8 bytes, to the end of
 
 SpuSetReverb turns the reverb on by bit 7 of the control word at `0x1f801daa` where its area check at `0x8006aa50` finds the work area free (`0x8006a914` to `0x8006a9b0`), which the check always does, the table of allocated blocks it walks being laid at nothing by the library's start and written by nothing else (`0x8006aa64` to `0x8006aa70`, `0x80069cb4`), and SpuSetReverbModeParam asks the same check of a mode before it sets it (`0x8006ab7c`).
 
-Every call of SpuSetReverb on the US and PAL discs passes 1, five of them, the loader's among them.
+Every call of SpuSetReverb on the US and PAL discs passes 1, five of them, the loader's call among them.
 
 The Japanese disc calls it a sixth time, with nothing, in a routine of its own at `0x80051b9c` that turns the reverb off and lays the hall's attributes again, and its main routine calls that routine just ahead of the bank's load and the loader, nothing but calls between them, so the loader turns the reverb on after it (`SCPS_100.64`, `0x8003fc70`, `0x8003fc98`, `0x80051bb0`).
 
@@ -232,21 +232,21 @@ Play rings in the hall what the game's call sends to it, and a thing's panel and
 
 ## The moments heard at the ball
 
-Every moment below is a call of the sound routine handed nothing for its tag and a vector of nothing for its position, so its distance is nothing, both its sides take its level, the volume times the options' 12 over 12, and neither a pause nor the outcome's first frame cuts its voice ("The sound call" and "The helpers" above); each is read where its call is made, as a number and a volume, and every number is one the table takes to a sample.
+Every moment below is a call of the sound routine handed nothing for its tag and a vector of nothing for its position, so its distance is nothing, both its sides take its level, the volume times the options' setting of 12 over 12, and neither a pause nor the outcome's first frame cuts its voice ("The sound call" and "The helpers" above); each is read where its call is made, as a number and a volume, and every number is one the table takes to a sample.
 
 Every one of them plays at a volume of 7000 but a block marked, which plays at 5000 (below).
 
 The vectors are three halfwords of nothing in the executable's data, the call reading all three (`0x8004de70`, `0x8004de80`, `0x8004de8c`): `0x800a335c` for the takes, the devices, the crumbling block, the spikes and the catch, `0x800a3340` for the landings, `0x800a334c` for the landings on a platform and `0x800a3460` for the level's start, each built by a lui and an addiu into `$a2` beside its call, and `0x800a3338`, which the marking copies onto its stack as it opens and hands the call the copy of (`0x8002dc5c` to `0x8002dc80`, `0x8002dcc4`).
 
-No store through gp or `$at` reaches a byte of them, and every address built into one is a call's position or the start of a copy's loads, the marking's and three the level's load makes into the ball's record (`0x80035ecc`, `0x80035efc`, `0x80035f30`), on all three discs.
+No store through gp or `$at` reaches a byte of them, and every address built into one is a call's position or the start of a copy's loads, the marking's copy and three the level's load makes into the ball's record (`0x80035ecc`, `0x80035efc`, `0x80035f30`), on all three discs.
 
 The PAL disc makes the same calls with the same numbers and volumes at addresses of its own (`SCES_010.00`), its vectors at `0x800a2df4`, `0x800a2dd8`, `0x800a2de4`, `0x800a2f04` and `0x800a2dd0`.
 
 The Japanese disc makes them too, its vectors at `0x8009f468`, `0x8009f450`, `0x8009f458` and `0x8009f568`, and its marking clears the vector on its stack through the library's memset rather than copying one (`SCPS_100.64`, `0x8002dde8` to `0x8002ddf8`, `0x8002dec8`).
 
-The motion table ships each moment as its number and its volume under `sound`: a type's under `sound.types` and a kind's under `sound.kinds`, keyed by the game's number as the table's own types and kinds are, the one the ball's meeting plays first, a key's take before its last and a switch's throw off before its throw on, and the ball's and the level's own under `sound.moments`, every landing as the one `land`.
+The motion table ships each moment as its number and its volume under `sound`: a type's moments under `sound.types` and a kind's moments under `sound.kinds`, keyed by the game's number as the table's own types and kinds are, the one the ball's meeting plays first, a key's take before its last and a switch's throw off before its throw on, and the ball's and the level's own moments under `sound.moments`, every landing as the one `land`.
 
-A call two types share is read once and shipped under each, the catch's under all five captivators and the key's under the lethargy pill as its take.
+A call two types share is read once and shipped under each, the catch's call under all five captivators and the key's call under the lethargy pill as its take.
 
 ### The takes
 
@@ -278,7 +278,7 @@ The hedgehog, type 42, is silent in both forms: its brown form's touch writes th
 
 ### The ball and the level
 
-The ball's landings all play 102: a landing, while the ball is live at 460, with no teleporter's mark at 492 and the start's guard down (`0x80030c44` to `0x80030c7c`), a hop's end on a block (`0x800301c8`, `0x800301f4`, `0x80030204`), a block met in the air, from every path of the wall test, the arrow's among them (`0x80030840`, `0x8003085c`, `0x800308d0`, `0x80030904`, `0x80030914`), a block above dropping it, from both its paths (`0x80030a28`, `0x80030a74`, `0x80030a84`), and a landing on a platform or against its end (`0x800330c0`, `0x800330d0`, `0x80033240`, `0x80033250`).
+The ball's landings all play 102: a landing, while the ball is live at 460, with no teleporter's mark at 492 and the start's guard down (`0x80030c44` to `0x80030c7c`), a hop's end on a block (`0x800301c8`, `0x800301f4`, `0x80030204`), a block met in the air, from every path of the wall test, the arrow's path among them (`0x80030840`, `0x8003085c`, `0x800308d0`, `0x80030904`, `0x80030914`), a block above dropping it, from both its paths (`0x80030a28`, `0x80030a74`, `0x80030a84`), and a landing on a platform or against its end (`0x800330c0`, `0x800330d0`, `0x80033240`, `0x80033250`).
 
 The live word is the one the contact walk asks, which the start leaves set and every frame of the fly-in takes from the ball ([motion.md](motion.md)).
 
@@ -288,7 +288,7 @@ The PAL and Japanese discs' landings read the word the same way, each ahead of i
 
 A block marked on a level with no key plays 116 at 5000, where the marking sets a mark rather than clearing one (`0x8002dd2c` to `0x8002dd58`).
 
-A level's start plays 30 just before the level's loop is entered, where the game's mode word is nothing, the arcade's, or 2, the time trial's, with the word at `0x800a5928` at 1, so never in the Simon rooms (`0x80040634` to `0x8004066c`).
+A level's start plays 30 just before the level's loop is entered, where the game's mode word is nothing, as in the arcade, or 2, as in the time trial, with the word at `0x800a5928` at 1, so never in the Simon rooms (`0x80040634` to `0x8004066c`).
 
 Ahead of the mode word the start reads the word at `0x800a3438` and makes no call where it is nothing or 4 (`0x80040618` to `0x80040628`).
 
@@ -302,7 +302,7 @@ The menus raise the word by one from that nothing as they start a game (`0x80048
 
 The sound call is reached by `jal` alone on all three discs, no data word holding its address and no code building it, so its calls are every sound the game makes.
 
-Of a level's other calls on the US disc, two are the fire's and the ice's loops (`0x8003aba4`, `0x8003ad20`, "Fire and ice under the ball" below), five are moving things heard from where they stand, the moving spikes as they rise and retract, a platform as it sets off and the fast star, the corkscrew and the wandering ball (`0x8002be1c`, `0x80032bc4`, `0x8003c218`, `0x8003c2f0`, `0x8003cbc8`, "What moves, heard from where it stands" below), one is the clock's last seconds (`0x80041494`, "The clock's last seconds" below) and one the end screen's as it turns to the game's end (`0x8001614c`, "The game's end" below).
+Of a level's other calls on the US disc, two are the fire's and the ice's loops (`0x8003aba4`, `0x8003ad20`, "Fire and ice under the ball" below), five are moving things heard from where they stand, the moving spikes as they rise and retract, a platform as it sets off and the fast star, the corkscrew and the wandering ball (`0x8002be1c`, `0x80032bc4`, `0x8003c218`, `0x8003c2f0`, `0x8003cbc8`, "What moves, heard from where it stands" below), one is the clock's last seconds (`0x80041494`, "The clock's last seconds" below) and one the end screen's call as it turns to the game's end (`0x8001614c`, "The game's end" below).
 
 The time trial's prompt plays 30 at 7000 with no tag on a vector of nothing at `0x800a3898` on a new press of ✕, while the word at `0x800a57f8` is 1, which the level routine sets only in the game's mode 2 with the word at `0x800a5928` at 2 and the prompt clears with its call (`0x80040880` to `0x800408a4`, `0x8004133c` to `0x80041378`, `0x8004a000` to `0x8004a03c`), so such a trial's level, which the start's call passes over, sounds its start as ✕ is pressed.
 
@@ -358,11 +358,11 @@ The view is the one at `0x800a5964`, picked by a word at `0x800a33d0` that the e
 
 So the vector is the block's centre as the eye sees it, its x to the right of the screen and its length its distance from the eye, the fly-in's eye on the frames it flies.
 
-The other four hand the call the position of what sounds less the ball's, the position the ball's routine hands the platforms and the captivators, its words at 60 with its platform's travel at 84 added, the ball's centre in the level (`0x80036660` to `0x80036694`, `0x800366d8`), laid by three stores through gp just before each call.
+The other four hand the call the position of what sounds less the ball's position, the one the ball's routine hands the platforms and the captivators, its words at 60 with its platform's travel at 84 added, the ball's centre in the level (`0x80036660` to `0x80036694`, `0x800366d8`), laid by three stores through gp just before each call.
 
 That vector lies along the level's own axes, so its sides lean by the level's x, whichever way the view faces.
 
-The motion table ships the two as `sound.from`, the eye's with the view's axes and the shift that takes a cell to its block's centre, the ball's with the level's axes, and each moment of what moves names the one it is heard from as its `from`.
+The motion table ships the two as `sound.from`, the eye's vector with the view's axes and the shift that takes a cell to its block's centre, the ball's vector with the level's axes, and each moment of what moves names the one it is heard from as its `from`.
 
 ### The moving spikes
 
@@ -390,7 +390,7 @@ Where it stands is its record's position before that frame's move, which the rou
 
 The table takes 107 to sample 12, a loop.
 
-The level's load lays every dwell at nothing (`0x80032a78`), so a platform's first leg is silent: it moves from the routine's first run, the load's, before the level's first frame ([motion.md](motion.md)), with no call made, the follows finding no voice under its tag, and first hums as it leaves the end it first reaches.
+The level's load lays every dwell at nothing (`0x80032a78`), so a platform's first leg is silent: it moves from the routine's first run, the load's run, before the level's first frame ([motion.md](motion.md)), with no call made, the follows finding no voice under its tag, and first hums as it leaves the end it first reaches.
 
 The load's run hands the routine the vector of nothing the landings on a platform are handed, `0x800a334c` ("The moments heard at the ball" above), in the ball's centre's place, so a call it makes is heard from the platform's own place in the lattice, at least 10,617 units off its corner on every level of the three discs, HIDDEN 6's platform the nearest, where both sides come out at nothing.
 
@@ -416,7 +416,7 @@ On the PAL disc the angle steps 64, a sixty-fourth of a turn, so it stands at bo
 
 The corkscrew, type 56, plays 24 at 7000 with no tag on each frame its bounce's angle reaches 2048, as it lands, and the wandering ball, type 53, plays 23 at 7000 with no tag on the frame its shake's count reaches 77, as it stops shaking and dashes off, each from where it stands less the ball's centre (`0x8003c28c` to `0x8003c2f4`, `0x8003cb14` to `0x8003cbcc`).
 
-Where each stands is the position its entry holds as the call is made: the corkscrew's from the frame before, since its bounce writes the new rise into its position after the call (`0x8003c2a0` to `0x8003c2ec`, `0x8003c3f4`), and the wandering ball's its home, which the shake's end copies into its position just before the call (`0x8003cb34` to `0x8003cb50`, `0x8003cb7c`).
+Where each stands is the position its entry holds as the call is made: the corkscrew's position from the frame before, since its bounce writes the new rise into its position after the call (`0x8003c2a0` to `0x8003c2ec`, `0x8003c3f4`), and the wandering ball's position its home, which the shake's end copies into its position just before the call (`0x8003cb34` to `0x8003cb50`, `0x8003cb7c`).
 
 The table takes 22, 24 and 23 to samples 31, 30 and 24, one-shots.
 
@@ -424,9 +424,9 @@ The slow star, type 50, and the wheel, type 51, are silent as they move: the cap
 
 The table ships the three after each type's catch, the fast star's `sway` with its tag, its step of 1 an entry as its `per`, that its voice is followed and the two angles it sounds at as its `angles`, the corkscrew's `bounce` and the wandering ball's `dash`; the angle's step, the bounce's wrap and the shake's count are those type 52's `sway`, type 56's `bounce` and type 53's `shake` ship ([motion.md](motion.md)).
 
-On the PAL disc the corkscrew's angle steps 28 and the wandering ball shakes to 65 (`SCES_010.00`, `0x8003caa0`, `0x8003d340`), which their types ship, and the calls are the US ones; the Japanese disc's are the US ones too (`SCPS_100.64`).
+On the PAL disc the corkscrew's angle steps 28 and the wandering ball shakes to 65 (`SCES_010.00`, `0x8003caa0`, `0x8003d340`), which their types ship, and the calls are the US ones; the Japanese disc's calls are the US ones too (`SCPS_100.64`).
 
-Play sounds what moves as the game does; a thing's panel has a button for each of these moments and a platform's for its hum, and a pick of a platform plays the hum's first pass ("What the map plays" below).
+Play sounds what moves as the game does; a thing's panel has a button for each of these moments and a platform's panel one for its hum, and a pick of a platform plays the hum's first pass ("What the map plays" below).
 
 ## The clock's last seconds
 
@@ -434,7 +434,7 @@ As the level's clock comes within 1200 ticks of running out, the level's loop pl
 
 The loop reads the clock the clock's routine ticks and calls where it stands under 1200 and above nothing, its remainder by 60 at 26 or more where the clock the pass before had one under 25, the pause's word at `0x800a38a4` clear and no outcome standing (`0x80041388` to `0x8004142c`), so on the first pass the clock stands under a multiple of 60, even where it has stepped past it by several ticks at once, as it does under the lethargy pill.
 
-The loop keeps the clock each pass in a word only it writes, which the executable loads as nothing (`0x800414a8`), so a level's first pass weighs its clock against the last level's last.
+The loop keeps the clock each pass in a word only it writes, which the executable loads as nothing (`0x800414a8`), so a level's first pass weighs its clock against the last level's last clock.
 
 So the one level whose clock starts under 1200 ticks, `/ARCTIC/ARCTIC.PAK` at index 2, 20 seconds, sounds on its first pass, as its clock first ticks to 999, where the clock kept from whatever was played last has a remainder under 25, at a volume of 1010 and a semitone low; on the PAL disc the call at 999 sounds the same way at a volume of 510, and on the Japanese disc, whose clock starts at 1200, the call at 1199 takes a voice silently.
 
@@ -454,7 +454,7 @@ The motion table ships it as the level's own `clock` under `sound.moments`, in t
 
 The PAL disc sounds the last 1000 ticks, at every 50, which its HUD's count drops by, tags the calls where the remainder by 100 is 50 or more, so that they alternate low and as they are from the first, and puts the mark at 250, so that even the first, at 999, is heard, at 510 (`SCES_010.00`, `0x80041a94`, `0x80041b64`, `0x80041b84`).
 
-The Japanese disc's calls are the US's, at the US's bound, count, tag and mark, its HUD's count dropping every 60 ticks as the US's does (`SCPS_100.64`, `0x80041058` to `0x80041168`).
+The Japanese disc's calls are the US ones, at the US disc's bound, count, tag and mark, its HUD's count dropping every 60 ticks as the US disc's count does (`SCPS_100.64`, `0x80041058` to `0x80041168`).
 
 Play sounds the clock's last seconds as the game does ("What the map plays" below), and no panel has a button for them.
 
@@ -464,7 +464,7 @@ On the outcome's first frame the Japanese disc's level loop sounds the ending by
 
 It does so once its next-level routine has run and the tagged voices are cut, reading the outcome word again and calling the sound routine by it (`SCPS_100.64`, `0x80041ab8`, `0x80041ac0`, `0x80041ad8` to `0x80041b9c`).
 
-A way out, an outcome above nothing, plays 119 where the game's mode word is nothing and the perfect routine answered 1 on that first frame (`0x80041ae0` to `0x80041b04`), and 118 on any other way out, a Simon room done among them, its outcome the exit's 1 in the Simon rooms' mode (`0x80041b0c`, `0x80041b10`).
+A way out, an outcome above nothing, plays 119 where the game's mode word is nothing and the perfect routine answered 1 on that first frame (`0x80041ae0` to `0x80041b04`), and 118 on any other way out, a Simon room done among them, its outcome the 1 of an exit in the Simon rooms' mode (`0x80041b0c`, `0x80041b10`).
 
 The loop keeps the routine's answer in a word of its own on that frame and tests the word against a 1 the level's routine keeps from before its loop, and the end screen letters the way out Perfect! by the same word ([motion.md](motion.md), `0x80041aa4`, `0x80041aac`, `0x80040564`).
 
@@ -474,15 +474,15 @@ The clock run out, the outcome −2, plays 121 (`0x80041b74` to `0x80041b88`), a
 
 The two calls play at 8000 with no tag on the level start's vector of nothing at `0x8009f568` (`0x80041b60` to `0x80041b70`, `0x80041b8c` to `0x80041b9c`), so the cut before them leaves them ringing, as it leaves every moment heard at the ball ("The helpers" above).
 
-A Simon room failed plays 122 at 7000 with no tag on the takes' vector of nothing at `0x8009f468`, in the ball's routine on the frame its wrong move's verdict becomes the room's ending −8, the ball at rest with no turn running, the wait of 25 stored in the call's delay slot (`SCPS_100.64`, `0x800366b8` to `0x800366dc`), and the outcome's first frame that follows, an outcome below nothing and not the clock's, plays nothing more.
+A Simon room failed plays 122 at 7000 with no tag on the takes' vector of nothing at `0x8009f468`, in the ball's routine on the frame its wrong move's verdict becomes the room's ending −8, the ball at rest with no turn running, the wait of 25 stored in the call's delay slot (`SCPS_100.64`, `0x800366b8` to `0x800366dc`), and the outcome's first frame that follows, an outcome below nothing and not the clock's outcome, plays nothing more.
 
 The table takes 118, 119, 121 and 122 to samples 28, 33, 35 and 36, one-shots the US bank lacks ("The bank" above), and 120 to sample 34, which no call plays.
 
-The reader reads every one of them at the Japanese executable's own addresses, the US executable having no instruction for the map to place them by, and holds the outcome word to the one the clock's last seconds read, the mode word to the game's, each call to the sound call the level's start makes and the two of an ending to its first pass past the cut.
+The reader reads every one of them at the Japanese executable's own addresses, the US executable having no instruction for the map to place them by, and holds the outcome word to the one the clock's last seconds read, the mode word to the game's mode word, each call to the sound call the level's start makes and the two of an ending to its first pass past the cut.
 
 The motion table ships them as the level's own `done`, `perfect`, `time` and `wrong` under `sound.moments`, each a number and a volume, `perfect` at the way out's call's volume, and the US and PAL tables ship each as null; no table ships the trial's test, since play plays no trial.
 
-Play sounds them on the Japanese disc as the game does, while no panel has a button for them and no pick plays them, the panel and a pick playing a thing's or a block's moments and never the level's own ("What the map plays" below).
+Play sounds them on the Japanese disc as the game does, while no panel has a button for them and no pick plays them, the panel and a pick playing a thing's or a block's moments and never the level's own moments ("What the map plays" below).
 
 The Japanese disc's level routine plays 111 under 888, the world-loading loop's sound, at two places of its own after its loop has returned, as a world loads (`0x80041d48`, `0x80041f04`), outside a level.
 
@@ -492,7 +492,7 @@ As the end screen turns from a death's lettering to Game Over!, it plays 110 at 
 
 The table takes 110 to sample 21, a one-shot.
 
-The level's loop calls the end screen on every pass of an ending ([motion.md](motion.md), `0x80041bf0`), which keeps a state at `0x800a3038`, 256 past gp: the loader of its lettering starts it at 1 on a death on an ordinary level of the arcade, the game's mode word and the level's both at nothing, where the total stands below nothing once the pass's points are settled, and letters Game Over! once it stands at 3 (`0x800157c0` to `0x800157e4`).
+The level's loop calls the end screen on every pass of an ending ([motion.md](motion.md), `0x80041bf0`), which keeps a state at `0x800a3038`, 256 past gp: the loader of its lettering starts it at 1 on a death on an ordinary level of the arcade, the game's mode word and the level's mode word both at nothing, where the total stands below nothing once the pass's points are settled, and letters Game Over! once it stands at 3 (`0x800157c0` to `0x800157e4`).
 
 Each pass the routine counts a word at `0x800a5acc` up by 3 while it stands under 256, and in the states under 2 takes its fade at `0x800a303c` to be that count less half the line its lettering is drawn on, cut toward nothing (`0x80016014` to `0x800160e8`).
 
@@ -518,9 +518,9 @@ The pause screen lays the count at 256 on every pass the level's loop draws it o
 
 The tally's button held, ✕ or the Japanese disc's ○, lays the count at 256 and the fade at 128 and puts a game's end straight into state 3, so Game Over! stands at once and the call is never made (`0x8004abe0` to `0x8004abf8`, `0x80015f94` to `0x80015fdc`; `SCES_010.00`, `0x8004b370` to `0x8004b388`; `SCPS_100.64`, `0x80049850` to `0x8004985c`).
 
-The PAL disc's end screen is the US one at addresses of its own, its call at `0x80016f58` to `0x80016f68` on a vector of nothing at `0x800a2ab4`, and its loader draws a death's lettering 5 lines down, lower on its screen of 256 lines, so its fade lags the count by 2 and its game's end sounds on the ending's 87th pass, the acid's on the 94th (`SCES_010.00`, `0x80016954`).
+The PAL disc's end screen is the US one at addresses of its own, its call at `0x80016f58` to `0x80016f68` on a vector of nothing at `0x800a2ab4`, and its loader draws a death's lettering 5 lines down, lower on its screen of 256 lines, so its fade lags the count by 2 and its game's end sounds on the ending's 87th pass, and on the 94th for the acid (`SCES_010.00`, `0x80016954`).
 
-The Japanese disc's is the US one, its call at `0x80016a20` to `0x80016a30` on a vector of nothing at `0x8009f144` (`SCPS_100.64`).
+The Japanese disc's end screen is the US one, its call at `0x80016a20` to `0x80016a30` on a vector of nothing at `0x8009f144` (`SCPS_100.64`).
 
 The reader holds the end screen's states to each other: the state a death starts is the state the fade comes full in, the state the fade falls in is the state it turns to there, and the state it turns to below nothing is the state the loader letters Game Over! in.
 
@@ -538,7 +538,7 @@ Play sounds it on every disc as the game does, while no panel has a button for i
 
 ### What the build ships
 
-The build ships each disc's bank whole, header and all, as the disc stores it, once the bank holds to the shapes `--check` holds: the US disc's at `public/sfx/HIRO.sfx`, and for a disc whose bank is not the US one byte for byte a bank of its own under `public/sfx/<id>/`, the Japanese disc's at `public/sfx/jp/HIRO.sfx`, any bank an earlier build left there removed.
+The build ships each disc's bank whole, header and all, as the disc stores it, once the bank holds to the shapes `--check` holds: the US disc's bank at `public/sfx/HIRO.sfx`, and for a disc whose bank is not the US one byte for byte a bank of its own under `public/sfx/<id>/`, the Japanese disc's bank at `public/sfx/jp/HIRO.sfx`, any bank an earlier build left there removed.
 
 The motion table's sound names the bank its numbers take their samples from as `sound.bank`, a path under `public/`, the PAL disc's naming the US file, which its bank is byte for byte, so no disc's numbers are read against another disc's samples.
 
@@ -550,7 +550,7 @@ Beside them it ships the SPU's own output rate, 44,100 Hz, at which a sample pla
 
 ### The panel's buttons and a pick
 
-A thing's panel, and a block's where its kind sounds, has a button for each moment the motion table ships under its type or its kind, the one the ball's meeting plays first where there is one, and none for a moment whose number takes no sample or whose level is nothing, which the game plays silent ([viewer.md](viewer.md)).
+A thing's panel, and a block's panel where its kind sounds, has a button for each moment the motion table ships under its type or its kind, the one the ball's meeting plays first where there is one, and none for a moment whose number takes no sample or whose level is nothing, which the game plays silent ([viewer.md](viewer.md)).
 
 A switch's panel has its throw off and its throw on in the table's order whatever the switch stands at, and a pick of it plays the throw its next press would make, the throw off while the switch is on and the throw on while it is off, as the game plays a switch's throw by its own `f4`.
 
@@ -566,7 +566,7 @@ The sound of a pick or of a button that starts where the page's audio context do
 
 Where a press has asked the context to run and the context is still waking as that half second ends, the sound waits on until the context is waking no more, and is then heard where the context has come to run and stopped the same way where it has not, since a browser on a busy machine can take over a second to run a context from the press that asks.
 
-Play sound pressed while a pick's or a button's sound of the same moment waits on its bank takes that sound over, which then waits as long as Play sound's would.
+Play sound pressed while a pick's or a button's sound of the same moment waits on its bank takes that sound over, which then waits as long as the sound Play sound asks for would.
 
 A press or a pick plays its moment's sample centred, both sides at the moment's level, its volume times the options' level over the divisor, as a gain of the full side, and at the pitch the table gives the sample's note over the pitch it gives the sample note, the PAL disc's pitches on that disc.
 
@@ -574,15 +574,15 @@ One sound plays at a time, each cutting the one before it with a fade of 30 ms, 
 
 ### The moments at the ball in play
 
-With Sound effects on, play sounds every moment heard at the ball as the game sounds it, each game frame making the game's calls from what happened in it: a thing's take by its type, the last key's in place of a key's as it opens the exits, a switch's throw by the state it stood in, a teleporter's send, a boost button's launch, a crumbling block's break once, as the ball first stands on the block whole, the spikes' and a captivator's catch and never the hedgehog's, every landing, a block marked on a level with no key, and the level's start as the run begins, never in the Simon rooms.
+With Sound effects on, play sounds every moment heard at the ball as the game sounds it, each game frame making the game's calls from what happened in it: a thing's take by its type, the last key's take in place of a key's take as it opens the exits, a switch's throw by the state it stood in, a teleporter's send, a boost button's launch, a crumbling block's break once, as the ball first stands on the block whole, the spikes' and a captivator's catch and never the hedgehog's catch, every landing, a block marked on a level with no key, and the level's start as the run begins, never in the Simon rooms.
 
-Play sounds the moving spikes' and a captivator's catch only where the death takes, so two calls the game makes are silent in play, each on one frame: the moving spikes' for a ball that has just landed on them deadly while another death's wait runs, the game making that call before it tests the wait (`0x8003b144`, `0x8003b158`), and a captivator's on the frame an outcome is set, the game's catch testing the ending and never the outcome (`0x800367b8`, `0x800367cc`).
+Play sounds the moving spikes' and a captivator's catch only where the death takes, so two calls the game makes are silent in play, each on one frame: the moving spikes' catch for a ball that has just landed on them deadly while another death's wait runs, the game making that call before it tests the wait (`0x8003b144`, `0x8003b158`), and a captivator's catch on the frame an outcome is set, the game's catch testing the ending and never the outcome (`0x800367b8`, `0x800367cc`).
 
 A landing on a block sounds only on a frame the game's ball is live on, which `awake` in `js/play/rules.js` answers for the landing as for the contact walk ([motion.md](motion.md)): a run's first frame and every frame from its first read of the pad, and every frame of a Simon room, with no teleporter's mark and the start's guard down, while a landing on a platform, a hop's end and a block met in the air sound whatever those hold.
 
-Play plays every level as one of a started game, its start's first word past nothing and short of the game's end's 4, so the start sounds as the gate lets it ("The ball and the level" above).
+Play plays every level as one of a started game, its start's first word past nothing and short of the 4 of the game's end, so the start sounds as the gate lets it ("The ball and the level" above).
 
-Play sounds fire's and ice's loops as the game does, each under its tag, by the word for what the ball stood on as the frame before left it, on the frames whose hazards run: fire's called where its count stands at nothing on a frame on fire on the ground, the count set to its hold there, neither restarting nor falling in the air over fire and falling a frame on anything else, the loop cut as the count reaches nothing; ice's called on the first frame on ice on the ground and cut on the first frame the word is anything else.
+Play sounds fire's and ice's loops as the game does, each under its tag, by the word for what the ball stood on as the frame before left it, on the frames whose hazards run: fire's loop called where its count stands at nothing on a frame on fire on the ground, the count set to its hold there, neither restarting nor falling in the air over fire and falling a frame on anything else, the loop cut as the count reaches nothing; ice's loop called on the first frame on ice on the ground and cut on the first frame the word is anything else.
 
 ### What moves in play
 
@@ -594,13 +594,13 @@ Play hears a platform and a captivator from the ball, at its position less the b
 
 Play hears the moving spikes' rise and retraction from the game's eye, on the frames of their cycle the table gives their phase, after the calls of the ball's routine and ahead of the clock's last seconds, as the game's draw steps them: their block's centre turned and moved by the game's view in play as the frame left it, which play builds from the run alone, the ball's frame with the look's pitch and depths, the fall's word and the pill's roll, whatever the page draws and however a drag has turned its view, and only on a frame they sound.
 
-Play counts the moving spikes' cycle on the game's frames, the run's frame with the frames its opening leaves out added ([motion.md](motion.md)), so they rise and retract as the game's do through the opening's hold as well, as the game's draw sounds them through its flight, heard there from the ball's view rather than the flight's eye.
+Play counts the moving spikes' cycle on the game's frames, the run's frame with the frames its opening leaves out added ([motion.md](motion.md)), so they rise and retract as the game's spikes do through the opening's hold as well, as the game's draw sounds them through its flight, heard there from the ball's view rather than the flight's eye.
 
 While an ending's view turns play makes no call for the moving spikes, since the game hears them then through the ending's view, which is unread ([backlog item 34](../backlog/item-034-what-play-leaves-to-read.md)).
 
-Each call's two sides are the sound call's, from its position in whole units: its level less three times the distance by libgte's root as `sound.root` ships it, the right side leaning by the position's x and the left the other way, a divide toward nothing; a follow sets a voice's sides again from the level it kept, each shifted down by the follow's shift.
+Each call's two sides are the sides the sound call makes, from its position in whole units: its level less three times the distance by libgte's root as `sound.root` ships it, the right side leaning by the position's x and the left the other way, a divide toward nothing; a follow sets a voice's sides again from the level it kept, each shifted down by the follow's shift.
 
-A call whose sides come out at nothing takes its voice all the same, so a level of many moving spikes runs out of voices as the game's does.
+A call whose sides come out at nothing takes its voice all the same, so a level of many moving spikes runs out of voices as it does in the game.
 
 Play's walkers lay every dwell at the disc's count and take the routine's runs before the level's first frame as the game's start takes them ([motion.md](motion.md)), so play calls, follows and cuts each hum on the game's frames.
 
@@ -676,7 +676,7 @@ A voice started partway into its sample, as a loop sounding again or a one-shot 
 
 A voice gone from the table, or silenced by the reaper after its cut, stops, ramping down over 5 ms against the click the SPU's step to nothing would make, and a cut voice that is not sounding never starts.
 
-Each draw, a voice the table has followed since it started moves its sides to the follow's, eased with a time constant of 10 ms.
+Each draw, a voice the table has followed since it started moves its sides to the follow's sides, eased with a time constant of 10 ms.
 
 A one-shot called while the switch is off, the bank is on its way or the page's audio context neither runs nor is waking, as a phone leaves it through a call, is never heard, where a loop standing in the table starts once the switch is on, the bank has landed and the context runs or is waking, as far into its repeat as the frames since its call take it.
 
@@ -702,13 +702,13 @@ Each draw, a voice so marked starts on play's bus and into the hall as well, its
 
 `public/js/viewer/reverb.js` runs the SPU's formula over the registers the table ships in floating point, each product divided by 0x8000 and each value written held to 16 bits, leaving out the SPU's rounding of each to a whole step, which lies under the floor below, and the 44,100 Hz sample, half a pass of the reverb, by which the SPU works the right side after the left.
 
-The hall's response is the formula's output to an impulse on each side, true stereo, left to left, left to right, right to left and right to right, at 22,050 Hz and before the depth: the left's first sound 992 samples after its input, 45 ms, the right's 1,016, and each other side's at 6,136 and 6,128, by the reflection across.
+The hall's response is the formula's output to an impulse on each side, true stereo, left to left, left to right, right to left and right to right, at 22,050 Hz and before the depth: the left's first sound 992 samples after its input, 45 ms, the right's first sound 1,016, and each side's first sound on the other side at 6,136 and 6,128, by the reflection across.
 
 A round of the same-side reflection on, 4,072 samples, the first sound comes back at three eighths of itself turned over, vWALL's share of what vIIR lets through.
 
 It ends after its last sample at the least step of a 16-bit sample, 1/0x8000 of full scale, under which the SPU's output holds nothing of it, every sample under that taken as nothing: 56,565 samples, 2.565 s, the formula run a turn of its ring at a time, 22,256 samples, until a turn gives nothing at the floor.
 
-A convolver takes its response at the context's own rate, so the map interpolates the response to the SPU's 44,100 Hz by the 39 taps psx-spx gives for the SPU's interpolation of its reverb, every other sample its own, and from there linearly to the context's rate, each sample taken by the reverb's rate over the context's, so that a convolution at that rate keeps the hall's level.
+A convolver takes its response at the context's own rate, so the map interpolates the response to the SPU's 44,100 Hz by the 39 taps psx-spx gives for the SPU's interpolation of its reverb, every other sample its own, and from there linearly to the context's rate, each sample taken by the reverb's rate over the context's rate, so that a convolution at that rate keeps the hall's level.
 
 psx-spx gives those taps and not their scale on the way up, so the map takes the scale at which the interpolation neither raises nor lowers the hall, as emulators of the SPU do: the middle tap, 0x4000, passes every other sample whole and the taps about it, which sum to 0x3ffe, lay the sample between at the same level, where half that scale would lay the hall 6 dB lower, and no console has been heard to settle the scale, or the hall's sign ("The SPU's formula" above).
 
@@ -720,7 +720,7 @@ The convolver, its normalisation off, is laid ahead on a level that holds a leth
 
 A level that holds no lethargy pill has no hall laid ahead for it, since no sound played on it rings in the hall.
 
-The hall rings on as the SPU's does once the voices sent to it are cut, as a level ends or starts again or play is left, its tail running out by itself, and turning Sound effects off fades it out with them.
+The hall rings on as the SPU's reverb does once the voices sent to it are cut, as a level ends or starts again or play is left, its tail running out by itself, and turning Sound effects off fades it out with them.
 
 ### A voice's interpolation and the master gain
 

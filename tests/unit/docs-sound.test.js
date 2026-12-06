@@ -67,7 +67,7 @@ test("sound.md's line on the US bank's words gives the pitches the US and the PA
 
 test("sound.md's line on the Japanese bank gives the pitches and the rates the Japanese table ships for its two new note words", () => {
   const [first, firstPitch, firstHz, second, secondPitch, secondHz] = line(
-    /a one-shot of \d+ blocks at (0x[0-9a-f]{4}), a pitch of (\d+), ([\d,]+) Hz, where the US disc's 28 is a loop .*? one-shots at (0x[0-9a-f]{4}), a pitch of (\d+), ([\d,]+) Hz\.$/m,
+    /a one-shot of \d+ blocks at (0x[0-9a-f]{4}), a pitch of (\d+), ([\d,]+) Hz, where the US disc's sample 28 is a loop .*? one-shots at (0x[0-9a-f]{4}), a pitch of (\d+), ([\d,]+) Hz\.$/m,
     "the Japanese bank",
   );
   for (const [word, pitch, hz] of [
@@ -179,7 +179,7 @@ test("sound.md's sound call gives the table's bound and its none, the voices, th
 
 test("sound.md's Japanese call gives the bound and the entries its table changes from the US one", () => {
   const [bound, gone, was, at28, newFirst, newLast, from, to] = line(
-    /^The Japanese call takes numbers under (\d+) .*?: the table names no sample at (\d+), where the US's names (\d+), and names 28 at (\d+) and (\d+) to (\d+) at (\d+) to (\d+), where the US's names none or has ended\.$/m,
+    /^The Japanese call takes numbers under (\d+) .*?: the table names no sample at (\d+), where the US table names (\d+), and names 28 at (\d+) and (\d+) to (\d+) at (\d+) to (\d+), where the US table names none or has ended\.$/m,
     "the Japanese table",
   ).map(number);
   const [us, jp] = [base.table, japanese.table];
@@ -262,7 +262,7 @@ test("sound.md's hall in play gives the response's rate, its first sounds, its d
   const [ll, lr, rl, rr] = response.channels;
   const first = (c) => c.findIndex((v) => v !== 0);
   const [rate, left, ms, right, across, back] = line(
-    /^The hall's response is the formula's output to an impulse on each side, .*?, at ([\d,]+) Hz and before the depth: the left's first sound ([\d,]+) samples after its input, (\d+) ms, the right's ([\d,]+), and each other side's at ([\d,]+) and ([\d,]+), by the reflection across\.$/m,
+    /^The hall's response is the formula's output to an impulse on each side, .*?, at ([\d,]+) Hz and before the depth: the left's first sound ([\d,]+) samples after its input, (\d+) ms, the right's first sound ([\d,]+), and each side's first sound on the other side at ([\d,]+) and ([\d,]+), by the reflection across\.$/m,
     "the response's first sounds",
   ).map(number);
   assert.equal(response.rate, rate);
@@ -788,7 +788,7 @@ test("sound.md's clock sounds its last seconds as it crosses each count under th
   assert.equal(base.samples[sample].loop, null);
 });
 
-test("sound.md's PAL clock retunes its last seconds to its own count, bound, tag and mark, and the Japanese keeps the US's", () => {
+test("sound.md's PAL clock retunes its last seconds to its own count, bound, tag and mark, and the Japanese clock keeps the US ones", () => {
   const [bound, every, from, mark, first, heardAt] = line(
     /^The PAL disc sounds the last (\d+) ticks, at every (\d+), which its HUD's count drops by, tags the calls where the remainder by 100 is (\d+) or more, so that they alternate low and as they are from the first, and puts the mark at (\d+), so that even the first, at (\d+), is heard, at (\d+)/m,
     "the PAL clock",
@@ -802,7 +802,7 @@ test("sound.md's PAL clock retunes its last seconds to its own count, bound, tag
   assert.deepEqual([all[0].clock, all[0].volume], [first, heardAt]);
   assert.ok(all.every((t, i) => (t.tag === clock.tag) === (i % 2 === 0)));
   line(
-    /^The Japanese disc's calls are the US's, at the US's bound, count, tag and mark/m,
+    /^The Japanese disc's calls are the US ones, at the US disc's bound, count, tag and mark/m,
     "the Japanese clock",
   );
   assert.deepEqual(japanese.moments.clock, moments.clock);
@@ -950,7 +950,7 @@ test("sound.md's game's end plays the number at the volume every disc's table sh
       assert.equal(table.moments.over.lag[code], code === ending.acid ? acid : death, `${code}`);
   }
   assert.deepEqual({ ...pal.moments.over, lag: null }, { ...over, lag: null });
-  overLine(/^The Japanese disc's is the US one/m, "the Japanese end screen");
+  overLine(/^The Japanese disc's end screen is the US one/m, "the Japanese end screen");
   assert.deepEqual(japanese.moments.over, over);
   overLine(
     /^The motion table ships it as the level's own `over` under `sound\.moments`/m,
@@ -982,7 +982,7 @@ test("sound.md's game's end sounds on the passes of an ending the module gives f
       assert.deepEqual([fullOf(after, code), overOf(after, code)], [1, first], `${code}`);
   }
   const [palUnpaused, palAcid] = overLine(
-    /^The PAL disc's end screen .*? its game's end sounds on the ending's (\d+)th pass, the acid's on the (\d+)th/m,
+    /^The PAL disc's end screen .*? its game's end sounds on the ending's (\d+)th pass, and on the (\d+)th for the acid/m,
     "the PAL passes",
   ).map(number);
   for (const code of others) assert.equal(overOf(pal.moments.over, code), palUnpaused, `${code}`);

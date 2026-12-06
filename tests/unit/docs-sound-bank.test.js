@@ -165,7 +165,7 @@ const claims = [
       loops.length,
       uniform(alike.map((s) => s.i)),
     ],
-    /where block (\d+)'s filter is not (\d+), in (\w+) of the (\w+), all but (\d+), the repeat's first samples come out otherwise than the first pass's\.$/m,
+    /where block (\d+)'s filter is not (\d+), in (\w+) of the (\w+), all but (\d+), the repeat's first samples come out otherwise than the first pass's samples\.$/m,
   ],
   [
     "bound of the note words, its bit and the sample note",
@@ -201,7 +201,7 @@ const claims = [
   [
     "size of the Japanese bank, its count and where its first sample opens",
     [listed(own.map((d) => d.name)), apart.bytes.length, apart.samples.length, apart.samples[0].at],
-    /^The (\w+) disc's is ([\d,]+) bytes and holds (\d+) samples, the first opening at (\d+):/m,
+    /^The (\w+) disc's bank is ([\d,]+) bytes and holds (\d+) samples, the first opening at (\d+):/m,
   ],
   [
     "samples the Japanese bank shares with the US one",
@@ -211,7 +211,7 @@ const claims = [
   [
     "sample the Japanese bank changes, against the US bank's sample at its place",
     changed.flatMap((s) => [s.i, ...sized(s), s.i, ...sized(us.samples[s.i])]),
-    /, (\d+) is another sample, a (one-shot|loop) of (\d+) blocks at (0x[0-9a-f]{4}), .*?, where the US disc's (\d+) is a (one-shot|loop) of (\d+) blocks at (0x[0-9a-f]{4}),/,
+    /, (\d+) is another sample, a (one-shot|loop) of (\d+) blocks at (0x[0-9a-f]{4}), .*?, where the US disc's sample (\d+) is a (one-shot|loop) of (\d+) blocks at (0x[0-9a-f]{4}),/,
   ],
   [
     "samples the Japanese bank adds",
@@ -246,7 +246,7 @@ const claims = [
   [
     "paths the build ships the banks at",
     [`public/${us.table.bank}`, listed(own.map((d) => d.name)), `public/${apart.table.bank}`],
-    /: the US disc's at `([^`]+)`, .*?, the (\w+) disc's at `([^`]+)`,/,
+    /: the US disc's bank at `([^`]+)`, .*?, the (\w+) disc's bank at `([^`]+)`,/,
   ],
   [
     "disc whose table names the US file",
