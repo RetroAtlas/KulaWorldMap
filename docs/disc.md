@@ -4,7 +4,7 @@ What the disc holds for writing a level back onto it, reading by reading, with w
 
 Every figure here is measured on the NTSC-U image under `$KULA_DISC`: by `tools/kula_sector.py`, whose `--check` rebuilds the disc's own sectors and compares, by `tools/kula_place.py`, which puts a level into a pack on a copy of the image, and by `tools/kula_patch.py`, which writes the result out as a patch; the unit tests hold the readings to the disc wherever it is present.
 
-The PAL image under `$KULA_DISC_EU` and the Japanese image under `$KULA_DISC_JP` were measured the same way, by the same tools, and the two tables below give their figures where they differ from the NTSC-U image's: the three images side by side under "The image" and every pack's sector under "The packs".
+The PAL image under `$KULA_DISC_EU` and the Japanese image under `$KULA_DISC_JP` were measured the same way, by the same tools, and the two tables below give their figures where they differ from the NTSC-U image's figures: the three images side by side under "The image" and every pack's sector under "The packs".
 
 [level-format.md](level-format.md) is the level inside a pack, and [editor.md](editor.md) how a level is written from its fields.
 
@@ -129,11 +129,11 @@ The 21 packs and their room, as the disc allots it: the size is what the directo
 
 Between them the packs hold 156,146 bytes in 85 sectors, 174,080 bytes of capacity, so 17,934 bytes are spare across the disc.
 
-On the PAL and Japanese images the 21 packs lie at other sectors but one, the PAL image's `HIROFI.PAK` at the NTSC-U image's 1008, and the table below gives every pack's sector on the three.
+On the PAL and Japanese images the 21 packs lie at other sectors but one, the PAL image's `HIROFI.PAK` at the NTSC-U image's sector 1008, and the table below gives every pack's sector on the three.
 
 Seven packs differ in size between the images, four on the PAL image and five on the Japanese, `MARS.PAK` and `HELL.PAK` among both, and eighteen slots' records differ, five on the PAL image and thirteen on the Japanese, which are the slots whose levels differ.
 
-The Japanese image's `FIELD.PAK` is 12,072 bytes in six sectors, a capacity of 12,288, where the NTSC-U image's 12,347 take seven; every other pack has the same capacity on the three images, so the Japanese packs take 84 sectors to the other two's 85.
+The Japanese image's `FIELD.PAK` is 12,072 bytes in six sectors, a capacity of 12,288, where the NTSC-U image's 12,347 bytes take seven; every other pack has the same capacity on the three images, so the Japanese packs take 84 sectors to the other two's 85.
 
 Where each pack lies on the three images, so that a reader of a patch written against another disc can find its pack:
 
@@ -249,7 +249,7 @@ The unit tests drive every path over a synthetic image, built with the disc's st
 
 Under `$KULA_DISC` they do the same on a copy of the disc, placing LEVEL 1's own stream and larger levels by every path into HIRO's first slot, a longer one into INCA's first slot and two levels at once into HIRO's first two slots, and prove after each that nothing outside the written sectors moved.
 
-The image is known by its structure and never by a hash: a raw image of 2352-byte sectors with the volume descriptor at sector 16, the system identifier `PLAYSTATION`, a `SYSTEM.CNF` whose boot line names one of the three executables, that release's sector count and the 21 packs by path, so that a size or a line that is not the release's is a warning rather than a refusal.
+The image is known by its structure and never by a hash: a raw image of 2352-byte sectors with the volume descriptor at sector 16, the system identifier `PLAYSTATION`, a `SYSTEM.CNF` whose boot line names one of the three executables, that release's sector count and the 21 packs by path, so that a size or a line that the release does not have is a warning rather than a refusal.
 
 ## The patch
 

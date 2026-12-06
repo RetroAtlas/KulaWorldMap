@@ -6,7 +6,7 @@ This file is why each of those is believed, one section per entry under the entr
 
 A name rests on what the game draws for its number and on what the thing does in play: a kind wears the texture the loader paints it with ([tgi.md](tgi.md)), a type is the model the mesh file keeps under its number ([ggi.md](ggi.md)) or the paint the loader gives its face, and a section adds what the executable says.
 
-The points rest on play, and so does each level's `score`, the best score play reaches where the disc holds more than can be collected; type 42's points rest on the executable instead, since only the object catalogue holds one, and so do the hourglass's on the PAL and Japanese discs (type 35).
+The points rest on play, and so does each level's `score`, the best score play reaches where the disc holds more than can be collected; type 42's points rest on the executable instead, since only the object catalogue holds one, and so do the hourglass's points on the PAL and Japanese discs (type 35).
 
 Syonyx's Roll Away walkthrough (GameFAQs, 2006) states a maximum score for 209 levels, and on 193 of them it is the disc's total, which is what says that everything on those can be collected; of the other 16, play collects everything on LEVEL 128, BONUS 29, BONUS 30, FINAL 12 and FINAL 13, and each of the other 11 curates its `score` ([level-format.md](level-format.md) has the arithmetic).
 
@@ -189,7 +189,7 @@ Ten levels carry one, one in each world, and the disc keeps a second on two of t
 
 LEVEL 132's hidden exit is the one the NTSC release puts out of reach.
 
-On the Japanese disc the hidden exit is the exit's sign again, the same 62 quads over the same points, seven wound the other way about, in the green exit's colours to within one of green, with no polygon culled where it faces away where the exit's every polygon is, and every one translucent in the blend that adds a quarter, read off its mesh file ([ggi.md](ggi.md)), so it shows as a faint sign seen from both sides where the US disc's shows a faint cross, which is what its note there says.
+On the Japanese disc the hidden exit is the exit's sign again, the same 62 quads over the same points, seven wound the other way about, in the green exit's colours to within one of green, with no polygon culled where it faces away where the exit's every polygon is, and every one translucent in the blend that adds a quarter, read off its mesh file ([ggi.md](ggi.md)), so it shows as a faint sign seen from both sides where the US disc's hidden exit shows a faint cross, which is what its note there says.
 
 ### type 28: Arrow
 
@@ -235,7 +235,7 @@ On the PAL disc the pill's case sets the word to 300 (`SCES_010.00`, `0x80039050
 
 On the Japanese disc the pill's model is recoloured at all three levels of detail, every colour record changed over the same points, its red to a light grey and its yellow to a dark grey, read off its mesh file ([ggi.md](ggi.md)), and its case sets the same 360 while the ball's routine takes the same 2 off it and 4 ticks off the clock a pass (`SCPS_100.64`, `0x80038d94`, `0x8003b81c`, `0x8003b828`), so the pill lasts the 181 passes and costs the 724 ticks the US one does, about twelve of that disc's seconds at sixty ticks to the second, which its note gives with the grey named.
 
-Play runs the pill by the PAL executable's reading on the PAL disc and by the US executable's on the other two, the Japanese disc's own being the same word ([viewer.md](viewer.md)).
+Play runs the pill by the PAL executable's reading on the PAL disc and by the US executable's reading on the other two, the Japanese disc's own reading being the same word ([viewer.md](viewer.md)).
 
 ### type 33: Bouncy pill
 
@@ -267,7 +267,7 @@ On the PAL disc the hourglass's case (`SCES_010.00`, `0x800398cc` to `0x8003994c
 
 On the Japanese disc the hourglass's case (`SCPS_100.64`, `0x80039684` to `0x80039708`) writes 7199 less the clock back and never touches the score, so taken with s whole seconds left, 60 ticks each on that disc, it leaves 119 − s seconds and scores nothing, which is what the map counts each at under that release.
 
-Play turns and scores the hourglass by the rules of the disc shown as the level's clock stands, which the start fills by that disc's rules and play's opening starts where the game's stands at its first read of the pad ([motion.md](motion.md)).
+Play turns and scores the hourglass by the rules of the disc shown as the level's clock stands, which the start fills by that disc's rules and play's opening starts where the game's clock stands at its first read of the pad ([motion.md](motion.md)).
 
 A take as soon as the ball can move is on the frame of that first read, the first frame after the opening on which the ball's contact walk runs, as the game's contact walk first runs on its first read after the fly-in ([motion.md](motion.md)).
 
@@ -493,9 +493,9 @@ That the hidden exit at 14,19,18 cannot be reached once it has appeared rests on
 
 The regional history is from The Cutting Room Floor's Roll Away page.
 
-On the PAL disc the exit is gone and nothing else of the level changes, read off its image, and with LEVEL 143's gone too that disc has no way into HIDDEN 9 or HIDDEN 10.
+On the PAL disc the exit is gone and nothing else of the level changes, read off its image, and with LEVEL 143's exit gone too that disc has no way into HIDDEN 9 or HIDDEN 10.
 
-On the Japanese disc the exit is gone the same way and LEVEL 134 has Mars's instead, read off its image, so that disc has a hidden exit for each of its ten hidden levels.
+On the Japanese disc the exit is gone the same way and LEVEL 134 has Mars's exit instead, read off its image, so that disc has a hidden exit for each of its ten hidden levels.
 
 ### /MARS/MARS.PAK#12: LEVEL 133
 
@@ -523,7 +523,7 @@ On the Japanese disc the three gems are gone, read off its image, and its total 
 
 From The Cutting Room Floor's Roll Away page.
 
-On the PAL disc the level is the US one, read off its image, and no level of that disc has the exit that leads here, LEVEL 132's being gone.
+On the PAL disc the level is the US one, read off its image, and no level of that disc has the exit that leads here, LEVEL 132's exit being gone.
 
 On the Japanese disc the fruit on the `-x` face of 9,18,15 is gone, read off its image, and LEVEL 134's exit leads here.
 
@@ -565,4 +565,4 @@ The PAL disc's level is the earlier one, the game having been made in Sweden and
 
 The 160 blocks of lettering lie flat on z=32, the floor of the lattice and 22 blocks below the playable structure. The other 18 are a frame standing in the xz plane, and everything the level places, the start, the exit, four keys, eight gold coins and four gems, stands on its `-y` face ([level-format.md](level-format.md) has how the lettering fixed the handedness).
 
-On the PAL disc the level is the US one, read off its image, and no level of that disc has the exit that leads here, LEVEL 143's being gone.
+On the PAL disc the level is the US one, read off its image, and no level of that disc has the exit that leads here, LEVEL 143's exit being gone.

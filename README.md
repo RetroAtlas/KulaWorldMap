@@ -14,7 +14,7 @@ A route can be planned over a level's blocks, stop by stop, drawn the way the ba
 
 Play is seen as the game shows it, through the game's own camera behind the ball.
 
-The sounds are the game's own: a thing's panel plays the sample the game plays for it, from the disc's own sound bank, at the game's pitch and volume.
+The sounds are the game's own samples: a thing's panel plays the sample the game plays for it, from the disc's own sound bank, at the game's pitch and volume.
 
 With Sound effects on in Settings, as it is by default, a thing sounds as it is picked too, and as the button in its panel throws a switch or opens the exits.
 
@@ -71,7 +71,7 @@ Each of those two runs also lays, under `public/tex/eu/` or `public/tex/jp/`, sh
 
 Each of those two runs also records in its release file, against `public/objects.json`, the whole model list of every object type its disc draws otherwise and the jump's arc where its disc has another, the rest of the meshes being the North American ones.
 
-Each of those two runs also names in its release file the sound bank its disc plays: the North American one where the disc's is that one byte for byte, as the PAL disc's is, and otherwise one of its own laid under `public/sfx/eu/` or `public/sfx/jp/`, as the Japanese disc's is, generated and committed too.
+Each of those two runs also names in its release file the sound bank its disc plays: the North American one where the disc's bank is that one byte for byte, as the PAL disc's bank is, and otherwise one of its own laid under `public/sfx/eu/` or `public/sfx/jp/`, as the Japanese disc's bank is, generated and committed too.
 
 A run whose release has a map under `tools/maps/` reads that release's executable through it and records in the release file, against `public/objects.json` again, what the executable's motion and skins tables change from the North American ones, a key of either table whole and a type's or a kind's entry of the motion table whole, the rest of the tables being the North American ones; a release with no map records nothing there.
 
@@ -79,7 +79,7 @@ A map that still has pending rows is not read through, the run saying so, since 
 
 `python3 tools/kula_build.py --all` rebuilds every release whose variable is set, the North American data first, since the other two are written against it.
 
-`python3 tools/kula_map.py --release <id>` rewrites that release's map, `tools/maps/<id>.json`, where each instruction the executable's readers match on the North American disc stands on that release's, from the two discs and the hand table `tools/kula_map_hand.py`, generated and committed too, and is run after a reader gains a row, before the build.
+`python3 tools/kula_map.py --release <id>` rewrites that release's map, `tools/maps/<id>.json`, where each instruction the executable's readers match on the North American disc stands on that release's executable, from the two discs and the hand table `tools/kula_map_hand.py`, generated and committed too, and is run after a reader gains a row, before the build.
 
 `node tools/community.js` joins the community levels' records under `catalogue/levels/` into `public/community/index.json`, the index the page reads the community levels from, generated and committed too, and adds a level sent in from its link or its file with `--add`; [docs/community.md](docs/community.md) says how a level is added by hand.
 

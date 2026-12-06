@@ -14,7 +14,7 @@ Evaluate the curve's cubic at the flight's parameter as the game steps it, turn 
 
 Hold the pad dead for the flight's frames, as the game does, once the flight is there to watch.
 
-With the flight flown, the run's frames would be the game's own, so through the game's eye the shorter opening that `openingOf` in `public/js/play/rules.js` holds and the frames `drawnAt` in `public/js/play/world.js` adds would give way to the flight's own countdown, which holds the movers as the game's does.
+With the flight flown, the run's frames would be the game's own, so through the game's eye the shorter opening that `openingOf` in `public/js/play/rules.js` holds and the frames `drawnAt` in `public/js/play/world.js` adds would give way to the flight's own countdown, which holds the movers as the game's countdown does.
 
 Whether a flight on every start again wears on a player, where the game flies it after every death too, is a question of play rather than of the reading.
 

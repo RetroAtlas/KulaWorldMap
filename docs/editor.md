@@ -556,7 +556,7 @@ The fit is worked out twice:
 
 - Before the image is given, and after it while the rows cannot be placed as they stand, two on one slot, one with no slot or one the writer refuses, from the layout of the disc the bar shows alone, `layoutOf` of `public/js/viewer/release.js`, through `fitAll(pack, items)` over each pack's rows in row order, each with the length of the level's zlib stream at level 6, the level the disc was packed at, and its length at level 9, which decides each path and the bytes to spare from the slot's record, the name the slot would take from the title, the pack's capacity and the other records' lengths as stored and recompressed, as the rows above leave them, and is never optimistic since a rebuilt pack's name table never grows.
 - Once the image is read, through `planAll` over the image itself, inflating with the browser's `DecompressionStream`, and `verifyAll` over the patched image, which gives the same paths and room where the image is of the disc and the truth where it is not, whose warnings about an image that is not of the disc are shown once and stop nothing, and whose refusal is shown on the row of the first level the image will not take, the rows above it keeping their fits.
-- The warnings name the disc the image's boot line names, the sector count held to that disc's own, and an image whose boot line names none of the three discs is told so in one of them, its sector count then unchecked.
+- The warnings name the disc the image's boot line names, the sector count held to that disc's own count, and an image whose boot line names none of the three discs is told so in one of them, its sector count then unchecked.
 - The disc is the one pressed in the bar `public/js/editor/discbar.js` draws in the disc step, the disc the map shows when the box opens until a press, and once the image is read `identify` locks the bar to the disc its boot line names, every other button disabled and the status naming the disc, while an image naming none of the three leaves the choice as pressed beside the placer's warning and a new file unlocks the bar until it is read; the folder the emulator sentence names is that disc's `boot`.
 
 The patches are then the bytes of [disc.md](disc.md): the PPF with the description `Kula World Map: <title>`, the titles of several joined by commas, the VCDIFF, and the patched image as the original's slices with the written sectors between them, each named `<slug>` with its extension, or `<slug>-and-<n>-more` after the first row's title and the count of the others, and each download flushing the store first.
@@ -588,7 +588,7 @@ The disc an image is, which titles its slots and the draft the chosen one makes,
 
 A patch is read by the readers of `public/js/format/patchread.js` and asks for the disc image it was made for, unless the disc box holds one read, since a patch carries only the stretches that differ and a level comes back whole only over that image: the PPF's block check is held against the image first, and an image it is not made for is said in the box and nothing listed; the patch's stretches are laid over the image, every pack of both images read, and each slot whose record inflates to another level is listed, named as the pause screen of the image's disc names the level there with the world the map lists the slot under, which `slotTitle` and `slotWorld` give as they do for a disc image; a window or a stretch that does not apply, or a record that does not inflate, is said in the box in the reader's words.
 
-Each level a patch lists is read by `readKwl` in its slot's world, titled by the slot's name in the patched pack, which a rebuild names after the level's title and an in-place placement leaves as the slot's, with `into` the slot in the `pack#index` form, so the disc box offers it back on its own slot, and `simon` set where the pack is the Simon rooms'; opening gives every listed level, and declining gives nothing.
+Each level a patch lists is read by `readKwl` in its slot's world, titled by the slot's name in the patched pack, which a rebuild names after the level's title and an in-place placement leaves as the slot's name, with `into` the slot in the `pack#index` form, so the disc box offers it back on its own slot, and `simon` set where the pack is the Simon rooms' pack; opening gives every listed level, and declining gives nothing.
 
 Every file opened this way makes a new draft marked saved, as the map's own file does, with the reader's report in the card's fold, and a patch makes one of each level it lists.
 
@@ -719,7 +719,7 @@ A level whose rebuild has fewer records than the disc, on the NTSC-U disc 144 th
 
 The PAL disc's counts are 142 and 2, since the lesson in HIRO's slot 19, which carries a flagless settings record, is the catalogue there, and its BONUS 30 carries none and has no trailer, which the stripping counts as a class of its own, one level with no trailer record.
 
-The Japanese disc's two counts are the NTSC-U disc's.
+The Japanese disc's two counts are the NTSC-U disc's counts.
 
 All 230 levels of each of the three discs play as that disc's levels do.
 
@@ -735,6 +735,6 @@ Outside the mask the rebuild differs from the NTSC-U disc in these words and no 
 | one teleporter's `f6` | 1 | LEVEL 125's two yellow teleporters, the one chain of the disc left unlinked, which nothing walks since the colour has no switch |
 | the type word of a vanishing block's slots 1 to 5 | 81 | an editor's leftovers on 17 levels, mostly a fire or a type 4 in the second slot, read for a captivator walking that face, which no level on the disc brings there |
 
-The Japanese disc's counts are the NTSC-U disc's exactly, its differing levels moving none.
+The Japanese disc's counts are the NTSC-U disc's counts exactly, its differing levels moving none.
 
-The PAL disc's differ in two, 30 clocks' `f2` against 27 and 62 vanishing blocks' slot 1 types against 58, the three clocks and four vanishing blocks of the catalogue its HIRO slot 19 holds in the lesson's place, the copy the other nine worlds' slot 19 holds on every disc.
+The PAL disc's counts differ in two, 30 clocks' `f2` against 27 and 62 vanishing blocks' slot 1 types against 58, the three clocks and four vanishing blocks of the catalogue its HIRO slot 19 holds in the lesson's place, the copy the other nine worlds' slot 19 holds on every disc.

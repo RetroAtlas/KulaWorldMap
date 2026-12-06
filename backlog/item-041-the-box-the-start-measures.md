@@ -34,7 +34,7 @@ The PAL and the Japanese loads run the same loader of the vanishing block ahead 
 
 A reader beside the fly-in's curve in `tools/kula_motion_jump.py` would hold the test, the root's scale and the margin, and the table would ship the margin beside the ending's eye in `play`'s `view`.
 
-Play's ending would then count the lattice's cells, every run as `cellsAlong` lays it and every beam's ends and cells, and stand the eye at the game's distance off that box's middle, in place of the level's radius off the lattice's own.
+Play's ending would then count the lattice's cells, every run as `cellsAlong` lays it and every beam's ends and cells, and stand the eye at the game's distance off that box's middle, in place of the level's radius off the lattice's own middle.
 
 The count would leave out every vanishing block whose phase starts it absent, which the table says of a phase by its cycle opening absent, so the count would keep no constant for the phases.
 

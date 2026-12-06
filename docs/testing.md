@@ -10,7 +10,7 @@ Every check of the repo lives where what it checks is computed: a unit test for 
 
 `adpcm.test.js` holds the viewer's decoder of the sound bank to the vectors of `tests/fixtures/adpcm-vectors.json`, which `python3 tools/kula_sfx.py --vectors` writes from synthetic blocks with the Python decoder, to every refusal of a bank or a sample out of its shape, and to every sample of the banks the release files name, each as the release's sound table ships it.
 
-`sounds.test.js` holds the pure module `js/viewer/sounds.js` to the shipped sound tables and banks: a number's sample, a note's rate, how long a voice sounds and what of its sample it plays when, a moment's level, its sides and a follow's, the moments a thing, a pick and a press play, a bank held to its table as it lands and the deadline a sound waits on its bank by, and what a draw does with a game's voice table through `voiced`, over voices the test lays.
+`sounds.test.js` holds the pure module `js/viewer/sounds.js` to the shipped sound tables and banks: a number's sample, a note's rate, how long a voice sounds and what of its sample it plays when, a moment's level, its sides and a follow's sides, the moments a thing, a pick and a press play, a bank held to its table as it lands and the deadline a sound waits on its bank by, and what a draw does with a game's voice table through `voiced`, over voices the test lays.
 
 `sounds.test.js` holds a number's sample and a note's rate to figures written out in it, the samples a few numbers take on the US disc and on the Japanese disc and the rates of three notes on each disc, so a rebuild that moves an entry of a table or a pitch fails there, and the test writes neither lookup again.
 
@@ -46,11 +46,11 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-voices.test.js` holds `stopOf` in `js/viewer/sounds.js` to the reaper too: a one-shot begun on a context that did not run is stopped on every frame it stands in the table, and left to its source on the frame the reaper has freed it.
 
-`play-sounds-voices.test.js` holds a cut voice the same way, the outcome's first frame cutting every tagged voice, a cut voice standing in the table until the reaper's next pass silences it, its entry taken by a call later in the frame of its cut under the US disc's table and held until its silence under the Japanese disc's.
+`play-sounds-voices.test.js` holds a cut voice the same way, the outcome's first frame cutting every tagged voice, a cut voice standing in the table until the reaper's next pass silences it, its entry taken by a call later in the frame of its cut under the US disc's table and held until its silence under the Japanese disc's table.
 
 `play-sounds-voices.test.js` holds the time the voices are timed by over a run that takes the lethargy pill: each frame's time runs on by what `blanksOf` in `js/play/passes.js` gave as the frame before left the run, one a frame to the take's frame, the pill's blanks from the frame after it and one again once the pill's screen has cleared.
 
-`play-sounds-under.test.js` holds fire's and ice's loops the same way, each called and cut under its tag by the word for what the ball stood on as the frame before left it, on the ground and in the air, and fire's called only once the start's guard is down, under the Japanese disc's level words with Cross held through a restart.
+`play-sounds-under.test.js` holds fire's and ice's loops the same way, each called and cut under its tag by the word for what the ball stood on as the frame before left it, on the ground and in the air, and fire's loop called only once the start's guard is down, under the Japanese disc's level words with Cross held through a restart.
 
 `play-sounds-under.test.js` holds both loops through the opening's hold too, where the hazards are not run: a ball that starts on ice or on fire calling its loop on the run's first frame and, stood onto the other inside the hold by `stand` in `js/play/rules.js` with the sound told through `restood`, keeping that loop and calling no other until the first frame past the hold, which `holds` in `js/play/rules.js` gives.
 
@@ -72,7 +72,7 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-moving.test.js` holds a moving spike's rise to the hazards too, in each phase: the ball stood on the spikes the frame before their rise is caught on the frame after it, as the hazards read the frame before, and not on the frame of the rise.
 
-`play-sounds-moving.test.js` holds `spikeMomentOf` itself over a small table of the test's own, the retraction's frame with the rise's: a spike's moment is its rise or its retraction on the frame of its phase's cycle the table gives each, round after round, and nothing on any other frame.
+`play-sounds-moving.test.js` holds `spikeMomentOf` itself over a small table of the test's own, the retraction's frame with the rise's frame: a spike's moment is its rise or its retraction on the frame of its phase's cycle the table gives each, round after round, and nothing on any other frame.
 
 `play-sounds-moving.test.js` holds `fromEye` itself the same way: a cell is heard from its block's centre, the cell's own point by the table's shift as the view turns and moves it, in whole units.
 
@@ -88,7 +88,7 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-moving.test.js` holds the module's own side of the moving spikes through an ending, each pass handed what builds the game's view, which play hands none of them: no rise is called after an outcome on the frame of one.
 
-`play-sounds-clock.test.js` holds the clock's last seconds over levels run down to them, on the US disc's table and the PAL disc's, each tick's frame read off the drops of the HUD's count through `secondsOf` in `js/play/phrases.js` by the release's own rules, and its number, volume and tag off `tickOf` in `js/play/sounds.js`.
+`play-sounds-clock.test.js` holds the clock's last seconds over levels run down to them, on the US disc's and the PAL disc's tables, each tick's frame read off the drops of the HUD's count through `secondsOf` in `js/play/phrases.js` by the release's own rules, and its number, volume and tag off `tickOf` in `js/play/sounds.js`.
 
 `play-sounds-clock.test.js` holds the tick due on the frame of an ending the ball is spared too, called as on any frame and left ringing under its tag, and the tick after it.
 
@@ -214,7 +214,7 @@ A declaration is compared only in a state where it decides, so one that another 
 
 `npm run frame` and `npm run boot` are measurements, not checks: where a frame's time goes, and when the page's first paint and its first frames land over a throttled network.
 
-`npm run frame -- --play` stands the ball on the level and lets the view come round behind it before it measures, so the frames are play's, the level running at rest.
+`npm run frame -- --play` stands the ball on the level and lets the view come round behind it before it measures, so the frames are those of play, the level running at rest.
 
 `npm run frame -- --engine webkit`, or `firefox`, opens the views in that engine, whose CPU the tool cannot slow and whose frames it cannot profile, and prints for each view its frames a second, the mean of its frames' script and the mean of the map's draw with the canvas read back after it, the time of the script and of the raster together, since an engine that paints off the main thread keeps the raster out of the frame's script.
 
@@ -222,9 +222,9 @@ Those engines' clock reads whole milliseconds, so the tool sums the frames' scri
 
 Among the tool's views `hidden10` is HIDDEN 10, the level with the most blocks, which with `--play` is where the game's eye lays the most faces.
 
-`python3 -m unittest discover -s tools/tests` runs the tools' tests without the disc, the motion reader's one file a module, `test_kula_motion_<subject>.py`, over the shared `motion_fixture.py`, the atlas writer's tests and the build's artwork tests over the worlds `tgi_fixture.py` builds, the aligner's in `test_kula_align.py` and the map writer's in `test_kula_map.py` over the executables `align_fixture.py` lays out, a few routines and copies of them laid out as another release lays out the same code, the tests of the level writer's disc check in `test_kula_kwl_check.py` beside the writer's own `test_kula_kwl.py`, and the sound bank reader's in `test_kula_sfx.py` over the banks it lays out itself; `python3 -m compileall -q tools/` and `ruff check tools/` at the release [.github/workflows/ci.yml](../.github/workflows/ci.yml) pins complete the Python checks.
+`python3 -m unittest discover -s tools/tests` runs the tools' tests without the disc, the motion reader's tests one file a module, `test_kula_motion_<subject>.py`, over the shared `motion_fixture.py`, the atlas writer's tests and the build's artwork tests over the worlds `tgi_fixture.py` builds, the aligner's tests in `test_kula_align.py` and the map writer's tests in `test_kula_map.py` over the executables `align_fixture.py` lays out, a few routines and copies of them laid out as another release lays out the same code, the tests of the level writer's disc check in `test_kula_kwl_check.py` beside the writer's own `test_kula_kwl.py`, and the sound bank reader's tests in `test_kula_sfx.py` over the banks it lays out itself; `python3 -m compileall -q tools/` and `ruff check tools/` at the release [.github/workflows/ci.yml](../.github/workflows/ci.yml) pins complete the Python checks.
 
-The motion reader's tests run over a hand-typed fixture of the readings, `motion_fixture.py`'s `GAME` for the base's executable and `GAME_EU` and `GAME_JP` for the PAL and the Japanese executables' where they differ, a reading an executable has no instruction for None, which covers most of the readings' keys, so each module's table functions and the relations they hold run over all three and a relation false on any executable's readings fails without a disc.
+The motion reader's tests run over a hand-typed fixture of the readings, `motion_fixture.py`'s `GAME` for the base's executable and `GAME_EU` and `GAME_JP` for the PAL and the Japanese executables where they differ, a reading an executable has no instruction for None, which covers most of the readings' keys, so each module's table functions and the relations they hold run over all three and a relation false on any executable's readings fails without a disc.
 
 `test_kula_motion.py` composes the whole table over each of the three and holds the ball's breath in it, the cap the time is taken against, its divisor and the ticks of a second, to the figures the release files under `public/releases/` ship for that executable, the base's `public/objects.json` where a release ships no entry of its own, so a figure that moves in the fixture or in a shipped file fails there.
 
@@ -234,9 +234,9 @@ The places of the registry's names the fixture carries for a release are read of
 
 What holds the readers to an executable is each tool's own run against its disc, `python3 tools/kula_motion.py --release <id>` and `python3 tools/kula_skins.py --release <id>` with that release's disc variable set, which stop at the first instruction that is not the one expected, and the tool's table against the disc, which the build compares.
 
-`test_kula_motion_releases.py` holds the fixture's PAL and Japanese readings to the relations the map writer accepts for each release: each is the base's, a rate or a count scaled by the two frame rates in either direction of truncation where the rates differ, an offset the fixture's own words give, a key the hand table lists as tuned, None where it lists the reading as absent, a reading the release alone has where the base reads None and the reader keys it by that release, the map's places for the registry's names, the hand table's words for the end screen's pairs, an address of the release's own, a table read by hand as long as the keyed reading that counts it gives on the release, or a word of its data in the base's shape, and a reading that fits none fails naming it.
+`test_kula_motion_releases.py` holds the fixture's PAL and Japanese readings to the relations the map writer accepts for each release: each is the base's reading, a rate or a count scaled by the two frame rates in either direction of truncation where the rates differ, an offset the fixture's own words give, a key the hand table lists as tuned, None where it lists the reading as absent, a reading the release alone has where the base reads None and the reader keys it by that release, the map's places for the registry's names, the hand table's words for the end screen's pairs, an address of its own, a table read by hand as long as the keyed reading that counts it gives on the release, or a word of its data in the base's shape, and a reading that fits none fails naming it.
 
-The same file holds the hiding sets the PAL and the Japanese readings give to the base's, the Japanese paths folding kinds the base tests one by one into ranges.
+The same file holds the hiding sets the PAL and the Japanese readings give to the base's sets, the Japanese paths folding kinds the base tests one by one into ranges.
 
 `test_kula_release.py` holds the release reader the same way, to a fixture of each release's executable's words, every stretch the readings match at its own address in a blob of that executable's size, with the release's committed map beside it where it has one for the word the end screen letters a perfect level with, and to a changed word at any reading stopping it.
 
@@ -272,13 +272,13 @@ A reading only the disc can hold is held by the tool's own check against each of
 
 `test_kula_sfx.py`'s disc classes run per release the same way, each where its variable is set, holding that disc's bank to the readings `python3 tools/kula_sfx.py --check` holds, its count and its loops, and the PAL bank to the US bank's digest.
 
-`test_kula_sfx.py` holds the committed `tests/fixtures/adpcm-vectors.json` to what `python3 tools/kula_sfx.py --vectors` writes, needing no disc, so the vectors the viewer's decoder is held to are the Python decoder's own.
+`test_kula_sfx.py` holds the committed `tests/fixtures/adpcm-vectors.json` to what `python3 tools/kula_sfx.py --vectors` writes, needing no disc, so the vectors the viewer's decoder is held to are those the Python decoder writes.
 
 The release files are held the same way, each to its own disc: `test_kula_build.py`'s class for each runs where the release's variable is set and holds the committed file to what the build writes for that disc, and `python3 tools/kula_build.py --all` with the three variables set changes nothing committed.
 
 The sheets a release file names are held by the same class to files under `public/tex/<id>/` of the atlas's size, none lying there unnamed, and by the rebuild, which writes them again byte for byte.
 
-The bank a release's sound names is held by the same class to that disc's own bank byte for byte, the PAL's to the US file it names, with nothing else lying under `public/sfx/<id>/`, and `releases.test.js` holds the files under `public/sfx/` to the banks the release files name without a disc.
+The bank a release's sound names is held by the same class to that disc's own bank byte for byte, the PAL disc's bank to the US file it names, with nothing else lying under `public/sfx/<id>/`, and `releases.test.js` holds the files under `public/sfx/` to the banks the release files name without a disc.
 
 The release reader's table of addresses is held to the three executables by its own run, `python3 tools/kula_release.py --release <id>` with that release's disc variable set, which stops at the first instruction that is not the one expected.
 
@@ -464,7 +464,7 @@ A unit test of a lens stands its view through `lensed` in `tests/unit/lens-view.
 
 A unit test of a mark drawn through a lens stands the eye a depth before the mark's point through `eyeBefore` in the same file, reads a block's pixels at a depth before that eye through `blockAt`, and draws into the context `recorder` hands it, which keeps each stroke's width, dashes and dash offset and each arc's radius.
 
-A unit test that measures a run against a cycle the game's draw steps, a moving spike's, a vanishing block's or the frame a mark or a flip is stamped with, reads the run's frame as the game's through `drawnAt` in `public/js/play/world.js`, which neither helper puts back, and one that measures the corkscrew reads the captivators' moves the run's world counts.
+A unit test that measures a run against a cycle the game's draw steps, a moving spike's cycle, a vanishing block's cycle or the frame a mark or a flip is stamped with, reads the run's frame as the game's frame through `drawnAt` in `public/js/play/world.js`, which neither helper puts back, and one that measures the corkscrew reads the captivators' moves the run's world counts.
 
 A feature commit adds a unit test where the change is arithmetic, one assertion to the browser test of the same behaviour where it is wiring, and a new browser test only for a new behaviour the browser alone shows; its body names the unit test, by file and title, that holds what the change computes.
 

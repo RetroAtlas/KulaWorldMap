@@ -4,15 +4,15 @@
 
 The game's loader writes a platform's own word into every cell of its run, and the read of the cells about the ball keeps the word only over the ball and ahead of it where the body test passes, reading every other such cell empty, so a ball that does not ride never stands on a platform: the rest state, the roll and a hop's end drop it by the cell under it, and the landings board it on that frame ("The blocks under the ball" in [docs/motion.md](../docs/motion.md)).
 
-Play's probe names a platform along its run to the landings, the test for a block above and a hop's end alone and calls the body solid where it stands now to every other rule, so a ball that rolls onto a body from a block beside it rolls on over it as over stone, where the game's drops at 101 of progress and boards, as "The blocks under the ball" there says.
+Play's probe names a platform along its run to the landings, the test for a block above and a hop's end alone and calls the body solid where it stands now to every other rule, so a ball that rolls onto a body from a block beside it rolls on over it as over stone, where the game's ball drops at 101 of progress and boards, as "The blocks under the ball" there says.
 
-By the same probe a ball the map itself stands on a body, from a block's panel or by Forgive, stands there until the body moves off, where the game's would be dropped on the frame after and boarded.
+By the same probe a ball the map itself stands on a body, from a block's panel or by Forgive, stands there until the body moves off, where the game's ball would be dropped on the frame after and boarded.
 
 The walkers' probe, `probe` in `public/js/viewer/travel.js`, reads a platform's word at its record's own cell alone and the rest of its run empty, where the game's walkers read the word along the whole run: neither stands over a cell of a run, but going ahead asks that the cell over the block ahead be empty, which a run's cell is to the map's walkers and is not to the game's ("The captivators" in docs/motion.md).
 
 Only a draft reaches the roll onto a body and the walkers' difference: the roll is one only a draft lays, as motion.md says, and of the discs' levels only the OBJ LEVELs set a walker that asks the lattice on a level with a platform.
 
-Followed through `advance` in `public/js/viewer/travel.js` over forty seeds of the dice for 30,000 frames each, with a probe noting each cell it was asked, no walker of the OBJ LEVELs of the three discs asked about a cell of the run but the record's own; the script below takes the measure again from the repository's root and prints how many such cells were asked.
+Followed through `advance` in `public/js/viewer/travel.js` over forty seeds of the dice for 30,000 frames each, with a probe noting each cell it was asked, no walker of the OBJ LEVELs of the three discs asked about a cell of the run but the record's own cell; the script below takes the measure again from the repository's root and prints how many such cells were asked.
 
 ```bash
 node --input-type=module <<'EOF'
@@ -55,4 +55,4 @@ Give the walkers' probe the platform's word at every cell of its run, which they
 
 ## Ruled out
 
-Filling the runs into the cells the build ships: the map ships a level's lattice as its file holds it, which the level writers rebuild byte for byte, and the loader's fill is play's to make.
+Filling the runs into the cells the build ships: the map ships a level's lattice as its file holds it, which the level writers rebuild byte for byte, and the loader's fill is for play to make.
