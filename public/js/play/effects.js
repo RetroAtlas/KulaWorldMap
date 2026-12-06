@@ -1,6 +1,6 @@
 // The game's bursts: the particles the rules resolved this pass, each a sprite of the sheet on a
 // square turned by its angle and added to the frame, and a world effect's light on the faces
-// about the pickup, cast as a device's is.
+// about the pickup, cast as a device's light is.
 import { BLOCK, scaleAt, screen, state, viewW } from "../viewer/state.js";
 import { blockUnits, motionTable, sparksSheet } from "../viewer/data.js";
 import { lightsWith } from "../viewer/draw/lights.js";

@@ -32,8 +32,8 @@ const motionOn = () => state.show.motion;
 const glowTable = () => motionTable().types[String(TYPE.INVINCIBILITY_PILL)].lasts.glow;
 
 /** The display's offset the words hold, in canvas pixels: the game's screen pixels scaled by the
-    lesser of the canvas's width over the game's screen's and its height over it, rounded to whole
-    pixels, and nothing with Motion off, when the words run and the picture stands still. */
+    lesser of the canvas's width over the game's screen's width and its height over it, rounded to
+    whole pixels, and nothing with Motion off, when the words run and the picture stands still. */
 function offsetOf(live) {
   if (!motionOn()) return [0, 0];
   const screen = gameScreen();

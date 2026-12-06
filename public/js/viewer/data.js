@@ -19,7 +19,7 @@ export const setObjects = (o) => {
 };
 export const modelUnit = () => 1 / shapes.block;
 export const blockUnits = () => shapes.block;
-// A release's motion and skins tables: the base's with what its file carries
+// A release's motion and skins tables: the base's tables with what its file carries
 // written over, an entry of the motion table's types and kinds whole and every
 // other key whole, composed once per release and base, so an entry the file does
 // not carry stays the base's own object.
@@ -49,10 +49,10 @@ function tablesOf(id) {
   }
   return c;
 }
-/** The motion table of the release `id`, the base's where the map knows no such release. */
+/** The motion table of the release `id`, the base's table where the map knows no such release. */
 export const motionTableOf = (id) => tablesOf(id).motion;
 export const motionTable = () => motionTableOf(current());
-/** The sound table of the release `id`, the disc shown's by default, with the bank it plays. */
+/** The sound table of the release `id`, the disc shown by default, with the bank it plays. */
 export const soundTable = (id = current()) => motionTableOf(id)?.sound ?? null;
 export const jumpTable = () => {
   const own = releaseOf(current())?.objects?.jump;
@@ -126,7 +126,7 @@ export const levelNote = (l) =>
 /** The maximum a level can score where that is less than everything it holds, else null. */
 export const levelScore = (l) => levelEntry(l)?.score ?? null;
 export const levelTitle = (l) => l.shown || l.name;
-/** The time the level line gives `l` under the release `id`, the disc shown's by default: the
+/** The time the level line gives `l` under the release `id`, the disc shown by default: the
     figure that disc's HUD counts as the level opens, once the clock has ticked, one more than the
     whole seconds the clock its start fills holds in the ticks that HUD counts a second; the
     level's own time where the disc's rules or the table are not to hand. */

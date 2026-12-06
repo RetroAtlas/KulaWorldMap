@@ -190,8 +190,8 @@ export function drawn(live) {
 }
 
 /** The blanks the frame loop waits before a pass, by the words as the pass before left them: the
-    pill's while the screen's mode stands, the teleport's while its flash does, else one; the
-    opening's flash waits none. */
+    pill's blanks while the screen's mode stands, the teleport's blanks while its flash does, else
+    one; the opening's flash waits none. */
 export function blanksOf(live) {
   const w = live.words;
   if (w.screen) return lastsOf(live, TYPE.LETHARGY_PILL).blanks;

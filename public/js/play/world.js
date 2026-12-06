@@ -80,9 +80,9 @@ function built(kinds, hides, cell, kind) {
     and the word a lit beam's cell holds, the pickups with where each stands, the devices, the
     captivators with where each entry stands at home, its reach and what its pose needs, the
     crumbling blocks, the platforms, the platform each cell of a run names, the later record's
-    where two runs cross as the loader fills them, the blocks a level with no key counts, the
-    starts with the marker each leaves while the ball is on the level, what travels and the dice,
-    the frames the captivators' moves have run, the live sets, the blocks breaking up with the
+    platform where two runs cross as the loader fills them, the blocks a level with no key counts,
+    the starts with the marker each leaves while the ball is on the level, what travels and the
+    dice, the frames the captivators' moves have run, the live sets, the blocks breaking up with the
     size of each and the index the frame draws. */
 export function worldOf(l, given, tables, circuits, frame = 0, fruit = null) {
   const { motion, unit, first, styles, skins } = tables;
@@ -230,7 +230,8 @@ function emptied(lattice, gone) {
 
 const kindAt = (world, cell) => world.kinds.get(cellKey(...cell));
 /** The frame of the game's draw the run's frame `n` stands at: the run's frame and the frames the
-    game's first read of the pad comes after play's, which its draw steps its cycles through. */
+    game's first read of the pad comes after play's first read, which its draw steps its cycles
+    through. */
 export const drawnAt = (live, n = live.words.frame) => n + (live.opening?.behind ?? 0);
 
 /** The frame the level stands at between the game's frames: the last one run, which the frame draws
@@ -266,7 +267,8 @@ function named(world, key) {
   return { key, travel, axis, at: add(home, travel), count: body.length };
 }
 
-/** The platform whose run fills `cell` wherever its body stands, the later's where runs cross. */
+/** The platform whose run fills `cell` wherever its body stands, the later record's platform
+    where runs cross. */
 function platformAlong(world, cell) {
   const key = world.runs.get(cellKey(...cell));
   return key === undefined ? null : named(world, key);
@@ -296,7 +298,7 @@ function standingAt(world, cell, face, frame) {
     : OFF_LATTICE;
 }
 
-/** The game's word for what the ball stands on, the platform's while it rides one. */
+/** The game's word for what the ball stands on, the platform's word while it rides one. */
 export function standingOf(live) {
   const b = live.ball;
   if (b.riding) return live.world.standing.get(KIND.PLATFORM);

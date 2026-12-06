@@ -19,7 +19,8 @@ export function sampleOf(number, sound = soundTable()) {
 }
 
 /** The rate a sample of note word `note` plays at against its own, the pitch the table gives the
-    note over the one it gives the sample note, a semitone lower under a tag past the table's. */
+    note over the one it gives the sample note, a semitone lower under a tag past the table's
+    tag. */
 export function rateOf(note, tag = 0, sound = soundTable()) {
   const { pitch } = sound;
   const word = tag > sound.tag.over ? note - sound.tag.step : note;
@@ -78,7 +79,7 @@ export const levelOf = (moment, sound = soundTable()) =>
 export const gainOf = (moment, sound = soundTable()) =>
   Math.max(0, levelOf(moment, sound)) / sound.full;
 
-/** The root the sound call takes of `sum`, libgte's, by the figures and the table it ships. */
+/** The root the sound call takes of `sum`, libgte's root, by the figures and the table it ships. */
 export function rootOf(sum, sound = soundTable()) {
   if (sum === 0) return 0;
   const { bits, from, shift, table } = sound.root;
@@ -99,7 +100,8 @@ export function sidesOf(moment, [x, y, z], sound = soundTable()) {
   return [left - lean, left + lean];
 }
 
-/** The sides a follow sets a voice of `moment` to, heard from `at`: the call's, shifted down. */
+/** The sides a follow sets a voice of `moment` to, heard from `at`: the call's sides, shifted
+    down. */
 export const followedOf = (moment, at, sound = soundTable()) =>
   sidesOf(moment, at, sound).map((side) => side >> sound.follow.shift);
 

@@ -134,7 +134,7 @@ const motionOn = () => state.show.motion;
 
 /** The tables the rules read: the motion table, the mesh file's arc for the jump, a block's units,
     where the data's records and styles begin, the skins, the worlds in the game's order and the
-    rules of the disc shown, the base's where it has none. */
+    rules of the disc shown, the base's rules where it has none. */
 const tablesOf = () => ({
   motion: motionTable(),
   jump: jumpTable(),

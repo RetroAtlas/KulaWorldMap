@@ -33,7 +33,7 @@ let rolled = null;
 const motionOn = () => state.show.motion;
 // the editor's tools draw in the flat view, so a level edited with the ball on it keeps that
 const lensOn = (live) => state.show.perspective && !live.editing;
-// the lens a flat view stands for in an ease: no depth to it and the view's middle the canvas's
+// the lens a flat view stands for in an ease: no depth to it, its middle the canvas's middle
 const FLAT = { p: 0, dy: 0 };
 
 /** The game's screen fitted to the canvas's width and the `free` height: its pixels a unit a block
@@ -42,7 +42,7 @@ export const focalOf = (view, free) =>
   Math.min(state.view.w / (2 * view.halfWide), free / (2 * view.halfHigh));
 
 /** A lens whose eye stands `away` blocks before the target, the zoom keeping `focal` and the middle
-    the `free` height's. */
+    that of the `free` height. */
 function lensAt(away, free, focal) {
   state.cam.zoom = focal / (away * BLOCK);
   state.lens = { p: 1 / away, dy: (free - state.view.h) / 2 };

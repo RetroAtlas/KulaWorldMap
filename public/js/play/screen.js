@@ -30,9 +30,9 @@ function shiftOf(ctx) {
     the last frame as a ghost at half strength over the scene on each pass the pill works and on
     the end's pass, and the white glow at the fade's level on each pass after; the frame drawn is
     kept, tinted, for the next pass's ghost, with the shift it was drawn under, which the ghost is
-    laid back by under the frame's own, so it stays on the scene as the game's frame before does
-    under the display's offset now. `ran` says whether a pass ran since the frame hook last drew
-    and `lit` whether the pass last run took the pill. */
+    laid back by under the frame's own shift, so it stays on the scene as the game's frame before
+    does under the display's offset now. `ran` says whether a pass ran since the frame hook last
+    drew and `lit` whether the pass last run took the pill. */
 export function screened(ctx, live, { ran, lit }) {
   if (!live || live.run.words.screen === SCREEN.off) {
     if (lastCv) sized(lastCv, 0, 0);

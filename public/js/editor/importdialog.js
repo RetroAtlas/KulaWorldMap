@@ -456,7 +456,7 @@ async function readPatched(image) {
  * Which levels of a patch to open: the box names the patch and, for a PPF,
  * what its description says, asks for the disc image it was made for unless
  * `held` is the image the disc box holds, then lists what `read(image)` gives,
- * { check, levels }, the check a line on whether the image is the patch's or
+ * { check, levels }, the check a line on whether the image is the patch's image or
  * null and each level { title, world } as it will open, with what `read`
  * throws said in the box. The levels, all of them, or null where the visitor
  * declines.

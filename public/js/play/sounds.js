@@ -335,8 +335,8 @@ function ending(s, live) {
   if (moment) call(s, moment);
 }
 
-/** The pass of an ending, its outcome's first the first, on which the end screen's fade comes full
-    after the death `code`. */
+/** The pass of an ending, its outcome's first pass the first, on which the end screen's fade comes
+    full after the death `code`. */
 export const fullOf = (over, code) =>
   Math.max(1, Math.ceil((over.full + over.lag[code] - over.laid) / over.rise));
 

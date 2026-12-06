@@ -163,16 +163,16 @@ function showAbout(opener) {
     its note.</p>
     <p>Blocks wear the game's own textures, painted face by face and shaded as the game does
     it, and the objects are the game's own models in its own colours, standing on the faces the
-    game puts them on and moving at its pace. A thing's panel plays the sound the game makes for
-    it, the game's own, at the game's pitch and volume.</p>
+    game puts them on and moving at its pace. A thing's panel plays the game's own sound for it,
+    at the game's pitch and volume.</p>
     <p>The game never names its objects; the names here were settled against the game's data and
     in play, with Syonyx's Roll Away walkthrough (GameFAQs, 2006) as a guide. The Cutting Room
     Floor's Roll Away page first named most of what the Japanese and PAL releases changed.</p>
     <p>You can make levels of your own: build them block by block on the map, keep them in this
-    browser, save them as files, the map's own or the level the game loads, gather them into a
-    bundle saved as one file, and put one on the game's disc as a patch an emulator applies. A
-    level can also travel by a link that carries it whole, so it opens on any device. The
-    community levels are levels other players made and sent in, shared under
+    browser, save them as files, in the map's own format or as the level the game loads, gather
+    them into a bundle saved as one file, and put one on the game's disc as a patch an emulator
+    applies. A level can also travel by a link that carries it whole, so it opens on any device.
+    The community levels are levels other players made and sent in, shared under
     <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> with credit to their
     authors; the page reads them from this site when their panel is opened and sends nothing
     anywhere. A level is packed for the disc and for its link with pako's deflate, used under

@@ -85,7 +85,8 @@ const rulesOf = ({ motion, unit, jump }) => ({
   ride: motion.kinds[String(KIND.PLATFORM)].ride,
 });
 
-// The clock the start fills: the release's own, or the table's second where no rules are given.
+// The clock the start fills: by the release's own rules, or by the table's second where none are
+// given.
 const filled = (time, play, rules) => (rules ? clockFilled(time, rules) : time * play.clock.second);
 
 // The frame a level first reads the pad on, from 1, the frames before it that run the movers and
@@ -112,9 +113,9 @@ function parted(game, own) {
   return [from, from + own.length - game.length];
 }
 
-/** Play's opening held to the game's under the fly-in: the run's frames, from 0, `from` to short of
-    `to` that hold the movers and the hazards, `asleep` to short of `wakes` that hold the contact
-    walk, and the frames the game's first read comes `behind` play's. */
+/** Play's opening held to the game's opening under the fly-in: the run's frames, from 0, `from` to
+    short of `to` that hold the movers and the hazards, `asleep` to short of `wakes` that hold the
+    contact walk, and the frames the game's first read comes `behind` play's first read. */
 export function openingOf(play) {
   const game = opened(play, true);
   const own = opened(play, false);
@@ -153,13 +154,13 @@ function formOf(l, skins, keys, mode) {
     game's mode word for the level, the level's word by its keys, its settings record and that mode,
     that fruit word, the run's bank where the level is one the game counts, the flash a level with
     no key opens in, and the rest as the level's start sets them, the clock ticked on and the flash
-    waned to where the game's stand at its first read of the pad, the clock short of running out. In
-    a Simon room the run holds a match, `match` where one is carried from a round done, its round
-    counted on by one and its count of moves by the table's grow as the room's start counts them,
-    and else one as the reset leaves it, which the game's loop runs after the start on a load that
-    follows no level or one with no way out, the word `game` keeps for it flipped first and given as
-    the turn, the first player's where no game stands. The run holds Hold to hop's choice as `hold`,
-    off as it starts, which its caller sets. */
+    waned to where they stand in the game at its first read of the pad, the clock short of running
+    out. In a Simon room the run holds a match, `match` where one is carried from a round done, its
+    round counted on by one and its count of moves by the table's grow as the room's start counts
+    them, and else one as the reset leaves it, which the game's loop runs after the start on a load
+    that follows no level or one with no way out, the word `game` keeps for it flipped first and
+    given as the turn, the first player's turn where no game stands. The run holds Hold to hop's
+    choice as `hold`, off as it starts, which its caller sets. */
 export function startRun(
   l,
   idx,
@@ -252,7 +253,7 @@ export function startRun(
     },
   };
   readCells(live);
-  // the game's clock ticks through its fly-in to its first read, which comes after play's
+  // the game's clock ticks through its fly-in to its first read, later than play's first read
   const { clock } = play;
   tick(live, [], Math.min(opening.behind * clock.tick, live.words.clock - clock.tick));
   if (live.words.form === FORM.bonus) startFlash(live, FLASH.bonus, opening.behind);
@@ -344,7 +345,7 @@ function judge(live) {
 export const drives = (live) => live.words.rolled > 0 || live.words.standing === TYPE.BOOST_BUTTON;
 
 // A wait holds the pad off and clears the ball's requests, and as it runs out the ending it was
-// set with becomes the result, the spikes' the outcome a frame before that.
+// set with becomes the result, the spikes' ending the outcome a frame before that.
 function waiting(live, out) {
   const w = live.words;
   const b = live.ball;
@@ -523,7 +524,7 @@ function held(live) {
 /** One game frame with `pad` as held: what happened, as events. The screen's shake steps first,
     as the game's loop draws it before the level's routine, and is all the frame runs once the
     outcome stands, the draw's part going on in the ending's view; the frame the clock runs out
-    on runs to its end, as the game's does, the crumbling blocks breaking up and the screen's
+    on runs to its end, as the game's frame does, the crumbling blocks breaking up and the screen's
     words stepping as the draw runs them, and a frame that writes the outcome ends the lethargy
     pill's screen last, as the game's loop ends it on the outcome's first pass; the ending's view
     is the one the mode gives. A block landing at the fall's top speed starts the shake with the

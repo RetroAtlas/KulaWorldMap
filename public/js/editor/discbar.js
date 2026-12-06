@@ -28,7 +28,8 @@ export function discBar(choose) {
 }
 
 /** The bar as the box's state has it: the chosen disc pressed, the rest disabled while a read image
-    locks it, and the line while the fits come from a disc's layout other than the base's. */
+    locks it, and the line while the fits come from a disc's layout other than the base's
+    layout. */
 export function reflectDiscs({ group, note }, d) {
   for (const b of group.children) {
     const id = b.dataset.release;

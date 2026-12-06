@@ -31,7 +31,7 @@ export const startSimon = ({ players, starter }) => ({
 });
 
 /** A match of the Simon rooms as its reset leaves it: the sequence filled with the empty
-    halfword, the table's store long, the count of moves at the table's first, the round at
+    halfword, the table's store long, the count of moves at the table's first count, the round at
     nothing and the turn the player the reset is given. */
 export const startMatch = ({ store, empty, first }, turn = 0) => ({
   sequence: Array(store).fill(empty),

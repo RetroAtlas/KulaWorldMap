@@ -5,7 +5,7 @@ import { RIM, outset, tileOf } from "../state.js";
 // A world's atlas is one row per shade the game ships a texture pre-lit in
 // and, along the row, every texture of the world in order. A disc that draws
 // a world otherwise names sheets of the atlas's size, transparent but for the
-// cells it changes, and its atlas of the world is the base's with them drawn
+// cells it changes, and its atlas of the world is the base's atlas with them drawn
 // over it; each atlas is kept by disc and world, which its key names. An atlas
 // that fails to land stays failed, so the level shown asks for it once, and
 // warm() forgets a failed one as it passes, so a later level of the world asks
@@ -95,8 +95,8 @@ export function landed(world) {
 
 /** Fetch the atlases of `worlds` ahead of their levels, one at a time and
     behind whatever the page asks for itself, and behind each the sheets the
-    disc shown draws over it. One that fails is forgotten, the base's or the
-    disc's, fetched here or found, so that a level of its world asks again. */
+    disc shown draws over it. One that fails is forgotten, of the base or of the
+    disc, fetched here or found, so that a level of its world asks again. */
 export async function warm(worlds) {
   const lowly = () => Object.assign(new Image(), { fetchPriority: "low" });
   for (const world of worlds) {

@@ -141,7 +141,7 @@ function hiddenBehind(kind, nb, idx) {
   );
 }
 
-// The break makes the faces toward a breaking block active, a platform's apart.
+// The break makes the faces toward a breaking block active, a platform's faces apart.
 const shownToward = (idx, nb, kind) =>
   kind !== KIND.PLATFORM && !!idx.breaking?.has(cellKey(nb.x, nb.y, nb.z));
 
@@ -372,7 +372,7 @@ const peak = (skins) => Array(3).fill(Math.max(...skins.cycles.invisible.level))
 // game. Where the level turns the light round, a face the light reaches is
 // drawn as the game draws it there instead. While the frame says every
 // invisible block is seen, nothing is lit and every face keeps the look. The
-// light returned is the level's, or null where the kind has none, and is kept
+// light returned is that of the level, or null where the kind has none, and is kept
 // by the motion table it is read from.
 const lights = new WeakMap();
 function lightUp(sk, l, home, face, corners) {

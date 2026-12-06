@@ -135,7 +135,7 @@ export function ceiling(b, probe, out) {
 }
 
 /** Off the platform the ball rides, where it rides one: its position, and the block it holds
-    under it, the level's again and its travel nothing. */
+    under it, laid in the level again and its travel nothing. */
 export function alight(b) {
   if (!b.riding) return;
   b.pos = positionOf(b);

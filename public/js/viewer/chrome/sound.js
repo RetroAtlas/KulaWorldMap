@@ -231,7 +231,8 @@ export function soundDue() {
   if (state.show.sound) unlock();
 }
 
-// The hall of the disc shown at the context's rate and its depth, every disc's the same, laid once.
+// The hall of the disc shown at the context's rate and its depth, every disc's response the same,
+// laid once.
 function hall(rate) {
   const sound = soundTable();
   return {

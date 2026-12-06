@@ -243,7 +243,7 @@ function swap(b, h, n) {
 // --- the pad read and the requests acted on ------------------------------------------------
 
 /** The pad as held, `b.pad`, into the ball's requests: the roll, the jump and a turn, held back
-    while a turn's ramp runs. The roll and the jump are the pad's alone, put at nothing before
+    while a turn's ramp runs. The roll and the jump belong to the pad alone, put at nothing before
     the keys are read, so either asked earlier in the frame stands only where the pad is not
     read; where `asked` is given, its `forward` and `jump` stand in place of Up and Cross, read
     by a rule the caller gives, and its `turn`, where it has one, in place of the presses. A press
@@ -366,7 +366,7 @@ function roll(b) {
   const t = b.table.rolling;
   recentre(b.pos, b, t.recentre);
   const over = !b.riding && !b.floor;
-  // the drop puts the speed at nothing, and the roll runs on from there as the game's does
+  // the drop puts the speed at nothing, and the roll runs on from there as the game's roll does
   if (over && b.progress >= t.over[0] && b.progress <= t.over[1]) drop(b);
   if (b.progress >= t.over[0]) b.wrapped = false;
   b.speed = Math.min(b.speed + t.gain, t.top);

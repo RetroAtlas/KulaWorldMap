@@ -212,14 +212,15 @@ export function viewTo(out, i, x, y, z) {
   return 1 + (state.lens?.p ?? 0) * d;
 }
 
-/** The divisor a lens projects a point by, its depth from the eye over the target's; 1 without a
-    lens. */
+/** The divisor a lens projects a point by, its depth from the eye over the target's depth; 1
+    without a lens. */
 export const viewW = (x, y, z) => (state.lens ? viewOf(x, y, z).w : 1);
 
 /** Whether a point stands before the lens's near plane; every point does without a lens. */
 export const inFront = (x, y, z) => !state.lens || viewW(x, y, z) > state.lens.p * NEAR;
 
-/** Pixels a block at a point: the zoom's, at the target's depth, and nearer larger under a lens. */
+/** Pixels a block at a point: the zoom's pixels, at the target's depth, and nearer larger under a
+    lens. */
 export const scaleAt = (x, y, z) =>
   state.lens ? (state.cam.zoom * BLOCK) / viewW(x, y, z) : state.cam.zoom * BLOCK;
 

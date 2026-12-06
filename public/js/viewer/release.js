@@ -65,7 +65,7 @@ export function levelOn(l, id = shown) {
   return i < 0 ? l : levelsOf(id)[i];
 }
 
-/** The ids of the releases whose level at the slot `key` names is not the base's. */
+/** The ids of the releases whose level at the slot `key` names is not the base's level. */
 export const differs = (key) =>
   entries.filter((r) => Object.hasOwn(r.levels, key)).map((r) => r.id);
 

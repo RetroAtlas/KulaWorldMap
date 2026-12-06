@@ -92,7 +92,7 @@ export const CLOCK_ROUND = (left) =>
   `The hourglass turns the clock round: ${counted(left, "second")} left.`;
 
 /** A stop's sentence with what happened on the way to it, which a sentence of its own said
-    mid-roll would lose to the stop's within the frame. */
+    mid-roll would lose to the stop's sentence within the frame. */
 export const noted = (notes, text) =>
   notes.length ? `${text}. ${notes.splice(0).join(" ")}` : text;
 
@@ -121,8 +121,9 @@ const KANA_OR_KANJI = /[\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Han}]$/u;
 const closed = (word) =>
   /[\p{L}\p{N}]$/u.test(word) ? `${word}${KANA_OR_KANJI.test(word) ? "。" : "."}` : word;
 
-/** A room's word for its ending `code`: the end screen's `word`, or the winner's where the match
-    is won, and whether the round is done or lost, with whose point it is where a match is on. */
+/** A room's word for its ending `code`: the end screen's `word`, or the winner's word where the
+    match is won, and whether the round is done or lost, with whose point it is where a match is
+    on. */
 export function roomTold(code, word, settled) {
   const named = closed(settled?.won ?? word);
   if (code > 0) return `${named} ${ROUND_DONE}`;
@@ -139,10 +140,10 @@ export function banked({ penalty, banked: points, total, over }, words) {
   return over ? `${sum} ${closed(words.over)} ${AFRESH}` : sum;
 }
 
-/** How the level ended: the end screen's word for the ending, or the map's for a way out, with
-    the disc's word for a perfect one after it where `perfect`, a room's with whether the round is
-    done or lost, the points and the time left, and what the ending did to the run's total or,
-    where the match is won, that it starts afresh. */
+/** How the level ended: the end screen's word for the ending, or the map's word for a way out, with
+    the disc's word for a perfect one after it where `perfect`, a room's verdict with whether the
+    round is done or lost, the points and the time left, and what the ending did to the run's total
+    or, where the match is won, that it starts afresh. */
 export function howEnded(code, w, settled, play, rules = null, perfect = false) {
   const { words } = play;
   const name = endingName(code);
