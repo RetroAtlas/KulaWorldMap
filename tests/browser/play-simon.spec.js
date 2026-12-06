@@ -109,7 +109,7 @@ test("a Simon room takes the pad one move at a time: Up held rolls the ball one 
   expect(errors).toEqual([]);
 });
 
-test("with Play on through the levels on a Simon room plays the game's match: the first player opens the first round, which done passes the turn to the second player for round 2 with four moves to make, and the second player's wrong move gives the first a point and loads the room again for its second match, which the second player opens", async ({
+test("with Level progression on a Simon room plays the game's match: the first player opens the first round, which done passes the turn to the second player for round 2 with four moves to make, and the second player's wrong move gives the first a point and loads the room again for its second match, which the second player opens", async ({
   page,
 }) => {
   const errors = trackErrors(page);

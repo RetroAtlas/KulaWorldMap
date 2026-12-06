@@ -335,7 +335,7 @@ The fruit of LEVEL 1 and LEVEL 2 stands on the cell the map draws this on.
 
 Its model is the bananas, but in play LEVEL 1 shows an apple and each numbered level after it the next fruit round apple, watermelon, pumpkin, bananas and strawberry, which is how the map draws the numbered levels ([ggi.md](ggi.md)).
 
-Which fruit a level shows in play is progress rather than data. While a run is on, with Play on through the levels, the level holds the first of the five the run has not yet banked instead, as the game places it, so a fruit missed comes round again on the next level.
+Which fruit a level shows in play is progress rather than data. While a run is on, with Level progression, the level holds the first of the five the run has not yet banked instead, as the game places it, so a fruit missed comes round again on the next level.
 
 ### type 47: Fruit
 

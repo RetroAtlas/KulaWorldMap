@@ -131,9 +131,9 @@ Under Play, Perspective, on by default, shows play through the game's own camera
 
 Under Play too, the golden dust the ball leaves, which comes from the map and not from the game, can be put away.
 
-Play from a block's panel, off by default so that the map opens as a map, gives the panel a Play from here button, which stands the ball on the face you clicked.
+Play from here, off by default so that the map opens as a map, gives a block's panel a button of that name, which stands the ball on the face you clicked.
 
-Play on through the levels gives the ball the game's own run, off by default so that a level plays on its own ("A run through the levels" below).
+Level progression gives the ball the game's own run, off by default so that a level plays on its own ("A run through the levels" below).
 
 Hold to hop, off by default, lets a held jump repeat on the Japanese disc, as the US and PAL discs' games repeat it; off, the Japanese disc asks a new press for every jump, forward, in place or in a Simon room, as that disc's game does, and the other two play as before ("The jump, the fall and the dust" below).
 
@@ -606,7 +606,7 @@ While the ball is on the level, Follow on the play strip rolls it along the rout
 
 ## Rolling the ball
 
-`p` or the ball at the map's bottom right stands the ball on the level at its start, where the game puts it, and with Play from a block's panel on in Settings a block's panel stands it on the face you clicked; while the ball is on the level the start's own ball is not drawn, so the level shows one ball wherever play began.
+`p` or the ball at the map's bottom right stands the ball on the level at its start, where the game puts it, and once Play from here is turned on in Settings a block's panel stands it on the face you clicked; while the ball is on the level the start's own ball is not drawn, so the level shows one ball wherever play began.
 
 Either way the map takes the ball's view: the camera stands behind the ball and above it, looking the way it faces, with the face it stands on for the floor.
 
@@ -678,7 +678,7 @@ The tip and the panel still list a thing the ball has taken, and say it is taken
 
 By default a level plays on its own: it starts again after any ending, and no total is kept or shown.
 
-With Play on through the levels on in Settings the ball plays a run as the game does: a level done banks its points into the run's total, a death costs what the game takes for it, a total below nothing is the game's end, and a way out goes on to the level the game loads next.
+With Level progression on in Settings the ball plays a run as the game does: a level done banks its points into the run's total, a death costs what the game takes for it, a total below nothing is the game's end, and a way out goes on to the level the game loads next.
 
 Each level of a run holds the first fruit the run has not banked, as in the game, where the map otherwise draws a level's fruit by its number.
 
@@ -735,7 +735,7 @@ A Simon room, one of the game's rooms or a level of your own marked one, is play
 
 By default a room plays alone that way, and no one scores.
 
-With Play on through the levels on in Settings the rooms play the game's match, two players at one keyboard taking the rounds in turn, the HUD saying whose turn it is and the two players' points, and once the match names its winner it starts afresh with the points at nothing, since the game goes back to its menu there and the map has none.
+With Level progression on in Settings the rooms play the game's match, two players at one keyboard taking the rounds in turn, the HUD saying whose turn it is and the two players' points, and once the match names its winner it starts afresh with the points at nothing, since the game goes back to its menu there and the map has none.
 
 ### The clock and the opening
 
@@ -815,7 +815,7 @@ Play sounds the clock's last seconds too, a tick each time the HUD's count drops
 
 On the Japanese disc play sounds the level's ending as the game does, the moment the level ends: a way out a sound of its own, another where the end screen calls the way out Perfect!, the clock running out a third, and a Simon room the wrong move's sound as its round is lost; the US and PAL discs make none of those sounds as a level ends, and neither does play on them.
 
-On every disc play sounds the game's end as the game does, where a death with Play on through the levels on takes the run's total below nothing: a second and a half or so into the ending, as the game's end screen turns from the death's word to Game Over!, unless a key cuts the ending short first; with Motion off the ending stands and nothing sounds.
+On every disc play sounds the game's end as the game does, where a death with Level progression on takes the run's total below nothing: a second and a half or so into the ending, as the game's end screen turns from the death's word to Game Over!, unless a key cuts the ending short first; with Motion off the ending stands and nothing sounds.
 
 While a lethargy pill lasts every sound play starts rings in the game's hall as well, the pill's own take among them, as the game's reverb takes it, and rings in it for as long as it sounds, while a sound started once the pill's screen has faded rings without it.
 

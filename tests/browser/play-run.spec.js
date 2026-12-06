@@ -74,7 +74,7 @@ const fruitPixels = (page, shown = null) =>
     [FRUIT, FRUIT_TYPE, shown],
   );
 
-test("with Play on through the levels on a level's fruit is the first the run has not banked, drawn as the map draws LEVEL 1's whatever the level's number, and off it is the one the map draws for the level", async ({
+test("with Level progression on a level's fruit is the first the run has not banked, drawn as the map draws LEVEL 1's whatever the level's number, and off it is the one the map draws for the level", async ({
   page,
 }) => {
   const errors = trackErrors(page);
@@ -93,7 +93,7 @@ test("with Play on through the levels on a level's fruit is the first the run ha
   expect(errors).toEqual([]);
 });
 
-test("with Play on through the levels on a way out goes on to the level the game loads next: as the ending's view runs out LEVEL 1 gives way to LEVEL 2 through the level funnel with play on, the ball on its start and the total carried, and Esc leaves play there without LEVEL 1's view", async ({
+test("with Level progression on a way out goes on to the level the game loads next: as the ending's view runs out LEVEL 1 gives way to LEVEL 2 through the level funnel with play on, the ball on its start and the total carried, and Esc leaves play there without LEVEL 1's view", async ({
   page,
 }) => {
   const errors = trackErrors(page);
@@ -161,7 +161,7 @@ test("with Play on through the levels on a way out goes on to the level the game
   expect(errors).toEqual([]);
 });
 
-test("by default a way out keeps no total and starts the level again: with Play on through the levels off the strip shows no total figure, the verdict says the level starts again, Space starts LEVEL 1 again with play on, and the switch, turned on in Settings and kept, starts a run as the ball is next put on the level", async ({
+test("by default a way out keeps no total and starts the level again: with Level progression off the strip shows no total figure, the verdict says the level starts again, Space starts LEVEL 1 again with play on, and the switch, turned on in Settings and kept, starts a run as the ball is next put on the level", async ({
   page,
 }) => {
   const errors = trackErrors(page);
@@ -198,7 +198,7 @@ test("by default a way out keeps no total and starts the level again: with Play 
   expect(errors).toEqual([]);
 });
 
-test("with Play on through the levels on a death on a level of the disc costs the run the level's points and its number's worth, and a total below nothing is the game's end, the run starting afresh with the level", async ({
+test("with Level progression on a death on a level of the disc costs the run the level's points and its number's worth, and a total below nothing is the game's end, the run starting afresh with the level", async ({
   page,
 }) => {
   const errors = trackErrors(page);

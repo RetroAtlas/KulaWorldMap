@@ -634,7 +634,7 @@ Play sounds a Simon room's `wrong` on the frame the wrong move's verdict becomes
 
 On the US and PAL discs, whose tables ship the four null, play makes none of those calls, and on no disc does it ask the trial's test, since play plays no trial.
 
-On every disc play sounds the game's end as the end screen does, where a death on an ordinary level of the arcade has put a run's total below nothing, Play on through the levels being on: on the pass of the ending `overOf` in `js/play/sounds.js` gives, the outcome's first frame the first, its fade come full on the pass `fullOf` gives from the table's `laid`, `rise`, `full` and the death's `lag` and fallen from there by the table's `fall` to below nothing ("The game's end" above).
+On every disc play sounds the game's end as the end screen does, where a death on an ordinary level of the arcade has put a run's total below nothing, Level progression being on: on the pass of the ending `overOf` in `js/play/sounds.js` gives, the outcome's first frame the first, its fade come full on the pass `fullOf` gives from the table's `laid`, `rise`, `full` and the death's `lag` and fallen from there by the table's `fall` to below nothing ("The game's end" above).
 
 It reads the run's total on the call's pass, long after the ending's step has settled it on the outcome's first frame, after that frame's sound, as the game's points routine settles it ahead of the end screen's first pass.
 
