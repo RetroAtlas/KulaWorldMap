@@ -198,7 +198,7 @@ test("the lethargy pill halves the pace as the game does: a step of a sixtieth r
     moving: false,
   });
   const frames = [...toPill, ...rested].map((r) => r.frame);
-  // every step to the take's ran a frame, so the first that ran none follows the take's frame
+  // every step up to the take ran a frame, so the first that ran none follows the take's frame
   const slowed = frames.findIndex((f, i) => i > 0 && f === frames[i - 1]);
   expect(slowed).toBeGreaterThan(0);
   const took = slowed - 1;
@@ -230,7 +230,7 @@ test("the lethargy pill rolls the view and ghosts the screen as the game does: t
   await page.keyboard.up("ArrowUp");
   const took = toPill.at(-1);
   expect(took.view).not.toEqual(ballFrame);
-  // the canvas as the draw of `pass` after the pill's leaves it, before the page draws it again
+  // the canvas as the draw of `pass` after the pill's pass leaves it, before the page draws again
   const drawnOn = async (pass) => {
     await stepUntil(page, { frame: took.frame + pass - 1 }, clock);
     const run = await stepUntil(page, { frame: took.frame + pass }, clock, { canvas: true });
@@ -306,7 +306,7 @@ const ghostsOver = (page, n) =>
     return { first, frames };
   }, n);
 
-test("the pill's ghost stays on the scene while the screen shakes: kept from a frame drawn under one shift, it is laid back by that shift under the next frame's, through the break's shake and the landing's", async ({
+test("the pill's ghost stays on the scene while the screen shakes: kept from a frame drawn under one shift, it is laid back by that shift under the next frame's shift, through the break's shake and the landing's shake", async ({
   page,
 }) => {
   const errors = trackErrors(page);

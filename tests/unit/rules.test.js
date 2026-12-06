@@ -105,11 +105,11 @@ function hopped(live, n, pads) {
   return { starts, ends };
 }
 
-// the frames a hop runs to its end under the base's arc, which the Japanese disc's is
+// the frames a hop runs to its end under the base's arc, which the Japanese disc's arc is
 const SPAN =
   hopped(ready(level(row(10, 18), [start()]), TABLES), 60, () => PAD.cross).ends[0].at + 1;
 
-test("a run opens as the level's start sets the words: the clock where the game's stands at its first read of the pad, the pad dead, the keys counted", () => {
+test("a run opens as the level's start sets the words: the clock where the game's clock stands at its first read of the pad, the pad dead, the keys counted", () => {
   const l = level(row(10, 18), [start(), { x: 17, y: 12, z: 17, kind: 0, on: [object(0, 31)] }]);
   const live = begin(l);
   const w = live.words;
@@ -329,7 +329,7 @@ test("the opening holds the contact walk from its second frame to short of its f
   assert.deepEqual(japanese, again, "as under the Japanese disc's table");
 });
 
-test("a run's clock starts where the game's stands at its first read of the pad, ticked through the frames that comes after play's, but for a ball on a clock face, a Simon room and a clock the fly-in would run out, which a tick is left of", () => {
+test("a run's clock starts where the game's clock stands at its first read of the pad, ticked through the frames that comes after play's first read, but for a ball on a clock face, a Simon room and a clock the fly-in would run out, which a tick is left of", () => {
   const full = 99 * play.clock.second;
   const ticks = openingOf(play).behind * play.clock.tick;
   assert.ok(ticks > 0);

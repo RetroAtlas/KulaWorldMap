@@ -174,7 +174,7 @@ test("in a browser that does not know :focus-visible Enter starts the level agai
   expect(errors).toEqual([]);
 });
 
-test("when the time runs out with Motion on, the view lets go of the ball and turns about the level as the game's does, and Space brings it back behind the ball", async ({
+test("when the time runs out with Motion on, the view lets go of the ball and turns about the level as the game's view does, and Space brings it back behind the ball", async ({
   page,
 }) => {
   const errors = trackErrors(page);

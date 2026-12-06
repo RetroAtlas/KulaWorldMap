@@ -147,7 +147,7 @@ test("a variant has the shape of a shipped level", () => {
   }
 });
 
-test("the PAL disc differs in five slots and the Japanese in thirteen, LEVEL 132's among both", () => {
+test("the PAL disc differs in five slots and the Japanese in thirteen, LEVEL 132's slot among both", () => {
   assert.equal(variants(eu).length, 5);
   assert.equal(variants(jp).length, 13);
   for (const r of [eu, jp]) assert.ok("/MARS/MARS.PAK#11" in r.levels, r.id);
@@ -242,7 +242,7 @@ const filesUnder = (path) =>
         .filter((f) => statSync(under(f)).isFile())
     : [];
 
-test("the bank a release's sound names is a file under sfx/, the base's at its root and another's under its own directory, and nothing else lies there", () => {
+test("the bank a release's sound names is a file under sfx/, the base's bank at its root and another release's bank under its own directory, and nothing else lies there", () => {
   setObjects(objects);
   setReleases(releases);
   const named = new Set();
@@ -326,7 +326,7 @@ function shaped(m, where) {
   for (let i = 0; i < 3; i++) assert.ok(lo[i] <= hi[i], `${where} box`);
 }
 
-test("a release's types name types of objects.json, a whole list of the base's length each, every model shaped as the base's are and no list the base's, and its arc is a count over rows of three", () => {
+test("a release's types name types of objects.json, a whole list of the base's length each, every model shaped as the base's models are and no list the base's list, and its arc is a count over rows of three", () => {
   for (const r of releases) {
     for (const [t, models] of Object.entries(r.objects.types)) {
       const where = `${r.id} type ${t}`;
@@ -446,7 +446,7 @@ test("a release's levels are built once for the data and again for other data or
   assert.notEqual(levelsOf("eu"), again);
 });
 
-test("the level on a release at a slot is its variant there, the base's elsewhere, and a draft is handed back as it is", (t) => {
+test("the level on a release at a slot is its variant there, the base's level elsewhere, and a draft is handed back as it is", (t) => {
   t.after(() => setCurrent("us"));
   setReleases(releases);
   const base = mapData.levels[slot(VARIANT)];
@@ -529,7 +529,7 @@ test("the release shown is the base until a loaded one is chosen, and an unknown
   assert.equal(current(), "us");
 });
 
-test("the word for a disc is the map's, PAL for the European release and Japanese for the Japanese one, and the file's region where the map has none", () => {
+test("the word for a disc is the map's word, PAL for the European release and Japanese for the Japanese one, and the file's region where the map has none", () => {
   setReleases(releases);
   assert.equal(discWord("us"), "North American");
   assert.equal(discWord("eu"), "PAL");
@@ -585,7 +585,7 @@ const BONUS_26 = "/MARS/MARS.PAK#16";
 const HOURGLASS = 35;
 const GEM = 36;
 
-test("a slot's level and a pack's levels are the release shown's", (t) => {
+test("a slot's level and a pack's levels are those of the release shown", (t) => {
   t.after(() => setCurrent("us"));
   setReleases(releases);
   const variant = eu.levels[`${HELL}#17`];
@@ -699,7 +699,7 @@ test("the statistics count the release shown's levels, so a type the Japanese di
   assert.equal(gems([mapData.levels[slot(BONUS_26)]]) - gems([jp.levels[BONUS_26]]), 3);
 });
 
-test("a world's colour untextured is the release shown's tint where its file has one and the base's otherwise, so HAZE takes the Japanese disc's", (t) => {
+test("a world's colour untextured is the release shown's tint where its file has one and the base's tint otherwise, so HAZE takes the Japanese disc's tint", (t) => {
   t.after(() => setCurrent("us"));
   setReleases(releases);
   setObjects(objects);
@@ -723,7 +723,7 @@ const EXIT = 7;
 const ARROW = 28;
 const LESSON = "/HIRO/HIRO.PAK#19";
 
-test("a type's models are the release shown's where its file carries the list and the base's otherwise, the file's own objects, so the Japanese disc draws its exit and the PAL disc its arrow", (t) => {
+test("a type's models are the release shown's models where its file carries the list and the base's models otherwise, the file's own objects, so the Japanese disc draws its exit and the PAL disc its arrow", (t) => {
   t.after(() => setCurrent("us"));
   setReleases(releases);
   setObjects(objects);
@@ -744,7 +744,7 @@ test("a type's models are the release shown's where its file carries the list an
   assert.deepEqual(typeModels(999), []);
 });
 
-test("the jump's arc is the release shown's where its file carries rows and the base's otherwise, so the PAL disc jumps along its own 28 rows and the Japanese disc along the base's", (t) => {
+test("the jump's arc is the release shown's arc where its file carries rows and the base's arc otherwise, so the PAL disc jumps along its own 28 rows and the Japanese disc along the base's rows", (t) => {
   t.after(() => setCurrent("us"));
   setReleases(releases);
   setObjects(objects);

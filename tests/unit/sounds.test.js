@@ -79,7 +79,7 @@ test("a note plays at the pitch the table gives it over the pitch it gives the s
   }
 });
 
-test("a tag past the table's lowers the note by the table's step, and a tag at it does not", () => {
+test("a tag past the table's tag lowers the note by the table's step, and a tag at it does not", () => {
   const { over, step } = base.tag;
   for (const note of [0x1900, 0x2400]) {
     assert.equal(rateOf(note, over + 1), rateOf(note - step));
@@ -88,7 +88,7 @@ test("a tag past the table's lowers the note by the table's step, and a tag at i
   }
 });
 
-test("a voice sounds a one-shot for as long as its decoded samples last at the rate its note plays at, longer under a tag past the table's, and a loop for ever", () => {
+test("a voice sounds a one-shot for as long as its decoded samples last at the rate its note plays at, longer under a tag past the table's tag, and a loop for ever", () => {
   const bytes = new Uint8Array(readFileSync(new URL(`../../public/${base.bank}`, import.meta.url)));
   for (const [i, { at, end, note }] of parseBank(bytes).entries()) {
     const { pcm, loop } = decodeSample(bytes.subarray(at, end));
@@ -205,7 +205,7 @@ test("a voice's sides fall off linearly with its distance, silent from three tim
   assert.deepEqual(sidesOf({ volume: -10 }, [0, 0, 0]), [0, 0], "and at a level below nothing");
 });
 
-test("a followed voice's sides are the call's from the level it kept, each shifted down by the follow's shift, and a side is a gain of the full side, nothing below nothing", () => {
+test("a followed voice's sides are the call's sides from the level it kept, each shifted down by the follow's shift, and a side is a gain of the full side, nothing below nothing", () => {
   const moment = base.types[TYPE.COIN].take;
   const { shift } = base.follow;
   for (const at of [
@@ -447,7 +447,7 @@ test("a level rings in the hall where a lethargy pill stands on any of its block
   assert.equal(ringsHall(LESSON), true);
 });
 
-test("a thing's moments are its type's in the table's order, a key's take before its last, and a thing the game is silent for has none", () => {
+test("a thing's moments are its type's moments in the table's order, a key's take before its last, and a thing the game is silent for has none", () => {
   assert.deepEqual(momentsOf(thing(TYPE.KEY)), named(base.types[TYPE.KEY]));
   assert.deepEqual(
     momentsOf(thing(TYPE.KEY)).map((s) => s.name),
@@ -577,7 +577,7 @@ test("a switch's press plays its throw from the state it stands in, and the exit
   assert.equal(pressedMoment(null), null);
 });
 
-test("the sound table is the disc shown's, the Japanese with its own table and the bank it plays, the PAL with the base's bank", (t) => {
+test("the sound table is that of the disc shown, the Japanese with its own table and the bank it plays, the PAL with the base's bank", (t) => {
   t.after(() => setCurrent(BASE));
   assert.equal(soundTable(), base);
   assert.equal(soundTable("jp"), jp.objects.motion.sound);

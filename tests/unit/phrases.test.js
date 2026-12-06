@@ -31,7 +31,7 @@ test("what a key goes on to names the level the game loads next, or this one aga
   assert.equal(thenOn(next, true), "Space, Enter or a tap on the pad goes on to LEVEL 2.");
 });
 
-/** A level of each form: the arcade's with a key far off, one with no key, and a hidden one. */
+/** A level of each form: an arcade level with a key far off, one with no key, and a hidden one. */
 const forms = () => ({
   exit: level(row(10, 18), [start()]),
   bonus: level(row(10, 18), [start()], 99, false),
@@ -69,7 +69,7 @@ const japanese = () => ({
   words: releases.find((r) => r.id === "jp").objects.motion.play.words,
 });
 
-test("how the level ended gives the map's word for each way out and the end screen's for each death, with the points and the seconds left, a death past the arcade's mode scoring nothing", () => {
+test("how the level ended gives the map's word for each way out and the end screen's word for each death, with the points and the seconds left, a death past the arcade's mode scoring nothing", () => {
   const ways = {
     exit: "Out by the exit: the level is done.",
     bonus: "Every block is marked: the level is done.",
@@ -223,7 +223,7 @@ test("a room's word says the round is done, or lost, with whose point it is wher
   );
 });
 
-test("a room's word is closed with the Japanese full stop before the round's verdict where it is the Japanese disc's, the winner's too, and the US words keep their marks", () => {
+test("a room's word is closed with the Japanese full stop before the round's verdict where it is the Japanese disc's word, the winner's word too, and the US words keep their marks", () => {
   const { exit, simon, won1 } = japanese().words;
   assert.equal(roomTold(play.ending.exit, exit, null), "良くできました。 The round is done.");
   assert.equal(roomTold(play.ending.simon, simon, null), "間違えた。 The round is lost.");

@@ -44,7 +44,7 @@ const PILLED = {
   faces: [[PILL, 0, { type: TYPE.LETHARGY_PILL }]],
 };
 const HALL = { normalize: false, channels: 4, atRate: true };
-// the block ahead of the start's and to its right, and one a block further right, a platform's
+// the block ahead of the start's block and to its right, and a platform's block one further right
 const SPIKES = [18, 16, 17];
 const RAIL = [19, 16, 17];
 

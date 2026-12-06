@@ -40,7 +40,7 @@ test("a coin's take calls the coin's take on the frame the ball takes it, and no
   assert.deepEqual(calls(frames), [called(types[TYPE.COIN].take)]);
 });
 
-test("a key's take calls the key's take while keys are left, and the last key's calls the last key in its place as it opens the exits", () => {
+test("a key's take calls the key's take while keys are left, and the last key's take calls the last key in its place as it opens the exits", () => {
   const l = keyless(row(10, 18), [start(), on(16, TYPE.KEY), on(13, TYPE.KEY)], 99, false);
   const live = beginRun(l);
   const frames = stepped(live, soundsOf(live), 300, PAD.up, has("opened"));
@@ -51,7 +51,7 @@ test("a key's take calls the key's take while keys are left, and the last key's 
   assert.deepEqual(calls(frames), [called(types[TYPE.KEY].take), called(types[TYPE.KEY].last)]);
 });
 
-test("a pill's take calls its type's take, the bouncy pill's a number other than its type", () => {
+test("a pill's take calls its type's take, the bouncy pill's take a number other than its type", () => {
   const live = begin(level(row(10, 18), [start(), on(16, TYPE.BOUNCY_PILL)]));
   const frames = stepped(live, soundsOf(live), 200, PAD.up, has("took"));
   assert.deepEqual(frames.at(-1).calls, [called(types[TYPE.BOUNCY_PILL].take)]);

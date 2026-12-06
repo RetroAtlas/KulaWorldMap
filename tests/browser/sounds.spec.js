@@ -238,7 +238,7 @@ test("every button of a thing with more than one sound names the moment it plays
   }
 });
 
-test("a sound button's name says its thing to a screen reader, so a block's own and the thing's on it differ", async ({
+test("a sound button's name says its thing to a screen reader, so a block's own name and the name of the thing on it differ", async ({
   page,
 }) => {
   const cell = [18, 17, 17];

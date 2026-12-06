@@ -547,7 +547,7 @@ test("a lit beam kills a riding ball in the cell its platform has carried it to,
     carried.at(-1).events.filter((e) => e.dying),
     [{ dying: { cause: "laser", wait: play.wait.laser } }],
   );
-  assert.deepEqual(cellOf(b), [19, 15, 16], "the ball's cell in the level is the beam's");
+  assert.deepEqual(cellOf(b), [19, 15, 16], "the ball's cell in the level is the beam's cell");
   assert.equal(live.world.probe.value(cellOf(b), live.words.frame), BEAM.cell);
   assert.deepEqual(cellOf(b, b.pos), [17, 15, 16], "while its own position lies clear of it");
   assert.equal(live.world.probe.value(cellOf(b, b.pos), live.words.frame), -1);

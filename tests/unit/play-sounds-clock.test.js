@@ -43,7 +43,7 @@ const ticks = (frames, sound = SOUND) =>
     return tick ? [tick] : [];
   });
 
-/** A call of the clock's as the tick it plays: its number, its volume and its tag. */
+/** A call of the clock as the tick it plays: its number, its volume and its tag. */
 const played = ({ number, volume, tag }) => ({ number, volume, tag });
 
 test("the clock sounds its last seconds on the frames the HUD's count drops under the table's bound, down to its last second, each the tick of the clock it crosses to, heard at the ball, a tagged one a semitone lower", () => {

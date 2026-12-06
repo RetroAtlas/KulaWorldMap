@@ -450,7 +450,7 @@ async function playCapture(page, c, keep) {
       for (const f of c.frames) {
         run(f - done);
         done = f;
-        // the frame drawn is the one before the frame the rules stand at, counted as the game's
+        // the frame drawn is the one before the frame the rules stand at, by the game's count
         if (R.clock() !== behind + Math.max(0, f - 1))
           throw new Error(`the clock reads ${R.clock()} after ${f} frames on ${c.id}`);
         shots.push(await shot(f));

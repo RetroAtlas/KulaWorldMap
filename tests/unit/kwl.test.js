@@ -341,7 +341,7 @@ test("the writer's bytes and their deflate are those of the Python writer, on ev
     assert.equal(sha256(bytes), want.kwl, l.name);
     const z = deflate(bytes, 6);
     const differs = (level) =>
-      `${l.name}: the page's deflate at level ${level} differs from the fixture's, written with zlib ${ZLIB}`;
+      `${l.name}: the page's deflate at level ${level} differs from the fixture's deflate, written with zlib ${ZLIB}`;
     assert.equal(sha256(z), want.deflate, differs(6));
     assert.equal(z.length, want.size, differs(6));
     assert.equal(sha256(deflate(bytes, 9)), want.deflate9, differs(9));

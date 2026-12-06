@@ -44,7 +44,7 @@ const movedTo = (probe, travel) => ({
   carrier: (key) => ({ ...probe.carrier(key), travel }),
 });
 
-test("the leave takes a riding ball off its platform, said as alit, its position and the block it holds under it the level's again and its travel nothing, and marks it as having left one", () => {
+test("the leave takes a riding ball off its platform, said as alit, its position and the block it holds under it laid in the level again and its travel nothing, and marks it as having left one", () => {
   const { b, probe } = riding();
   const at = positionOf(b);
   const out = [];
@@ -115,7 +115,7 @@ function dropped(probe, rules = RIDDEN) {
 const OVER = [17, 18, 15];
 const REACH = RIDE.body.ends + RIDE.end.tolerance;
 
-/** A probe naming a two-block platform along x over the ball alone, its first block's at `x`. */
+/** A probe naming a two-block platform along x over the ball alone, its first block at `x`. */
 const overhead = (x, solid) => ({
   solid: () => solid,
   platform: (c) =>
@@ -150,7 +150,7 @@ test("the drop under a block above ends a carried hop's carry", () => {
   assert.equal(b.carry, null);
 });
 
-test("the drop under a block above is tried where the centre's measure along the normal is the wall's or more and its rise since the last measure is nothing or more, at no rise as at one and not where it fell, and sets the centre back by twice the rise and drops it at the rise reversed, so a centre measured as it drops back out of the cell over its own is set back through the cell under it", () => {
+test("the drop under a block above is tried where the centre's measure along the normal is the wall's measure or more and its rise since the last measure is nothing or more, at no rise as at one and not where it fell, and sets the centre back by twice the rise and drops it at the rise reversed, so a centre measured as it drops back out of the cell over its own is set back through the cell under it", () => {
   const roofed = { solid: (c) => c.join() === OVER.join(), platform: () => null };
   const { resume } = table.rolling;
   const tried = (up, rise) => ceiling(risen(RIDDEN, up, rise), roofed, []);

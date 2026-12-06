@@ -272,7 +272,7 @@ test("under the PAL disc the hourglass on LEVEL 6 turns the clock round from tha
   frames += await turnedTo(page, "ArrowLeft", "-x", hz);
   for (const x of [16, 15]) frames += await rolledTo(page, [x, 15, 17], hz);
   const before = Number((await points.textContent()).replace(/\D/g, ""));
-  // the live region tells one sentence an animation frame, so the stop's goes through first
+  // the live region tells one sentence an animation frame, so the stop's sentence goes first
   await frame(page);
   await page.keyboard.press("ArrowUp");
   const roll = await stepUntil(page, { say: "^The hourglass turns the clock round" }, hz);

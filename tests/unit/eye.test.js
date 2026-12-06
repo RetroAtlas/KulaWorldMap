@@ -386,7 +386,7 @@ test("the ease goes less than a quarter of its way in the first quarter of its t
   assert.notEqual(landed.target, end);
 });
 
-test("in the flat view the target draws after the ball as drawn, with Motion on approaching over the follow's time and without at once, landing on it within a hair, and the frame is the ball's, which the follow reports as it changes", () => {
+test("in the flat view the target draws after the ball as drawn, with Motion on approaching over the follow's time and without at once, landing on it within a hair, and the frame is the ball's frame, which the follow reports as it changes", () => {
   fresh();
   const live = playOn();
   const s = drawnBall(live);
@@ -466,7 +466,7 @@ test("the pill's roll turns the view about its line of sight by the table's angl
   assert.equal(rocked(live, f), f);
 });
 
-test("the view comes round behind the ball by an ease from the view given, the frame holding that view in the orbit's basis while it runs and cut to the ball's as it ends, and without Motion at once", () => {
+test("the view comes round behind the ball by an ease from the view given, the frame holding that view in the orbit's basis while it runs and cut to the ball's basis as it ends, and without Motion at once", () => {
   fresh();
   const live = playOn();
   const s = drawnBall(live);
@@ -484,7 +484,7 @@ test("the view comes round behind the ball by an ease from the view given, the f
   assert.equal(state.frame, live.run.ball.frame);
 });
 
-test("with Perspective on the view behind the ball is the game's the first time it is framed, no yaw and the look's pitch, its eye the look's depths off the ball's centre and the game's screen fitted to the width and the free height, and keeps its turn as turned after", () => {
+test("with Perspective on the view behind the ball is the game's view the first time it is framed, no yaw and the look's pitch, its eye the look's depths off the ball's centre and the game's screen fitted to the width and the free height, and keeps its turn as turned after", () => {
   fresh(true, true);
   const live = playOn();
   const s = drawnBall(live);

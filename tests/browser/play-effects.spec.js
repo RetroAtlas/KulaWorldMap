@@ -268,7 +268,7 @@ test("the dust is born only with its setting on, on by default, and what is aliv
   expect(errors).toEqual([]);
 });
 
-test("the key taken bursts as the game's does: the frames after the take are brighter about the key's place than the frame before, the faces about it lit with the sparks, and dark again past the table's frames", async ({
+test("the key taken bursts as the game's key does: the frames after the take are brighter about the key's place than the frame before, the faces about it lit with the sparks, and dark again past the table's frames", async ({
   page,
 }) => {
   const errors = trackErrors(page);

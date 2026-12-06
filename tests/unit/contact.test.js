@@ -255,7 +255,7 @@ test("the hourglass turns the clock round to 5999 less what it reads, and scores
   );
 });
 
-test("under a release's rules the hourglass turns the clock round from that disc's count and scores that disc's points for every whole second it leaves: taken on the frame a 99-second level that starts again first reads the pad, the first its walk runs on after the opening's hold, its clock where the game's stands at its own first read, it leaves 1119 ticks and scores 220 on the US disc, 120 and 20 on the PAL disc and 129 and nothing on the Japanese disc, whose start makes 7140 of the clock's 5940, taken with a tick left it scores 1190, 990 and nothing, and the type's own count and points stand where no rules are handed in", () => {
+test("under a release's rules the hourglass turns the clock round from that disc's count and scores that disc's points for every whole second it leaves: taken on the frame a 99-second level that starts again first reads the pad, the first its walk runs on after the opening's hold, its clock where the game's clock stands at its own first read, it leaves 1119 ticks and scores 220 on the US disc, 120 and 20 on the PAL disc and 129 and nothing on the Japanese disc, whose start makes 7140 of the clock's 5940, taken with a tick left it scores 1190, 990 and nothing, and the type's own count and points stand where no rules are handed in", () => {
   const l = level(row(10, 18), [start(), on(16, HOURGLASS)]);
   const over = { cell: [17, 16, 17], face: TOP, h: UP };
   const playOf = (rules) => releases.find((r) => r.rules === rules)?.objects.motion.play ?? play;

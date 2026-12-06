@@ -146,7 +146,7 @@ test("the outcome's first frame cuts every voice under a tag, and the voices wit
 
 const JAPANESE_PASSES = releases[2].objects.motion.sound.passes;
 
-test("a cut voice stands in the table, marked cut and sounding on, until the reaper's next pass silences it, on the US disc's table as on the Japanese disc's", () => {
+test("a cut voice stands in the table, marked cut and sounding on, until the reaper's next pass silences it, on the US disc's table as on the Japanese disc's table", () => {
   for (const passes of [SOUND.passes, JAPANESE_PASSES]) {
     const l = level([...row(17, 18), [17, 16, 17, KIND.FIRE], ...row(10, 15)], [start()]);
     const base = begin(l);

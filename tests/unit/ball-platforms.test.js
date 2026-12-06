@@ -529,7 +529,7 @@ test("held hops off a moving platform ride it again with the hop's sink carried 
   );
 });
 
-test("under the PAL disc's tables every held hop off a moving platform rides it again on its 27th frame, the arc's last row at the face's level sinking nothing, a step of that disc's on each time", () => {
+test("under the PAL disc's tables every held hop off a moving platform rides it again on its 27th frame, the arc's last row at the face's level sinking nothing, a step of that disc on each time", () => {
   const speed = eu.objects.motion.kinds["5"].speed;
   const hops = heldHops(travelling(speed, PAL), 4);
   assert.deepEqual(

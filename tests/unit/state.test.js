@@ -472,7 +472,7 @@ test("a point's offsets across and down, written into an array with its divisor 
     }
 });
 
-test("under a lens the eye stands the inverse of the lens's depth along the view from the target, moved by the pan, and a point's divisor is its depth from the eye over the target's", (t) => {
+test("under a lens the eye stands the inverse of the lens's depth along the view from the target, moved by the pan, and a point's divisor is its depth from the eye over the target's depth", (t) => {
   lensed(t, { p: 0.4, dy: 0 });
   const { right, up, toward } = camera();
   const e = eye();
@@ -534,7 +534,7 @@ test("under a lens the sort key orders cubes by their middles' distance from the
   assert.equal(sortKey(3, 4, 5), depth(3, 4, 5));
 });
 
-test("a block's pixels at a point are the zoom's at the target's depth, and under a lens a step across the view there spans that many", (t) => {
+test("a block's pixels at a point are the zoom's pixels at the target's depth, and under a lens a step across the view there spans that many", (t) => {
   lensed(t, { p: 0.5, dy: 12 });
   near(scaleAt(...state.target), state.cam.zoom * BLOCK);
   const { right } = camera();

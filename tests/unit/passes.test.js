@@ -248,7 +248,7 @@ test("a teleport's send starts the flash in the teleport's mode at the table's s
   assert.equal(blanksOf(live), 1);
 });
 
-test("a level with no key starts the flash in the opening's mode at the table's strength, as the game's load does, waned by the passes the game's draw runs before the run's first frame, those its first read comes after play's, so under every disc's table it has gone as the run starts, as the game's has by its first read, and one that outlasts them wanes on from what they leave at full pace; a level with a key, a hidden level and a Simon room open with none, and a restart wanes it again", () => {
+test("a level with no key starts the flash in the opening's mode at the table's strength, as the game's load does, waned by the passes the game's draw runs before the run's first frame, those its first read comes after play's first read, so under every disc's table it has gone as the run starts, as the game's flash has by its first read, and one that outlasts them wanes on from what they leave at full pace; a level with a key, a hidden level and a Simon room open with none, and a restart wanes it again", () => {
   const l = level(row(10, 18), [start()], 99, false);
   const { behind } = begin(l).opening;
   assert.ok(behind > OPENED, "the opening's passes all run before the first read");
@@ -439,7 +439,7 @@ test("the screen's shake steps as the game's step does: started with the table's
   assert.deepEqual([w.shake, w.shift], [null, [0, 0]]);
 });
 
-test("a shake of the y axis alone draws once a step and shifts nothing along x, a shake started over one running takes the new figures, and the dice after a shake stand where the game's stand, two draws a frame over the break's frames and one over the landing's", () => {
+test("a shake of the y axis alone draws once a step and shifts nothing along x, a shake started over one running takes the new figures, and the dice after a shake stand where the game's dice stand, two draws a frame over the break's frames and one over the landing's frames", () => {
   const live = begin(level(row(2, 18), [start()]));
   const w = live.words;
   startShake(live, THUD);

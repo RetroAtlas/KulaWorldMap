@@ -27,7 +27,7 @@ async function boxOn(page, link) {
   return dialog;
 }
 
-test("the bar stands above the image's file control on the disc the map shows, saying the fits are that disc's until the image is given", async ({
+test("the bar stands above the image's file control on the disc the map shows, saying the fits are for that disc until the image is given", async ({
   page,
 }) => {
   const errors = trackErrors(page);
@@ -153,7 +153,7 @@ test("a new file that is no image unlocks the bar, the disc read staying pressed
   expect(errors).toEqual([]);
 });
 
-test("an image booting none of the three keeps the disc pressed, and the folder named is that disc's", async ({
+test("an image booting none of the three keeps the disc pressed, and the folder named is that disc's folder", async ({
   page,
 }) => {
   const errors = trackErrors(page);

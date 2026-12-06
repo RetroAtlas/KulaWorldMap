@@ -217,7 +217,7 @@ test("a turn in place leaves the body handed to the frame standing through the t
   assert.deepEqual(b.body, world);
 });
 
-test("the start the game takes is the level's last, as the ball stands on it, and null where the level has none or a block stands over it", () => {
+test("the start the game takes is the level's last start, as the ball stands on it, and null where the level has none or a block stands over it", () => {
   const l = level(row(10, 18), [start()]);
   const s = startOf(l, probeOf(index(l)));
   assert.deepEqual(
@@ -249,7 +249,7 @@ test("the first face the ball could stand on is the first cell's first free face
   assert.deepEqual({ ...side, h: plus(side.h) }, { cell: [17, 10, 17], face: 1, h: [0, 1, 0] });
 });
 
-test("the ball's six markers take the start's type and fields, or the ball's own where the level has no start, keyed as the frame's traveller", () => {
+test("the ball's six markers take the start's type and fields, or the ball's own type and fields where the level has no start, keyed as the frame's traveller", () => {
   const l = level(row(10, 18), [start()]);
   const s = startOf(l, probeOf(index(l)));
   const six = (base) => FACE_NORMAL.map((_, face) => ({ ...base, id: "ball", face }));

@@ -41,7 +41,7 @@ import {
   travelling,
 } from "./ball-lattice.js";
 
-// The PAL release's ball and arc: 28 rows with the hop's last, no skip and no constant for a
+// The PAL release's ball and arc: 28 rows with the hop's last row, no skip and no constant for a
 // hop's fall.
 const [, eu] = releases;
 const PAL = { ...RULES, table: eu.objects.motion.types["30"], jump: eu.objects.jump };
@@ -169,7 +169,7 @@ test("Cross let go after eight hops leaves the ball at rest at its radius on its
   }
 });
 
-test("a hop the ball starts riding no platform first lays the centre the height it is told off its face, the Japanese table's own, so held hops start from the face and end at one height, where told none each ends a hop's sink lower, and a hop off a platform lays nothing", () => {
+test("a hop the ball starts riding no platform first lays the centre the height it is told off its face, the Japanese table's own height, so held hops start from the face and end at one height, where told none each ends a hop's sink lower, and a hop off a platform lays nothing", () => {
   const { laid } = releases.find((r) => r.id === "jp").objects.motion.types["30"].jump;
   assert.equal(laid, table.rolling.resume);
   const { frames, sink } = ONE_HOP;

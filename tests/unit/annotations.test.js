@@ -137,8 +137,8 @@ test("every annotation has its reasons in docs/annotations.md, and only those", 
   }
 });
 
-// A release's own note, score or points stand in for the entry's under that
-// release alone, and the entry itself is the base's, so an override names a
+// A release's own note, score or points stand in for the entry's values under that
+// release alone, and the entry itself belongs to the base, so an override names a
 // release the files know other than the base and carries only the keys an
 // entry of its table has.
 const OWN = {

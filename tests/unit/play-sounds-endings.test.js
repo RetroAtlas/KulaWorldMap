@@ -22,7 +22,8 @@ import { PAL, SOUND, begun, burn, called, calls, eyeOf, stepped } from "./play-s
 const JAPANESE = releases[2];
 const ENDINGS = JAPANESE.objects.motion.sound.moments;
 
-/** `ran` under a disc's `sound` table and `rules`, the Japanese disc's unless others are given. */
+/** `ran` under a disc's `sound` table and `rules`, those of the Japanese disc unless others are
+    given. */
 const under = (ran, sound = JAPANESE.objects.motion.sound, rules = JAPANESE.rules) => ({
   ...ran,
   tables: { ...ran.tables, motion: { ...motion, sound }, rules },

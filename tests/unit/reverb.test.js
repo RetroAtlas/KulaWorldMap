@@ -69,7 +69,7 @@ test("a pass on, a comb tap's first sound stands at what the reflection's low-pa
   }
 });
 
-test("a round of the same-side reflection on, the first sound comes back at the wall's share of the low-pass's, the hall's decay", () => {
+test("a round of the same-side reflection on, the first sound comes back at the wall's share of the low-pass, the hall's decay", () => {
   const round = (r.mLSAME - r.dLSAME) * PER;
   const back = ll[first(ll) + round] / ll[first(ll)];
   assert.ok(Math.abs(back - of("vWALL") * of("vIIR")) < 1e-6, `${back}`);

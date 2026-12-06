@@ -85,7 +85,7 @@ test("a shrunk cube's faces are the whole cube's pulled toward the projected mid
   assert.equal(covers(half, cx, cy), false);
 });
 
-test("a face toward a crumbling block is left out until the block breaks up, when it is drawn, a platform's apart, and a breaking block's own face toward a plain block, left out while it stands whole, is drawn as it shrinks", () => {
+test("a face toward a crumbling block is left out until the block breaks up, when it is drawn, a platform's faces apart, and a breaking block's own face toward a plain block, left out while it stands whole, is drawn as it shrinks", () => {
   const seen = FACES.filter((f) => facing(f.n)).length;
   const side = FACES.find((f) => facing(f.n) && f.n[2] === 0).d;
   const c = { x: 10, y: 10, z: 10 };
@@ -103,7 +103,7 @@ test("a face toward a crumbling block is left out until the block breaks up, whe
   );
   assert.equal(drawn(c, whole, KIND.PLAIN), seen - 1, "the face toward a whole crumbling block");
   assert.equal(drawn(c, breaking, KIND.PLAIN), seen, "drawn once the block breaks up");
-  assert.equal(drawn(c, breaking, KIND.PLATFORM), seen - 1, "a platform's never");
+  assert.equal(drawn(c, breaking, KIND.PLATFORM), seen - 1, "a platform's face never");
   const beyond = indexOf([
     [c, KIND.CRUMBLING],
     [n, KIND.PLAIN],

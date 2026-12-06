@@ -17,7 +17,7 @@
 // over the middle and zooms there, in for a spell and then out, through the
 // viewer's own zoom rather than a stream of wheel events, whose handling the
 // browser charges to the frame as well; --show sets display
-// switches; --play stands the ball on the level first, so the frames are play's;
+// switches; --play stands the ball on the level first, so the frames are those of play;
 // --detail names what each part spends its time in; --lines counts
 // the time in each line of the files whose names the pattern matches.
 //

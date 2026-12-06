@@ -83,8 +83,8 @@ const RAIL = [
 ];
 const runner = () => platform(17, 15, 17, [19, 15, 17]);
 
-/** A platform running two blocks along +x from the block ahead of the ball's, the ball standing,
-    its opening over where `opened`, the walkers laid by `kinds`. */
+/** A platform running two blocks along +x from the block ahead of the ball's block, the ball
+    standing, its opening over where `opened`, the walkers laid by `kinds`. */
 function railed(sound = SOUND, kinds = motion.kinds, opened = true) {
   const l = level(RAIL, [start(), runner()]);
   const tables = { ...TABLES, motion: { ...motion, kinds, sound } };
@@ -146,14 +146,14 @@ test("a platform's hum is called and followed from the ball's centre as each fra
   );
 });
 
-test("where a disc's load lays a platform's dwell past its hum's count, as the Japanese disc's does, the run's start calls the hum in the run of the routine it comes down to the count in, from where the platform stood less the vector the load hands the routine, both sides at nothing and a voice taken, and the first frame follows it as the platform moves", () => {
+test("where a disc's load lays a platform's dwell past its hum's count, as the Japanese disc's load does, the run's start calls the hum in the run of the routine it comes down to the count in, from where the platform stood less the vector the load hands the routine, both sides at nothing and a voice taken, and the first frame follows it as the platform moves", () => {
   const japanese = releases[2].objects.motion;
   const { live, hum, tag, w } = railed(
     { ...SOUND, kinds: { ...kinds, [KIND.PLATFORM]: japanese.sound.kinds[KIND.PLATFORM] } },
     { ...motion.kinds, ...japanese.kinds },
   );
   const due = w.early.filter((run) => run.dwell === hum.dwell);
-  assert.equal(due.length, 1, "the count comes down to the hum's in one run");
+  assert.equal(due.length, 1, "the count comes down to the hum's count in one run");
   const s = soundsOf(live);
   const voice = tagged(s, tag);
   assert.deepEqual([called(voice), voice.start], [called(hum), 0], "called as the run starts");
@@ -173,7 +173,7 @@ test("where a disc's load lays a platform's dwell past its hum's count, as the J
   );
 });
 
-test("a frame the opening holds makes none of what moves's calls: a platform its first frame leaves on its hum's count hums once, though the hold keeps the count there, and moves and follows once the hold is over", () => {
+test("a frame the opening holds makes none of the calls of what moves: a platform its first frame leaves on its hum's count hums once, though the hold keeps the count there, and moves and follows once the hold is over", () => {
   const { hum } = kinds[KIND.PLATFORM];
   const entry = motion.kinds[KIND.PLATFORM];
   const laid = {
