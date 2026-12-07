@@ -1,6 +1,6 @@
 // The game's sounds on the page: a disc's bank fetched as first wanted, a sample decoded as first
 // played, the previews of the panel, a pick and a press, one at a time, and a game's voices.
-import { $, on } from "../ui/dom.js";
+import { $, idle, on } from "../ui/dom.js";
 import { toast } from "../ui/toast.js";
 import {
   bufferOf,
@@ -69,9 +69,6 @@ let hallLaid = false;
 // the index of the level last looked through for what rings in the hall, and whether it rings
 let looked = null;
 let rings = false;
-
-/** Run `fn` once the page is idle, or in two seconds where the browser cannot say when. */
-const idle = (fn) => (globalThis.requestIdleCallback ?? ((then) => setTimeout(then, 2000)))(fn);
 
 /** Forget the bank at `path`, saying so once, until Play sound or the switch turned on asks
     again. */
@@ -255,8 +252,7 @@ function levelRings() {
 function layHall() {
   hallLaid = true;
   const lay = () => (hallLaid = Boolean(state.show.sound) && laySend(hall));
-  if (globalThis.requestIdleCallback) requestIdleCallback(lay, { timeout: HALL_BY });
-  else setTimeout(lay, HALL_BY);
+  idle(lay, HALL_BY);
 }
 
 /** Start a game's voice as the draw decided, on `bus` and into the hall where it rings there,

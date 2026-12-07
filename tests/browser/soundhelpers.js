@@ -1,6 +1,7 @@
 // What the specs of the game's sounds share.
 import { expect } from "@playwright/test";
 import { still } from "./helpers.js";
+import { IDLE_BY } from "../../public/js/viewer/ui/dom.js";
 
 /** Keep Sound effects on, as a visit before left it, from before the page loads. */
 export const soundOn = (page) =>
@@ -27,10 +28,16 @@ export async function banked(page) {
   });
 }
 
-/** Wait out the idle time the page's own work leaves, in which what it left for its idle would have
-    run. */
+/** Wait out the idle time the page's own work leaves, or the longest the page waits on its idle, in
+    which what it left for its idle would have run. */
 export const idled = (page) =>
-  page.evaluate(() => new Promise((done) => requestIdleCallback(() => requestIdleCallback(done))));
+  page.evaluate(
+    (by) =>
+      new Promise((done) =>
+        requestIdleCallback(() => requestIdleCallback(done, { timeout: by }), { timeout: by }),
+      ),
+    IDLE_BY,
+  );
 
 /** Count every source the page starts, from before it loads. */
 export const listening = (page) =>

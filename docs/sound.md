@@ -744,6 +744,8 @@ A browser that refuses the page a context does so at the press that first asks f
 
 Turning Sound effects on fetches the shown disc's bank, and with the switch on as a visit opens, by default or as an earlier visit kept it, the bank is fetched once the map has drawn the world's textures and the page is idle, at a low priority, never ahead where the browser is set to save data.
 
+The fetch ahead waits on the page's idle two seconds at most, since a machine too slow for the frames of a level whose things move may never idle, and the bank would come only with the first sound asked of it.
+
 Choosing another disc while the switch is on fetches that disc's bank at once, ahead of any sound asked of it, and so not where the browser is set to save data.
 
 A link that brings another disc to a page already open fetches that disc's bank once the map has drawn the textures of the link's level and the page is idle, at a low priority, never where the browser is set to save data, and not where the disc shown before the link plays from the same bank.

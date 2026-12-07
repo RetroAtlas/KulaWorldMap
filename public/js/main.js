@@ -1,4 +1,4 @@
-import { $, dialogOpen, el, on, typing } from "./viewer/ui/dom.js";
+import { $, dialogOpen, el, idle, on, typing } from "./viewer/ui/dom.js";
 import { state } from "./viewer/state.js";
 import { loadJson, setAnnotations, setObjects, ballFor } from "./viewer/data.js";
 import { setReleases } from "./viewer/release.js";
@@ -505,7 +505,6 @@ Promise.all([
 // browser is set to save data.
 function warmOthers() {
   if (navigator.connection?.saveData) return;
-  const idle = globalThis.requestIdleCallback ?? ((fn) => setTimeout(fn, 2000));
   let started = false;
   on("atlas-loaded", (world) => {
     if (started || world !== state.lvl?.theme) return;

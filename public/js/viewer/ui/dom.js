@@ -4,6 +4,13 @@ const bus = new EventTarget();
 export const on = (name, fn) => bus.addEventListener(name, (e) => fn(e.detail));
 export const emit = (name, detail) => bus.dispatchEvent(new CustomEvent(name, { detail }));
 
+// milliseconds the page is given to idle before what waits on its idle runs whether it has or not
+export const IDLE_BY = 2000;
+
+/** Run `fn` once the page is idle, or `by` milliseconds on where that is sooner. */
+export const idle = (fn, by = IDLE_BY) =>
+  globalThis.requestIdleCallback ? requestIdleCallback(fn, { timeout: by }) : setTimeout(fn, by);
+
 export function el(tag, props = {}, ...kids) {
   const n = Object.assign(document.createElement(tag), props);
   for (const k of kids.flat()) n.append(k);

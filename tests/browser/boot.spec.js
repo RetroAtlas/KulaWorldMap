@@ -18,6 +18,14 @@ const journal = (page) => {
   page.on("requestfinished", (r) => log.push(`landed ${new URL(r.url()).pathname}`));
   return log;
 };
+/** Have the page never idle from before it loads: an idle callback runs only at its timeout. */
+const neverIdle = (page) =>
+  page.addInitScript(() => {
+    window.requestIdleCallback = (run, options) =>
+      options?.timeout === undefined
+        ? 0
+        : setTimeout(() => run({ didTimeout: true, timeRemaining: () => 0 }), options.timeout);
+  });
 
 test("the page asks for the world's textures itself, once, and the other worlds' textures once the map has drawn, each once and without a redraw", async ({
   page,
@@ -121,6 +129,28 @@ for (const [visit, link, bank] of [
     expect(log.indexOf(`asked ${bank}`)).toBeGreaterThan(log.indexOf("landed /tex/HIRO.png"));
     expect(asked.filter((p) => p.startsWith("/sfx/"))).toEqual([bank]);
   });
+
+test("on a page that never idles the other worlds' textures are still fetched ahead once the map has drawn", async ({
+  page,
+}) => {
+  const asked = record(page);
+  await neverIdle(page);
+  await page.goto("/#HIRO/0/45,35/fit/33");
+  await settle(page);
+  await landed(page);
+  await expect.poll(() => textures(asked).length).toBeGreaterThan(1);
+});
+
+test("on a page that never idles, Sound effects being on by default, the disc's bank is still fetched ahead once the map has drawn", async ({
+  page,
+}) => {
+  const asked = record(page);
+  await neverIdle(page);
+  await page.goto("/#HIRO/0/45,35/fit/33");
+  await settle(page);
+  await landed(page);
+  await expect.poll(() => asked.includes("/sfx/HIRO.sfx")).toBe(true);
+});
 
 test("a browser set to save data fetches no bank ahead, though Sound effects is on", async ({
   page,

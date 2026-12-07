@@ -920,6 +920,8 @@ The US release is built into the model, so the map shows it under its own name w
 
 Once that world's textures have landed and the page is idle, the other worlds' textures are fetched one at a time behind whatever the page asks for itself, from the next world on, unless the browser is set to save data, so a change of world finds them here; `js/viewer/draw/atlas.js` keeps every atlas for the visit, and a frame redraws for a landing only when it is the shown world's atlas.
 
+What the page leaves to its idle waits on it two seconds at most where it names no shorter bound, since a machine too slow for the frames of a level whose things move may never idle, and what waited would never come.
+
 A disc that draws a world otherwise names sheets of the atlas's size, transparent but for the cells its textures change, which the page does not preload: they are fetched with the world's atlas when a level of that world is first drawn on that disc, or ahead behind the atlas as the other worlds' sheets are, and composited over the atlas once all have landed, while a world the disc names no sheet for draws the atlas itself, with no canvas and no extra fetch.
 
 A module may ask `js/viewer/draw/atlas.js` whether a world's textures have landed on the disc shown, the sheets drawn over them where the disc names any, without starting their fetch, so what paints a world's blocks before its textures arrive can draw them flat and wait on `atlas-loaded` rather than put the atlas ahead of whatever the page asks for itself.

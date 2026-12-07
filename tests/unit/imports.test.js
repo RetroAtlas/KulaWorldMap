@@ -296,6 +296,13 @@ test("no module of the page uses a regex lookbehind", () => {
     assert.ok(!/\(\?<[=!]/.test(readFileSync(join(dir, name), "utf8")), name);
 });
 
+// A page that never idles runs an idle callback only at its timeout.
+test("no module of the page asks the browser for its idle but the one that bounds the wait", () => {
+  for (const name of modules())
+    if (name !== "viewer/ui/dom.js")
+      assert.ok(!/requestIdleCallback/.test(readFileSync(join(dir, name), "utf8")), name);
+});
+
 // The Wayback Machine declares these above the first line of every module it serves.
 const WAYBACK = ["window", "self", "document", "location", "top", "parent", "frames", "opener"];
 

@@ -128,7 +128,7 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `community.test.js` holds the committed index of the community levels, `public/community/index.json`, to the records under `catalogue/levels/` and the ledger `catalogue/ids.json` through the functions of `tools/community.js`, the one tool under `tools/` whose check runs under `npm test` rather than the Python suite, every id the ledger has issued to exactly one of a record and a retired id, the tool's refusals to hostile documents built in the test, its command over a scratch root, and the lines of `docs/tools.md` and `docs/community.md` that count the tools and say what this one refuses.
 
-The unit tests also hold the repo to its conventions: `imports.test.js` the layers, the preloads, the pure modules of play, the page's wiring to the boot and every module to parsing in older WebKit and in the Wayback Machine, `prose.test.js` the docs' one-point lines and their possessives to their nouns, `sizes.test.js` every module, stylesheet partial, spec, unit test, other script under `tests/` and tool to a size, and `stylesheet.test.js` the stylesheet's partials to the two pages' links.
+The unit tests also hold the repo to its conventions: `imports.test.js` the layers, the preloads, the pure modules of play, the page's wiring to the boot, every wait on the page's idle to the one that bounds it and every module to parsing in older WebKit and in the Wayback Machine, `prose.test.js` the docs' one-point lines and their possessives to their nouns, `sizes.test.js` every module, stylesheet partial, spec, unit test, other script under `tests/` and tool to a size, and `stylesheet.test.js` the stylesheet's partials to the two pages' links.
 
 Of the other conventions, `docs.test.js`, `docs-releases.test.js`, `docs-sound.test.js`, `docs-sound-bank.test.js` and `counts.test.js` hold the README's and the docs' figures to the data, `hashes.test.js` that nothing cites a commit by its hash, `kinds.test.js` that every kind and type a script names is one `KIND` and `TYPE` hold, `site.test.js` what the site may say, `address.test.js` that the contact address stands whole in nothing the site serves, `backlog.test.js` the backlog's numbering and links, `ci.test.js` the image of CI's browser job to Playwright's pin and every job the deploy waits on to a time limit, and `frame.test.js` the frame tool's parts to the functions the viewer defines.
 
@@ -368,7 +368,7 @@ That test steps no frame after the press, since the reaper's next pass takes the
 
 The tests of the hall's lay in `play-sounds.spec.js` keep every convolver the page makes through `convolving` at its head, and through `bounding` beside it how the page asked for the callback each was made in, at its idle or on a timer, with the bound it gave, which they hold under the wait a level opens with as the page's table gives its frames; `bounding` with its `idle` off takes the idle callback from the page, as a browser without one has none.
 
-The test that a level with no lethargy pill has no hall laid draws a frame that would ask for one and then waits out the page's idle through `idled` in `soundhelpers.js` before it reads that no convolver was made, since an idle callback asked after the page's own runs after it.
+The test that a level with no lethargy pill has no hall laid draws a frame that would ask for one and then waits out the page's idle through `idled` in `soundhelpers.js` before it reads that no convolver was made, since an idle callback asked after the page's own runs after it where its bound is no shorter, and `idled` gives the longest bound the page gives.
 
 The test of a bank lost in play sets the browser to save data before the page loads, as the tests of `boot.spec.js` that want nothing fetched ahead do, since with Sound effects on a plain visit asks for the bank at the page's idle, and the ask the test counts is to be the one play makes.
 
@@ -385,6 +385,8 @@ That test keeps the atlas of the link's world back until the link is followed, a
 The test of a link that brings back a disc whose textures have landed opens on a link to the Japanese disc and follows one to the US disc in the same world, where the world's atlas landed as the visit opened, so that no `atlas-loaded` follows the link, and a page that waited for one would fetch nothing.
 
 The test of such a link in a browser set to save data waits for the textures of the link's level through `textured` in `helpers.js` and then for the page's idle through `idled` before it reads that no bank was asked for, since the link's bank is asked for only then.
+
+The tests of a page that never idles, in `boot.spec.js`, take the browser's idle from the page through `neverIdle` at the spec's head, which runs an idle callback only as its timeout passes and one without a timeout never, as a machine too slow for a level's frames leaves it, so that what the page leaves to its idle with no bound is caught.
 
 A test that suspends the page's sound keeps the page's audio context as it is made, through `keepingContext` in `soundhelpers.js`, and suspends and resumes it from the page, since `js/viewer/ui/audio.js` hands its context to nothing.
 
