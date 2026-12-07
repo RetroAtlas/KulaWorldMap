@@ -41,7 +41,6 @@ body.sidebar-open .audio {
   height: 34px;
   cursor: pointer;
 }
-/* a ring outside the button, apart from the pressed speaker's border inside it */
 .menu-btn:focus-visible,
 .audio button:focus-visible {
   color: var(--accent);
@@ -55,10 +54,6 @@ body.sidebar-open .audio {
     color: var(--accent);
     border-color: var(--accent-dim);
   }
-}
-.audio button[aria-pressed="true"] {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .menu-btn svg,
 .audio svg {

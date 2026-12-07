@@ -113,7 +113,7 @@ With Sound effects on, play makes the sound effects the game makes in a level, a
 
 A few of the game's sounds are left out of play, and "What the map plays" in [sound.md](sound.md) says which.
 
-The speaker under the menu button turns Sound effects on and off as its switch does, drawn with its waves and pressed while the switch is on, and struck through while it is off.
+The speaker under the menu button turns Sound effects on and off as its switch does, drawn with its waves while the switch is on and struck through while it is off, and lit only under the pointer or the keyboard's focus, as the menu button is.
 
 The speaker stands at the map's top left with the page's own controls rather than at the bottom right with the level's and the ball's controls, where the level line and play's HUD start clear of it.
 
