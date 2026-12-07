@@ -99,6 +99,9 @@
   margin-top: 14px;
 }
 
+.settings .check input {
+  margin: 0;
+}
 .settings .def {
   margin-left: auto;
   color: var(--dim);
