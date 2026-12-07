@@ -228,6 +228,7 @@ test("what the reader repaired shows as a toast and in a fold on the card, until
   const errors = trackErrors(page);
   await page.goto(EDIT);
   await settle(page);
+  await page.locator("#showMotion").uncheck();
   const whole = writeKwl(setMeta(blank("HIRO"), { time: 33 }));
   await page.locator("#draftFile").setInputFiles(file("cut.kwl", whole.slice(0, -RECORD)));
   const rows = page.locator("#draftRows button");
