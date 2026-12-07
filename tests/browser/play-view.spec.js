@@ -302,6 +302,7 @@ test("with Motion off a step snaps and nothing draws once the ball rests, the le
   await expect(clockLine(page)).toHaveText("Time 82");
   expect(await frameAt(page)).toBe(await ahead(page));
   expect(await drawn(page, 6, 100)).toBe(0);
+  const sheet = page.waitForResponse("**/tex/sparks.png");
   await frozen(page);
   // Up held over a whole second of the game's frames rolls the ball on, every frame of it run
   await page.keyboard.down("ArrowUp");
@@ -320,6 +321,9 @@ test("with Motion off a step snaps and nothing draws once the ball rests, the le
   await onward(page, 1);
   expect(await frameAt(page)).toBe(ran);
   await expect(clockLine(page)).toHaveText(shown);
+  // the roll's coin bursts, and its sheet draws the frame again as it lands, which can be late
+  await (await sheet).finished();
+  await expect.poll(() => drawn(page, 2, 0)).toBe(0);
   // the clock let go, a resting ball draws nothing on the running clock either
   await page.evaluate(() => window.__thaw());
   expect(await drawn(page, 6, 100)).toBe(0);
