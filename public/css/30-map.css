@@ -31,3 +31,6 @@ body.moving #cv {
   outline: 2px solid var(--accent-dim);
   outline-offset: -2px;
 }
+#cv.pressed {
+  outline: none;
+}

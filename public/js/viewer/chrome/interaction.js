@@ -453,6 +453,10 @@ function toggle(id, e) {
 export function wireInteraction() {
   cv.addEventListener("contextmenu", (e) => e.preventDefault());
   cv.addEventListener("pointerdown", onPointerDown);
+  // a press keeps the map's focus ring down until Tab moves the focus, since a key after a press
+  // otherwise lights it
+  cv.addEventListener("pointerdown", () => cv.classList.add("pressed"));
+  addEventListener("keydown", (e) => e.key === "Tab" && cv.classList.remove("pressed"), true);
   cv.addEventListener("pointermove", onPointerMove);
   cv.addEventListener("pointerup", onPointerUp);
   cv.addEventListener("pointercancel", onPointerCancel);

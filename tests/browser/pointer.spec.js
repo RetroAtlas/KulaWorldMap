@@ -360,3 +360,28 @@ test("a write inside the settle window carries the view it is given: a slice, a 
   turned = await script([key(","), "drag", key(","), "leave"]);
   expect(page.url()).toMatch(new RegExp(`#HIRO/6/${turned},35/.*/28$`));
 });
+
+test("a press on the map keeps its focus ring down through the keys that follow, until Tab moves the focus", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await page.goto("/#INCA/12/45,35");
+  await settle(page);
+  await still(page);
+  const map = page.locator("#cv");
+  const ring = () => map.evaluate((cv) => getComputedStyle(cv).outlineStyle);
+  const box = await map.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 40, box.y + box.height / 2 - 20);
+  await page.mouse.up();
+  await page.keyboard.press("g");
+  await page.keyboard.press("g");
+  await expect(map).toBeFocused();
+  expect(await ring()).toBe("none");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(map).toBeFocused();
+  expect(await ring()).toBe("solid");
+  expect(errors).toEqual([]);
+});

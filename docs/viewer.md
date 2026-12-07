@@ -22,6 +22,8 @@ Once a search has centred the view on a find, dragging turns about the find for 
 
 **Zoom** with the wheel, a pinch, or `+` / `-`, anchored wherever the pointer is.
 
+Tab brings the keyboard's focus to the map, which a ring round it shows, and a press on the map takes the ring away until Tab moves the focus again, so a key pressed while dragging lights nothing.
+
 ## The slice, the textures and the lines
 
 **Slice** the level with `,` and `.`, which lower and raise a ceiling so you can see inside a stack. `\` puts the whole level back, and `h` leaves what the slice takes off on the map, faint.
