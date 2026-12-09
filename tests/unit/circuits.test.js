@@ -11,6 +11,7 @@ import {
   markerCircuit,
   litNow,
   flip,
+  circuitsOver,
   isSwitch,
   isExit,
   exitsOpen,
@@ -57,6 +58,52 @@ test("a switch turns its colour over, and a second press turns it back", () => {
   assert.equal(movedFor(teleporter, 300), 150, "it turned only while it was on");
   const coin = marks.find((m) => m.face !== null && m.type === 37);
   assert.equal(movedFor(coin, 300), 300, "and what no switch toggles moves all along");
+  state.presses = new Map();
+});
+
+test("the circuits over a map of presses read and turn that map as the map's own circuits read and turn the map's presses, each leaving the other's presses alone, and follow the map their caller gives as each is asked", () => {
+  setAnnotations(annotations);
+  state.data = mapData;
+  state.presses = new Map();
+  const l = levelNamed("OBJ LEVEL", "/HILLS/HILLS.PAK");
+  const marks = levelMarkers(l);
+  const teleporter = marks.find((m) => !isSwitch(m) && markerCircuit(m) === 3);
+  const other = marks.find((m) => isSwitch(m) && markerCircuit(m) === 1);
+  const laser = beams(l).find((r) => r.colour === 3);
+  const coin = marks.find((m) => markerCircuit(m) === null);
+  let presses = new Map();
+  const own = circuitsOver(() => presses);
+  const read = (c) => [c.on(teleporter), c.lit(laser), c.on(other), c.on(coin)];
+  const mapped = {
+    on: (m) => markerNow(m) === "on",
+    lit: litNow,
+  };
+  assert.deepEqual(read(own), [false, false, false, false]);
+  assert.deepEqual(read(own), read(mapped), "as the level loads");
+
+  own.flip(3, 100);
+  assert.deepEqual(read(own), [true, true, false, false], "its colour alone turned over");
+  assert.deepEqual([...presses], [[3, [100]]]);
+  assert.deepEqual([read(mapped), state.presses.size], [[false, false, false, false], 0]);
+  flip(3, 40);
+  flip(3, 70);
+  flip(1, 90);
+  assert.deepEqual([...presses], [[3, [100]]], "the map's presses are none of its own");
+  assert.deepEqual(read(mapped), [false, false, true, false]);
+  own.flip(3, 250);
+  assert.deepEqual(read(own), [false, false, false, false], "a second press turns it back");
+  assert.deepEqual([...presses], [[3, [100, 250]]]);
+
+  const given = presses;
+  presses = new Map([[1, [7]]]);
+  assert.deepEqual(read(own), [false, false, true, false], "the map now given");
+  const over = circuitsOver(() => state.presses);
+  assert.deepEqual(read(over), read(mapped));
+  state.presses = new Map();
+  over.flip(3, 12);
+  assert.deepEqual(read(over), [true, true, false, false], "the map's presses as they now are");
+  assert.deepEqual([read(mapped), [...state.presses]], [[true, true, false, false], [[3, [12]]]]);
+  assert.deepEqual([...given], [[3, [100, 250]]]);
   state.presses = new Map();
 });
 

@@ -10,11 +10,9 @@ import { BASE, current as disc, rulesOf } from "../viewer/release.js";
 import { SIDE, cellKey, TYPE } from "../format/lattice.js";
 import {
   blockUnits,
-  flip,
+  circuitsOver,
   jumpTable,
   levelsIn,
-  litNow,
-  markerNow,
   motionTable,
   skinsTable,
   worldTint,
@@ -160,14 +158,16 @@ const tablesOf = () => ({
 
 /** The circuits as the map holds them, so a press in the panel and a switch the ball throws are
     one truth, each press the run makes counted in its log. */
-const circuitsOf = () => ({
-  on: (m) => markerNow(m) === "on",
-  lit: litNow,
-  flip(circuit, frame) {
-    flipped(live?.log, circuit);
-    flip(circuit, frame);
-  },
-});
+const circuitsOf = () => {
+  const mapped = circuitsOver(() => state.presses);
+  return {
+    ...mapped,
+    flip(circuit, frame) {
+      flipped(live?.log, circuit);
+      mapped.flip(circuit, frame);
+    },
+  };
+};
 
 export function station() {
   if (!live) return null;

@@ -4,22 +4,17 @@
 // the route, with the run's recording.
 import { adoptCourse, current } from "../viewer/chrome/course.js";
 import { toast } from "../viewer/ui/toast.js";
-import { sameStation, stepBetween, tangent } from "../viewer/walk.js";
+import { sameStation, tangent } from "../viewer/walk.js";
 import { REST, blockUnder, faceUnder } from "./ball.js";
 import { courseDriver } from "./drive.js";
 import { DONE_WHY, NO_FIRST_STOP, ROUTE_STANDS, RUN_ENDS, isFollowing, keptAs } from "./phrases.js";
-import { recorded } from "./recording.js";
+import { recorded, stopped } from "./recording.js";
 import { routing, say, status } from "./strip.js";
 
 /** One more stop on the way the ball has come, joined by the roll or the jump that reaches it, or
     by a leap where it was sent or where no step does. */
 export function walked(live, station, leap = false) {
-  const w = live.walk;
-  const last = w.stations.at(-1);
-  if (last && sameStation(last, station)) return;
-  if (last) w.steps.push(leap ? null : stepBetween(last, station));
-  w.stations.push(station);
-  if (live.keeping) hand(live);
+  if (stopped(live.walk, station, leap) && live.keeping) hand(live);
 }
 
 // The last two stations the ball rested on, the heading the latest at each.

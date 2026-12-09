@@ -468,6 +468,10 @@ A loop of a unit test that steps a run until something comes counts its own turn
 
 A unit test that holds two runs to each other frame for frame reads what each frame leaves of a run through `digest` in `rules-level.js`, the ball, the words, the walkers and the world's live sets, lays a hand's pad words from spans of them through `held`, and names the first frame the two part on through `parts`.
 
+A unit test that holds a recording run again to the run that made it reads that run's way off each frame's events itself, not through `stopOf` and `stopped` in `public/js/play/recording.js`, so the stops the module makes are held to a second spelling of the rule, written apart from the module.
+
+A hand in a unit test that must time a press against the level, as on a crumbling block, is written against the run's state, a press as the ball lands or while it falls, and not as a table of frames, so a change to the rules' timing moves the hand's presses with it and fails no test for the timing alone.
+
 A unit test of a lens stands its view through `lensed` in `tests/unit/lens-view.js`, which turns and pans the view off the orbit's rest, hands the frame the test's lens, and puts the camera, the target, the view and the lens back as the test found them once it is done.
 
 A unit test of a mark drawn through a lens stands the eye a depth before the mark's point through `eyeBefore` in the same file, reads a block's pixels at a depth before that eye through `blockAt`, and draws into the context `recorder` hands it, which keeps each stroke's width, dashes and dash offset and each arc's radius.

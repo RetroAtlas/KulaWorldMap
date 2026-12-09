@@ -14,7 +14,7 @@ import { blockUnder, centreOf, faceUnder } from "./ball.js";
 import { restart, revive, undoable } from "./rules.js";
 import { restood } from "./sounds.js";
 import { conclude, gameOf, nextOf, perfectOf } from "./game.js";
-import { CUT, logOf, severed } from "./recording.js";
+import { CUT, logOf, severed, stopOf } from "./recording.js";
 import {
   AT,
   BROKE,
@@ -101,7 +101,7 @@ export function happened(live, event) {
     return;
   }
   if (event.sent) {
-    sent(live, event.sent);
+    sent(live, event);
     return;
   }
   if (event.boosted) {
@@ -120,12 +120,13 @@ export function happened(live, event) {
     return;
   }
   if (event.at) {
-    if (event.again) return;
+    const stop = stopOf(live.run, event);
+    if (!stop) return;
     live.station = true;
-    const block = blockUnder(b);
-    say(noted(live.notes, AT(block, faceUnder(b))));
+    const block = stop.station.cell;
+    say(noted(live.notes, AT(block, stop.station.face)));
     status(live, b.riding ? RIDING : null);
-    walked(live, { cell: block, face: faceUnder(b) });
+    walked(live, stop.station);
     if (!motionOn())
       travelDust(live.still.foot, footOf(b), b.n, (p) => blockAt(live.probe, p, b.n, block), true);
   } else if (event.face) {
@@ -202,16 +203,17 @@ function nearestDrawn(live, cell) {
 }
 
 /** The ball sent by a teleporter: a leap in its way, the view cut to it. */
-function sent(live, { to }) {
+function sent(live, event) {
   const b = live.run.ball;
+  const { station, leap } = stopOf(live.run, event);
   live.station = true;
   live.still = stateOf(b, live.probe);
-  walked(live, { cell: to.cell, face: to.face }, true);
+  walked(live, station, leap);
   state.frame = b.frame;
   state.target = [...centreOf(b)];
   if (state.framing === fit) fit();
   status(live, null);
-  say(SENT(to.face, to.cell));
+  say(SENT(station.face, station.cell));
   live.redraw = true;
   invalidatePick();
 }

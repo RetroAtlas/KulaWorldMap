@@ -1,8 +1,18 @@
-// A run's recording: the log of its pad words, what a log gives, its bytes and the replay.
+// A run's recording: its log, its bytes, its replay, the stops a run makes, its re-run and trial.
 import { SIDE, cellKey, FACE_NORMAL } from "../format/lattice.js";
-import { RECORDING_CAP, headingOn, sameStation, tangent } from "../viewer/walk.js";
-import { PAD } from "./ball.js";
-import { SIMON } from "./game.js";
+import { circuitsOver } from "../viewer/data.js";
+import {
+  CAP,
+  RECORDING_CAP,
+  headingOn,
+  probeOf,
+  sameStation,
+  stepBetween,
+  tangent,
+} from "../viewer/walk.js";
+import { PAD, blockUnder, faceUnder } from "./ball.js";
+import { SIMON, modeOf } from "./game.js";
+import { frame, startRun } from "./rules.js";
 
 const VERSION = 1;
 // the keys the rules read, in the order of their bits in the bytes
@@ -33,6 +43,7 @@ export const CUT = {
 
 const whole = (v, least, most) => Number.isInteger(v) && v >= least && v <= most;
 const same = (a, b) => a.every((v, i) => v === b[i]);
+const framesOf = (runs) => runs.reduce((n, [, held]) => n + held, 0);
 const spelt = (word) => KEYS.reduce((bits, key, i) => (word & key ? bits | (1 << i) : bits), 0);
 const wordOf = (bits) => KEYS.reduce((word, key, i) => (bits & (1 << i) ? word | key : word), 0);
 
@@ -260,7 +271,7 @@ export function unpack(bytes) {
 
 /** A driver that gives `recording`'s word for the frame the run comes to, and why it is done. */
 export function replayDriver({ runs, closing }) {
-  const frames = runs.reduce((n, [, held]) => n + held, 0);
+  const frames = framesOf(runs);
   let i = 0;
   let from = 0;
   return {
@@ -274,4 +285,75 @@ export function replayDriver({ runs, closing }) {
       return words.outcome === closing.outcome ? "end" : "stale";
     },
   };
+}
+
+// --- the stops -----------------------------------------------------------------------------
+
+/** The stop `event` makes on the frame `run` has just run, and whether a leap joins it, or null. */
+export function stopOf(run, event) {
+  if (event.sent) {
+    const { cell, face } = event.sent.to;
+    return { station: { cell, face }, leap: true };
+  }
+  if (!event.at || event.again) return null;
+  return { station: { cell: blockUnder(run.ball), face: faceUnder(run.ball) }, leap: false };
+}
+
+/** `station` taken as the next stop of `way`, unless `way` ends on it: whether it was taken. */
+export function stopped(way, station, leap = false) {
+  const last = way.stations.at(-1);
+  if (last && sameStation(last, station)) return false;
+  if (last) way.steps.push(leap ? null : stepBetween(last, station));
+  way.stations.push(station);
+  return true;
+}
+
+// --- the re-run ----------------------------------------------------------------------------
+
+/** `recording` run again with no page, each frame handed to `each`: what it ran to, or null. */
+export function rerun(recording, level, idx, tables, each = null) {
+  const { opening, runs } = recording ?? {};
+  if (!opens(opening) || !runsHold(runs)) return null;
+  const { at } = opening;
+  if (!probeOf(idx).standable(at.cell, at.face)) return null;
+  const presses = new Map();
+  const circuits = circuitsOver(() => presses);
+  const run = startRun(level, idx, tables, circuits, null, null, null, at, opening);
+  const way = { stations: [{ cell: [...at.cell], face: at.face }], steps: [] };
+  const stops = [{ ...way.stations[0], frame: -1 }];
+  const frames = framesOf(runs);
+  const replay = replayDriver(recording);
+  while (run.words.frame < frames && !run.words.outcome) {
+    const made = run.words.frame;
+    const events = frame(run, replay.pad(run));
+    for (const event of events) {
+      const stop = stopOf(run, event);
+      if (stop && stopped(way, stop.station, stop.leap))
+        stops.push({ ...stop.station, frame: made });
+    }
+    each?.(run, events);
+  }
+  return { stops, frames: run.words.frame, outcome: run.words.outcome };
+}
+
+/** Why a recording is not replayed as kept, a word for each reason. */
+export const UNFIT = { simon: "simon", unread: "unread", disc: "disc", stale: "stale" };
+
+/** Whether what `ran` is the run kept: every recorded frame, to its closing, by `stations`. */
+function asKept({ runs, closing }, stations, ran) {
+  if (!ran || ran.frames !== framesOf(runs)) return false;
+  if (ran.stops.length !== closing.stops || ran.outcome !== closing.outcome) return false;
+  const next = (stop, i) =>
+    i < stations.length ? sameStation(stop, stations[i]) : stations.length >= CAP;
+  return ran.stops.every(next);
+}
+
+/** A route's recording tried where it is to be replayed: why it is not, what was read and ran. */
+export function tried(bytes, stations, { level, idx, tables, disc }) {
+  if (modeOf(level, tables) === SIMON) return { why: UNFIT.simon, recording: null, ran: null };
+  const recording = unpack(bytes);
+  if (!recording) return { why: UNFIT.unread, recording, ran: null };
+  if (recording.opening.disc !== disc) return { why: UNFIT.disc, recording, ran: null };
+  const ran = rerun(recording, level, idx, tables);
+  return { why: asKept(recording, stations, ran) ? null : UNFIT.stale, recording, ran };
 }

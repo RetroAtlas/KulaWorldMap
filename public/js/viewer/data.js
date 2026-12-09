@@ -275,17 +275,25 @@ export const markerState = (m) => {
 };
 /** A switched device's circuit, which is its colour. */
 export const markerCircuit = (m) => (markerState(m) === null ? null : m.f[fieldIndex(entry(m).by)]);
-const pressesOf = (circuit) => state.presses.get(circuit) ?? [];
-const turned = (circuit) => pressesOf(circuit).length % 2 === 1;
-export const markerNow = (m) => {
+const pressesOf = (circuit, presses = state.presses) => presses.get(circuit) ?? [];
+const turned = (circuit, presses) => pressesOf(circuit, presses).length % 2 === 1;
+const standsUnder = (m, presses) => {
   const start = markerState(m);
-  if (start === null || !turned(markerCircuit(m))) return start;
+  if (start === null || !turned(markerCircuit(m), presses)) return start;
   return start === "on" ? "off" : "on";
 };
-export const litNow = (ray) => ray.lit !== turned(ray.colour);
-export function flip(circuit, frame) {
-  state.presses.set(circuit, [...pressesOf(circuit), frame]);
-}
+export const markerNow = (m) => standsUnder(m);
+/** The circuits over the map of presses `presses` gives each time one is read or turned. */
+export const circuitsOver = (presses) => ({
+  on: (m) => standsUnder(m, presses()) === "on",
+  lit: (ray) => ray.lit !== turned(ray.colour, presses()),
+  flip(circuit, frame) {
+    presses().set(circuit, [...pressesOf(circuit, presses()), frame]);
+  },
+});
+const mapped = circuitsOver(() => state.presses);
+export const litNow = mapped.lit;
+export const flip = mapped.flip;
 /** Keep every circuit turned as it is, as if turned before the clock's first frame. */
 export function settleCircuits() {
   for (const [circuit, at] of state.presses) state.presses.set(circuit, at.length % 2 ? [0] : []);

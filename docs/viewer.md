@@ -1208,6 +1208,8 @@ A platform's walker keeps the routine's runs before the level's first frame as `
 
 A step in `js/viewer/travel.js` lays a walker's place, `pos`, in a list of its own where it moves the walker and never writes into the list the walker stood at, so a module that sounds the walkers keeps where a walker stood before a step by keeping that list, uncopied.
 
+A module that runs the level may read and turn the level's circuits over a map of presses it names, through `circuitsOver` in `js/viewer/data.js`: whether a switched device is on, whether a beam is lit and a press of a circuit on a frame, by the arithmetic the map's own circuits read and turn the map's presses by, the map asked of its caller afresh each time, so the circuits follow a map that is replaced.
+
 What listens to the pointer registers with `js/viewer/chrome/interaction.js` for a click through `onCellClick`, for a drag through `dragWith`, which what registers may take from the camera at the press, and through `hoverBy` for what about the cell under the pointer matters to the hover, which is how the editor draws its grid, washes and ghost and takes its clicks and drags.
 
 A module may add lines of its own to the tip through `tipWith` in `js/viewer/chrome/interaction.js`, under what the tip says of the cell, which is how the editor and the planner say what a click there would do and play says what the ball has taken from it.
@@ -1549,7 +1551,7 @@ The frame a level's outcome is written on leaves that word cleared, by `js/play/
 - A jump the route makes judged as play makes it, the blocks over the ball's cell and over the cell ahead read as empty where a platform's leave has marked the ball, since from a station's middle no test of the jump meets them but the drop under a block above the mark spares, so it takes a jump the planner's search, which knows nothing of the mark, draws as a leap.
 - A step the route makes off an arrow against its way, a roll or a jump, counted as a leap, by the way `arrowWay` in `js/play/hazards.js` gives for the arrow under the ball, against which the hazards drop the forward request on every frame, so that Up held there would roll nothing and Up and Cross would hop the ball where it stands.
 
-`js/play/recording.js` is a run's recording, pure too: the log of the pad word play hands every frame of a run from its first, the recording a log gives at a moment, a recording's bytes with their reader, and the driver that replays one.
+`js/play/recording.js` is a run's recording, pure too: the log of the pad word play hands every frame of a run from its first, the recording a log gives at a moment, a recording's bytes with their reader, the driver that replays one, the stops a run's events make on its way, a recording run again without the page, and the trial that says whether one still plays as it was kept.
 
 A log opens with how its run began, read off the run before its first frame through `logOf`, since two runs that begin differently differ from their first frame: the station the ball stands on with its heading, whether the guard is set, as a start again sets it, the fruit word the level is laid with or none, Hold to hop's choice, and the id of the disc, which its caller hands it.
 
@@ -1596,6 +1598,30 @@ So a recording `unpack` reads is one `pack` writes back as the same bytes.
 
 That driver is done once the run has run the recording's frames, `end` where the level then stands as the recording's closing left it and `stale` where it does not, and `stale` before that where the level has ended on an earlier frame; the stops are for its caller to hold.
 
+`stopOf` reads the stop an event makes on the way of the run whose frame has just said it: for a stop the ball has come to, rolling or landing, the station the ball stands on as the frame left it, and for a teleporter's send the station the ball is sent to, which a leap joins, and none for a stop the frame says again, as a ride again says its landing, nor for any other event.
+
+`stopped` takes a station as a way's next stop, joined to the stop before by the roll or the jump that reaches it, or by a leap where its caller says so or where no step joins the two, and takes nothing where the way ends on that station already.
+
+The way play keeps and the stops a recording run again makes are both derived through those two, so the two cannot differ in what makes a stop.
+
+`rerun` runs a recording again without the page: a run of the level it is handed, with the level's index and the tables, begun as the recording's opening says, on that station and heading with that guard, fruit word and choice of Hold to hop, on circuits of its own, which `circuitsOver` in `js/viewer/data.js` gives over a map of presses nothing else holds, and stepped through the recorded words, nothing forgiven, until they run out or the level ends.
+
+It answers the stops the run made, in order, each a station with the frame that made it, the station the run began on first with the frame before the run's first frame, so that a stop's frame and one more are the frames that bring the ball to it, and with them the frames it ran and the outcome its last frame left.
+
+It answers null, and never throws, for what is no recording, for one the bytes could not spell and for one that begins on no face of the level the ball can stand on, as `probeOf` in `js/viewer/walk.js` reads the level, and it runs no frame past the recording's last word, which the ceiling bounds.
+
+It hands the run and what each frame said, once that frame has run, to a function its caller may give it.
+
+`tried` tries a route's recording where it is to be replayed, given the recording's bytes, the route's stations, the level with its index, the tables and the id of the disc shown, and answers why it is not replayed, a word of `UNFIT`, or null where it still plays as it was kept, with the recording it read and what the re-run answered, each null where the trial ended short of it.
+
+The words, in the order they are tried, are `simon` for any recording in a Simon room, `unread` for bytes `unpack` does not read, a later version's bytes among them, `disc` for a recording kept on another disc than the one shown, and `stale` for one that no longer plays as it was kept.
+
+A recording is stale where its run cannot begin, where the run makes a stop the route does not have next, where the level ends before the last recorded word, and where the run makes another count of stops than the recording's closing or its last frame leaves another outcome than that closing holds.
+
+A stop past the end of a route cut at the planner's `CAP` is no difference, the route holding the first of the way's stops alone, nor is a route that goes on past the recording's stops, as a route goes on growing past a log's cut.
+
+The closing's two numbers tell what the stops cannot: a run whose timing has drifted can end otherwise, the ball caught or lost between two stops, with every stop it makes still the one the route has next.
+
 ### The ball on the map
 
 `js/play/play.js` stands the ball on the map as one of the frame's travellers, built by `js/play/traveller.js`:
@@ -1613,6 +1639,7 @@ That driver is done once the run has run the recording's frames, `end` where the
 - On each draw, once the frames the draw owes have run, it has `curtailed` in `js/play/route.js` say where Keep is on that the kept run ends where the log was cut, so a cut is said from one place whichever path made it, a full log's cut among them, and behind the sentences of the frame that made it.
 - It hands the way and the run to the planner once more, through `hand` in `js/play/route.js`, at the foot of the frame that ends the level where Keep was on as the frame began, once every event of the frame is answered: the ending lets Keep go among the frame's events, so a hand-over made there would leave out a stop the same frame makes after it, and the hand-over at the last stop before it holds neither the frame's word nor its ending.
 - It parks the panel's presses with the view and gives the level its circuits as the game loads them while the ball is on it, and as it leaves, where the level shown is the one they were parked on, gives the presses back, and the view with them unless choosing a level, opening a link or a click on the name a teleporter's panel gives for where it leads is what leaves play.
+- It hands the run the circuits `circuitsOver` in `js/viewer/data.js` gives over the map's presses, read as they stand each time, so a switch the ball throws and a press in a block's panel turn the one map, and the map a start again empties is the map the run reads from then on.
 - Where a click on the name a teleporter's panel gives for where it leads leaves play, it centres the view there as it leaves, since the click's find is drawn before play hears of it, with the view still following the ball, and writes the history entry the find opened at once, which the find wrote with the view from before play.
 - It draws the ball, its dust and the view's target where a platform has carried it.
 - It stops saying on the strip that the ball rides on the frame the ball neither rides a platform nor is carried by a hop off one.
@@ -1687,6 +1714,7 @@ Beside those stand Keep and Follow as the route stands, the pad, shown on a touc
 `js/play/route.js` is the way the ball has come and the planner handshake: the stops the ball has come to, each joined to the one before by the roll or the jump that reaches it or by a leap where the ball was sent or put back, the last two stations it rested on, where following the planner's route begins, the stop the ball stands on short of the last or the first, which the ball is put on, the driver set on the route and let go, and the way handed to the planner as the route with the run's recording, with the live level handed in by `js/play/play.js`, which puts the ball on the first stop, says that it follows and wires Keep and Follow to it.
 
 - It makes a leap of the way the ball has come where the ball is sent.
+- It takes a stop into the way through `stopped` in `js/play/recording.js`, which joins it to the stop before and takes nothing for the station the way ends on, and keeps the hand-over for itself: a stop taken while Keep is on hands the way to the planner.
 - It keeps the last two stations the ball rested on, so with Forgive pressed the ball is put back where it last rested or on the rest before where it died standing there.
 - A ball that jumps onto spikes with Up held and starts to roll dies moving on the block it last rested on, is put back there and dies again on every frame while Up is held, which is left so.
 - It hands the walk to the planner through an export of its chrome that takes a route where none stands or where the one standing is the last it took, so the route grows under the ball as the walk is handed over again at each station.
@@ -1703,6 +1731,7 @@ It starts the level over, or goes on to the next by its slot, the level of the r
 
 - It bursts dust where the ball throws a switch, under the ball as a crumbling block breaks, where a block has gone, clearing the panel where it showed that block, and at a boost button's launch.
 - It cuts the view to a teleport's far end rather than easing after the ball.
+- It reads the stop an event makes through `stopOf` in `js/play/recording.js`, the station the ball has come to or the far end of a teleporter's send with its leap, and says and walks that station, so the way grows by the rule a recording run again makes its stops by.
 - It says on the strip that the ball rides a platform while it does, through a hop the platform carries back onto it too, saying nothing of the ride again, laying no dust for it and taking no stop of the way for it.
 - It says the cause of a death as its countdown starts.
 - With Forgive pressed it puts the ball back at rest instead and says what would have happened.
