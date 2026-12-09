@@ -414,6 +414,41 @@ test("the hedgehog circles from the level's first frame, so on a run's first fra
   });
 });
 
+test("the contact walk finds the hedgehog on a run's frame where its count from the level's first frame has it, whatever the map's draw asked of its own store before the run began and between the run's frames", () => {
+  const entry = motion.types[String(HEDGEHOG)];
+  const l = level(row(10, 18), [start(), on(16, HEDGEHOG)]);
+  const greenFrom = (at) => [entry.form.past - at * entry.form.rate, 0, 0];
+  const phase = greenFrom(60);
+  const mapDraws = (at) => orbit(motion, entry, slot(16), at, phase);
+  const rolledUp = (between = () => {}) => {
+    const live = begin(l);
+    const p = live.world.pickups.get(slot(16));
+    p.phase = phase;
+    between(live);
+    for (const more = bounded(); more();) {
+      const took = frame(live, PAD.up).find((e) => e.took)?.took;
+      between(live);
+      if (took) return { live, p, took: [live.words.frame, took.at] };
+    }
+    return null;
+  };
+  const { live, p, took } = apart(() => rolledUp());
+  const [n, at] = took;
+  assert.ok(n > 1, "taken as the ball comes up, past the run's first frame");
+  const own = orbit(motion, entry, "own", drawnAt(live, n - 1), phase, 0, new Map());
+  const axes = faceAxes(FACE_NORMAL[TOP], layHeading(p.m) ?? TANGENT[TOP]);
+  const counted = p.at.map((c, i) => c + axes[i][0] * own.offset[0] + axes[i][1] * own.offset[1]);
+  assert.ok(gap(at, counted) < 1e-9, "where the count from the level's first frame has it");
+  apart(() => {
+    mapDraws(5);
+    assert.deepEqual(rolledUp().took, took, "first drawn by the map at its frame 5");
+  });
+  apart(() => {
+    const behind = rolledUp((run) => mapDraws(run.words.frame));
+    assert.deepEqual(behind.took, took, "drawn on by the map, its clock behind the run's clock");
+  });
+});
+
 test("a coin bobs from the level's first frame, so on a run's first frame the contact walk takes it where its bob has stepped through the frames play's opening leaves out", () => {
   const entry = motion.types[String(COIN)];
   const { live, p, took } = met(COIN, 16);

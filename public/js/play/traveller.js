@@ -72,18 +72,26 @@ export function bodyOf(b) {
 /** The ball as drawn: live while Motion is on, else as it last stood. */
 export const shown = (live) => (motionOn() ? stateOf(live.run.ball, live.probe) : live.still);
 
+// A store of the frame's own to each world, so that no draw steps the store the rules count in.
+const stores = new WeakMap();
+function orbitsOf(world) {
+  if (!stores.has(world)) stores.set(world, new Map());
+  return stores.get(world);
+}
+
 /** What the frame draws at and with while the ball is on the map: the frame the rules last ran,
     as the game's draw shows it, the ending's view's frames added once the level has ended, the
     frames the captivators' moves have run, which a bouncing thing is posed at, the level's first
-    frame, which what the draw steps counts from, the level's index less what the ball has taken,
-    the walkers where the rules have stepped them, whether every invisible block is seen and the
-    shake's shift of the scene. */
+    frame, which what the draw steps counts from, the store the orbits it draws are kept in, the
+    level's index less what the ball has taken, the walkers where the rules have stepped them,
+    whether every invisible block is seen and the shake's shift of the scene. */
 export const sourceOf = (live, l) =>
   live && l === live.level
     ? {
         frame: frameShown(live.run) + (live.ended?.frame ?? 0),
         moved: live.run.world.moved,
         since: 0,
+        orbits: orbitsOf(live.run.world),
         idx: drawnIndex(live.run),
         travel: travelOf(live.run),
         seeing: seeing(live.run),

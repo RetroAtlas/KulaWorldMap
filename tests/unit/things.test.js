@@ -412,6 +412,27 @@ test("the cells' painter poses a thing that bounces by the moves its scene hands
   assert.deepEqual(painted(...bouncer, { frame }), posed(...bouncer, frame));
 });
 
+test("the cells' painter draws a thing that circles by the store its scene hands, counted from the scene's `since` whatever the frame's own store holds of it, and by the frame's own store, left as it stood, where the scene hands none", () => {
+  const l = mapData.levels.find((x) => x.pack === "/HILLS/HILLS.PAK" && x.index === 19);
+  const r = l.records.find((x) => x.on?.some((o) => o.type === TYPE.HEDGEHOG));
+  const hedgehog = r.on.find((o) => o.type === TYPE.HEDGEHOG);
+  const paint = (clock) => {
+    const { ctx, polys } = recorder();
+    const scene = { l, idx: { markers: new Map() }, atlas: null, since: 0, ...clock };
+    onPage(() => paintCells(ctx, scene, [placeOf(r, hedgehog)], { view: NO_SIDES }));
+    return polys;
+  };
+  const fromFirst = apart(() => paint({ frame: 300 }));
+  assert.ok(fromFirst.length > 0);
+  apart(() => {
+    onPage(() => drawThing(recorder().ctx, hedgehog, r, l, 200));
+    const fromOwn = paint({ frame: 300 });
+    assert.notDeepEqual(fromOwn, fromFirst, "its own store counts on from the frame first drawn");
+    assert.deepEqual(paint({ frame: 300, orbits: new Map() }), fromFirst);
+    assert.deepEqual(paint({ frame: 300 }), fromOwn, "its own store as it stood");
+  });
+});
+
 test("under a lens the cells' painter draws a thing on a face at its own place in the order and not with its block", (t) => {
   const [l, r, coin] = lessonOf(TYPE.COIN);
   const key = cellKey(r.x, r.y, r.z);

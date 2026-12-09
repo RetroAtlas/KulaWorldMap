@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { state, eye } from "../../public/js/viewer/state.js";
-import { index } from "../../public/js/viewer/data.js";
-import { faceAxes } from "../../public/js/viewer/motion.js";
+import { TANGENT, index, layHeading } from "../../public/js/viewer/data.js";
+import { faceAxes, orbit } from "../../public/js/viewer/motion.js";
 import { probeOf } from "../../public/js/viewer/walk.js";
-import { FACE_NORMAL } from "../../public/js/format/lattice.js";
+import { FACE_NORMAL, TYPE, cellKey } from "../../public/js/format/lattice.js";
 import { LEFT, PAD, REST, ROLLING } from "../../public/js/play/ball.js";
-import { frame } from "../../public/js/play/rules.js";
+import { frame, relevel, restart } from "../../public/js/play/rules.js";
 import { glowOf, glowStep } from "../../public/js/play/passes.js";
 import { gameScreen } from "../../public/js/play/eye.js";
 import { frameShown } from "../../public/js/play/world.js";
@@ -23,6 +23,7 @@ import {
 } from "../../public/js/play/traveller.js";
 import {
   INVINCIBLE,
+  TOP,
   begin,
   bounded,
   level,
@@ -32,6 +33,7 @@ import {
   start,
   steps,
   taken,
+  takes,
   until,
 } from "./rules-level.js";
 
@@ -275,6 +277,31 @@ test("the frame is handed the frame the rules last ran as the game's draw stands
   live.ended = { frame: 7 };
   const ended = sourceOf(live, l);
   assert.deepEqual([ended.frame, ended.moved], [frameShown(run) + 7, run.world.moved]);
+});
+
+test("the frame is handed a store of its own for the orbits it draws, never the store the world keeps for the rules, the same store while the run's world stands and another for a level laid again under the run and for a run started again, and an orbit counted in it from the frame handed stands, at the frame handed, where the contact walk took the thing", () => {
+  const entry = motion.types[String(TYPE.HEDGEHOG)];
+  const l = level(row(10, 18), [start(), pill(16, TYPE.HEDGEHOG)]);
+  const run = begin(l);
+  const live = { level: l, run, ended: null };
+  const p = run.world.pickups.get(`${cellKey(17, 16, 17)}/${TOP}`);
+  p.phase = [entry.form.past - 60 * entry.form.rate, 0, 0];
+  const took = takes(run);
+  const { frame: shown, since, orbits } = sourceOf(live, l);
+  assert.ok(orbits instanceof Map);
+  assert.notEqual(orbits, run.world.orbits, "apart from the store the rules count in");
+  const { offset } = orbit(motion, entry, p.slot, shown, p.phase, since, orbits);
+  const axes = faceAxes(FACE_NORMAL[TOP], layHeading(p.m) ?? TANGENT[TOP]);
+  assert.deepEqual(
+    round(p.at.map((c, i) => c + axes[i][0] * offset[0] + axes[i][1] * offset[1])),
+    round(took.at),
+  );
+  assert.equal(sourceOf(live, l).orbits, orbits, "the same while the world stands");
+  relevel(run, l, index(l));
+  const laid = sourceOf(live, l).orbits;
+  assert.notEqual(laid, orbits, "another for the level laid again");
+  live.run = restart(run);
+  assert.notEqual(sourceOf(live, l).orbits, laid, "and for the run started again");
 });
 
 test("the frame is handed the shake's shift in canvas pixels, the words' offset scaled from the game's screen by the lesser of the canvas's two ratios and rounded, and nothing with Motion off", () => {

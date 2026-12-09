@@ -82,8 +82,8 @@ function built(kinds, hides, cell, kind) {
     crumbling blocks, the platforms, the platform each cell of a run names, the later record's
     platform where two runs cross as the loader fills them, the blocks a level with no key counts,
     the starts with the marker each leaves while the ball is on the level, what travels and the
-    dice, the frames the captivators' moves have run, the live sets, the blocks breaking up with the
-    size of each and the index the frame draws. */
+    dice, the frames the captivators' moves have run, the rules' store of the orbits' angles, the
+    live sets, the blocks breaking up with the size of each and the index the frame draws. */
 export function worldOf(l, given, tables, circuits, frame = 0, fruit = null) {
   const { motion, unit, first, styles, skins } = tables;
   const idx = placed(given, motion, fruit);
@@ -210,6 +210,7 @@ export function worldOf(l, given, tables, circuits, frame = 0, fruit = null) {
     probe: emptied(probe(l, circuits.lit), gone),
     roll: dice(motion.dice),
     moved: 0,
+    orbits: new Map(),
     taken: new Set(),
     gone,
     marked: new Map(),

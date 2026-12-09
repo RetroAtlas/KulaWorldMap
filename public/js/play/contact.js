@@ -21,7 +21,7 @@ function placeOf(live, p) {
   let form = null;
   if (entry.bob) at = add(at, n, pose(motion, entry, p.m, frame, p.phase).bob);
   if (entry.orbit) {
-    const round = orbit(motion, entry, p.slot, frame, p.phase, 0);
+    const round = orbit(motion, entry, p.slot, frame, p.phase, 0, live.world.orbits);
     const axes = faceAxes(n, layHeading(p.m) ?? TANGENT[p.m.face]);
     at = at.map((c, i) => c + axes[i][0] * round.offset[0] + axes[i][1] * round.offset[1]);
     form = round.form;

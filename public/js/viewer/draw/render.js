@@ -182,6 +182,7 @@ function same(a, b) {
 // scene by a vector of canvas pixels, which the pick follows, may give the
 // frame a bouncing thing is posed at in place of the clock's frame, and may give the
 // frame what a draw steps counts from where it is first drawn later.
+// It may hand a store for the orbits the frame draws, in place of the frame's own store.
 let source = null;
 export const runWith = (fn) => {
   source = fn;
@@ -283,6 +284,7 @@ export function draw() {
     frame,
     bounced: given?.moved ?? frame,
     since: given?.since,
+    orbits: given?.orbits,
     effect,
     edges,
     lights: lights?.lit,

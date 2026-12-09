@@ -1178,6 +1178,8 @@ The handed run may give, as `moved`, the frame a bouncing thing is posed at, in 
 
 It may give, as `since`, the frame that a boost button's count and an orbit count from where they are first drawn after it, in place of the frame each is first drawn at, through the argument `orbit` and `press` in `js/viewer/motion.js` take for it; the frame steps both between draws.
 
+It may give, as `orbits`, a `Map` of its own for the frame to keep the orbits it draws in, in place of the frame's own store, through the argument `orbit` in `js/viewer/motion.js` takes for its store, so an orbit the frame's own store holds already is counted from `since` too, and that store stands as the module found it.
+
 So what is gone from the level as it runs is neither drawn nor picked, the walkers stand where the module has stepped them and no invisible face is lit while every one is seen, while the hover, the tip and the panel read the level as installed and the frame's own clock, index and walkers are in use again once it stops.
 
 A platform's walker keeps the step its last stepping took as `step` in `js/viewer/travel.js`, three numbers in the game's units, which a module that steps the walkers reads for what the platform carries.
@@ -1367,6 +1369,8 @@ Placing the ball clears the mark of a platform's leave, and placing it with the 
 
 `js/play/world.js` gives the frame of the game's draw a run's frame stands at through `drawnAt`, the frames the game's first read comes after play's first read added from the run's `opening`, by which the probe, the hazards, the contact walk, the sounds and the frame drawn read what the draw steps, and `frameShown` is the last frame run, at that frame.
 
+`js/play/world.js` holds the store the contact walk keeps an orbiting pickup's angle in, empty as the world is laid, so a run, a run started again and a level laid again under a run each count the angle afresh from the level's first frame, and nothing the frame draws, before the ball stands on the level or while it does, is kept in it.
+
 `js/play/world.js` is what the ball has taken and marked, each mark with the frame it is first drawn on, the blocks breaking up with the size of each, and the blocks that have gone.
 
 `js/play/world.js` is the index the frame draws, the level's own index less what is taken and the blocks gone with what stood on them, carrying the marked blocks with their frames and the blocks breaking up with the size of each as it stands, and, until the level's outcome stands, less the starts, whose ball the ball on the level is, the start the game takes leaving the clock's own marker where it stands on one.
@@ -1429,6 +1433,8 @@ A run started again after an ending takes such a station too, as `restart`'s `pu
 `pressesOnce` answers by the table alone, so in a Simon room under the Japanese disc's table the driver gives a turn as a new press too; play takes a room's turn held under every table, so there the turn is taken a frame later at most than a turn held on would be.
 
 `js/play/contact.js` is that contact, pure too, the walk over the cells about the ball that takes a pickup within reach of its centre, each type by its own case, the key count, the last key's opening of the exits and the hourglass's turn of the clock by the disc's rules among them.
+
+`js/play/contact.js` places a pickup that circles through `orbit` in `js/viewer/motion.js`, handing it the world's own store and the level's first frame to count from, so the walk finds the pickup at the same place on the same frame of every run, whatever the map has drawn of it.
 
 `js/play/hazards.js` is what that routine runs under and about the ball, pure too:
 
@@ -1530,6 +1536,7 @@ The frame a level's outcome is written on leaves that word cleared, by `js/play/
 `js/play/traveller.js` is the ball as the frame draws it, pure too: the ball as one of the frame's travellers, keyed as nothing on the level is and handed the body's turn relative to the axes the frame lays it on, what the frame draws at and with while the ball is on the map, the ball's tint, the start the game takes and the ball as it last stood, which Motion off draws, each reaching the map through a seam `js/play/play.js` registers.
 
 - It hands the frame play's own clock, the frame the rules last ran as the game's draw stands at it, which is the one the game's frame draws after its step, the captivators' moves, which the corkscrew is posed by, the level's first frame, which a boost button's count and an orbit count from, the level's index less what the ball has taken and less the hidden exits while a key remains, the walkers as the rules stepped them and whether every invisible block is seen through `runWith`, so the phases, the lights and what travels draw as the game's frame draws them, a taken thing is neither drawn nor picked and the face it stood on is painted bare, and while the sunglasses last, and in the on spells of their blink, the blocks light no invisible face and every one keeps the look the map draws it in out of the light.
+- It hands the frame a store of its own for the orbits the frame draws, one to each world a run lays and never the world's own store, so an orbiting pickup, counted from the level's first frame in both, is drawn where the rules place it on the frame last run, whatever the map drew of it before the ball stood on the level, and no draw steps the store the rules count in.
 - It hands the frame the shake's shift of the scene, the words' offset in the game's screen pixels scaled to the canvas by the lesser of the canvas's width over the game's screen's width and its height over it and rounded to whole pixels, as the game's display jolts, right and down where its origin rests at nothing and up as well on the PAL disc, and nothing with Motion off, when the words run and the picture stands still.
 - Through the game's eye it scales the shake's offset by the game's screen as the lens lays it, fitted to the canvas and the height the lens's drop leaves free, which holds while the lens eases.
 - Through the game's eye it shows the ball through a block that stands between it and the eye, short of the block the eye stands in, which hides nothing.

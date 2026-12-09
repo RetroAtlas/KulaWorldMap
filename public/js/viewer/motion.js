@@ -124,12 +124,12 @@ export function lands(entry, m, frame) {
 // own, so the orbit's angle is the sum of every frame's step, kept between
 // draws, counted from `since` where it is first asked or the frame goes back.
 let orbits = new Map();
-export function orbit(table, entry, key, frame, phase, since = frame) {
+export function orbit(table, entry, key, frame, phase, since = frame, kept = orbits) {
   const form = (at) => ((phase[0] + entry.form.rate * at) % table.turn >= entry.form.past ? 1 : 0);
-  let s = orbits.get(key);
+  let s = kept.get(key);
   if (!s || s.at > frame) {
     s = { at: Math.floor(since), angle: phase[2] };
-    orbits.set(key, s);
+    kept.set(key, s);
   }
   for (const now = Math.floor(frame); s.at < now; s.at++) s.angle += entry.orbit.rate[form(s.at)];
   const angle = s.angle % table.turn;

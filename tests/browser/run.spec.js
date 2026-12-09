@@ -52,6 +52,16 @@ const drawnAt = (page) =>
     draw();
     return window.__scene.frame;
   });
+/** Whether one draw hands its frame hooks, as its scene's store of orbits, a store laid here in
+    what the page holds out. */
+const stored = (page) =>
+  page.evaluate(async () => {
+    const { draw } = await import(new URL("js/viewer/draw/render.js", location.href).href);
+    const orbits = new Map();
+    window.__handed = { ...window.__handed, orbits };
+    draw();
+    return window.__scene.orbits === orbits;
+  });
 /** Register a source handing the frame whatever the page holds out, and a frame hook that keeps the
     scene. */
 const sourced = (page) =>
@@ -61,7 +71,7 @@ const sourced = (page) =>
     );
     overlayWith({
       frame: (ctx, scene) => {
-        window.__scene = { frame: scene.frame };
+        window.__scene = { frame: scene.frame, orbits: scene.orbits };
       },
     });
     runWith(() => window.__handed ?? null);
@@ -120,7 +130,7 @@ async function opened(page, link) {
   await expect(page.locator("#showMotion")).not.toBeChecked();
 }
 
-test("a source hands the frame its clock and its index, and the frame has its own clock and index again once it stops", async ({
+test("a source hands the frame its clock, its index and a store for its orbits, and the frame has its own clock and index again once it stops", async ({
   page,
 }) => {
   const errors = trackErrors(page);
@@ -135,6 +145,7 @@ test("a source hands the frame its clock and its index, and the frame has its ow
   await hand(page, { frame: 1234 });
   expect(await clock(page)).toBe(1234);
   expect(await drawnAt(page)).toBe(1234);
+  expect(await stored(page)).toBe(true);
   await page.keyboard.press("v");
   await expect(page.locator("#showMotion")).toBeChecked();
   expect(await clock(page)).toBe(1234);

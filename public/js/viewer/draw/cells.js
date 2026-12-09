@@ -183,7 +183,7 @@ export function paintCells(
     hoverKey = null,
   },
 ) {
-  const { l, idx, atlas, frame, effect, bounced = frame, since } = scene;
+  const { l, idx, atlas, frame, effect, bounced = frame, since, orbits } = scene;
   let live = false;
   const through = [];
   const put = (...t) => {
@@ -191,13 +191,14 @@ export function paintCells(
     const [m, , , , home, going] = t;
     const covered =
       away(m.face, home) && (state.show.through || cellKey(home.x, home.y, home.z) === chosen);
-    if (going?.through) through.push([...t.slice(0, 5), { ...going, shadow: false }, since]);
+    if (going?.through)
+      through.push([...t.slice(0, 5), { ...going, shadow: false }, since, orbits]);
     else if (covered) through.push(t);
   };
   const mark = (m, c, home, key) => {
     if (moving?.has(`${key}/${m.face}`)) return;
     if (state.show.models && quietAmongModels(m, !!atlas, key === chosen)) return;
-    put(m, c, l, motionOf(m)?.bounce ? bounced : frame, home, null, since);
+    put(m, c, l, motionOf(m)?.bounce ? bounced : frame, home, null, since, orbits);
   };
 
   for (const c of cells) {
@@ -213,7 +214,8 @@ export function paintCells(
       continue;
     }
     if (c.thing) {
-      if (state.show.objects && !ghost) put(c.thing.w.m, home, l, frame, home, c.thing, since);
+      if (state.show.objects && !ghost)
+        put(c.thing.w.m, home, l, frame, home, c.thing, since, orbits);
       continue;
     }
     const key = cellKey(home.x, home.y, home.z);
