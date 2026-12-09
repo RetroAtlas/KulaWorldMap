@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { drafted, drawn, frozen, onward, settle, still, written } from "./helpers.js";
+import { drafted, drawn, frozen, onward, settle, stepUntil, still, written } from "./helpers.js";
 import { TYPE } from "../../public/js/format/lattice.js";
 
 // the levels the tests open, and what the strip and the live region say
@@ -314,6 +314,18 @@ export const logged = (page) =>
     return log && { frames: log.frames, cut: log.cut, opening: log.opening };
   });
 
+/** The recording the planner's route carries, as play reads its bytes: the frames it runs and the
+    stops and the outcome it closes on, or null where the route carries none. */
+export const recording = (page) =>
+  page.evaluate(async () => {
+    const at = (p) => import(new URL(`js/${p}`, location.href).href);
+    const [{ current }, { unpack }] = await Promise.all(
+      ["viewer/chrome/course.js", "play/recording.js"].map(at),
+    );
+    const read = unpack(current()?.recording ?? null);
+    return read && { frames: read.runs.reduce((n, [, held]) => n + held, 0), ...read.closing };
+  });
+
 // the way from LEVEL 1's start to its key and round to its exit: a tap a roll and a tap a turn,
 // each run to its rest
 export const WAY_OUT = [
@@ -426,6 +438,50 @@ export async function jumped(page) {
   await page.keyboard.press(" ");
   await onward(page, 1);
   await page.keyboard.up("ArrowUp");
+}
+
+/** `text` as a pattern that matches it as it is written. */
+export const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** The pattern a reading of `stepUntil` holds on where its text is `text` alone. */
+export const exactly = (text) => `^${escaped(text)}$`;
+
+/** Tap Up on the held clock and step the level until the ball rests on `block`, within `most`
+    frames: the station it rests at. */
+export const rolledTo = async (page, block, most) => {
+  await page.keyboard.press("ArrowUp");
+  const run = await stepUntil(page, { block, moving: false }, most);
+  const station = run.at(-1).station;
+  expect(station).toMatchObject({ block, moving: false });
+  return station;
+};
+
+/** Tap `key` on the held clock and step the level until the line says the ball faces `heading` at
+    rest, within `most` frames: the station it rests at. */
+export const turned = async (page, key, heading, most) => {
+  await page.keyboard.press(key);
+  const run = await stepUntil(page, { line: `facing ${escaped(heading)}`, moving: false }, most);
+  const station = run.at(-1).station;
+  expect(station).toMatchObject({ heading, moving: false });
+  return station;
+};
+
+/** Step the held level until the ball moves, within `most` frames. */
+export const moved = async (page, most) => {
+  const run = await stepUntil(page, { moving: true }, most);
+  expect(run.at(-1).station.moving).toBe(true);
+};
+
+/** LEVEL 1, or the level at `hash`, with the ball on its start and Keep pressed, Motion off and the
+    clock held: the frames a second, which bound a test's steps. */
+export async function keeping(page, hash = LEVEL) {
+  await opened(page, { motion: false, hash });
+  const { hz } = await table(page);
+  await startPlay(page);
+  await frozen(page);
+  await page.locator("#keepBtn").click();
+  await expect(page.locator("#keepBtn")).toHaveAttribute("aria-pressed", "true");
+  return hz;
 }
 
 /** Drive the frozen level along `way`, each tap run to its rest, and on through the exit's wait to

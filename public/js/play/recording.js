@@ -6,6 +6,7 @@ import {
   RECORDING_CAP,
   headingOn,
   probeOf,
+  recordingOn,
   sameStation,
   stepBetween,
   tangent,
@@ -106,7 +107,8 @@ export function logOf(run, disc) {
     disc,
   };
   if (run.words.mode === SIMON || !opens(opening)) return null;
-  return { opening, runs: [], frames: 0, size: headOf(opening), made: new Map(), cut: null };
+  const made = new Map();
+  return { opening, runs: [], frames: 0, size: headOf(opening), made, cut: null, pressed: false };
 }
 
 /** Cut `log` for `why`, keeping the closing its recording ends on: whether this cut it. */
@@ -118,8 +120,10 @@ export function cut(log, why, stops, outcome = 0) {
 
 /** Take the pad word of the frame `frame` into `log`, or cut it there: whether it was taken. */
 export function take(log, frame, pad, stops) {
-  if (!log || log.cut) return false;
+  if (!log) return false;
   const word = pad & READ;
+  log.pressed ||= word !== 0;
+  if (log.cut) return false;
   const last = log.runs.at(-1);
   const on = last?.[0] === word;
   const size = log.size + (on ? spanOf(last[1] + 1) - spanOf(last[1]) : 1);
@@ -269,23 +273,44 @@ export function unpack(bytes) {
 
 // --- the replay ----------------------------------------------------------------------------
 
-/** A driver that gives `recording`'s word for the frame the run comes to, and why it is done. */
-export function replayDriver({ runs, closing }) {
+/** How a replay is done, a word for each way. */
+export const REPLAYED = { kept: "kept", stale: "stale" };
+
+/** Whether `stop` is the stop `stations` have at `i`, any stop passing a route cut at its cap. */
+const nextOn = (stations, stop, i) =>
+  i < stations.length ? sameStation(stop, stations[i]) : stations.length >= CAP;
+
+/** A driver that gives `recording`'s word for each frame and says, watched, why it is done. */
+export function replayDriver({ runs, closing }, stations = null) {
   const frames = framesOf(runs);
   let i = 0;
   let from = 0;
+  let seen = 0;
+  let outside = false;
   return {
+    replays: true,
     pad({ words }) {
       if (words.frame < from) [i, from] = [0, 0];
       while (i < runs.length && words.frame >= from + runs[i][1]) from += runs[i++][1];
       return i < runs.length ? runs[i][0] : 0;
     },
-    done({ words }) {
-      if (words.frame < frames) return words.outcome ? "stale" : false;
-      return words.outcome === closing.outcome ? "end" : "stale";
+    reached() {
+      outside = true;
+    },
+    done({ words }, way = null, pressed = false) {
+      if (pressed || outside) return REPLAYED.stale;
+      for (; way && stations && seen < way.length; seen++)
+        if (!nextOn(stations, way[seen], seen)) return REPLAYED.stale;
+      if (words.frame < frames) return words.outcome ? REPLAYED.stale : false;
+      const closed = words.outcome === closing.outcome && (!way || way.length === closing.stops);
+      return closed ? REPLAYED.kept : REPLAYED.stale;
     },
   };
 }
+
+/** Whether a press to replay `route`'s recording asks first: a key reached the run `live` holds. */
+export const asksTwice = (route, live) =>
+  recordingOn(route) !== null && !!live && !live.ended && !live.driver && !!live.log?.pressed;
 
 // --- the stops -----------------------------------------------------------------------------
 
@@ -339,13 +364,11 @@ export function rerun(recording, level, idx, tables, each = null) {
 /** Why a recording is not replayed as kept, a word for each reason. */
 export const UNFIT = { simon: "simon", unread: "unread", disc: "disc", stale: "stale" };
 
-/** Whether what `ran` is the run kept: every recorded frame, to its closing, by `stations`. */
-function asKept({ runs, closing }, stations, ran) {
-  if (!ran || ran.frames !== framesOf(runs)) return false;
-  if (ran.stops.length !== closing.stops || ran.outcome !== closing.outcome) return false;
-  const next = (stop, i) =>
-    i < stations.length ? sameStation(stop, stations[i]) : stations.length >= CAP;
-  return ran.stops.every(next);
+/** Whether what `ran` is the run kept, as a replay watched over `stations` would find it done. */
+function asKept(recording, stations, ran) {
+  if (!ran) return false;
+  const words = { frame: ran.frames, outcome: ran.outcome };
+  return replayDriver(recording, stations).done({ words }, ran.stops) === REPLAYED.kept;
 }
 
 /** A route's recording tried where it is to be replayed: why it is not, what was read and ran. */

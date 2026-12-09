@@ -1,6 +1,6 @@
 // Pad words per frame: the keys as they are pressed, and the driver that follows a planned route.
-// A driver is { pad(live), done(live) }, asked once a game frame; done answers false while the
-// driver drives, and a driver that can end in more than one way answers why it ended.
+// A driver is { pad(live), done(live, way, pressed) }, asked once a game frame; done answers false
+// while the driver drives, and a driver that can end in more than one way answers why it ended.
 import { PAD, REST, ROLLING, WRAPPING, aloft, blockUnder, faceUnder } from "./ball.js";
 import { FACE_NORMAL } from "../format/lattice.js";
 import { JUMP, headingOn, jumpAt, outcomeAt, tangent } from "../viewer/walk.js";

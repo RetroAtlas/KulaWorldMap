@@ -17,6 +17,15 @@ import {
   serves,
 } from "./statehelpers.js";
 
+/** Play with Keep pressed and the ball rolled a block on, so the route carries its run. */
+async function kept(page) {
+  await play(page);
+  await frozen(page);
+  await page.locator("#keepBtn").click();
+  await page.keyboard.press("ArrowUp");
+  await stepUntil(page, { block: [17, 17, 17], moving: false }, 120);
+}
+
 export const playStates = [
   ...on(WIDE, [
     { name: "play", steps: play, stands: "body.playing #hud" },
@@ -35,6 +44,23 @@ export const playStates = [
       async steps(page) {
         await play(page);
         await frozen(page);
+        await page.click("#followBtn");
+      },
+      stands: 'body.playing:has(#followBtn[aria-pressed="true"]) #playStatus:not(:empty)',
+    },
+    {
+      name: "play asking before a kept run is replayed",
+      async steps(page) {
+        await kept(page);
+        await page.click("#followBtn");
+      },
+      stands: "body.playing #followBtn.warn",
+    },
+    {
+      name: "play replaying a kept run",
+      async steps(page) {
+        await kept(page);
+        await page.click("#followBtn");
         await page.click("#followBtn");
       },
       stands: 'body.playing:has(#followBtn[aria-pressed="true"]) #playStatus:not(:empty)',
@@ -98,6 +124,14 @@ export const playStates = [
         await page.tap("#followBtn");
       },
       stands: "body.playing:has(#course:not([hidden])) #playStatus:not(:empty)",
+    },
+    {
+      name: "play asking before a kept run is replayed on a phone",
+      async steps(page) {
+        await kept(page);
+        await page.tap("#followBtn");
+      },
+      stands: "body.playing #followBtn.warn",
     },
     {
       name: "play with the panel on a phone",

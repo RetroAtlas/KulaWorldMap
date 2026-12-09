@@ -448,7 +448,11 @@ A browser test of play that reads the frame the map draws at, through `frameAt` 
 
 A browser test of play that holds the run's log reads it through `logged` in `playhelpers.js`, the frames it has taken, where it was cut and how its run began, which `log` in `js/play/play.js` hands a test.
 
-A browser test that holds what Keep handed the planner, in `play-routes.spec.js`, reads the route's recording through `recording` at the spec's head, the frames it runs and the stops and the outcome it closes on, as `unpack` in `js/play/recording.js` reads the route's bytes, and nothing where the route carries none.
+A browser test that holds what Keep handed the planner reads the route's recording through `recording` in `playhelpers.js`, the frames it runs and the stops and the outcome it closes on, as `unpack` in `js/play/recording.js` reads the route's bytes, and nothing where the route carries none.
+
+A browser test that rolls the held ball a block on, turns it or waits for it to move does so through `rolledTo`, `turned` and `moved` in `playhelpers.js`, the first two stepping the level to the station each names and `moved` until the ball moves, and one that wants a way kept from a level's start, LEVEL 1's start unless it names another, opens through `keeping` there, which leaves Keep pressed and the clock held.
+
+The tests of a replay, in `play-replay.spec.js`, read how the level started again off the opening of the run's log, through `logged`, which is the kept run's opening where the replay began as that run began, and step a replay by the frames `recording` gives for the route's recording, so one that runs on past the kept run's last frame fails its test.
 
 Where a test compares two reads of the frame after the ball has taken a thing, it takes them again until they agree on what stands under both, since the take's burst joins the frame only once its sheet has landed, which can be between the two.
 

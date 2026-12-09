@@ -1,20 +1,30 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { mapData, objects, releases } from "./fixtures.js";
 import { index, levelClock, motionTableOf, setObjects } from "../../public/js/viewer/data.js";
 import { clockFilled, setReleases } from "../../public/js/viewer/release.js";
 import { end, frame, heeds, startRun } from "../../public/js/play/rules.js";
 import { conclude, startGame, startSimon } from "../../public/js/play/game.js";
 import {
+  DONE_WHY,
+  FOLLOW,
+  FOLLOWING,
+  FOLLOWING_PAD,
+  NOT_REPLAYED,
+  REPLAY,
+  REPLAYING,
+  REPLAYING_PAD,
   RUN_ENDS,
   banked,
   howEnded,
   hudOf,
+  isFollowing,
   keptAs,
   roomTold,
   thenOn,
 } from "../../public/js/play/phrases.js";
-import { CUT } from "../../public/js/play/recording.js";
+import { CUT, REPLAYED, UNFIT } from "../../public/js/play/recording.js";
 import {
   ROOMS,
   TABLES,
@@ -403,4 +413,56 @@ test("every word a log is cut with has a sentence of its own for where the kept 
     RUN_ENDS(CUT.level, true),
     "The level changed under the ball, so the kept run ends here; the route goes on growing.",
   );
+});
+
+test("the route's button reads Follow under the title the page gives it, and Replay under a title of its own where the route carries its run", () => {
+  const page = readFileSync(new URL("../../public/index.html", import.meta.url), "utf8");
+  const [, title, word] = /id="followBtn"[^>]*\stitle="([^"]+)"[^>]*>\s*([^<]+?)\s*</.exec(page);
+  assert.deepEqual(FOLLOW, { word, title });
+  assert.deepEqual(FOLLOW, { word: "Follow", title: "Roll the ball along the route" });
+  assert.deepEqual(REPLAY, {
+    word: "Replay",
+    title: "Start the level again and replay the kept run",
+  });
+});
+
+test("the strip's line while a kept run replays says where it replays from and what takes the ball back, the pad named while it shows, and each line a driver stands under is known for one", () => {
+  const replaying = "Replaying the kept run from its start";
+  assert.equal(REPLAYING, `${replaying}; an arrow or Space takes the ball back.`);
+  assert.equal(REPLAYING_PAD, `${replaying}; an arrow, Space or the pad takes the ball back.`);
+  assert.equal(REPLAYING.split("; ")[1], FOLLOWING.split("; ")[1]);
+  assert.equal(REPLAYING_PAD.split("; ")[1], FOLLOWING_PAD.split("; ")[1]);
+  for (const line of [FOLLOWING, FOLLOWING_PAD, REPLAYING, REPLAYING_PAD])
+    assert.equal(isFollowing(line), true, line);
+  for (const text of [...Object.values(DONE_WHY), null, ""])
+    assert.equal(isFollowing(text), false, String(text));
+});
+
+test("every word a replay is done with has a sentence that says the keys have the ball: that the kept run is done, or that it no longer plays as it was kept", () => {
+  const said = Object.values(REPLAYED).map((why) => DONE_WHY[why]);
+  assert.deepEqual(said, [
+    "The kept run is done: the keys have the ball.",
+    "The kept run no longer plays as it was kept: the keys have the ball from here.",
+  ]);
+  assert.equal(new Set(Object.values(DONE_WHY)).size, Object.keys(DONE_WHY).length);
+});
+
+test("every word a kept run is not replayed for has a sentence of its own, said with the ball following the route by its stops, and alone where nothing follows", () => {
+  const said = new Set();
+  for (const why of Object.values(UNFIT)) {
+    const follows = NOT_REPLAYED(why, true);
+    assert.match(follows, /^[A-Z][^.,]+, so the ball follows the route by its stops\.$/, why);
+    assert.equal(NOT_REPLAYED(why, false), `${follows.split(", so")[0]}.`, why);
+    said.add(follows);
+  }
+  assert.equal(said.size, Object.keys(UNFIT).length);
+  const by = "so the ball follows the route by its stops.";
+  assert.equal(NOT_REPLAYED(UNFIT.disc, true), `The run was kept on another disc, ${by}`);
+  assert.equal(
+    NOT_REPLAYED(UNFIT.stale, true),
+    `The kept run no longer plays as it was kept, ${by}`,
+  );
+  assert.equal(NOT_REPLAYED(UNFIT.stale, false), "The kept run no longer plays as it was kept.");
+  assert.equal(NOT_REPLAYED(UNFIT.simon, false), "A Simon room keeps no run to replay.");
+  assert.equal(NOT_REPLAYED(UNFIT.unread, true), `The kept run cannot be read, ${by}`);
 });

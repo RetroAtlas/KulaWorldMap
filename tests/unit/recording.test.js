@@ -3,13 +3,15 @@ import assert from "node:assert/strict";
 import { mapData, releases } from "./fixtures.js";
 import { FACE_NORMAL } from "../../public/js/format/lattice.js";
 import { index } from "../../public/js/viewer/data.js";
-import { RECORDING_CAP } from "../../public/js/viewer/walk.js";
+import { CAP, RECORDING_CAP } from "../../public/js/viewer/walk.js";
 import { PAD } from "../../public/js/play/ball.js";
 import { end, frame, restart, stand, startRun } from "../../public/js/play/rules.js";
 import { startGame } from "../../public/js/play/game.js";
 import {
   CEILING,
   CUT,
+  REPLAYED,
+  asksTwice,
   begins,
   cut,
   flipped,
@@ -631,14 +633,107 @@ test("a replay is done once the run has run the recording's frames, at its end w
     replayDriver(kept(runs, {}, closing)).done({ words: { frame: f, outcome } });
   const on = { outcome: 0 };
   const lost = { outcome: -3 };
+  const { kept: asKept, stale } = REPLAYED;
   assert.deepEqual([after(on, 0), after(on, 7), after(lost, 7)], [false, false, false]);
-  assert.deepEqual([after(on, 8), after(on, 9), after(lost, 8, -3)], ["end", "end", "end"]);
-  assert.equal(after(on, 8, -3), "stale", "ended where the recording went on");
-  assert.equal(after(lost, 8), "stale", "going on where the recording ended");
-  assert.equal(after(lost, 8, 1), "stale", "ended otherwise");
-  assert.equal(after(lost, 6, -3), "stale", "ended a frame early");
-  assert.equal(after(on, 3, 1), "stale");
-  assert.equal(replayDriver(kept([], {}, on)).done({ words: { frame: 0, outcome: 0 } }), "end");
+  assert.deepEqual([after(on, 8), after(on, 9), after(lost, 8, -3)], [asKept, asKept, asKept]);
+  assert.equal(after(on, 8, -3), stale, "ended where the recording went on");
+  assert.equal(after(lost, 8), stale, "going on where the recording ended");
+  assert.equal(after(lost, 8, 1), stale, "ended otherwise");
+  assert.equal(after(lost, 6, -3), stale, "ended a frame early");
+  assert.equal(after(on, 3, 1), stale);
+  assert.equal(replayDriver(kept([], {}, on)).done({ words: { frame: 0, outcome: 0 } }), asKept);
+  assert.notEqual(asKept, stale);
+});
+
+/** `n` stations, each on a cell of its own. */
+const stationsOf = (n) =>
+  Array.from({ length: n }, (_, i) => ({ cell: [i % 34, Math.floor(i / 34), 17], face: TOP }));
+
+test("a replay watched over its route's stops says of each frame whether the kept run still plays", () => {
+  const runs = [
+    [UP, 5],
+    [0, 3],
+  ];
+  const { kept: asKept, stale } = REPLAYED;
+  const watch = (stations = stationsOf(4), closing = { stops: 3, outcome: 0 }) =>
+    replayDriver(kept(runs, {}, closing), stations);
+  const at = (frame, outcome = 0) => ({ words: { frame, outcome } });
+  const going = watch();
+  assert.equal(going.replays, true, "the driver says that it replays");
+  assert.deepEqual(
+    [going.done(at(1), stationsOf(1)), going.done(at(4), stationsOf(2))],
+    [false, false],
+  );
+  assert.equal(going.done(at(7), stationsOf(3)), false, "a frame short of the last word");
+  assert.equal(going.done(at(8), stationsOf(3)), asKept, "a route that goes on past its stops");
+  const elsewhere = [...stationsOf(2), { cell: [9, 9, 17], face: TOP }];
+  const turned = [...stationsOf(2), { ...stationsOf(3)[2], face: X_SIDE }];
+  assert.equal(watch().done(at(3), elsewhere), stale, "a stop on another block");
+  assert.equal(watch().done(at(3), turned), stale, "a stop on another face of the block");
+  const strayed = watch();
+  assert.equal(strayed.done(at(3), elsewhere), stale);
+  assert.equal(strayed.done(at(4), elsewhere), stale, "a stop that strayed is stale ever after");
+  assert.equal(watch(stationsOf(2)).done(at(3), stationsOf(3)), stale, "a stop past the route");
+  const beyond = { stops: CAP + 2, outcome: 0 };
+  assert.equal(watch(stationsOf(CAP), beyond).done(at(8), stationsOf(CAP + 2)), asKept);
+  assert.equal(watch(stationsOf(CAP - 1), beyond).done(at(3), stationsOf(CAP)), stale);
+  assert.equal(watch().done(at(2), stationsOf(1), true), stale, "a press from outside the run");
+  const told = watch();
+  assert.equal(told.done(at(1), stationsOf(1)), false);
+  told.reached();
+  assert.equal(told.done(at(2), stationsOf(1)), stale, "a run its driver is told was reached");
+  assert.equal(told.done(at(3), stationsOf(2)), stale, "a run reached is stale ever after");
+  assert.equal(watch().done(at(5, -3), stationsOf(2)), stale, "an ending before the last word");
+  assert.equal(watch().done(at(8), stationsOf(2)), stale, "a stop short of the closing's stops");
+  assert.equal(watch().done(at(8), stationsOf(4)), stale, "a stop more than the closing's stops");
+  assert.equal(watch().done(at(8, -3), stationsOf(3)), stale, "an ending the closing has not");
+  const lost = { stops: 3, outcome: -3 };
+  assert.equal(watch(stationsOf(3), lost).done(at(8, -3), stationsOf(3)), asKept);
+  assert.equal(watch(stationsOf(3), lost).done(at(8), stationsOf(3)), stale);
+});
+
+test("a press to replay asks first only on a recorded route whose run under way was handed a key", () => {
+  /** Play's level over `run`, its level going on with no driver. */
+  const levelOf = (run = begin(ROW)) => ({
+    run,
+    log: logOf(run, "us"),
+    walk: { stations: [{}] },
+    ended: null,
+    driver: null,
+  });
+  /** `live` handed `pad` for a frame, as play hands it. */
+  const handed = (live, pad) => {
+    logged(live, pad, new Map());
+    frame(live.run, pad);
+  };
+  const route = { stations: stationsOf(2), recording: BYTES };
+  const live = levelOf();
+  assert.equal(asksTwice(route, live), false, "at the level's start");
+  handed(live, 0);
+  handed(live, DOWN);
+  assert.equal(asksTwice(route, live), false, "no key the rules read");
+  handed(live, LEFT | DOWN);
+  assert.equal(asksTwice(route, live), true);
+  for (const key of [UP, LEFT, RIGHT, CROSS]) {
+    const pressed = levelOf();
+    handed(pressed, key);
+    assert.equal(asksTwice(route, pressed), true, `key ${key}`);
+  }
+  assert.equal(asksTwice({ stations: route.stations }, live), false, "no recording");
+  const over = { stations: route.stations, recording: Array(RECORDING_CAP + 1).fill(0) };
+  assert.equal(asksTwice(over, live), false, "bytes past their cap are no recording");
+  assert.equal(asksTwice(null, live), false);
+  assert.equal(asksTwice(route, null), false);
+  assert.equal(asksTwice(route, { ...live, ended: { code: -3 } }), false, "the level has ended");
+  assert.equal(asksTwice(route, { ...live, driver: {} }), false, "a driver has the ball");
+  const cut = levelOf();
+  assert.equal(severed(cut, CUT.put), true);
+  handed(cut, UP);
+  assert.equal(cut.log.frames, 0, "a cut log takes no word");
+  assert.equal(asksTwice(route, cut), true, "a key handed after the cut");
+  const none = { ...levelOf(begin(room())), log: null };
+  handed(none, UP);
+  assert.equal(asksTwice(route, none), false);
 });
 
 // --- a hand's run, recorded and replayed ---------------------------------------------------
@@ -720,7 +815,7 @@ test("a hand's run of LEVEL 85, entered at its start under the US disc's table w
   assert.deepEqual(back.closing, { stops: first.stops, outcome: run.words.outcome });
   const second = replayed(begun(l, TABLES, back.opening), back);
   assert.equal(parts(first.frames, second.frames), -1);
-  assert.equal(second.why, "end");
+  assert.equal(second.why, REPLAYED.kept);
 });
 
 test("a hand's run of LEVEL 5 to the level's end under the Japanese disc's table, started again on a station the ball is put on, with a fruit word and with Hold to hop on, replays from its bytes on a fresh run begun as its opening says, frame for frame, and on no run begun otherwise in the station, the heading, the guard, the fruit word or Hold to hop", () => {
@@ -763,7 +858,7 @@ test("a hand's run of LEVEL 5 to the level's end under the Japanese disc's table
   assert.deepEqual(back, recording);
   const second = replayed(begun(l, JAPANESE, back.opening), back);
   assert.equal(parts(first.frames, second.frames), -1);
-  assert.equal(second.why, "end");
+  assert.equal(second.why, REPLAYED.kept);
   const otherwise = {
     station: { at: { ...opening.at, cell: [19, 16, 17] } },
     heading: { at: { ...opening.at, h: [0, -1, 0] } },

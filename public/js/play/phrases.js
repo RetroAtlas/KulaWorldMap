@@ -66,21 +66,41 @@ const CUT_BY = {
   full: "The run is as long as a link can carry",
   gap: "A frame of the run was missed",
 };
+const STALE = "The kept run no longer plays as it was kept";
+const UNFIT_BY = {
+  simon: "A Simon room keeps no run to replay",
+  unread: "The kept run cannot be read",
+  disc: "The run was kept on another disc",
+  stale: STALE,
+};
 export const ROUTE_STANDS = "A route already stands; clear it to keep the walk.";
+export const FOLLOW = { word: "Follow", title: "Roll the ball along the route" };
+export const REPLAY = { word: "Replay", title: "Start the level again and replay the kept run" };
 export const FOLLOWING = "Following the route; an arrow or Space takes the ball back.";
 export const FOLLOWING_PAD = "Following the route; an arrow, Space or the pad takes the ball back.";
+export const REPLAYING =
+  "Replaying the kept run from its start; an arrow or Space takes the ball back.";
+export const REPLAYING_PAD =
+  "Replaying the kept run from its start; an arrow, Space or the pad takes the ball back.";
 export const NO_FIRST_STOP = "The route's first stop has nothing to stand on.";
 export const DONE_WHY = {
   end: "The route is done: the ball stands at its last stop.",
   leap: "The route leaps from here, which the ball cannot follow.",
   strayed: "The ball has left the route.",
+  kept: "The kept run is done: the keys have the ball.",
+  stale: `${STALE}: the keys have the ball from here.`,
 };
 export const LEFT_PLAY = "Left play.";
 export const LEFT_PLAY_RESTORED = "Left play; the view is as it was.";
 
 export const faceName = (v) => DIRECTION_NAME[faceOf(v)];
 
-export const isFollowing = (text) => text === FOLLOWING || text === FOLLOWING_PAD;
+export const isFollowing = (text) =>
+  [FOLLOWING, FOLLOWING_PAD, REPLAYING, REPLAYING_PAD].includes(text);
+
+/** Why a kept run is not replayed, the ball following the route by its stops where `follows`. */
+export const NOT_REPLAYED = (why, follows) =>
+  `${UNFIT_BY[why]}${follows ? ", so the ball follows the route by its stops" : ""}.`;
 
 /** That the kept run ends where its log was cut for `why`: here, as it is cut, or there, later. */
 export const RUN_ENDS = (why, here) =>

@@ -60,8 +60,11 @@ const AT_LAUNCH = 10;
 
 const motionOn = () => state.show.motion;
 
-/** Whether Forgive, pressed, undoes the ending `code` as it comes. */
-export const spares = (code) => forgiving && Boolean(WOULD[endingName(code)]);
+/** Whether Forgive is to undo the deaths of `live`'s run: pressed, with no kept run replayed. */
+const forgives = (live) => forgiving && !live.driver?.replays;
+
+/** Whether Forgive undoes the ending `code` as it comes to `live`'s run. */
+export const spares = (live, code) => forgives(live) && Boolean(WOULD[endingName(code)]);
 
 export function happened(live, event) {
   const b = live.run.ball;
@@ -71,13 +74,14 @@ export function happened(live, event) {
   }
   if (event.ended) {
     const { code } = event.ended;
-    if (spares(code)) forgive(live, endingName(code));
+    if (spares(live, code)) forgive(live, endingName(code));
     else ended(live, code);
     return;
   }
   if (event.dying) {
     say(DYING[event.dying.cause]);
-    if (forgiving && undoable(live.run, spares)) forgive(live, event.dying.cause);
+    if (forgives(live) && undoable(live.run, (code) => spares(live, code)))
+      forgive(live, event.dying.cause);
     return;
   }
   if (event.took) {
@@ -294,21 +298,26 @@ function forgive(live, name) {
     or `onward` is off, this one again; the run goes on with the ball, or begins where its setting
     has come on since the ball was put down, the view comes back behind the ball, and a level with
     no start stands the ball on the first face it could, as entering does, or says that it has
-    none: whether the ball stands. The ball starts on `put` where it is put there. */
-export function startOver(live, { onward = true, put = null } = {}) {
+    none: whether the ball stands. The ball starts on `put` where it is put there. Handed the
+    `opening` of a recording, the level starts as that run began, with no run through the levels. */
+export function startOver(live, { onward = true, put = null, opening = null } = {}) {
   const from = viewNow();
   const went = onward && goOn(live, live.ended?.next);
   const l = went ? state.lvl : live.level;
   const idx = went ? state.idx : live.idx;
-  const probe = went ? probeOf(idx) : live.probe;
+  const probe = went || opening ? probeOf(idx) : live.probe;
   const start = startOf(l, probe);
-  const where = start ? null : firstStandable(probe);
-  if (!start && !where) {
+  const where = start || opening ? null : firstStandable(probe);
+  if (!start && !where && !opening) {
     toast(NOWHERE);
     return false;
   }
-  live.run.game = gameFor(l, live.run.tables, live.run.game);
-  live.run = restart(live.run, where, { level: l, idx, put });
+  state.presses = new Map();
+  live.run.game = opening ? null : gameFor(l, live.run.tables, live.run.game);
+  const began = opening
+    ? { put: opening.at, guard: opening.guard, fruit: opening.fruit, hold: opening.hold }
+    : { put, hold: state.show.hold };
+  live.run = restart(live.run, where, { level: l, idx, ...began });
   live.log = logOf(live.run, disc());
   live.level = l;
   live.idx = idx;
@@ -320,7 +329,6 @@ export function startOver(live, { onward = true, put = null } = {}) {
   live.keeping = false;
   live.kept = null;
   live.framed = false;
-  state.presses = new Map();
   const b = live.run.ball;
   const at = { cell: blockUnder(b), face: faceUnder(b) };
   live.walk = { stations: [at], steps: [] };

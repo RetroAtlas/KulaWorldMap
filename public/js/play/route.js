@@ -1,15 +1,23 @@
 // The way the ball has come and the planner handshake: the stops the ball has come to and the
 // steps between them, the rests a forgiven ball goes back to, the planner's route taken up from
-// the stop the ball stands on or from the first and let go, and the way handed to the planner as
-// the route, with the run's recording.
+// the stop the ball stands on or from the first and let go, its recording replayed and watched,
+// and the way handed to the planner as the route, with the run's recording.
 import { adoptCourse, current } from "../viewer/chrome/course.js";
 import { toast } from "../viewer/ui/toast.js";
 import { sameStation, tangent } from "../viewer/walk.js";
 import { REST, blockUnder, faceUnder } from "./ball.js";
 import { courseDriver } from "./drive.js";
-import { DONE_WHY, NO_FIRST_STOP, ROUTE_STANDS, RUN_ENDS, isFollowing, keptAs } from "./phrases.js";
-import { recorded, stopped } from "./recording.js";
-import { routing, say, status } from "./strip.js";
+import {
+  DONE_WHY,
+  NOT_REPLAYED,
+  NO_FIRST_STOP,
+  ROUTE_STANDS,
+  RUN_ENDS,
+  isFollowing,
+  keptAs,
+} from "./phrases.js";
+import { REPLAYED, UNFIT, recorded, replayDriver, stopped } from "./recording.js";
+import { following, routing, say, status, verdict } from "./strip.js";
 
 /** One more stop on the way the ball has come, joined by the roll or the jump that reaches it, or
     by a leap where it was sent or where no step does. */
@@ -56,6 +64,13 @@ export function drive(live, route, i) {
   routing(live);
 }
 
+/** The driver set on `route` that replays `recording`, the run it carries, and watches it. */
+export function replay(live, route, recording) {
+  live.driver = replayDriver(recording, route.stations);
+  live.route = route;
+  routing(live);
+}
+
 /** The driver let go, the keys and the pad having the ball. */
 export function retire(live) {
   if (!live?.driver) return;
@@ -66,10 +81,23 @@ export function retire(live) {
 }
 
 /** The driver done, and why said. */
-export function followed(live, why) {
+function followed(live, why) {
   retire(live);
   status(live, DONE_WHY[why]);
   say(DONE_WHY[why]);
+}
+
+/** What the frame `driver` drove left: it drives on, is done, or its level ended on a stale run. */
+export function driven(live, driver, pressed) {
+  const why = driver.done(live.run, live.walk.stations, pressed);
+  if (live.driver === driver) {
+    if (why) followed(live, why);
+    else if (!live.status) status(live, following(live));
+  } else if (live.ended && driver.replays && why === REPLAYED.stale) {
+    const text = NOT_REPLAYED(UNFIT.stale, false);
+    say(`${verdict(live)} ${text}`);
+    toast(text);
+  }
 }
 
 /** Hand the way the ball has come to the planner as the route, with the run's recording as it

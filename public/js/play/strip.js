@@ -1,16 +1,31 @@
 // Play's chrome: the strip and the HUD that stand beside the map while the ball is on it, the pad
 // and the keys that roll it, and the live region's queue of what play says.
 import { $, dialogOpen, focusShown, typing } from "../viewer/ui/dom.js";
+import { twice } from "../viewer/ui/twice.js";
 import { current, measureStrip } from "../viewer/chrome/course.js";
 import { state } from "../viewer/state.js";
 import { BASE, current as disc, releaseOf } from "../viewer/release.js";
 import { ballFor, levelTitle, markerModel, worldName } from "../viewer/data.js";
+import { recordingOn } from "../viewer/walk.js";
 import { iconFor } from "../viewer/draw/icons.js";
 import { sidebarOverlays } from "../viewer/chrome/sidebar.js";
 import { say as announce } from "../viewer/chrome/a11y.js";
 import { PAD } from "./ball.js";
 import { MODE } from "./game.js";
-import { ENDED, FOLLOWING, FOLLOWING_PAD, LINE, hudOf, isFollowing, thenOn } from "./phrases.js";
+import {
+  ENDED,
+  FOLLOW,
+  FOLLOWING,
+  FOLLOWING_PAD,
+  LINE,
+  REPLAY,
+  REPLAYING,
+  REPLAYING_PAD,
+  hudOf,
+  isFollowing,
+  thenOn,
+} from "./phrases.js";
+import { asksTwice } from "./recording.js";
 import { shown } from "./traveller.js";
 import { TYPE } from "../format/lattice.js";
 
@@ -32,6 +47,7 @@ export let measure = () => {};
 export let padShown = matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
 export let forgiving = false;
 let keyed = false;
+let asker = null;
 
 // --- the live region ----------------------------------------------------------------------
 
@@ -181,16 +197,21 @@ export function caption() {
 
 /** The strip's route buttons: Keep while no route stands or the route is the way the ball has
     come, pressed while that way goes on being handed over, Follow while a route stands, pressed
-    while the ball follows it and dim once the level has ended. */
+    while the ball follows it and dim once the level has ended, and reading Replay, with no ending
+    dimming it, where the route carries a recording. */
 export function routing(live) {
   const route = current();
   const keep = $("keepBtn");
   keep.disabled = !live || (route !== null && route !== live.kept);
   keep.setAttribute("aria-pressed", String(!!live?.keeping));
   const follow = $("followBtn");
+  const recorded = recordingOn(route) !== null;
+  const { word, title } = recorded ? REPLAY : FOLLOW;
   follow.hidden = !live || route === null;
-  follow.disabled = !live || live.ended !== null;
+  follow.disabled = !live || (live.ended !== null && !recorded);
   follow.setAttribute("aria-pressed", String(live?.driver != null));
+  asker.name(word, title);
+  if (!asksTwice(route, live)) asker.disarm();
 }
 
 /** How much of the map's height the strip takes, as it stands, from its foot; the pad lies over
@@ -205,8 +226,11 @@ export function chrome() {
     next or this one again, the pad named while it shows. */
 export const verdict = (live) => `${live.ended.how} ${thenOn(live.ended.next, padShown)}`;
 
-/** The strip's word while the ball follows the route, the pad named while it shows. */
-export const following = () => (padShown ? FOLLOWING_PAD : FOLLOWING);
+/** The strip's word while a driver has the ball of `live`, the pad named while it shows. */
+export function following(live) {
+  if (live.driver?.replays) return padShown ? REPLAYING_PAD : REPLAYING;
+  return padShown ? FOLLOWING_PAD : FOLLOWING;
+}
 
 // --- the pad and the keys -----------------------------------------------------------------
 
@@ -240,14 +264,15 @@ function wirePad(hub) {
     const live = hub.live();
     padShown = !padShown;
     if (live?.ended) status(live, verdict(live));
-    else if (isFollowing(live?.status)) status(live, following());
+    else if (isFollowing(live?.status)) status(live, following(live));
     sync(live);
   };
   $("forgiveBtn").onclick = () => {
     forgiving = !forgiving;
     sync(hub.live());
   };
-  $("followBtn").onclick = hub.followRoute;
+  const asks = () => asksTwice(current(), hub.live());
+  asker = twice($("followBtn"), FOLLOW.word, FOLLOW.title, hub.followRoute, asks);
   $("keepBtn").onclick = hub.keep;
   $("leaveBtn").onclick = () => hub.leave();
 }

@@ -17,7 +17,7 @@ import {
   skinsTable,
   worldTint,
 } from "../viewer/data.js";
-import { probeOf, tangent } from "../viewer/walk.js";
+import { probeOf, recordingOn, tangent } from "../viewer/walk.js";
 import {
   draw,
   drawSoon,
@@ -50,6 +50,7 @@ import {
   DYING,
   LEFT_PLAY,
   LEFT_PLAY_RESTORED,
+  NOT_REPLAYED,
   NO_START,
   NOWHERE,
   OBJECTS_ON,
@@ -64,7 +65,7 @@ import {
   faceName,
 } from "./phrases.js";
 import { keyPad } from "./drive.js";
-import { CUT, begins, flipped, logOf, logged, severed } from "./recording.js";
+import { CUT, begins, flipped, logOf, logged, severed, tried, turnedOutside } from "./recording.js";
 import {
   arrive,
   easeOn,
@@ -112,10 +113,11 @@ import {
 import {
   curtailed,
   drive,
+  driven,
   followFrom,
-  followed,
   hand,
   keep,
+  replay,
   rested,
   retire,
   walked,
@@ -281,16 +283,16 @@ function stood() {
 function played() {
   const run = live.run;
   const b = run.ball;
+  const { driver, keeping } = live;
   // a tap stands until a frame reads the pad, as the level opens with it dead, and is dropped
   // while an ending stands, so its wait's last frame reads only the keys held on it
-  const pad = keys.pad(heeds(run), live.driver ? live.driver.pad(run) : 0, !run.words.ending);
-  const keeping = live.keeping;
+  const pad = keys.pad(heeds(run), driver ? driver.pad(run) : 0, !run.words.ending);
   logged(live, pad, state.presses);
   const was = !aloft(b) ? footOf(b) : null;
   const blinked = !!run.words.blink;
   const events = gameFrame(run, pad);
   const { outcome } = run.words;
-  sounded(live.sound, run, events, () => gameView(run), outcome !== 0 && spares(outcome));
+  sounded(live.sound, run, events, () => gameView(run), outcome !== 0 && spares(live, outcome));
   if (events.some((e) => e.pill?.type === TYPE.LETHARGY_PILL)) lit = true;
   if (!motionOn()) ageDust(1 / motionTable().hz);
   else if (was && !aloft(b) && !events.some((e) => e.sent)) {
@@ -308,11 +310,7 @@ function played() {
   else if (run.words.blink && !blinked) status(live, WEARING_OFF);
   else if (live.status === SENDING || (live.status === WEARING_OFF && !run.words.blink))
     status(live, null);
-  if (live.driver) {
-    const why = live.driver.done(run);
-    if (why) followed(live, why);
-    else if (!live.status) status(live, following());
-  }
+  if (driver) driven(live, driver, turnedOutside(live.log, state.presses));
   const death = deathOf(run.words);
   if (death) status(live, DYING[death], true);
   else if (live.dire) status(live, null);
@@ -358,16 +356,9 @@ function drawDustOver(ctx, c, home, key, ghost) {
   drawDust(ctx, key);
 }
 
-/** Roll the ball along the planned route from the stop it stands on, or from the first stop,
-    where it is put, when it stands on none or on the last; pressed again, let the ball go. */
-function followRoute() {
-  const route = current();
-  if (!live || live.ended || !route) return;
-  if (live.driver) {
-    retire(live);
-    return;
-  }
-  const { error, i, at } = followFrom(live, route);
+/** Roll the ball along `route` from where following begins, the stop it stands on or the first,
+    where it is put, or say the `error` that keeps it from beginning. */
+function followStops(route, { error, i, at }) {
   if (error) {
     status(live, error);
     return;
@@ -375,9 +366,45 @@ function followRoute() {
   live.keeping = false;
   if (at) put(at);
   drive(live, route, i);
-  status(live, following());
-  say((at ? `${PUT_ON(at.face, at.cell)} ` : "") + following());
+  status(live, following(live));
+  say((at ? `${PUT_ON(at.face, at.cell)} ` : "") + following(live));
   wake();
+}
+
+/** Start the level again as `recording`, which `route` carries, began, and replay it. */
+function replayRun(route, recording) {
+  startOver({ onward: false, opening: recording.opening });
+  if (!live) return;
+  replay(live, route, recording);
+  status(live, following(live));
+  say(following(live));
+  wake();
+}
+
+/** Follow or Replay, pressed: let the ball go, replay a run that still plays as kept, or follow. */
+function followRoute() {
+  if (!live || !current()) return;
+  if (live.driver) {
+    retire(live);
+    return;
+  }
+  // Keep's hand-over as pressed off makes it, so the route read here is as the run now stands
+  if (live.keeping) hand(live);
+  const route = current();
+  const start = live.ended ? null : followFrom(live, route);
+  const bytes = recordingOn(route);
+  if (bytes) {
+    const where = { level: live.level, idx: live.idx, tables: live.run.tables, disc: disc() };
+    const { why, recording } = tried(bytes, route.stations, where);
+    if (!why) {
+      replayRun(route, recording);
+      return;
+    }
+    const text = NOT_REPLAYED(why, start !== null && !start.error);
+    say(text);
+    toast(text);
+  }
+  if (start) followStops(route, start);
 }
 
 // --- entering and leaving -----------------------------------------------------------------
@@ -682,7 +709,10 @@ export function bootPlay() {
     if (key === "perspective" && live) relook();
     if (key === "hold" && live) {
       const { run } = live;
-      if (!live.ended && run.hold !== state.show.hold && readsHold(run)) severed(live, CUT.hold);
+      if (!live.ended && run.hold !== state.show.hold && readsHold(run)) {
+        severed(live, CUT.hold);
+        live.driver?.reached?.();
+      }
       run.hold = state.show.hold;
     }
   });

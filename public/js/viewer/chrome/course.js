@@ -27,6 +27,7 @@ import { drawSoon, overlayWith } from "../draw/render.js";
 import { facePoints, outlineStroke } from "../draw/blocks.js";
 import { drawJumps, drawLeaps, drawPieces, drawRings } from "../draw/ribbon.js";
 import { toast } from "../ui/toast.js";
+import { twice } from "../ui/twice.js";
 import { holding, hoverBy, onCellClick, tipWith } from "./interaction.js";
 import { settle, tailWith, writeHash } from "./navigate.js";
 import { sidebarOverlays } from "./sidebar.js";
@@ -36,7 +37,6 @@ const KEY = "kula.course";
 const VERSION = 1;
 const MOST = 64;
 const SETTLE = 300;
-const CONFIRM_MS = 4000;
 const GAP = 6;
 const WASH = "rgba(255 244 220 / 0.35)";
 const RIM = "#f3b640";
@@ -395,31 +395,6 @@ function sync() {
   if (!course) disarmClear();
 }
 
-/** Make `button` ask to be pressed again within a moment before it does `act`; returns what disarms
-    it. */
-function twice(button, label, title, act) {
-  let armed = 0;
-  const disarm = () => {
-    clearTimeout(armed);
-    armed = 0;
-    button.textContent = label;
-    button.title = title;
-    button.classList.remove("warn");
-  };
-  button.onclick = () => {
-    if (!armed) {
-      button.textContent = `${label}?`;
-      button.title = `Press again to ${title.charAt(0).toLowerCase()}${title.slice(1)}`;
-      button.classList.add("warn");
-      armed = setTimeout(disarm, CONFIRM_MS);
-      return;
-    }
-    disarm();
-    act();
-  };
-  return disarm;
-}
-
 async function copyLink() {
   settle();
   try {
@@ -493,7 +468,7 @@ export function wireCourse() {
   const strip = $("course");
   $("courseUndo").onclick = undo;
   $("courseRedo").onclick = redo;
-  disarmClear = twice($("courseClear"), "Clear", "Clear the route", clear);
+  disarmClear = twice($("courseClear"), "Clear", "Clear the route", clear).disarm;
   $("courseCopy").onclick = copyLink;
   $("showCourse").addEventListener("change", forget);
   $("resetDisplay").addEventListener("click", forget);

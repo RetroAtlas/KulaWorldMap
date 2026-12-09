@@ -612,7 +612,7 @@ The switch itself is not kept from one visit to the next, and a route stays on t
 
 A level of your own edited under a route keeps the route as it was, a stop whose face no longer stands a dashed ring and a step the blocks no longer allow a dashed leap, so an undo of the edit makes the route whole again.
 
-While the ball is on the level, Follow on the play strip rolls it along the route, as Rolling the ball below says.
+While the ball is on the level, Follow on the play strip rolls it along the route, and where the route carries a recording the button reads Replay and replays the kept run, as Rolling the ball below says.
 
 ## Rolling the ball
 
@@ -664,15 +664,61 @@ The recording ends early where something that is no press of the pad reached the
 
 A Simon room keeps no recording, its round depending on the match carried into it, so Keep there hands the way alone and says so.
 
-Follow reads nothing of a recording: it follows a recorded route by its stops, as it follows any other.
+On a route that carries a recording the strip's Follow button reads Replay, and pressed it starts the level again and replays the kept run, the pad held on every frame as it was held then, so the ball goes where the run went at the pace it went, its waits among them.
 
-While a route stands, Follow rolls the ball along it as a player would, coming to rest only where the route turns or jumps, and stops at the route's end or at a leap, which no roll or jump follows; an arrow, Space, the pad or the button again takes the ball back.
+A replay so passes what the run passed and no step of a route spells: a fall through a crumbling block, a turn made in the air, a ride on a moving platform, a teleporter's send, a boost button's launch and a jump under the bouncy pill.
+
+Replay throws away the run under way, so where that run holds a press, made by a key, by the pad, by a route followed or by a kept run replayed, and the level has not ended, the first press of the button starts nothing and asks to be pressed again within a moment, as the planner's Clear does; at a level's start and at an ending it acts at once, and an ending does not dim it as it dims Follow.
+
+Pressed while Keep is on, the button first has Keep hand the way and the recording over once more, as Keep pressed off hands them, so what is replayed is the recording as it stands at that press, a turn or a wait since the last stop with it; a first press that only asks hands nothing over.
+
+Before anything is started again the recording is tried, run through from its first frame apart from the level on the map, and where it is not to be replayed the level under way is left as it stands, play says why, in the live region and in a toast, and the ball follows the route by its stops, as below; at an ending, where no ball is left to follow, play says why and no more.
+
+Where the ball would be put on the route's first stop and that stop has nothing to stand on, play says why the run is not replayed and nothing of following, and the strip says that the first stop has nothing to stand on.
+
+A recording is not replayed where it was kept on another disc than the one shown, in a Simon room, where its bytes cannot be read, as those of a later version of the map cannot, and where it no longer plays as it was kept: its run cannot begin on the face it began on, comes to a stop the route does not have next, ends the level before its last frame, or ends on another count of stops or another ending than it was kept with.
+
+A recording plays again only by the level, the disc and the rules it was kept under, so a level of your own edited since, and a change to how the map moves the ball or what moves about it, leaves a recording stale wherever the edit or the change reaches what the run met.
+
+The level starts again as the kept run began, whatever stands on screen: the ball on the station that run began on, heading as it did, the level opened as one entered or as one started again after an ending, as that run's level was, laid with the fruit that run had, Hold to hop as it was then, the switches as the level loads them and the keys let go.
+
+A replay plays the level on its own ("A run through the levels" below), and the run it starts keeps the Hold to hop it was kept under to its end, under the keys too, for as long as the switch in Settings is left alone, while the start after it takes Hold to hop from Settings again.
+
+While the kept run replays nothing is forgiven, whatever Forgive shows, so a death the kept run died ends the level again as it ended it.
+
+A replay of a recording that ends early at a death forgiven runs up to that death with nothing forgiven: where Forgive undid the death as the level ended, as it undoes a fall off the level, the level ends there under the death's verdict, and where it undid the death as the countdown began, the replay is done with the countdown running and Forgive decides again from there.
+
+An arrow, Space, the pad or the button again takes the ball back at any frame, with nothing started again: the level goes on from that frame under the keys, and Forgive decides again from it.
+
+The replay is watched as it runs and ends on the frame that finds the level otherwise than the kept run left it: at a stop the route does not have next, at a switch pressed in a block's panel, which is no press of the run, at Hold to hop switched away from the run's choice on the Japanese disc, the one disc the switch changes, and at its last frame where the stops made or the level's ending are not those it was kept with; the strip then says that the kept run no longer plays as it was kept, and the keys have the ball from there.
+
+A level that ends otherwise than the kept run's level ended, before that run's last frame or on it, keeps its verdict on the strip, and play says after the verdict, and in a toast, that the kept run no longer plays as it was kept.
+
+At the kept run's last frame the replay is done: the strip says so and the keys have the ball, or, where the level ended on that frame as it ended the kept run, the verdict stands as at any ending.
+
+While a death's countdown runs the strip goes on saying in red what is killing the ball, so a replay done on such a frame, or ended there as no longer playing as it was kept, says so in the live region alone.
+
+Where the recording ended early, the replay is done at the recording's last frame, and where the route went on growing past the recording nothing follows the stops it grew by.
+
+The run a replay starts is logged as any run is, from its first frame through the replayed frames and the frames the keys give after them, so once the route is cleared Keep hands over the whole of it; while the kept route stands Keep is dim, as under any route the run did not make.
+
+A way Keep handed over is followed by its stops, as below, where no replay reaches it: in a Simon room, which keeps no recording; once the route is changed by hand, which leaves it with none; and where its recording is not replayed.
+
+On a route with no recording, and on a recorded route that is not replayed, Follow rolls the ball along the route by its stops, as a player would, coming to rest only where the route turns or jumps, and stops at the route's end or at a leap, which no roll or jump follows; an arrow, Space, the pad or the button again takes the ball back.
+
+Following by the stops starts nothing again: the ball follows from the stop it stands on, or from the route's first stop, where it is put, where it stands on none or on the last, in the level as it stands, whatever has gone from it.
 
 Where the route leaves an arrow's block any way but the way the arrow points, by a roll or a jump, Follow stops there as at a leap, the ball at rest on the arrow, since the planner draws a route across an arrow whichever way it points.
 
 Follow takes a jump under a block above that the planner draws as a leap where the game would take it, the ball having come off a platform since a jump last ended on a block, and stops there otherwise, as it does after putting the ball on the route's first stop.
 
-Follow stops on a moving platform: at a jump the route makes straight off it, which it judges by the platform's own blocks while the ball rides, and as soon as the platform carries the ball off the stop the way kept on it ([backlog item 42](../backlog/item-042-routes-off-a-moving-platform.md)).
+A route followed by its stops stops short of what the route spells as a leap and the level does to the ball of itself: on a crumbling block before it falls, on a teleporter before it sends the ball and, where the route leaps from the stop before a boost button, on that stop, since the follower waits for nothing and is done where the ball rests before a leap ([backlog item 47](../backlog/item-047-the-follower-by-stops-at-a-fall.md)).
+
+A route leaps from the stop before a boost button where the button launched the ball before the roll had passed the middle of its block; where the roll passed the middle first, as the frames of the roll decide, the button's block is a stop of the route, and the follower rolls the ball onto the button as a step of the route, is launched with it and goes on from the landing.
+
+Where the route leaps on from a boost button the ball lands on, off a jump of the route or off another button's launch, the ball rests there for the frame before the launch, so Follow stops there as at a leap, and the button launches the ball all the same, the keys having it.
+
+A route followed by its stops stops on a moving platform: at a jump the route makes straight off it, which it judges by the platform's own blocks while the ball rides, and as soon as the platform carries the ball off the stop the way kept on it; a kept run replayed rides the platform and leaves it as the run did ([backlog item 42](../backlog/item-042-routes-off-a-moving-platform.md)).
 
 ### Round an edge and up a wall
 
@@ -705,6 +751,8 @@ Each level of a run holds the first fruit the run has not banked, as in the game
 A level of your own and the Simon rooms keep no total.
 
 Leaving play ends the run, and so does turning the switch off while the ball is on the level, at the level's next ending, while turning it on begins a run as the ball is next put on a level.
+
+A replay of a kept run ends the run through the levels as it starts and plays its level on its own, whatever the switch says: no total stands in the HUD, the level is laid with the fruit the kept run had, and its ending banks nothing, costs nothing and goes on to no level, the level starting again after it as a level played alone does; with the switch on a run begins afresh at that start.
 
 ### The devices under the ball
 
@@ -780,6 +828,10 @@ The two middles are one on every level but those the game's box differs on ("The
 With Perspective on the ending's eye stands off the middle the view turns about, at the game's field of view, the level's radius standing in for the game's own distance, and swings nearer and further as the game's eye does; in the flat view the zoom stands in for it.
 
 The ending lasts until Space, Enter or a tap on the pad, or the time one of the slower swings takes, near six seconds on any level, and the level then starts again from its start, as the game loads a level after an ending, unless a run goes on to the level the game picks.
+
+Where the route carries a recording, Replay on the strip is not dimmed by an ending, and pressed there it starts the level again at once and replays the kept run ("Keep and Follow" above); Follow, on a route with none, stays dim until the level starts again.
+
+A recording that is not to be replayed starts nothing there: Replay says why, and the verdict stands.
 
 With Motion off the view cuts to the level and stands, and the ending waits for the key.
 
@@ -894,6 +946,8 @@ The modules lie in layers, and a module imports only its own layer and those ben
 `js/viewer/ui/tiles.js` lays a list of items out as tiles, each a button with a picture, and knows nothing of levels: whoever mounts it hands each item a key, a stamp, its words and a function that paints its picture into the tile's canvas, and hands the items anew as they change, the tiles keeping the picture of an item whose stamp stands and the focus where it was.
 
 A tile's picture is painted as the tile comes within a screen of showing, again when its item's stamp changes or the screen's density does, and on request, at once for a tile within that screen and when it next nears for one farther off, and a paint that says it was not whole is asked again the next time the tile nears, so a long list paints only what shows.
+
+`js/viewer/ui/twice.js` makes a button ask to be pressed again within a moment before it acts, reading its label with a question mark, under a title that says to press again, until the press comes or the moment passes, and knows nothing of the map: whoever wires it hands it the button, its label and its title, what the second press does and, where not every press is to ask, a function that says whether this one does, and is handed back what disarms the button and what names it afresh; the planner's Clear and play's Replay ask through it.
 
 ### The stylesheet
 
@@ -1272,7 +1326,7 @@ The viewer tells the editor, the planner and play what has changed through the `
 - `atlas-loaded`, which `js/viewer/draw/atlas.js` says with the world as that world's textures land, and again as the disc's sheets are drawn over them, on which the editor draws its palette, its icons and the tiles of that world's levels among your levels again.
 - `slice-changed`, which whatever moves the slice says, play among them as it takes the view and gives it back, and which the slice's control follows.
 - `release-changed`, which the disc's bar says with the disc as a press chooses another and never for a disc a link brings, on which the Level card gives the level's time in the fold's line as that disc counts it.
-- `course-changed`, which the planner says with the route as it changes, on which Follow and Keep let go of a route that no longer stands.
+- `course-changed`, which the planner says with the route as it changes, on which Follow, a replay and Keep let go of a route that no longer stands, and play names the route's button afresh.
 - `editing-changed`, which the editor says as editing turns on or off, on which the planner drops the refusal its strip shows, the sound plays nothing for a pick while editing is on, and play takes the flat view while the ball is on the level being edited, and the game's eye again after.
 - `drafts-moved`, which the editor says with the ids it moves drafts from and to, on which the planner moves the routes it keeps for those drafts to their new ids.
 - `play-changed`, which play says as the ball is put on the map or taken off, on which the editor ends editing and the disc's bar is disabled.
@@ -1551,7 +1605,9 @@ The frame a level's outcome is written on leaves that word cleared, by `js/play/
 - A jump the route makes judged as play makes it, the blocks over the ball's cell and over the cell ahead read as empty where a platform's leave has marked the ball, since from a station's middle no test of the jump meets them but the drop under a block above the mark spares, so it takes a jump the planner's search, which knows nothing of the mark, draws as a leap.
 - A step the route makes off an arrow against its way, a roll or a jump, counted as a leap, by the way `arrowWay` in `js/play/hazards.js` gives for the arrow under the ball, against which the hazards drop the forward request on every frame, so that Up held there would roll nothing and Up and Cross would hop the ball where it stands.
 
-`js/play/recording.js` is a run's recording, pure too: the log of the pad word play hands every frame of a run from its first, the recording a log gives at a moment, a recording's bytes with their reader, the driver that replays one, the stops a run's events make on its way, a recording run again without the page, and the trial that says whether one still plays as it was kept.
+A driver, the route's follower or a replay, is asked for its word before each frame, handed the run, and, once the frame's events are answered, whether it is done, handed the run, the stops of the way the ball has come and whether the map's presses hold a press the run did not make; the route's follower reads the run for its word and nothing to answer whether it is done, and a replay's driver can be told between frames, through its `reached`, that its run was reached from outside.
+
+`js/play/recording.js` is a run's recording, pure too: the log of the pad word play hands every frame of a run from its first, the recording a log gives at a moment, a recording's bytes with their reader, the driver that replays one and watches the replay, whether a press to replay one asks first, the stops a run's events make on its way, a recording run again without the page, and the trial that says whether one still plays as it was kept.
 
 A log opens with how its run began, read off the run before its first frame through `logOf`, since two runs that begin differently differ from their first frame: the station the ball stands on with its heading, whether the guard is set, as a start again sets it, the fruit word the level is laid with or none, Hold to hop's choice, and the id of the disc, which its caller hands it.
 
@@ -1566,6 +1622,8 @@ A log is cut once, with why, a word of `CUT`, and takes no word after: by its ca
 The cut keeps the closing handed with it, the stops the run has made and how the last frame left the level, so a recording given after the cut ends at the cut and closes as the run stood there.
 
 A log counts the presses its run makes of each circuit, through `flipped`, and `turnedOutside` answers whether the map's presses turn a circuit otherwise than those turn it, each circuit's count odd or even, since whether a circuit is turned is all a run reads of the presses and all the map keeps of them when it settles them.
+
+A log notes as `pressed` that its run was handed one of the four keys, by any word `take` is handed, a word handed after the log's cut among them, since a run whose log was cut before its first press still holds the presses made after.
 
 `logged` and `severed` are `take` and `cut` as play makes them, over the level play holds: `logged` writes the word of the frame the run comes to, cutting the log first where the presses it is handed hold one from outside the run, and `severed` cuts the log for the reason named, each closing a cut by the stops of the way the ball has come, the station it began on among them, and by the outcome as the last frame left it.
 
@@ -1596,7 +1654,13 @@ So a recording `unpack` reads is one `pack` writes back as the same bytes.
 
 `replayDriver` makes a driver of the shape `js/play/drive.js` gives its drivers, which gives the recording's word for the frame the run comes to and nothing past its last frame.
 
-That driver is done once the run has run the recording's frames, `end` where the level then stands as the recording's closing left it and `stale` where it does not, and `stale` before that where the level has ended on an earlier frame; the stops are for its caller to hold.
+That driver is done once the run has run the recording's frames, in a word of `REPLAYED`: `kept` where the level then stands as the recording's closing left it and `stale` where it does not, and `stale` before that where the level has ended on an earlier frame.
+
+Made over the stations of the recording's route and handed the stops of the way the ball has come, the driver watches the stops as well: it is `stale` at a stop the route does not have next, each stop held to the route once, and at its last frame where the way holds another count of stops than the closing, `stale` on any frame its caller says the map holds a press the run did not make, and `stale` on every frame after its caller tells it, through `reached`, that something else that is no pad word reached its run.
+
+The driver says of itself, as `replays`, that it replays a kept run, by which play knows it from the route's follower.
+
+`asksTwice` answers whether a press to replay a route's recording is to ask first: the route carries a recording, the level play holds goes on with no driver on the ball, and its run's log is `pressed`.
 
 `stopOf` reads the stop an event makes on the way of the run whose frame has just said it: for a stop the ball has come to, rolling or landing, the station the ball stands on as the frame left it, and for a teleporter's send the station the ball is sent to, which a leap joins, and none for a stop the frame says again, as a ride again says its landing, nor for any other event.
 
@@ -1618,6 +1682,8 @@ The words, in the order they are tried, are `simon` for any recording in a Simon
 
 A recording is stale where its run cannot begin, where the run makes a stop the route does not have next, where the level ends before the last recorded word, and where the run makes another count of stops than the recording's closing or its last frame leaves another outcome than that closing holds.
 
+The trial judges what the re-run answered through the replay's own driver, made over the route's stations and handed the re-run's stops, frames and outcome, so the trial before a replay and the watch during it cannot differ in what makes a recording stale.
+
 A stop past the end of a route cut at the planner's `CAP` is no difference, the route holding the first of the way's stops alone, nor is a route that goes on past the recording's stops, as a route goes on growing past a log's cut.
 
 The closing's two numbers tell what the stops cannot: a run whose timing has drifted can end otherwise, the ball caught or lost between two stops, with every stop it makes still the one the route has next.
@@ -1626,7 +1692,7 @@ The closing's two numbers tell what the stops cannot: a run whose timing has dri
 
 `js/play/play.js` stands the ball on the map as one of the frame's travellers, built by `js/play/traveller.js`:
 
-- It steps the game's frames from the frame's `under` hook by the wall clock, each through the rules with the pad as the keys give it, the words of a driver following the planner's route, read through an export of its chrome, added to it while one runs and the driver let go on an arrow, Space or a press of the pad, the level running while the ball rests with Motion on and only while the ball moves, a key is held, a driver runs or the guard waits without it, so that a level whose guard no count clears runs its opening by itself.
+- It steps the game's frames from the frame's `under` hook by the wall clock, each through the rules with the pad as the keys give it, the words of a driver that follows the planner's route by its stops or replays the run it carries, the route read through an export of its chrome, added to it while one runs and the driver let go on an arrow, Space or a press of the pad, the level running while the ball rests with Motion on and only while the ball moves, a key is held, a driver runs or the guard waits without it, so that a level whose guard no count clears runs its opening by itself.
 - It runs a game frame for the blanks the clock owes, up to a share of a blank before a frame is owed with the debt left owed, as `due` in `js/play/passes.js` answers: a draw's first frame, and a later frame where the draw's own time, less what its frames have taken, comes within that share of paying for it.
 - A draw a whole count of the game's frames on from the last so takes that count however its time strays, one on a display at the game's rate, two where the page draws every second frame of that display and as many as the display's frames a draw spans where the page misses some, where a draw a hair early would take one fewer and the next draw one more; over time the frames run stay those the clock owes, at any rate of draws.
 - It runs no game frame on a draw that brings no time, so a clock held still holds the level still.
@@ -1636,8 +1702,15 @@ The closing's two numbers tell what the stops cannot: a run whose timing has dri
 - Any other put cuts the log even before the run's first frame, with no word taken: a run stood on a station need not be the run begun on it, since nothing is ticked off the clock of a run that begins on a clock face, so a log begun afresh there could open a recording of another run.
 - It cuts the log on a frame that finds in the map's presses a press the run did not make, which is how a switch pressed in a block's panel is heard, there being no event for it: the `flip` it hands the run with its circuits counts the run's own presses in the log.
 - An edit of the level and a switch of Hold to hop cut nothing once the level has ended, the run's last frame being in the log.
+- Hold to hop switched where the choice changes the run, while a kept run replays, tells the replay's driver, through its `reached`, that its run was reached from outside, so the replay is done as stale on the frame after.
 - On each draw, once the frames the draw owes have run, it has `curtailed` in `js/play/route.js` say where Keep is on that the kept run ends where the log was cut, so a cut is said from one place whichever path made it, a full log's cut among them, and behind the sentences of the frame that made it.
 - It hands the way and the run to the planner once more, through `hand` in `js/play/route.js`, at the foot of the frame that ends the level where Keep was on as the frame began, once every event of the frame is answered: the ending lets Keep go among the frame's events, so a hand-over made there would leave out a stop the same frame makes after it, and the hand-over at the last stop before it holds neither the frame's word nor its ending.
+- It makes that hand-over too, where Keep is on, as Follow or Replay is pressed with no driver on the ball, before it reads the route, so the route the press tries, replays or follows carries the way and the recording as they stand at the press, the frames since the last stop with them.
+- Follow or Replay, pressed, lets the ball go where a driver has it, and else, where the route carries a recording, has `tried` in `js/play/recording.js` try the route's bytes on the level, the index and the tables of the run under way and the disc shown.
+- Where the bytes still play as kept it starts the level again as the recording's opening says, through the start again of `js/play/events.js`, sets the replay through `replay` in `js/play/route.js` and says that the kept run replays.
+- Where they do not it says why, in the live region and in a toast, starts nothing again and, while the level goes on, follows the route by its stops as it follows a route with no recording, the ball put on the first stop where it stands on none.
+- It asks `followFrom` in `js/play/route.js` where following begins before it says why a kept run is not replayed, so that sentence says that the ball follows the route only where it does: at an ending it says why alone, and where the ball would be put on a first stop with nothing to stand on it says why alone and the strip says so of that stop.
+- After each frame a driver drove it has `driven` in `js/play/route.js` answer the frame, handing it the driver as it stood when the frame began, since an ending lets the driver go among the frame's events, and whether the map's presses hold a press the run did not make, which `turnedOutside` in `js/play/recording.js` answers.
 - It parks the panel's presses with the view and gives the level its circuits as the game loads them while the ball is on it, and as it leaves, where the level shown is the one they were parked on, gives the presses back, and the view with them unless choosing a level, opening a link or a click on the name a teleporter's panel gives for where it leads is what leaves play.
 - It hands the run the circuits `circuitsOver` in `js/viewer/data.js` gives over the map's presses, read as they stand each time, so a switch the ball throws and a press in a block's panel turn the one map, and the map a start again empties is the map the run reads from then on.
 - Where a click on the name a teleporter's panel gives for where it leads leaves play, it centres the view there as it leaves, since the click's find is drawn before play hears of it, with the view still following the ball, and writes the history entry the find opened at once, which the find wrote with the view from before play.
@@ -1708,6 +1781,9 @@ The frame kept for the ghost was drawn under the shake's shift of its own frame,
 Beside those stand Keep and Follow as the route stands, the pad, shown on a touch screen until its button puts it away, `p`, the arrow keys, Space, Enter and Esc, read into the keys the frame samples or passed to the handlers it is wired with, Forgive's flag, the height the strip takes from the map for the camera's framing, and the sentences the live region is told, one an animation frame, those a game frame says held until the frame is done so that only its last is heard, with the live level handed in by `js/play/play.js`, which wires it once with its handlers.
 
 - It shows the clock, the keys or the blocks left and the points in the HUD.
+- It names the route's button as the route stands, Follow, or Replay under a title of its own where the route carries a recording, dims it at an ending on a route with none alone, and marks it pressed while a driver has the ball.
+- It has that button ask to be pressed again before it acts where `asksTwice` in `js/play/recording.js` says so, through `twice` in `js/viewer/ui/twice.js`, and stops it asking as soon as that no longer holds, as where the level ends or the route's recording goes.
+- Its line while a driver has the ball is the replay's line where the driver replays a kept run, which the Pad button rewrites as it rewrites the route's line.
 
 ### The way the ball has come
 
@@ -1719,9 +1795,12 @@ Beside those stand Keep and Follow as the route stands, the pad, shown on a touc
 - A ball that jumps onto spikes with Up held and starts to roll dies moving on the block it last rested on, is put back there and dies again on every frame while Up is held, which is left so.
 - It hands the walk to the planner through an export of its chrome that takes a route where none stands or where the one standing is the last it took, so the route grows under the ball as the walk is handed over again at each station.
 - Each hand-over carries the run's recording as `recorded` in `js/play/recording.js` gives it at that moment, closed by the way's stops as they then stand, so the route's recording reaches the route's last stop, or ends at the log's cut while the stops go on growing.
-- Keep pressed off hands the way over once more before it lets go, which brings the recording up to the frame of the press, and `hand` is exported for `js/play/play.js` to make the hand-over of the frame that ends the level.
+- Keep pressed off hands the way over once more before it lets go, which brings the recording up to the frame of the press, and `hand` is exported for `js/play/play.js` to make the hand-over of the frame that ends the level and the hand-over at a press of Follow or Replay.
 - `curtailed` says, while Keep is on and the run's log is cut, that the kept run ends there and why, to the live region and as a toast, once to a log, which it marks as told on the level play holds.
 - As Keep is pressed it says what the route is kept with: the run to replay, the reason the kept run ends short of the way where the log was cut, which marks the log as told, or, where the level keeps no log, that a Simon room keeps none.
+- `replay` sets on the route the driver that replays its recording, `replayDriver` in `js/play/recording.js` made over the route's stops, as `drive` sets the driver that follows the route by its stops.
+- `driven` answers the frame a driver drove: it asks the driver whether it is done, handing it the way the ball has come and whether a press from outside the run stands in the map's presses, says why where it is done and keeps the strip's line where it drives on.
+- Where the level ended on that frame, the ending having let the driver go, `driven` asks a driver that replayed all the same, and where the kept run did not end there as it was kept it says so after the verdict, in the frame's one sentence, and in a toast.
 
 ### What the game's events do on the map
 
@@ -1740,6 +1819,11 @@ It starts the level over, or goes on to the next by its slot, the level of the r
 - It tells the run's sound through `restood` in `js/play/sounds.js` of each death it has undone, once the ball is back at rest.
 - It cuts the run's log at a death it undoes, before the ball is put back and its stop walked, so the log's closing keeps the outcome the death's frame left.
 - It begins a log of the run afresh as the level starts over or the next is gone on to, read off the run the start again has laid.
+- It forgives nothing while a kept run replays, whatever Forgive shows: both reads of the button, at a death's start and at an ending, ask first that the driver on the ball is no replay, and `spares` answers the frame's sound the same, so the button decides again from the frame the driver is let go.
+- Handed a recording's opening, the start again lays the level as that run began, the ball put on the recorded station, the guard set or clear, the fruit word and Hold to hop as recorded, with no game, so the run through the levels ends there; play hands it the opening with the going on to the next level turned off, so the level is this one again whatever level the ending picked.
+- For such a start it asks the level's own probe, as the viewer reads the level, where the level's start stands, and never the run it replaces, whose blocks may have gone.
+- A start again handed no opening takes Hold to hop from Settings and not from the run before, which a replay may have started under the other choice.
+- It empties the map's presses before it lays the run, so the run reads its cells with the circuits as the level loads them.
 
 ### What play says
 
@@ -1749,6 +1833,7 @@ It starts the level over, or goes on to the next by its slot, the level of the r
 - What happens on the way: the thing taken with its points, the switch thrown with its circuit, the hourglass's turn of the clock, the crumbling block's break and its fall, the last key's opening of the exits, the boost button's launch, the platform the ball rides, the teleporter sending the ball and where it is sent, the sunglasses wearing off and the arrow that refuses the roll.
 - Where the ball stands and which way it faces, as play opens, as the ball is put on a face and as the level starts again or the next is gone on to, the strip's line while the ball is on the map, and what leaving says.
 - The route's words: the ball following it, the pad named while it shows, the ball put on its first stop, why the route is done, the way the ball has come kept as the route, and a route that already stands.
+- The replay's words: the route's button as Follow and as Replay, each with its title, the strip's line while a kept run replays, the pad named while it shows, that the kept run is done and that it no longer plays as it was kept, each with the keys having the ball, and why a kept run is not replayed, a sentence to each reason, said with the ball following the route by its stops, or alone where nothing follows.
 - What Keep says of the run: that the way is kept with the run to replay, why a kept run ends short of the way, a sentence to each thing that cuts a log, said with the route going on as the cut is made and said again as Keep is pressed after it, and that a Simon room keeps no run.
 - The cause of a death, read from the words' ending while its countdown runs, and what Forgive spared the ball.
 - The verdict: how the level ended, the end screen's word for the ending or the map's word for a way out, on the Japanese disc with that disc's 大変良くできました Perfect! after the map's sentence where its end screen shows it, a room's verdict with whether the round is done or lost and whose point it is, the points and the seconds left, what the ending did to the run's total, the penalty taken or the points banked, the total and the game's word where the total has gone below nothing, or that a won match starts afresh, and what a key goes on to, the level the game loads next or this one again, the pad named while it shows.
