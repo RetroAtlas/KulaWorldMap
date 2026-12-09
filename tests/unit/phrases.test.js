@@ -14,6 +14,8 @@ import {
   NOT_REPLAYED,
   REPLAY,
   REPLAYING,
+  REPLAYING_ON,
+  REPLAYING_ON_PAD,
   REPLAYING_PAD,
   RUN_ENDS,
   banked,
@@ -415,25 +417,39 @@ test("every word a log is cut with has a sentence of its own for where the kept 
   );
 });
 
-test("the route's button reads Follow under the title the page gives it, and Replay under a title of its own where the route carries its run", () => {
+test("the route's button reads Follow under the title the page gives it, and Replay under a title of its own where the route carries its run, which says where the replay goes on from", () => {
   const page = readFileSync(new URL("../../public/index.html", import.meta.url), "utf8");
   const [, title, word] = /id="followBtn"[^>]*\stitle="([^"]+)"[^>]*>\s*([^<]+?)\s*</.exec(page);
   assert.deepEqual(FOLLOW, { word, title });
   assert.deepEqual(FOLLOW, { word: "Follow", title: "Roll the ball along the route" });
   assert.deepEqual(REPLAY, {
     word: "Replay",
-    title: "Start the level again and replay the kept run",
+    title:
+      "Start the level again and replay the kept run, from the stop the ball stands on or from the run's start",
   });
 });
 
-test("the strip's line while a kept run replays says where it replays from and what takes the ball back, the pad named while it shows, and each line a driver stands under is known for one", () => {
+test("the strip's line while a kept run replays says where it replays from, its start or the stop the ball stood on, and what takes the ball back, the pad named while it shows, and each line a driver stands under is known for one", () => {
   const replaying = "Replaying the kept run from its start";
+  const onward = "Replaying the kept run on from the stop the ball stood on";
   assert.equal(REPLAYING, `${replaying}; an arrow or Space takes the ball back.`);
   assert.equal(REPLAYING_PAD, `${replaying}; an arrow, Space or the pad takes the ball back.`);
-  assert.equal(REPLAYING.split("; ")[1], FOLLOWING.split("; ")[1]);
-  assert.equal(REPLAYING_PAD.split("; ")[1], FOLLOWING_PAD.split("; ")[1]);
-  for (const line of [FOLLOWING, FOLLOWING_PAD, REPLAYING, REPLAYING_PAD])
-    assert.equal(isFollowing(line), true, line);
+  assert.equal(REPLAYING_ON, `${onward}; an arrow or Space takes the ball back.`);
+  assert.equal(REPLAYING_ON_PAD, `${onward}; an arrow, Space or the pad takes the ball back.`);
+  for (const line of [REPLAYING, REPLAYING_ON])
+    assert.equal(line.split("; ")[1], FOLLOWING.split("; ")[1]);
+  for (const line of [REPLAYING_PAD, REPLAYING_ON_PAD])
+    assert.equal(line.split("; ")[1], FOLLOWING_PAD.split("; ")[1]);
+  const lines = [
+    FOLLOWING,
+    FOLLOWING_PAD,
+    REPLAYING,
+    REPLAYING_PAD,
+    REPLAYING_ON,
+    REPLAYING_ON_PAD,
+  ];
+  assert.equal(new Set(lines).size, lines.length);
+  for (const line of lines) assert.equal(isFollowing(line), true, line);
   for (const text of [...Object.values(DONE_WHY), null, ""])
     assert.equal(isFollowing(text), false, String(text));
 });

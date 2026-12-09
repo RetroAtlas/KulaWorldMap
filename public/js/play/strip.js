@@ -20,6 +20,8 @@ import {
   LINE,
   REPLAY,
   REPLAYING,
+  REPLAYING_ON,
+  REPLAYING_ON_PAD,
   REPLAYING_PAD,
   hudOf,
   isFollowing,
@@ -228,8 +230,10 @@ export const verdict = (live) => `${live.ended.how} ${thenOn(live.ended.next, pa
 
 /** The strip's word while a driver has the ball of `live`, the pad named while it shows. */
 export function following(live) {
-  if (live.driver?.replays) return padShown ? REPLAYING_PAD : REPLAYING;
-  return padShown ? FOLLOWING_PAD : FOLLOWING;
+  const { replays, from } = live.driver ?? {};
+  if (!replays) return padShown ? FOLLOWING_PAD : FOLLOWING;
+  if (from) return padShown ? REPLAYING_ON_PAD : REPLAYING_ON;
+  return padShown ? REPLAYING_PAD : REPLAYING;
 }
 
 // --- the pad and the keys -----------------------------------------------------------------

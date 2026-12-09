@@ -24,7 +24,8 @@ function walkedOf(live) {
 
 /** A run's sound as its level starts, `count` the levels of its pack: every voice free, the hums of
     the platforms' runs before the first frame, the clock kept as the run starts it and the start
-    called in the arcade's mode. */
+    called in the arcade's mode. A run taken up past its first frame, its frames run unheard, calls
+    neither the hums nor the start, and the blocks it finds breaking have sounded their break. */
 export function soundsOf(live, count) {
   const { sound, hz, kinds, play } = live.tables.motion;
   const s = {
@@ -34,7 +35,7 @@ export function soundsOf(live, count) {
     voices: Array(sound.voices).fill(null),
     time: 0,
     next: blanksOf(live),
-    broken: new Set(),
+    broken: new Set(live.world.breaking.keys()),
     fire: kinds[String(KIND.FIRE)].standing,
     ice: kinds[String(KIND.ICE)].standing,
     burning: 0,
@@ -54,6 +55,7 @@ export function soundsOf(live, count) {
     screen: live.words.screen,
     sending: Boolean(live.words.screen),
   };
+  if (live.words.frame) return s;
   loaded(s, live);
   if (live.words.mode === MODE.arcade) call(s, sound.moments.start);
   return s;

@@ -584,6 +584,8 @@ Play plays every level as one of a started game, its start's first word past not
 
 Play sounds fire's and ice's loops as the game does, each under its tag, by the word for what the ball stood on as the frame before left it, on the frames whose hazards run: fire's loop called where its count stands at nothing on a frame on fire on the ground, the count set to its hold there, neither restarting nor falling in the air over fire and falling a frame on anything else, the loop cut as the count reaches nothing; ice's loop called on the first frame on ice on the ground and cut on the first frame the word is anything else.
 
+Where a replay goes on from a stop ([viewer.md](viewer.md)), play runs the frames passed over unheard, making none of their calls, and makes the run's sound afresh as they leave the run, every voice free and the level's start not called: a crumbling block they left breaking up counts as having sounded its break, so it sounds none as it breaks on under the ball, and fire's and ice's loops are called by the rule above on the first frame that finds the ball on them.
+
 ### What moves in play
 
 Play sounds what moves as the game does, read off what travels as the rules step it and called before the hazards' calls, where the ball's routine moves it: a platform's hum under its record's tag on the last frame of its dwell, followed on each frame it moves, the frame it arrives on among them, and cut as it arrives, the fast star's whirr under its entry's tag on the frames its sway's angle stands at either end of its swing, followed on every other frame, the corkscrew's landing on the frame its bounce's angle wraps, and the wandering ball's dash on the frame its shake ends.
@@ -607,6 +609,8 @@ Play's walkers lay every dwell at the disc's count and take the routine's runs b
 On the Japanese disc play calls a platform's first hum as its run starts, from where the platform stands less the load's vector, both sides at nothing and a voice taken, ahead of the level's start, as the game's load's run calls it, and follows it from the first frame, leaving out the start's run's follow, which is heard from wherever the ball last stood.
 
 Where a level of your own is edited with the ball on it, the level is laid again under the run with every platform where the level's start lays it ([viewer.md](viewer.md)), and play cuts every hum on the first frame after the edit, so a platform is silent on the leg the edit starts it on, the Japanese load's call not made again, and hums again on the last frame of its next dwell.
+
+Where a replay goes on from a stop ([viewer.md](viewer.md)), play makes none of the calls of the frames passed over, nor the Japanese load's call as the run starts, so a platform found under way is silent on the leg it is on, with no hum to follow, and hums again on the last frame of its next dwell, as after an edit.
 
 While play's opening holds the platforms and the captivators' moves, nothing of what moves sounds, the corkscrew's landings among them, its bounce standing with the moves, as the game's ball routine moves none of it through its fly-in ([motion.md](motion.md)).
 

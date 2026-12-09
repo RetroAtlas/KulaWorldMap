@@ -50,8 +50,8 @@ import {
   startOf,
   stateOf,
 } from "./traveller.js";
-import { forgiving, line, routing, say, status, verdict } from "./strip.js";
-import { refuge, retire, walked } from "./route.js";
+import { following, forgiving, line, routing, say, status, verdict } from "./strip.js";
+import { refuge, replay, retire, walked } from "./route.js";
 
 const AT_SWITCH = 6;
 const AT_GONE = 10;
@@ -298,9 +298,14 @@ function forgive(live, name) {
     or `onward` is off, this one again; the run goes on with the ball, or begins where its setting
     has come on since the ball was put down, the view comes back behind the ball, and a level with
     no start stands the ball on the first face it could, as entering does, or says that it has
-    none: whether the ball stands. The ball starts on `put` where it is put there. Handed the
-    `opening` of a recording, the level starts as that run began, with no run through the levels. */
-export function startOver(live, { onward = true, put = null, opening = null } = {}) {
+    none: whether the ball stands. The ball starts on `put` where it is put there. Handed what is
+    `replayed`, a route, the recording it carries and the frame to replay on `from`, the level
+    starts as the recorded run began, with no run through the levels, under the replay, the run
+    run on unseen to that frame, the strip's status saying that it replays before the view is
+    framed, since a status can make the strip taller, and the view cuts to a ball run on past
+    its first frame. */
+export function startOver(live, { onward = true, put = null, replayed = null } = {}) {
+  const opening = replayed?.recording.opening ?? null;
   const from = viewNow();
   const went = onward && goOn(live, live.ended?.next);
   const l = went ? state.lvl : live.level;
@@ -330,24 +335,27 @@ export function startOver(live, { onward = true, put = null, opening = null } = 
   live.kept = null;
   live.framed = false;
   const b = live.run.ball;
-  const at = { cell: blockUnder(b), face: faceUnder(b) };
-  live.walk = { stations: [at], steps: [] };
+  live.walk = { stations: [{ cell: blockUnder(b), face: faceUnder(b) }], steps: [] };
   live.notes = [];
   live.rests = [];
   live.broken = new Set();
   live.flash = 0;
+  if (replayed) replay(live, replayed.route, replayed.recording, replayed.from);
+  const unseen = live.run.words.frame > 0;
   live.still = stateOf(b, live.probe);
   resetDust(worldTint(l.theme));
   routing(live);
-  status(live, start ? null : NO_START);
+  status(live, replayed ? following(live) : start ? null : NO_START);
+  if (unseen) finishEase();
   state.frame = b.frame;
   fit();
-  arrive(live, from, () => shown(live).centre, performance.now());
+  if (!unseen) arrive(live, from, () => shown(live).centre, performance.now());
   line(live);
-  refreshDetail();
+  if (live.run.world.gone.has(state.selected?.key)) clearDetail();
+  else refreshDetail();
   live.redraw = true;
   invalidatePick();
-  say(STARTED(l, went, at.face, at.cell, b.h));
+  say(STARTED(l, went, faceUnder(b), blockUnder(b), b.h));
   return true;
 }
 

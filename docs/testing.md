@@ -44,6 +44,8 @@ The tests of play's sounds, the pure module `js/play/sounds.js`, a subject to a 
 
 `play-sounds-voices.test.js` holds the voices those calls take and free, the voice table's counts driven with events of the test's own, and a run started again starting its voices afresh.
 
+`play-sounds-voices.test.js` holds a run's sound made past the run's first frame too, as where its frames were run unheard: no voice taken and the level's start uncalled, and a block the run has breaking up sounding no break as it breaks on where one that stands whole as the sound is made sounds it, while `play-sounds-moving.test.js` holds a hum of the platforms' runs before the first frame uncalled there.
+
 `play-sounds-voices.test.js` holds `stopOf` in `js/viewer/sounds.js` to the reaper too: a one-shot begun on a context that did not run is stopped on every frame it stands in the table, and left to its source on the frame the reaper has freed it.
 
 `play-sounds-voices.test.js` holds a cut voice the same way, the outcome's first frame cutting every tagged voice, a cut voice standing in the table until the reaper's next pass silences it, its entry taken by a call later in the frame of its cut under the US disc's table and held until its silence under the Japanese disc's table.
@@ -454,6 +456,12 @@ A browser test that rolls the held ball a block on, turns it or waits for it to 
 
 The tests of a replay, in `play-replay.spec.js`, read how the level started again off the opening of the run's log, through `logged`, which is the kept run's opening where the replay began as that run began, and step a replay by the frames `recording` gives for the route's recording, so one that runs on past the kept run's last frame fails its test.
 
+The test of a replay on from a stop, in `play-replay.spec.js`, reads the level as the kept run had it at that stop through `cameTo` at its head, which steps the kept run a frame at a time, Keep on, until the route's recording closes on the stop, and answers the frames that recording runs with the ball's station and the HUD's clock and points as that frame left them.
+
+The same test reads a block gone from the frame through `atTopOf` at the spec's head, the cell the hit test finds under the middle of the block's top, in the flat view, which keeps the block's place in sight from every stop where the game's eye leaves a block behind the ball out of it.
+
+The same test holds the view framed above the strip with the replay's line on it through `fitted` in `helpers.js`, which answers the zoom the view is at beside the zoom a fit taken then gives: the two differ where the fit was taken before the line made the strip taller.
+
 Where a test compares two reads of the frame after the ball has taken a thing, it takes them again until they agree on what stands under both, since the take's burst joins the frame only once its sheet has landed, which can be between the two.
 
 A tile's picture is painted from an intersection observer's callback, which the browser runs on a frame of its own once the tile has come within a screen of showing, so a browser test of the tiles awaits the paint with a poll rather than reading it after the step that scrolled the tile in, and reads a repaint an update or a change of density gives a tile in view in the same step, since that paint is synchronous.
@@ -470,9 +478,15 @@ A unit test that steps a run and is not about its opening puts the run past it t
 
 A loop of a unit test that steps a run until something comes counts its own turns, through `until` or `bounded` in `rules-level.js` or a counted `for`, and never leans on the run's frame, which stands still once an outcome stands, so that a run that ends early fails its test where a loop with no bound would hang `npm test` with no test named.
 
+The test that holds `runOn` in `public/js/play/recording.js` to the level's ending counts the turns of the loop, which the module keeps, where the loop asks its driver for a word, the driver's `pad` wrapped in `bounded`, so a loop that ran on past the ending fails that test the same way.
+
 A unit test that holds two runs to each other frame for frame reads what each frame leaves of a run through `digest` in `rules-level.js`, the ball, the words, the walkers and the world's live sets, lays a hand's pad words from spans of them through `held`, and names the first frame the two part on through `parts`.
 
 A unit test that holds a recording run again to the run that made it reads that run's way off each frame's events itself, not through `stopOf` and `stopped` in `public/js/play/recording.js`, so the stops the module makes are held to a second spelling of the rule, written apart from the module.
+
+A unit test that holds a run run on unseen builds the level play holds as a start again lays it, the run begun as the recording's opening says with its log, the first stop of its way, no rests, no blocks broken and the replay's driver, and holds what `runOn` in `public/js/play/recording.js` leaves of it to a replay run from its first frame through `rerun`, the run on `digest` and the rests by a second spelling of their rule, written apart from the module.
+
+The hand of such a test turns the ball at rest on a stop before the first it goes on from, since the rests keep a station by the heading the ball last rested on it with, which a hand that never turns at rest leaves unheld.
 
 A hand in a unit test that must time a press against the level, as on a crumbling block, is written against the run's state, a press as the ball lands or while it falls, and not as a table of frames, so a change to the rules' timing moves the hand's presses with it and fails no test for the timing alone.
 

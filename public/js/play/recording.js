@@ -1,4 +1,5 @@
-// A run's recording: its log, its bytes, its replay, the stops a run makes, its re-run and trial.
+// A run's recording: its log, its bytes, its replay, the stops and the rests a run makes, its
+// re-run and trial, and the frames a replay runs unseen.
 import { SIDE, cellKey, FACE_NORMAL } from "../format/lattice.js";
 import { circuitsOver } from "../viewer/data.js";
 import {
@@ -11,7 +12,7 @@ import {
   stepBetween,
   tangent,
 } from "../viewer/walk.js";
-import { PAD, blockUnder, faceUnder } from "./ball.js";
+import { PAD, blockUnder, faceUnder, moving } from "./ball.js";
 import { SIMON, modeOf } from "./game.js";
 import { frame, startRun } from "./rules.js";
 
@@ -280,18 +281,20 @@ export const REPLAYED = { kept: "kept", stale: "stale" };
 const nextOn = (stations, stop, i) =>
   i < stations.length ? sameStation(stop, stations[i]) : stations.length >= CAP;
 
-/** A driver that gives `recording`'s word for each frame and says, watched, why it is done. */
-export function replayDriver({ runs, closing }, stations = null) {
+/** A driver that gives `recording`'s word for each frame and says, watched, why it is done, and
+    which says the frame `from` its replay goes on from. */
+export function replayDriver({ runs, closing }, stations = null, from = 0) {
   const frames = framesOf(runs);
   let i = 0;
-  let from = 0;
+  let before = 0;
   let seen = 0;
   let outside = false;
   return {
     replays: true,
+    from,
     pad({ words }) {
-      if (words.frame < from) [i, from] = [0, 0];
-      while (i < runs.length && words.frame >= from + runs[i][1]) from += runs[i++][1];
+      if (words.frame < before) [i, before] = [0, 0];
+      while (i < runs.length && words.frame >= before + runs[i][1]) before += runs[i++][1];
       return i < runs.length ? runs[i][0] : 0;
     },
     reached() {
@@ -312,7 +315,20 @@ export function replayDriver({ runs, closing }, stations = null) {
 export const asksTwice = (route, live) =>
   recordingOn(route) !== null && !!live && !live.ended && !live.driver && !!live.log?.pressed;
 
-// --- the stops -----------------------------------------------------------------------------
+/** The first of `stations`, short of the last, that `station` is, as its index, or -1. */
+export const stopAt = (stations, station) =>
+  stations.findIndex((stop, i) => i < stations.length - 1 && sameStation(stop, station));
+
+/** The frame a replay of `ran` goes on from, the ball of `live` at rest on a stop, or its first. */
+export function onwardFrom(ran, stations, live) {
+  const b = live.run.ball;
+  if (live.ended || moving(b)) return 0;
+  const i = stopAt(stations, { cell: blockUnder(b), face: faceUnder(b) });
+  const from = (ran.stops[i]?.frame ?? -1) + 1;
+  return from < ran.frames ? from : 0;
+}
+
+// --- the stops and the rests ---------------------------------------------------------------
 
 /** The stop `event` makes on the frame `run` has just run, and whether a leap joins it, or null. */
 export function stopOf(run, event) {
@@ -331,6 +347,14 @@ export function stopped(way, station, leap = false) {
   if (last) way.steps.push(leap ? null : stepBetween(last, station));
   way.stations.push(station);
   return true;
+}
+
+/** The last two stations the ball `b` rested on kept on `live`, the heading the latest at each. */
+export function rested(live, b) {
+  const rests = live.rests;
+  const last = rests.at(-1);
+  if (last && sameStation(last, b.rest)) rests[rests.length - 1] = b.rest;
+  else live.rests = [...rests.slice(-1), b.rest];
 }
 
 // --- the re-run ----------------------------------------------------------------------------
@@ -379,4 +403,22 @@ export function tried(bytes, stations, { level, idx, tables, disc }) {
   if (recording.opening.disc !== disc) return { why: UNFIT.disc, recording, ran: null };
   const ran = rerun(recording, level, idx, tables);
   return { why: asKept(recording, stations, ran) ? null : UNFIT.stale, recording, ran };
+}
+
+// --- the frames run unseen -----------------------------------------------------------------
+
+/** The run of `live` run on, unseen, to the frame its driver replays on from: each word logged,
+    and the stops, the rests and the blocks broken laid as a frame played lays them. */
+export function runOn(live) {
+  const { run, walk, driver } = live;
+  while (run.words.frame < driver.from && !run.words.outcome) {
+    const pad = driver.pad(run);
+    take(live.log, run.words.frame, pad, walk.stations.length);
+    for (const event of frame(run, pad)) {
+      const stop = stopOf(run, event);
+      if (stop) stopped(walk, stop.station, stop.leap);
+      if (event.broke) live.broken.add(event.broke.key);
+    }
+    rested(live, run.ball);
+  }
 }

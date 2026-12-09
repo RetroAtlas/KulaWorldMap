@@ -1,12 +1,15 @@
 import { test, expect } from "@playwright/test";
-import { frozen, laid, onward, stepUntil, trackErrors } from "./helpers.js";
+import { cellUnder, fitted, frozen, laid, onward, stepUntil, trackErrors } from "./helpers.js";
 import {
   LEVEL,
   WAY_OUT,
   arcadeDraft,
+  clockLine,
   clockOf,
   exactly,
+  flatView,
   flipped,
+  frameFor,
   jumped,
   keeping,
   line,
@@ -23,6 +26,7 @@ import {
   status,
   table,
   toggled,
+  top,
   turned,
   wentOut,
 } from "./playhelpers.js";
@@ -35,6 +39,8 @@ import {
   NO_FIRST_STOP,
   REPLAY,
   REPLAYING,
+  REPLAYING_ON,
+  REPLAYING_ON_PAD,
   REPLAYING_PAD,
 } from "../../public/js/play/phrases.js";
 import { CUT, REPLAYED, UNFIT, pack } from "../../public/js/play/recording.js";
@@ -59,6 +65,48 @@ async function replayed(page) {
   await expect(replay).toHaveAttribute("aria-pressed", "true");
   await expect(status(page)).toHaveText(REPLAYING);
 }
+
+/** The cell the frame's hit test finds under the middle of the top of `cell`, as the readout
+    writes it. */
+async function atTopOf(page, cell) {
+  const { x, y } = await top(page, cell);
+  return cellUnder(page, [x, y]);
+}
+
+/** Step the held level a frame at a time, Keep on, until the route's recording closes on `stops`
+    stops, within `most` frames: the frames that recording runs, and the ball's station and the
+    HUD's clock and points as the frame that made the stop left them. */
+const cameTo = (page, stops, most) =>
+  page.evaluate(
+    async ([stops, most]) => {
+      const at = (p) => import(new URL(`js/${p}`, location.href).href);
+      const [{ draw }, { motionTable }, P, { current }, { unpack }] = await Promise.all(
+        [
+          "viewer/draw/render.js",
+          "viewer/data.js",
+          "play/play.js",
+          "viewer/chrome/course.js",
+          "play/recording.js",
+        ].map(at),
+      );
+      const text = (id) => document.getElementById(id).textContent;
+      for (let i = 0; i < most; i++) {
+        window.__step(1000 / motionTable().hz);
+        draw();
+        const read = unpack(current()?.recording ?? null);
+        if (read?.closing.stops !== stops) continue;
+        const frames = read.runs.reduce((n, [, held]) => n + held, 0);
+        return {
+          frames,
+          station: P.station(),
+          clock: text("playClock"),
+          points: text("playPoints"),
+        };
+      }
+      return null;
+    },
+    [stops, most],
+  );
 
 /** Jump the held ball, which faces -x on LEVEL 1's first side, off the level: the lost verdict. */
 async function jumpedOff(page) {
@@ -148,7 +196,7 @@ test("on a route that carries its run the Follow button reads Replay: pressed wh
   await expect(replay).toHaveClass(/warn/);
   await expect(replay).toHaveAttribute(
     "title",
-    "Press again to start the level again and replay the kept run",
+    "Press again to start the level again and replay the kept run, from the stop the ball stands on or from the run's start",
   );
   await expect(replay).toHaveAttribute("aria-pressed", "false");
   expect((await probe(page)).station.block).toEqual([17, 17, 17]);
@@ -270,6 +318,94 @@ test("Keep, then Replay, on a level with a crumbling fall starts the level again
   await expect(status(page)).toHaveText(KEPT_DONE);
   await expect(say(page)).toHaveText(KEPT_DONE);
   await expect(page.locator("#followBtn")).toHaveAttribute("aria-pressed", "false");
+  expect((await probe(page)).station).toEqual(ended);
+  expect((await logged(page)).frames).toBe(kept.frames);
+  expect(errors).toEqual([]);
+});
+
+test("Replay pressed with the ball at rest on a stop of the kept run short of its last goes on from that stop: the level starts again and stands at once as the kept run had it as it first came there, the ball and its heading, the clock, the points and the crumbling block gone, the view cut to the ball and framed above the strip as it then stands, nothing said of the way there, and the kept run is done where it ended, the run's log the whole of it", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  // a crumbling block on, a block under it and two on from that
+  const crumbling = [17, 16, 17];
+  const stop = [17, 15, 18];
+  await arcadeDraft(page, {
+    blocks: [
+      [crumbling, { kind: KIND.CRUMBLING }],
+      [[17, 16, 18], { kind: KIND.PLAIN }],
+      [stop, { kind: KIND.PLAIN }],
+      [[17, 14, 18], { kind: KIND.PLAIN }],
+    ],
+  });
+  // the flat view, which keeps the crumbling block's place in sight from every stop
+  await flatView(page);
+  const { hz, play } = await table(page);
+  await startPlay(page);
+  await frozen(page);
+  const clock = await clockOf(page, play);
+  const keep = page.locator("#keepBtn");
+  await keep.click();
+  // with Motion on the level runs at rest: the block goes under the ball, which falls a block
+  await rolledTo(page, crumbling, clock);
+  const fell = await stepUntil(page, { block: [17, 16, 18], moving: false }, clock);
+  expect(fell.at(-1).station).toMatchObject({ block: [17, 16, 18], moving: false });
+  await page.keyboard.press("ArrowUp");
+  const there = await cameTo(page, 4, clock);
+  expect(there.station).toMatchObject({ block: stop, heading: "-y" });
+  expect(there.points).toBe("50 points");
+  await stepUntil(page, { block: stop, moving: false }, clock);
+  const ended = await rolledTo(page, [17, 14, 18], clock);
+  await keep.click();
+  const kept = await recording(page);
+  expect(kept).toMatchObject({ stops: 5, outcome: 0 });
+  expect(kept.frames).toBeGreaterThan(there.frames);
+  // out of play and in again on that stop, as Play from here stands the ball: the level is whole
+  // again, the crumbling block's panel up
+  await page.keyboard.press("p");
+  await expect(page.locator("#play")).toBeHidden();
+  await stepUntil(page, { eased: true }, hz);
+  const over = await top(page, crumbling);
+  await page.mouse.click(over.x, over.y, { button: "right" });
+  await expect(page.locator("#detail")).toBeVisible();
+  await page.evaluate(async ([x, y, z]) => {
+    const P = await import(new URL("js/play/play.js", location.href).href);
+    P.playAt({ x, y, z, face: 0 });
+  }, stop);
+  await expect(line(page)).toHaveText("Playing · on the top of 17,15,18, facing +y");
+  await expect(page.locator("#playPoints")).toHaveText("0 points");
+  await expect(clockLine(page)).not.toHaveText(there.clock);
+  expect(await atTopOf(page, crumbling)).toBe("17, 16, 17");
+  // what entering says has landed, so the replay says the two sentences heard from here on
+  await expect(say(page)).toContainText("The ball stands on the top of 17,15,18, facing +y.");
+  await listening(page);
+  const replay = page.locator("#followBtn");
+  await replay.click();
+  await expect(replay).toHaveAttribute("aria-pressed", "true");
+  await expect(status(page)).toHaveText(REPLAYING_ON);
+  expect(await atTopOf(page, crumbling)).not.toBe("17, 16, 17");
+  await expect(page.locator("#detail")).toBeHidden();
+  // read after the frame the hit test drew, on which an ease left running would hold the view
+  const came = await probe(page);
+  expect(came.station).toEqual(there.station);
+  expect(came.frame).toEqual(await frameFor(page, [0, -1, 0], [0, 0, -1]));
+  // the replay's line has made the strip taller, and a fit taken above it now moves nothing
+  const framed = await fitted(page);
+  expect(framed.zoom).toBe(framed.fit);
+  await expect(clockLine(page)).toHaveText(there.clock);
+  await expect(page.locator("#playPoints")).toHaveText(there.points);
+  expect(await logged(page)).toMatchObject({ frames: there.frames, cut: null });
+  await expect.poll(() => said(page)).toContain(REPLAYING_ON);
+  const heard = await said(page);
+  expect(heard[0]).toMatch(/ again\. The ball stands on the top of 17,15,18, facing -y\.$/);
+  expect(heard).toHaveLength(2);
+  const pad = page.locator("#padBtn");
+  await pad.click();
+  await expect(status(page)).toHaveText(REPLAYING_ON_PAD);
+  await pad.click();
+  await expect(status(page)).toHaveText(REPLAYING_ON);
+  await stepUntil(page, { status: exactly(KEPT_DONE) }, kept.frames - there.frames + 5);
+  await expect(status(page)).toHaveText(KEPT_DONE);
   expect((await probe(page)).station).toEqual(ended);
   expect((await logged(page)).frames).toBe(kept.frames);
   expect(errors).toEqual([]);

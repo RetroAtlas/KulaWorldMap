@@ -75,13 +75,20 @@ const UNFIT_BY = {
 };
 export const ROUTE_STANDS = "A route already stands; clear it to keep the walk.";
 export const FOLLOW = { word: "Follow", title: "Roll the ball along the route" };
-export const REPLAY = { word: "Replay", title: "Start the level again and replay the kept run" };
+const REPLAYS = "Start the level again and replay the kept run";
+export const REPLAY = {
+  word: "Replay",
+  title: `${REPLAYS}, from the stop the ball stands on or from the run's start`,
+};
 export const FOLLOWING = "Following the route; an arrow or Space takes the ball back.";
 export const FOLLOWING_PAD = "Following the route; an arrow, Space or the pad takes the ball back.";
 export const REPLAYING =
   "Replaying the kept run from its start; an arrow or Space takes the ball back.";
 export const REPLAYING_PAD =
   "Replaying the kept run from its start; an arrow, Space or the pad takes the ball back.";
+const ONWARD = "Replaying the kept run on from the stop the ball stood on";
+export const REPLAYING_ON = `${ONWARD}; an arrow or Space takes the ball back.`;
+export const REPLAYING_ON_PAD = `${ONWARD}; an arrow, Space or the pad takes the ball back.`;
 export const NO_FIRST_STOP = "The route's first stop has nothing to stand on.";
 export const DONE_WHY = {
   end: "The route is done: the ball stands at its last stop.",
@@ -95,8 +102,9 @@ export const LEFT_PLAY_RESTORED = "Left play; the view is as it was.";
 
 export const faceName = (v) => DIRECTION_NAME[faceOf(v)];
 
-export const isFollowing = (text) =>
-  [FOLLOWING, FOLLOWING_PAD, REPLAYING, REPLAYING_PAD].includes(text);
+const DRIVEN = [FOLLOWING, FOLLOWING_PAD, REPLAYING, REPLAYING_PAD, REPLAYING_ON, REPLAYING_ON_PAD];
+
+export const isFollowing = (text) => DRIVEN.includes(text);
 
 /** Why a kept run is not replayed, the ball following the route by its stops where `follows`. */
 export const NOT_REPLAYED = (why, follows) =>

@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { KIND } from "../../public/js/format/lattice.js";
+import { KIND, cellKey } from "../../public/js/format/lattice.js";
 import { releases } from "./fixtures.js";
 import { PAD } from "../../public/js/play/ball.js";
-import { frame, restart } from "../../public/js/play/rules.js";
+import { frame, restart, stand } from "../../public/js/play/rules.js";
 import { SCREEN, blanksOf } from "../../public/js/play/passes.js";
 import { sounded, soundsOf } from "../../public/js/play/sounds.js";
 import { stopOf } from "../../public/js/viewer/sounds.js";
@@ -222,4 +222,30 @@ test("a run started again starts its sound afresh, the voices the last left gone
   assert.deepEqual(fresh.voices.filter(Boolean).map(called), [called(moments.start)]);
   const [first] = stepped(next, fresh, 1);
   assert.deepEqual(first.calls, [called(kinds[KIND.CRUMBLING].break)]);
+});
+
+test("a run's sound made past the run's first frame, its frames run unheard, calls nothing of the level's start, which the same run calls before that frame, and a block it finds breaking sounds no break as it breaks again, where a block that stands whole sounds it", () => {
+  const at = { cell: [17, 15, 17], face: TOP, h: UP };
+  const l = level([...row(15, 18), [17, 15, 19]], [start(), crumbling(15)]);
+  const live = standing(l, at);
+  assert.deepEqual(soundsOf(live).voices.filter(Boolean).map(called), [called(moments.start)]);
+  const key = cellKey(...at.cell);
+  assert.deepEqual(frame(live, 0).find((e) => e.broke)?.broke, { key }, "broken unheard");
+  const s = soundsOf(live);
+  assert.deepEqual(s.voices.filter(Boolean), [], "every voice free");
+  const [breaks] = stepped(live, s, 1);
+  assert.ok(
+    breaks.events.some((e) => e.broke?.key === key),
+    "it breaks again",
+  );
+  assert.deepEqual(breaks.calls, []);
+  const whole = standing(l, { ...at, cell: [17, 16, 17] });
+  frame(whole, 0);
+  stand(whole, at);
+  const [first] = stepped(whole, soundsOf(whole), 1);
+  assert.deepEqual(
+    first.calls,
+    [called(kinds[KIND.CRUMBLING].break)],
+    "whole as the sound is made",
+  );
 });

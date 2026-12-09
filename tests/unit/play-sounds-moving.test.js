@@ -146,7 +146,7 @@ test("a platform's hum is called and followed from the ball's centre as each fra
   );
 });
 
-test("where a disc's load lays a platform's dwell past its hum's count, as the Japanese disc's load does, the run's start calls the hum in the run of the routine it comes down to the count in, from where the platform stood less the vector the load hands the routine, both sides at nothing and a voice taken, and the first frame follows it as the platform moves", () => {
+test("where a disc's load lays a platform's dwell past its hum's count, as the Japanese disc's load does, the run's start calls the hum in the run of the routine it comes down to the count in, from where the platform stood less the vector the load hands the routine, both sides at nothing and a voice taken, and the first frame follows it as the platform moves, while a sound made for the run past its first frame calls no such hum", () => {
   const japanese = releases[2].objects.motion;
   const { live, hum, tag, w } = railed(
     { ...SOUND, kinds: { ...kinds, [KIND.PLATFORM]: japanese.sound.kinds[KIND.PLATFORM] } },
@@ -165,6 +165,7 @@ test("where a disc's load lays a platform's dwell past its hum's count, as the J
   for (const f of frames.slice(0, arrives))
     assert.deepEqual(sides(f.voice), followedOf(hum, f.from), `frame ${f.frame}`);
   assert.equal(frames[arrives].voice, null, "cut as it arrives");
+  assert.equal(tagged(soundsOf(live), tag), null, "nor made past the run's first frame");
   const us = railed();
   assert.equal(
     tagged(soundsOf(us.live), us.tag),

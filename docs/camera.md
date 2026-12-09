@@ -153,6 +153,8 @@ The view through the game's eye, Perspective on, has an eye that could fly the c
 
 A level opens in the viewer by the start's own words, the pad dead for 19 frames and read from the 20th and the platforms where the level's start leaves them, as the Simon rooms open in the game ([motion.md](motion.md)), and in the flight's place the view eases from where it stood to the ball's view over 600 ms with Motion on, and cuts to it without, as play enters a level, as a level starts again and as a run goes on to the next level.
 
+A level started again for a replay that goes on from a stop ([viewer.md](viewer.md)) cuts to the ball's view with Motion on too, an ease still running ended first, the kept run being under way already as the level is shown.
+
 ## The free camera
 
 The routine that lays the curve, `0x80033e94`, measures the lattice too: the box round every cell it fills, the box's middle, and the distance from the middle to the furthest of them, plus 1200. While the ball's word at `0x800ba296` is set, which the Japanese release's Select button does and the cheat in [level-format.md](level-format.md) does on this one, `0x80034684` holds the eye that far from the box's middle and turns it with the pad. The level feeds this camera nothing either.

@@ -65,7 +65,18 @@ import {
   faceName,
 } from "./phrases.js";
 import { keyPad } from "./drive.js";
-import { CUT, begins, flipped, logOf, logged, severed, tried, turnedOutside } from "./recording.js";
+import {
+  CUT,
+  begins,
+  flipped,
+  logOf,
+  logged,
+  onwardFrom,
+  rested,
+  severed,
+  tried,
+  turnedOutside,
+} from "./recording.js";
 import {
   arrive,
   easeOn,
@@ -110,18 +121,7 @@ import {
   sync,
   wireStrip,
 } from "./strip.js";
-import {
-  curtailed,
-  drive,
-  driven,
-  followFrom,
-  hand,
-  keep,
-  replay,
-  rested,
-  retire,
-  walked,
-} from "./route.js";
+import { curtailed, drive, driven, followFrom, hand, keep, retire, walked } from "./route.js";
 import { gameFor, happened, spares, startOver as restarted } from "./events.js";
 
 const LEAVE_MS = 450;
@@ -371,12 +371,11 @@ function followStops(route, { error, i, at }) {
   wake();
 }
 
-/** Start the level again as `recording`, which `route` carries, began, and replay it. */
-function replayRun(route, recording) {
-  startOver({ onward: false, opening: recording.opening });
+/** Start the level again as `recording`, which `route` carries, began, and replay it on from its
+    frame `from`. */
+function replayRun(route, recording, from) {
+  startOver({ onward: false, replayed: { route, recording, from } });
   if (!live) return;
-  replay(live, route, recording);
-  status(live, following(live));
   say(following(live));
   wake();
 }
@@ -395,9 +394,9 @@ function followRoute() {
   const bytes = recordingOn(route);
   if (bytes) {
     const where = { level: live.level, idx: live.idx, tables: live.run.tables, disc: disc() };
-    const { why, recording } = tried(bytes, route.stations, where);
+    const { why, recording, ran } = tried(bytes, route.stations, where);
     if (!why) {
-      replayRun(route, recording);
+      replayRun(route, recording, onwardFrom(ran, route.stations, live));
       return;
     }
     const text = NOT_REPLAYED(why, start !== null && !start.error);

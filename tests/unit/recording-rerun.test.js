@@ -2,26 +2,31 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mapData, releases } from "./fixtures.js";
 import { state } from "../../public/js/viewer/state.js";
-import { FACE_NORMAL, SIDE, TYPE, cellKey } from "../../public/js/format/lattice.js";
+import { FACE_NORMAL, KIND, SIDE, TYPE, cellKey } from "../../public/js/format/lattice.js";
 import { index } from "../../public/js/viewer/data.js";
-import { CAP, JUMP, headingOn, step, tangent } from "../../public/js/viewer/walk.js";
+import { CAP, JUMP, headingOn, step, stepBetween, tangent } from "../../public/js/viewer/walk.js";
 import { FALL, PAD, REST, blockUnder, faceUnder, turning } from "../../public/js/play/ball.js";
 import { courseDriver } from "../../public/js/play/drive.js";
-import { frame, startRun } from "../../public/js/play/rules.js";
+import { frame, stand, startRun } from "../../public/js/play/rules.js";
 import {
   CEILING,
+  REPLAYED,
   UNFIT,
   logOf,
+  onwardFrom,
   pack,
   recordingOf,
+  replayDriver,
   rerun,
+  runOn,
+  stopAt,
   stopOf,
   stopped,
   take,
   tried,
   unpack,
 } from "../../public/js/play/recording.js";
-import { beam, on } from "./hazards-level.js";
+import { beam, link, object as thing, on } from "./hazards-level.js";
 import {
   TABLES,
   TOP,
@@ -615,4 +620,194 @@ test("a recording is stale where the level ends before its last word, where its 
     UNFIT.stale,
     "a run that goes on, closed lost",
   );
+});
+
+// --- on from a stop ------------------------------------------------------------------------
+
+/** A teleporter on the lower row's block at `y`, facing on along it, that sends to record `to`. */
+const sender = (y, to) => ({
+  x: 17,
+  y,
+  z: 18,
+  kind: KIND.PLAIN,
+  on: [thing(TOP, TYPE.TELEPORTER, { colour: 1, facing: 3, link: link(to) })],
+});
+
+/** A level whose start faces across its row and whose way falls and is sent on by teleporters. */
+const FALLS = level(
+  [...row(15, 18), [17, 15, 18], [17, 14, 18], [17, 13, 18], [17, 12, 18]],
+  [
+    on(18, TYPE.START, { facing: 4 }),
+    on(17, TYPE.COIN),
+    { x: 17, y: 15, z: 17, kind: KIND.CRUMBLING, type: 1, f: Array(11).fill(0) },
+    sender(14, 4),
+    sender(13, 3),
+  ],
+);
+const CRUMBLES = [17, 15, 17];
+const LANDS = [17, 15, 18];
+const SENDS = [17, 14, 18];
+const LAST = [17, 12, 18];
+
+/** A hand that turns at rest to face along the row and rolls on, resting through the fall. */
+function overTheFall() {
+  let rested = 0;
+  return (run) => {
+    const b = run.ball;
+    const [, y, z] = blockUnder(b);
+    if (!same(b.h, ALONG)) return LEFT;
+    if (z === CRUMBLES[2]) return y > CRUMBLES[1] ? UP : 0;
+    if (y > LAST[1]) return b.state === FALL ? 0 : UP;
+    if (b.state === REST) rested += 1;
+    return rested > 20 ? null : 0;
+  };
+}
+
+/** A ball at rest on `station` of `l`, on a level that goes on, as play's level holds it. */
+function resting(l, { cell, face }) {
+  const run = startRun(l, indexOf(l), TABLES, circuits());
+  stand(run, { cell, face, h: tangent(face, 0) });
+  return { run, ended: null };
+}
+
+test("a replay goes on from the frame after the one that first brought the kept run to the stop the ball rests on", () => {
+  const hand = handed(FALLS, overTheFall);
+  const { way } = hand;
+  const ran = rerun(hand.recording, FALLS, indexOf(FALLS), TABLES);
+  assert.ok(way.length > 5 && ran.frames === hand.words.length);
+  const from = (stations, live, run = ran) => onwardFrom(run, stations, live);
+  for (let i = 1; i < way.length - 1; i++) {
+    assert.equal(stopAt(way, way[i]), i);
+    assert.equal(from(way, resting(FALLS, way[i])), hand.made[i] + 1, `at rest on stop ${i}`);
+  }
+  assert.equal(from(way, resting(FALLS, way[0])), 0, "the first stop, where the run began");
+  const last = way.at(-1);
+  assert.deepEqual([stopAt(way, last), from(way, resting(FALLS, last))], [-1, 0], "the last stop");
+  const beside = { cell: way[1].cell, face: FACE_NORMAL.findIndex((n) => n[0] === 1) };
+  assert.deepEqual([stopAt(way, beside), from(way, resting(FALLS, beside))], [-1, 0], "no stop");
+  const rolling = resting(FALLS, way[1]);
+  rolling.run.words.wait = 0;
+  frame(rolling.run, UP);
+  assert.deepEqual(blockUnder(rolling.run.ball), way[1].cell);
+  assert.equal(from(way, rolling), 0, "a ball that moves");
+  const ended = { ...resting(FALLS, way[2]), ended: { code: play.ending.lost } };
+  assert.equal(from(way, ended), 0, "a level that has ended");
+  const [a, b, c, d] = way;
+  const twice = [a, b, c, b, d];
+  const frames = [-1, 10, 20, 30, 40];
+  const stops = twice.map((stop, i) => ({ ...stop, frame: frames[i] }));
+  const over = { stops, frames: 50, outcome: 0 };
+  assert.equal(stopAt(twice, b), 1);
+  assert.equal(from(twice, resting(FALLS, b), over), 11, "the first time the run came to it");
+  const short = { stops: stops.slice(0, 3), frames: 25, outcome: 0 };
+  assert.equal(from(twice, resting(FALLS, c), short), 21, "the last stop of a run cut short");
+  assert.equal(from([a, b, c, d, way[4]], resting(FALLS, d), short), 0, "a stop past the run");
+  const ending = { stops: stops.slice(0, 3), frames: 21, outcome: 0 };
+  assert.equal(from(twice, resting(FALLS, c), ending), 0, "a stop made on the run's last frame");
+});
+
+/** The last two stations rested on once the ball's rest is `rest`, spelled apart from the module. */
+const restsWith = (rests, rest) =>
+  rests.length && alike(rests.at(-1), rest)
+    ? [...rests.slice(0, -1), rest]
+    : [...rests.slice(-1), rest];
+
+/** Play's level as a start again lays it for a replay of `recording`, to go on from `from`. */
+function laid(l, recording, stations, from) {
+  const { opening } = recording;
+  const run = startRun(l, indexOf(l), TABLES, circuits(), null, null, null, opening.at, opening);
+  const walk = { stations: [{ cell: opening.at.cell, face: opening.at.face }], steps: [] };
+  const driver = replayDriver(recording, stations, from);
+  return { run, log: logOf(run, opening.disc), walk, rests: [], broken: new Set(), driver };
+}
+
+test("a run started again and run on unseen to a stop's frame stands as a replay played from its start stands there", () => {
+  const hand = handed(FALLS, overTheFall);
+  const { way, recording } = hand;
+  const lands = way.findIndex((stop) => same(stop.cell, LANDS));
+  const sends = way.findIndex((stop) => same(stop.cell, SENDS));
+  assert.deepEqual(way[lands - 1].cell, CRUMBLES);
+  assert.deepEqual([sends, way.length], [lands + 1, lands + 4], "sent a block on, and one more");
+  assert.deepEqual(way.at(-1), { cell: LAST, face: TOP });
+  assert.ok(hand.said.some((e) => e.sent) && stepBetween(way[sends], way[sends + 1]) !== null);
+  let rests = [];
+  const broken = new Set();
+  const played = [];
+  const ran = rerun(recording, FALLS, indexOf(FALLS), TABLES, (run, events) => {
+    rests = restsWith(rests, run.ball.rest);
+    for (const e of events) if (e.broke) broken.add(e.broke.key);
+    played.push({ left: digest(run), rests, broken: [...broken] });
+  });
+  assert.equal(played.length, hand.words.length);
+  assert.ok(!same(recording.opening.at.h, ALONG), "begun facing across the row");
+  assert.deepEqual(
+    played[ran.stops[1].frame].rests.map((rest) => [rest.cell, same(rest.h, ALONG)]),
+    [[way[0].cell, true]],
+    "the first stop, turned on at rest, kept once, by the heading turned to",
+  );
+  const fresh = laid(FALLS, recording, way, 0);
+  const began = digest(fresh.run);
+  runOn(fresh);
+  assert.deepEqual([fresh.driver.from, fresh.log.frames], [0, 0], "from its start, no frame");
+  assert.equal(digest(fresh.run), began);
+  for (let i = 1; i < way.length - 1; i++) {
+    const from = ran.stops[i].frame + 1;
+    const live = laid(FALLS, recording, way, from);
+    assert.equal(live.driver.from, from);
+    runOn(live);
+    const then = played[from - 1];
+    assert.equal(digest(live.run), then.left, `stop ${i}: the run`);
+    assert.deepEqual(blockUnder(live.run.ball), way[i].cell, `stop ${i}: the ball on it`);
+    assert.deepEqual(live.walk.stations, way.slice(0, i + 1), `stop ${i}: the way`);
+    assert.equal(live.walk.steps.length, i);
+    assert.deepEqual(live.rests, then.rests, `stop ${i}: the rests`);
+    assert.deepEqual([...live.broken], then.broken, `stop ${i}: the blocks broken`);
+    assert.deepEqual([live.log.frames, live.log.cut], [from, null], `stop ${i}: the log`);
+    const words = runsOf(hand.words.slice(0, from));
+    assert.deepEqual(recordingOf(live.log, i + 1).runs, words, `stop ${i}: the words to it`);
+  }
+  const from = ran.stops[lands].frame + 1;
+  const live = laid(FALLS, recording, way, from);
+  runOn(live);
+  const { run, walk, driver } = live;
+  assert.deepEqual([...run.world.gone], [cellKey(...CRUMBLES)], "the crumbling block has gone");
+  assert.deepEqual([run.world.taken.size, run.words.score > 0], [1, true], "the coin is taken");
+  assert.deepEqual([...live.broken], [cellKey(...CRUMBLES)]);
+  assert.equal(walk.steps[lands - 1], null, "the fall a leap of the way");
+  assert.deepEqual(
+    live.rests.map((rest) => rest.cell),
+    [CRUMBLES, LANDS],
+    "the last two stations rested on",
+  );
+  const sent = laid(FALLS, recording, way, ran.stops[sends + 1].frame + 1);
+  runOn(sent);
+  assert.deepEqual(blockUnder(sent.run.ball), way[sends + 1].cell);
+  assert.equal(sent.walk.steps[sends], null, "the send a leap of the way, though a roll joins it");
+  let why = driver.done(run, walk.stations);
+  for (const more = bounded(1000); !why && more(); why = driver.done(run, walk.stations)) {
+    const pad = driver.pad(run);
+    take(live.log, run.words.frame, pad, walk.stations.length);
+    for (const e of frame(run, pad)) {
+      const stop = stopOf(run, e);
+      if (stop) stopped(walk, stop.station, stop.leap);
+    }
+    assert.equal(digest(run), played[run.words.frame - 1].left, `frame ${run.words.frame}`);
+  }
+  assert.equal(why, REPLAYED.kept);
+  assert.deepEqual([run.words.frame, walk.stations], [hand.words.length, way]);
+  assert.deepEqual(pack(recordingOf(live.log, walk.stations.length)), hand.bytes);
+});
+
+test("a run is run on unseen no further than its level's ending, whatever frame its driver names, the log holding a word for each frame it ran", () => {
+  const { recording, way } = rolled();
+  const live = laid(ROW, { ...recording, runs: [[0, CEILING]] }, way, CEILING);
+  // the module keeps this loop, so its turns are counted where it asks the driver for a word
+  const more = bounded(CEILING);
+  const { pad } = live.driver;
+  live.driver.pad = (run) => more() && pad(run);
+  runOn(live);
+  const { frame: ran, outcome } = live.run.words;
+  assert.equal(outcome, play.clock.out, "the clock ran out");
+  assert.ok(ran < CEILING, `${ran} frames run`);
+  assert.deepEqual([live.log.frames, live.log.cut], [ran, null]);
 });

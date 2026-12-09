@@ -16,21 +16,13 @@ import {
   isFollowing,
   keptAs,
 } from "./phrases.js";
-import { REPLAYED, UNFIT, recorded, replayDriver, stopped } from "./recording.js";
+import { REPLAYED, UNFIT, recorded, replayDriver, runOn, stopAt, stopped } from "./recording.js";
 import { following, routing, say, status, verdict } from "./strip.js";
 
 /** One more stop on the way the ball has come, joined by the roll or the jump that reaches it, or
     by a leap where it was sent or where no step does. */
 export function walked(live, station, leap = false) {
   if (stopped(live.walk, station, leap) && live.keeping) hand(live);
-}
-
-// The last two stations the ball rested on, the heading the latest at each.
-export function rested(live, b) {
-  const rests = live.rests;
-  const last = rests.at(-1);
-  if (last && sameStation(last, b.rest)) rests[rests.length - 1] = b.rest;
-  else live.rests = [...rests.slice(-1), b.rest];
 }
 
 /** Where a forgiven ball is put back: its last rest, or the rest before where it died at rest
@@ -47,9 +39,7 @@ export function refuge(live) {
     has nothing to stand on. */
 export function followFrom(live, route) {
   const b = live.run.ball;
-  const here = { cell: blockUnder(b), face: faceUnder(b) };
-  const last = route.stations.length - 1;
-  const i = route.stations.findIndex((s, j) => j < last && sameStation(s, here));
+  const i = stopAt(route.stations, { cell: blockUnder(b), face: faceUnder(b) });
   if (i >= 0) return { i, at: null };
   const [first] = route.stations;
   if (!live.probe.standable(first.cell, first.face)) return { error: NO_FIRST_STOP };
@@ -64,10 +54,12 @@ export function drive(live, route, i) {
   routing(live);
 }
 
-/** The driver set on `route` that replays `recording`, the run it carries, and watches it. */
-export function replay(live, route, recording) {
-  live.driver = replayDriver(recording, route.stations);
+/** The driver set on `route` that replays `recording`, the run it carries, and watches it, the
+    run run on unseen to the frame `from` it replays on from. */
+export function replay(live, route, recording, from = 0) {
+  live.driver = replayDriver(recording, route.stations, from);
   live.route = route;
+  runOn(live);
   routing(live);
 }
 
