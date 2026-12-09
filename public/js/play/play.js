@@ -41,6 +41,7 @@ import {
   frame as gameFrame,
   guardWaits,
   heeds,
+  readsHold,
   relevel,
   stand,
   startRun,
@@ -65,6 +66,7 @@ import {
   faceName,
 } from "./phrases.js";
 import { keyPad } from "./drive.js";
+import { CUT, begins, flipped, logOf, logged, severed } from "./recording.js";
 import {
   arrive,
   easeOn,
@@ -147,8 +149,15 @@ const tablesOf = () => ({
 });
 
 /** The circuits as the map holds them, so a press in the panel and a switch the ball throws are
-    one truth. */
-const circuitsOf = () => ({ on: (m) => markerNow(m) === "on", lit: litNow, flip });
+    one truth, each press the run makes counted in its log. */
+const circuitsOf = () => ({
+  on: (m) => markerNow(m) === "on",
+  lit: litNow,
+  flip(circuit, frame) {
+    flipped(live?.log, circuit);
+    flip(circuit, frame);
+  },
+});
 
 export function station() {
   if (!live) return null;
@@ -158,6 +167,9 @@ export function station() {
 
 /** What the frame is handed for the ball, or null while no ball is on the level. */
 export const handed = () => (live ? (travellerOf(live, live.level)?.get(BALL) ?? null) : null);
+
+/** The run's log as play keeps it, or null while no ball is on the level or the run keeps none. */
+export const log = () => live?.log ?? null;
 
 // --- the camera ---------------------------------------------------------------------------
 
@@ -261,6 +273,7 @@ function played() {
   // a tap stands until a frame reads the pad, as the level opens with it dead, and is dropped
   // while an ending stands, so its wait's last frame reads only the keys held on it
   const pad = keys.pad(heeds(run), live.driver ? live.driver.pad(run) : 0, !run.words.ending);
+  logged(live, pad, state.presses);
   const was = !aloft(b) ? footOf(b) : null;
   const blinked = !!run.words.blink;
   const events = gameFrame(run, pad);
@@ -393,6 +406,7 @@ function enter(at = null) {
     level: l,
     idx: state.idx,
     run,
+    log: logOf(run, disc()),
     sound: soundsOf(run, levelsIn(l.pack).length),
     probe: liveProbe(run),
     markers: markersFor(start),
@@ -528,6 +542,7 @@ function relook(cut = false) {
     come taking a stop there. */
 function put(at) {
   retire(live);
+  if (!begins(live.log, at)) severed(live, CUT.put);
   stand(live.run, at);
   restood(live.sound, live.run);
   live.still = stateOf(live.run.ball, live.probe);
@@ -620,6 +635,7 @@ export function bootPlay() {
     live.level = state.lvl;
     live.idx = state.idx;
     caption();
+    if (!live.ended) severed(live, CUT.level);
     relevel(live.run, state.lvl, state.idx);
     const b = live.run.ball;
     const under = blockUnder(b);
@@ -649,7 +665,11 @@ export function bootPlay() {
   on("show-changed", (key) => {
     if (key === "dust" && live && !state.show.dust) resetDust(worldTint(live.level.theme));
     if (key === "perspective" && live) relook();
-    if (key === "hold" && live) live.run.hold = state.show.hold;
+    if (key === "hold" && live) {
+      const { run } = live;
+      if (!live.ended && run.hold !== state.show.hold && readsHold(run)) severed(live, CUT.hold);
+      run.hold = state.show.hold;
+    }
   });
   on("editing-changed", (editing) => {
     if (!live || live.editing === editing) return;

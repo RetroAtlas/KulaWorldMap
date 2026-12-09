@@ -446,6 +446,8 @@ With the page's clock running, a key tapped to move the ball while a level's ope
 
 A browser test of play that reads the frame the map draws at, through `frameAt` in `playhelpers.js` or a `frame` of `stepUntil`, counts on from the run's own frame by `ahead` in `playhelpers.js`, since the map draws a run at the game's frames, the frames play's opening leaves out ahead of it.
 
+A browser test of play that holds the run's log reads it through `logged` in `playhelpers.js`, the frames it has taken, where it was cut and how its run began, which `log` in `js/play/play.js` hands a test.
+
 Where a test compares two reads of the frame after the ball has taken a thing, it takes them again until they agree on what stands under both, since the take's burst joins the frame only once its sheet has landed, which can be between the two.
 
 A tile's picture is painted from an intersection observer's callback, which the browser runs on a frame of its own once the tile has come within a screen of showing, so a browser test of the tiles awaits the paint with a poll rather than reading it after the step that scrolled the tile in, and reads a repaint an update or a change of density gives a tile in view in the same step, since that paint is synchronous.
@@ -461,6 +463,8 @@ A unit test of the simulation builds its level from the builders beside its file
 A unit test that steps a run and is not about its opening puts the run past it through `opened` in `rules-level.js` or `standing` in `hazards-level.js`, its wait out and its holds over, since the holds stand the walkers, the hazards and the contact walk through most of the opening's frames.
 
 A loop of a unit test that steps a run until something comes counts its own turns, through `until` or `bounded` in `rules-level.js` or a counted `for`, and never leans on the run's frame, which stands still once an outcome stands, so that a run that ends early fails its test where a loop with no bound would hang `npm test` with no test named.
+
+A unit test that holds two runs to each other frame for frame reads what each frame leaves of a run through `digest` in `rules-level.js`, the ball, the words, the walkers and the world's live sets, lays a hand's pad words from spans of them through `held`, and names the first frame the two part on through `parts`.
 
 A unit test of a lens stands its view through `lensed` in `tests/unit/lens-view.js`, which turns and pans the view off the orbit's rest, hands the frame the test's lens, and puts the camera, the target, the view and the lens back as the test found them once it is done.
 

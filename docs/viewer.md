@@ -1440,6 +1440,8 @@ A run started again takes the choice its caller names as `restart`'s `hold` in p
 
 `js/play/rules.js` tells the route's driver too whether the coming frame asks a new press for the jump, through `asksPress`.
 
+`js/play/rules.js` answers through `readsHold` whether Hold to hop's choice changes a run at all: its table has a jump of its own for the choice to stand down, a new press asked for or a hop laid, as the Japanese disc's table has and the US and PAL discs' tables have not.
+
 `js/play/rules.js` tells the route's driver whether a turn held on presses once alone, through `pressesOnce`: the table of the disc shown counts no repeat for a held turn, as the Japanese disc's table counts none.
 
 `pressesOnce` answers by the table alone, so in a Simon room under the Japanese disc's table the driver gives a turn as a new press too; play takes a room's turn held under every table, so there the turn is taken a frame later at most than a turn held on would be.
@@ -1512,8 +1514,51 @@ The frame a level's outcome is written on leaves that word cleared, by `js/play/
 - A jump the route makes where the rules ask a new press for it, with nothing in place of Up and Cross on the frame after they did not take, so that the frame after gives them as a new press.
 - A jump the route makes judged as play makes it, the blocks over the ball's cell and over the cell ahead read as empty where a platform's leave has marked the ball, since from a station's middle no test of the jump meets them but the drop under a block above the mark spares, so it takes a jump the planner's search, which knows nothing of the mark, draws as a leap.
 - A step the route makes off an arrow against its way, a roll or a jump, counted as a leap, by the way `arrowWay` in `js/play/hazards.js` gives for the arrow under the ball, against which the hazards drop the forward request on every frame, so that Up held there would roll nothing and Up and Cross would hop the ball where it stands.
-- A recording replayed.
-- The recorder that keeps a recording, run-length coded.
+
+`js/play/recording.js` is a run's recording, pure too: the log of the pad word play hands every frame of a run from its first, the recording a log gives at a moment, a recording's bytes with their reader, and the driver that replays one.
+
+A log opens with how its run began, read off the run before its first frame through `logOf`, since two runs that begin differently differ from their first frame: the station the ball stands on with its heading, whether the guard is set, as a start again sets it, the fruit word the level is laid with or none, Hold to hop's choice, and the id of the disc, which its caller hands it.
+
+No log is kept of a run in a Simon room, whose round depends on the match carried into it, nor of one whose beginning the bytes cannot spell.
+
+A log takes a frame's word through `take` as the four keys of it the rules read, Up, Left, Right and Cross, a frame at a time from the run's first frame, and holds the words as runs, each a word and the frames it held, counting the bytes its recording takes as it grows.
+
+Those four are all of a word a rule reads while the word holds none but the keys of `PAD` in `js/play/ball.js`: no rule reads Down, and the three face buttons the Japanese disc's table names besides Cross in its `jump.pressed` are no keys of the map's pad, so a driver that gave one of them could hop the ball on a frame the log holds no press for.
+
+A log is cut once, with why, a word of `CUT`, and takes no word after: by its caller through `cut`, where something that is no pad word reaches the run, by a word for a frame that is not the one after the last taken, and by the word that would take its bytes past their cap or its frames past their ceiling.
+
+The cut keeps the closing handed with it, the stops the run has made and how the last frame left the level, so a recording given after the cut ends at the cut and closes as the run stood there.
+
+A log counts the presses its run makes of each circuit, through `flipped`, and `turnedOutside` answers whether the map's presses turn a circuit otherwise than those turn it, each circuit's count odd or even, since whether a circuit is turned is all a run reads of the presses and all the map keeps of them when it settles them.
+
+`logged` and `severed` are `take` and `cut` as play makes them, over the level play holds: `logged` writes the word of the frame the run comes to, cutting the log first where the presses it is handed hold one from outside the run, and `severed` cuts the log for the reason named, each closing a cut by the stops of the way the ball has come, the station it began on among them, and by the outcome as the last frame left it.
+
+`begins` answers whether standing the ball on a station leaves a log's run as it began, which it does before the run's first frame on the station the run began on, heading as it began.
+
+The recording a log gives through `recordingOf`, sharing nothing with the log, is how the run began, the runs taken and a closing of two numbers: the stops the run has made, which its caller counts, and the outcome's code as the last frame left the level, nothing while the level goes on.
+
+A recording's bytes, which `pack` writes and `unpack` reads, are these, in order:
+
+- The version, a byte, which changes with the layout of the bytes alone and never with the rules.
+- The station's cell as the lattice indexes it, in two bytes.
+- A byte whose low three bits are the station's face, the next two its heading, counted in quarter turns as `tangent` in `js/viewer/walk.js` counts a face's four headings, and the top three the guard, Hold to hop and whether a fruit word follows.
+- The fruit word, a byte, where that bit is set.
+- The disc's id behind its length in a byte, one to fifteen of the lower-case letters, digits, `-` and `_` a link spells a disc with.
+- The closing, the stops in two bytes and the outcome in one, signed.
+- The runs to the end, a byte opening each: its high four bits the keys in an order of the bytes' own, Up, Left, Right and Cross from the lowest, so that a renumbering of the pad's bits changes no byte stored, the next bit whether more bytes follow, and the low three bits the low bits of the frames less one.
+- Each further byte of a run, which holds seven more bits of that count under a bit that says whether another follows.
+
+The bytes are no longer than `RECORDING_CAP` in `js/viewer/walk.js` and run no more frames than the module's `CEILING`, and `pack` answers null for a recording it cannot spell within them.
+
+`unpack` answers null, and never throws, for what is no bytes, for bytes past the cap, of a version it does not know or cut short, and for bytes out of shape, which is whatever `pack` would not have written: a cell off the lattice, a face a block has not, a disc's id of other letters, two runs running of one word, a count not in its shortest spelling and frames past the ceiling.
+
+So a recording `unpack` reads is one `pack` writes back as the same bytes.
+
+`unpack` keeps a run as a run however many frames it holds, and the replay walks the runs, so nothing lays out a frame apiece.
+
+`replayDriver` makes a driver of the shape `js/play/drive.js` gives its drivers, which gives the recording's word for the frame the run comes to and nothing past its last frame.
+
+That driver is done once the run has run the recording's frames, `end` where the level then stands as the recording's closing left it and `stale` where it does not, and `stale` before that where the level has ended on an earlier frame; the stops are for its caller to hold.
 
 ### The ball on the map
 
@@ -1523,6 +1568,12 @@ The frame a level's outcome is written on leaves that word cleared, by `js/play/
 - It runs a game frame for the blanks the clock owes, up to a share of a blank before a frame is owed with the debt left owed, as `due` in `js/play/passes.js` answers: a draw's first frame, and a later frame where the draw's own time, less what its frames have taken, comes within that share of paying for it.
 - A draw a whole count of the game's frames on from the last so takes that count however its time strays, one on a display at the game's rate, two where the page draws every second frame of that display and as many as the display's frames a draw spans where the page misses some, where a draw a hair early would take one fewer and the next draw one more; over time the frames run stay those the clock owes, at any rate of draws.
 - It runs no game frame on a draw that brings no time, so a clock held still holds the level still.
+- It keeps a log of the run in `js/play/recording.js`, begun as the ball is put on the map, and writes into it, through `logged` there, the pad word it hands each frame, whoever gave it, the keys, the pad or a driver, before the frame runs, so the log holds every frame of the run with Motion on or off; a Simon room keeps none.
+- It cuts the log where something that is no pad word reaches the run, before the stop that thing makes is walked and saying nothing of it: the ball put on a face with the level under way, by Play from here or by Follow putting it on the route's first stop, a level laid again under the ball, and Hold to hop switched where `readsHold` in `js/play/rules.js` says the choice changes the run.
+- A put that `begins` in `js/play/recording.js` says leaves the run as it began cuts nothing, as where Play from here is pressed while an ending stands, which starts the level again on that station and then stands the ball there.
+- Any other put cuts the log even before the run's first frame, with no word taken: a run stood on a station need not be the run begun on it, since nothing is ticked off the clock of a run that begins on a clock face, so a log begun afresh there could open a recording of another run.
+- It cuts the log on a frame that finds in the map's presses a press the run did not make, which is how a switch pressed in a block's panel is heard, there being no event for it: the `flip` it hands the run with its circuits counts the run's own presses in the log.
+- An edit of the level and a switch of Hold to hop cut nothing once the level has ended, the run's last frame being in the log.
 - It parks the panel's presses with the view and gives the level its circuits as the game loads them while the ball is on it, and as it leaves, where the level shown is the one they were parked on, gives the presses back, and the view with them unless choosing a level, opening a link or a click on the name a teleporter's panel gives for where it leads is what leaves play.
 - Where a click on the name a teleporter's panel gives for where it leads leaves play, it centres the view there as it leaves, since the click's find is drawn before play hears of it, with the view still following the ball, and writes the history entry the find opened at once, which the find wrote with the view from before play.
 - It draws the ball, its dust and the view's target where a platform has carried it.
@@ -1616,6 +1667,8 @@ It starts the level over, or goes on to the next by its slot, the level of the r
 - It leaves a death as it is on a frame whose ending Forgive does not undo, which `undoable` in `js/play/rules.js` answers, so the level ends there as with Forgive off.
 - It answers through `spares` whether Forgive undoes an ending, which `js/play/play.js` tells the frame's sound before the ending is answered.
 - It tells the run's sound through `restood` in `js/play/sounds.js` of each death it has undone, once the ball is back at rest.
+- It cuts the run's log at a death it undoes, before the ball is put back and its stop walked, so the log's closing keeps the outcome the death's frame left.
+- It begins a log of the run afresh as the level starts over or the next is gone on to, read off the run the start again has laid.
 
 ### What play says
 

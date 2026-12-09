@@ -2,6 +2,7 @@
 // ending with its verdict and its eye, a death forgiven and the level started over or the next
 // gone on to.
 import { state } from "../viewer/state.js";
+import { current as disc } from "../viewer/release.js";
 import { levelAt, levelsIn, worldTint } from "../viewer/data.js";
 import { probeOf } from "../viewer/walk.js";
 import { invalidatePick } from "../viewer/draw/render.js";
@@ -13,6 +14,7 @@ import { blockUnder, centreOf, faceUnder } from "./ball.js";
 import { restart, revive, undoable } from "./rules.js";
 import { restood } from "./sounds.js";
 import { conclude, gameOf, nextOf, perfectOf } from "./game.js";
+import { CUT, logOf, severed } from "./recording.js";
 import {
   AT,
   BROKE,
@@ -269,6 +271,7 @@ function pickedLevel(live, pick) {
 /** The death forgiven: the ball put back at rest and the status saying what would have been. */
 function forgive(live, name) {
   const b = live.run.ball;
+  severed(live, CUT.forgiven);
   revive(live.run, refuge(live));
   restood(live.sound, live.run, true);
   live.flash = 0;
@@ -304,6 +307,7 @@ export function startOver(live, { onward = true, put = null } = {}) {
   }
   live.run.game = gameFor(l, live.run.tables, live.run.game);
   live.run = restart(live.run, where, { level: l, idx, put });
+  live.log = logOf(live.run, disc());
   live.level = l;
   live.idx = idx;
   live.probe = liveProbe(live.run);

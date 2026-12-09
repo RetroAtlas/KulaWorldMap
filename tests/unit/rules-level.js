@@ -128,6 +128,29 @@ export function steps(live, n, pad = 0) {
   return out;
 }
 
+// two runs held to each other
+/** A pad word a frame, each word held for its count of frames. */
+export const held = (spans) => spans.flatMap(([frames, word]) => Array(frames).fill(word));
+
+const less = (o, ...keys) =>
+  Object.fromEntries(Object.entries(o).filter(([key]) => !keys.includes(key)));
+
+/** What a frame leaves of a run: the ball, the words, the walkers and the world's live sets. */
+export const digest = ({ ball, words, world }) =>
+  JSON.stringify([
+    less(ball, "rules", "table", "jump"),
+    words,
+    [...world.walkers.values()].map((w) => less(w, "m", "c", "entry")),
+    [world.taken, world.gone, world.marked, world.breaking, world.crumbling].map((set) => [...set]),
+    world.moved,
+  ]);
+
+/** The first frame two runs differ on, each a list of what its frames said and left, or -1. */
+export function parts(a, b) {
+  const at = a.findIndex((left, i) => left !== b[i]);
+  return at < 0 && a.length < b.length ? a.length : at;
+}
+
 export const COUNT = 20;
 
 /** The pick after `code` ends a run of the level at `slot` of the world at `place`, over `game`:

@@ -11,9 +11,12 @@ import {
   TOP,
   begin,
   circuits,
+  digest,
+  held,
   level,
   motion,
   object,
+  parts,
   row,
   start,
   steps,
@@ -56,9 +59,6 @@ const BUSY = level(BLOCKS, THINGS);
 /** The busy level with no key, on which the ball marks its blocks. */
 const KEYLESS = level(BLOCKS, THINGS, 99, false);
 
-/** A pad word a frame, each word held for its count of frames. */
-const held = (spans) => spans.flatMap(([frames, word]) => Array(frames).fill(word));
-
 // over the fruit, a jump, over the crumbling block and the coin, then a turn, a hop and back
 const WAY = held([
   [40, PAD.up],
@@ -75,25 +75,9 @@ const WAY = held([
   [20, 0],
 ]);
 
-const less = (o, ...keys) =>
-  Object.fromEntries(Object.entries(o).filter(([key]) => !keys.includes(key)));
-
-/** What a frame leaves of a run: the ball, the words, the walkers and the world's live sets. */
-const digest = ({ ball, words, world }) =>
-  JSON.stringify([
-    less(ball, "rules", "table", "jump"),
-    words,
-    [...world.walkers.values()].map((w) => less(w, "m", "c", "entry")),
-    [world.taken, world.gone, world.marked, world.breaking, world.crumbling].map((set) => [...set]),
-    world.moved,
-  ]);
-
 /** The run played through `pads`, a pad word a frame: what each frame said and left. */
 const played = (live, pads = WAY) =>
   pads.map((pad) => JSON.stringify(frame(live, pad)) + digest(live));
-
-/** The first frame two runs played through the same words differ on, or -1. */
-const parts = (a, b) => a.findIndex((left, i) => left !== b[i]);
 
 /** A run of `l` under `tables` that has taken and broken what its way crosses. */
 function spent(tables = TABLES, l = BUSY) {

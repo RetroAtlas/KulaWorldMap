@@ -8,6 +8,7 @@ import {
   frameAt,
   handed,
   line,
+  logged,
   marked,
   opened,
   probe,
@@ -57,6 +58,10 @@ test("a right click selects while playing, Esc clears the selection before it le
   await expect(page.locator("#detail")).toContainText("cell 17,14,17");
   await page.locator("#detail .put button", { hasText: "Play from here" }).click();
   await expect.poll(async () => (await probe(page)).station.block).toEqual([17, 14, 17]);
+  expect(await logged(page)).toMatchObject({
+    frames: 0,
+    cut: { why: "put", stops: 1, outcome: 0 },
+  });
   expect((await probe(page)).playing).toBe(true);
   await page.keyboard.press("Escape");
   await expect(page.locator("#detail")).toBeHidden();
@@ -132,6 +137,9 @@ test("playing from another block leaves the level one ball, a start on a clock s
   await out();
   await beside();
   await expect(clockLine(page)).toHaveText(entered);
+  const at = { cell: [18, 17, 17], face: 0, h: [0, 1, 0] };
+  const began = { at, guard: true, fruit: null, hold: false, disc: "us" };
+  expect(await logged(page)).toEqual({ frames: 0, cut: null, opening: began });
   await out();
   expect(await handed(page)).toBe(false);
   expect(await marked(page, "29")).toBe(1);

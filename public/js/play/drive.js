@@ -1,7 +1,6 @@
-// Pad words per frame: the keys as they are pressed, and the drivers, a planned route followed, a
-// recording replayed and the recorder that makes one. A driver is { pad(live), done(live) }, asked
-// once a game frame; done answers false while the driver drives, and a driver that can end in
-// more than one way answers why it ended.
+// Pad words per frame: the keys as they are pressed, and the driver that follows a planned route.
+// A driver is { pad(live), done(live) }, asked once a game frame; done answers false while the
+// driver drives, and a driver that can end in more than one way answers why it ended.
 import { PAD, REST, ROLLING, WRAPPING, aloft, blockUnder, faceUnder } from "./ball.js";
 import { FACE_NORMAL } from "../format/lattice.js";
 import { JUMP, headingOn, jumpAt, outcomeAt, tangent } from "../viewer/walk.js";
@@ -9,7 +8,6 @@ import { probeOf } from "./world.js";
 import { asksPress, guardWaits, pressesOnce } from "./rules.js";
 import { arrowWay } from "./hazards.js";
 
-const VERSION = 1;
 const UP_AND_CROSS = PAD.up | PAD.cross;
 
 const add = (p, v, k = 1) => p.map((c, i) => c + v[i] * k);
@@ -136,43 +134,4 @@ export function courseDriver(course, i = 0) {
     },
     done: () => why,
   };
-}
-
-/** A driver that answers as `driver` does and keeps the word it gave each frame in `pads`. */
-export function recorder(driver) {
-  const pads = [];
-  return {
-    pads,
-    pad(live) {
-      const bits = driver.pad(live);
-      pads[live.words.frame] = bits;
-      return bits;
-    },
-    done: (live) => driver.done(live),
-  };
-}
-
-/** A driver that gives a recording's word for each frame, nothing past its end. */
-export const replayDriver = (pads) => ({
-  pad: (live) => pads[live.words.frame] ?? 0,
-  done: (live) => live.words.frame >= pads.length,
-});
-
-/** A recording run-length coded: each run a word and how many frames it held. */
-export function pack({ slot, seed, pads }) {
-  const runs = [];
-  for (const word of pads) {
-    const bits = word ?? 0;
-    const last = runs.at(-1);
-    if (last && last[0] === bits) last[1] += 1;
-    else runs.push([bits, 1]);
-  }
-  return { v: VERSION, slot, seed, pads: runs };
-}
-
-/** The recording a packed one holds, or null where it is not one this reader knows. */
-export function unpack(packed) {
-  if (packed?.v !== VERSION || !Array.isArray(packed.pads)) return null;
-  const pads = packed.pads.flatMap(([bits, frames]) => Array(frames).fill(bits));
-  return { slot: packed.slot, seed: packed.seed, pads };
 }

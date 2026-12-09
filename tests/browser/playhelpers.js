@@ -306,6 +306,14 @@ export const handed = (page) =>
     return P.handed() !== null;
   });
 
+/** The run's log as play keeps it: the frames it has taken, its cut and how its run began. */
+export const logged = (page) =>
+  page.evaluate(async () => {
+    const P = await import(new URL("js/play/play.js", location.href).href);
+    const log = P.log();
+    return log && { frames: log.frames, cut: log.cut, opening: log.opening };
+  });
+
 // the way from LEVEL 1's start to its key and round to its exit: a tap a roll and a tap a turn,
 // each run to its rest
 export const WAY_OUT = [

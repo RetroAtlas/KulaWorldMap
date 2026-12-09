@@ -166,6 +166,7 @@ const PURE = [
   "play/game.js",
   "play/passes.js",
   "play/drive.js",
+  "play/recording.js",
   "play/contact.js",
   "play/hazards.js",
   "play/phrases.js",

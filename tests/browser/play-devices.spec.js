@@ -9,6 +9,7 @@ import {
   jumped,
   line,
   listening,
+  logged,
   presses,
   probe,
   route,
@@ -157,6 +158,7 @@ test("rolling over a switch throws it, and an on teleporter sends the ball to it
   expect(pressed.length).toBe(1);
   expect(pressed[0][0]).toBe(0);
   expect(pressed[0][1].length).toBe(1);
+  expect((await logged(page)).cut).toBeNull();
   // the stop's sentence carries the throw, which would otherwise be lost to it within the frame
   await expect
     .poll(() => said(page))
@@ -264,6 +266,7 @@ test("an edit made while a jump off a moving platform is in the air keeps play r
   await onward(page, 7);
   await laid(page, [20, 20, 17], { kind: 0 });
   await expect(page.locator("#chipLine")).toContainText("4 blocks");
+  expect((await logged(page)).cut).toMatchObject({ why: "level" });
   expect((await probe(page)).playing).toBe(true);
   await onward(page, 1);
   expect((await probe(page)).station.moving).toBe(true);

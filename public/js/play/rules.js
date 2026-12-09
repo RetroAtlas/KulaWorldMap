@@ -326,6 +326,9 @@ export const guardWaits = (live) => live.words.guard !== 0 && !counts(live);
 const facesOf = ({ ball, hold }) => (hold ? null : (ball.table.jump.pressed ?? null));
 const laidOf = ({ ball, hold }) => (hold ? null : (ball.table.jump.laid ?? null));
 
+/** Whether Hold to hop's choice changes the run: its table has a jump of its own to stand down. */
+export const readsHold = ({ ball }) => (ball.table.jump.pressed ?? ball.table.jump.laid) != null;
+
 /** Whether the coming frame asks a new press of a face button for the jump, where Cross held asks
     it otherwise. */
 export const asksPress = (live) => facesOf(live) !== null;

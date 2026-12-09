@@ -24,14 +24,7 @@ import {
   step,
 } from "../../public/js/play/ball.js";
 import { probeOf, worldOf } from "../../public/js/play/world.js";
-import {
-  courseDriver,
-  keyPad,
-  recorder,
-  replayDriver,
-  pack,
-  unpack,
-} from "../../public/js/play/drive.js";
+import { courseDriver, keyPad } from "../../public/js/play/drive.js";
 import { frame, heeds, restart, startRun } from "../../public/js/play/rules.js";
 import {
   TABLES as RUN,
@@ -48,7 +41,6 @@ import {
 setObjects(objects);
 setAnnotations(annotations);
 state.data = mapData;
-const at = (frame) => ({ words: { frame } });
 const table = objects.motion.types[30];
 const TABLES = {
   motion: objects.motion,
@@ -485,12 +477,14 @@ test("a course opening on a jump leaves its station after a restart under the Ja
   const driven = (tables, again) => {
     const fresh = startRun(l, index(l), tables, circuits());
     const live = again ? restart(fresh) : fresh;
-    const driver = recorder(courseDriver(course));
+    const driver = courseDriver(course);
+    const pads = [];
     for (let f = 0; f < 3 * play.start.wait; f++) {
-      frame(live, driver.pad(live));
-      if (aloft(live.ball)) return { off: f, pads: driver.pads };
+      pads.push(driver.pad(live));
+      frame(live, pads[f]);
+      if (aloft(live.ball)) return { off: f, pads };
     }
-    return { off: null, pads: driver.pads };
+    return { off: null, pads };
   };
   const us = driven(RUN, true);
   assert.deepEqual(us, driven(RUN, false), "the US disc's timing kept");
@@ -512,12 +506,14 @@ test("a course opening on a jump leaves its station under the Japanese disc's ta
   const leaving = (tables, hold = true) => {
     const live = startRun(l, index(l), tables, circuits());
     live.hold = hold;
-    const driver = recorder(courseDriver(course));
+    const driver = courseDriver(course);
+    const pads = [];
     for (let f = 0; f < 3 * play.start.wait; f++) {
-      frame(live, driver.pad(live));
-      if (aloft(live.ball)) return { off: f, pads: driver.pads };
+      pads.push(driver.pad(live));
+      frame(live, pads[f]);
+      if (aloft(live.ball)) return { off: f, pads };
     }
-    return { off: null, pads: driver.pads };
+    return { off: null, pads };
   };
   const us = leaving(RUN);
   assert.deepEqual(leaving(OWN), us, "with it on");
@@ -916,56 +912,4 @@ test("two taps of Left, the second before the frame after the one that read the 
   tap(keys, PAD.left);
   for (let f = 0; f < 2 * QUARTER; f++) frame();
   assert.deepEqual(b.h, Y);
-});
-
-test("a recorder answers as its driver does and keeps the word it gave each frame", () => {
-  const script = [0, 16, 16, 16, 128, 0, 16384];
-  const driver = {
-    pad: (live) => script[live.words.frame] ?? 0,
-    done: (live) => live.words.frame > 6,
-  };
-  const rec = recorder(driver);
-  const given = script.map((_, f) => rec.pad(at(f)));
-  assert.deepEqual(given, script);
-  assert.deepEqual(rec.pads, script);
-  assert.equal(rec.done(at(3)), false);
-  assert.equal(rec.done(at(7)), true);
-});
-
-test("a replay gives the recording's word for each frame and nothing past its end", () => {
-  const replay = replayDriver([16, 16, 128]);
-  assert.deepEqual(
-    [0, 1, 2, 3, 9].map((f) => replay.pad(at(f))),
-    [16, 16, 128, 0, 0],
-  );
-  assert.equal(replay.done(at(2)), false);
-  assert.equal(replay.done(at(3)), true);
-});
-
-test("a recording packs into runs and unpacks to the same words", () => {
-  const pads = [0, 0, 0, 16, 16, 128, 0, 0, 16384];
-  const packed = pack({ slot: "HIRO/0", seed: 1, pads });
-  assert.deepEqual(packed, {
-    v: 1,
-    slot: "HIRO/0",
-    seed: 1,
-    pads: [
-      [0, 3],
-      [16, 2],
-      [128, 1],
-      [0, 2],
-      [16384, 1],
-    ],
-  });
-  assert.deepEqual(unpack(packed), { slot: "HIRO/0", seed: 1, pads });
-  assert.deepEqual(unpack(JSON.parse(JSON.stringify(packed))), { slot: "HIRO/0", seed: 1, pads });
-  assert.deepEqual(pack({ slot: "x", seed: 1, pads: [] }), { v: 1, slot: "x", seed: 1, pads: [] });
-  assert.deepEqual(pack({ slot: "x", seed: 1, pads: [16, undefined, 16] }).pads, [
-    [16, 1],
-    [0, 1],
-    [16, 1],
-  ]);
-  assert.equal(unpack({ v: 2, slot: "x", seed: 1, pads: [] }), null);
-  assert.equal(unpack(null), null);
-  assert.equal(unpack({ v: 1, slot: "x", seed: 1 }), null);
 });

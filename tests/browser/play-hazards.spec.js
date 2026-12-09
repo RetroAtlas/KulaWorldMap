@@ -19,8 +19,10 @@ import {
   dustOver,
   line,
   listening,
+  logged,
   pixelAt,
   probe,
+  route,
   said,
   say,
   startPlay,
@@ -176,8 +178,12 @@ test("spikes kill the ball: the strip says so in red while the game's countdown 
   const rolled = await stepUntil(page, { block: [17, 16, 17], moving: false }, clock);
   expect(rolled.at(-1).station.moving).toBe(false);
   await page.keyboard.press("ArrowUp");
-  await stepUntil(page, { status: "^Forgiven" }, clock);
+  const died = await stepUntil(page, { status: "^Forgiven" }, clock);
   await expect(status(page)).toHaveText(FORGIVEN);
+  expect(await logged(page)).toMatchObject({
+    frames: rolled.length + died.length,
+    cut: { why: "forgiven", stops: 2, outcome: 0 },
+  });
   await expect(status(page)).not.toHaveClass(/dying/);
   await expect(say(page)).toHaveText(FORGIVEN);
   const spared = await stepUntil(page, { moving: false }, hz);
@@ -214,6 +220,34 @@ test("spikes kill the ball: the strip says so in red while the game's countdown 
   // the toggle is kept for the visit
   await startPlay(page);
   await expect(forgive).toHaveAttribute("aria-pressed", "true");
+  expect(errors).toEqual([]);
+});
+
+test("a death Forgive undoes cuts the run's log before the ball is put back: after a fall that follows two stops the ball did not rest on, the cut holds the stops the way held as the ball fell and the fall's outcome, and the way is a stop longer by the ball's return to its last rest", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await arcadeDraft(page, {
+    blocks: [
+      [[17, 16, 17], { kind: 0 }],
+      [[17, 15, 17], { kind: 0 }],
+    ],
+    motion: false,
+  });
+  const { play } = await table(page);
+  await startPlay(page);
+  await page.locator("#forgiveBtn").click();
+  await frozen(page);
+  const clock = await clockOf(page, play);
+  await page.keyboard.down("ArrowUp");
+  await stepUntil(page, { block: [17, 15, 17] }, clock);
+  await page.keyboard.press(" ");
+  await stepUntil(page, { status: "^Forgiven: the ball would have fallen" }, clock);
+  await page.keyboard.up("ArrowUp");
+  const fell = { why: "forgiven", stops: 3, outcome: play.ending.lost };
+  expect((await logged(page)).cut).toEqual(fell);
+  await page.locator("#keepBtn").click();
+  expect((await route(page)).stations.length).toBe(fell.stops + 1);
   expect(errors).toEqual([]);
 });
 

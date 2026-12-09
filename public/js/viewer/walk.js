@@ -19,6 +19,7 @@ const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789
 
 export const LETTER = "r";
 export const CAP = 400;
+export const RECORDING_CAP = 4096;
 
 const add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k);
 const neg = (v) => v.map((x) => -x || 0);

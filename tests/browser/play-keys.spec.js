@@ -11,6 +11,7 @@ import {
   IDENTITY,
   LEVEL,
   line,
+  logged,
   opened,
   pixelAt,
   presses,
@@ -107,6 +108,7 @@ test("p stands the ball on the start and takes its view, the arrows roll it, and
       "/js/play/passes.js",
       "/js/play/phrases.js",
       "/js/play/play.js",
+      "/js/play/recording.js",
       "/js/play/route.js",
       "/js/play/rules.js",
       "/js/play/screen.js",
@@ -281,6 +283,12 @@ test("entering play gives the level its circuits as the game loads them, and lea
   expect(await presses(page)).toEqual([]);
   await flipped(page, 1, 7);
   expect(await presses(page)).toEqual([[1, [7]]]);
+  // the frame a tap brings finds the press the run did not make
+  await frozen(page);
+  await page.keyboard.press("ArrowLeft");
+  expect((await logged(page)).cut).toBeNull();
+  await onward(page, 1);
+  expect(await logged(page)).toMatchObject({ frames: 0, cut: { why: "press", stops: 1 } });
   await page.keyboard.press("Escape");
   await expect(page.locator("#play")).toBeHidden();
   expect(await presses(page)).toEqual([[0, [5]]]);
@@ -377,6 +385,7 @@ test("on the Japanese disc Hold to hop turned on in Settings while the ball is o
   await stepUntil(page, { moving: false }, hz);
   expect(await hopsAgain(page, hz)).toBe(false);
   await toggled(page, "playHold", "off by default");
+  expect((await logged(page)).cut).toMatchObject({ why: "hold" });
   expect(await hopsAgain(page, hz)).toBe(true);
   await stepUntil(page, { moving: false }, hz);
   await toggled(page, "playHold", "");

@@ -7,7 +7,6 @@ import { dice } from "../../public/js/viewer/travel.js";
 import {
   FALL,
   HOP,
-  JUMP,
   LEFT,
   PAD,
   REST,
@@ -23,6 +22,7 @@ import {
   guardWaits,
   heeds,
   openingOf,
+  readsHold,
   relevel,
   restart,
   revive,
@@ -31,7 +31,6 @@ import {
 } from "../../public/js/play/rules.js";
 import { FORM } from "../../public/js/play/game.js";
 import { drawnAt, probeOf, shiftOf } from "../../public/js/play/world.js";
-import { recorder, replayDriver } from "../../public/js/play/drive.js";
 import {
   ASKS,
   LETHARGY,
@@ -621,6 +620,15 @@ test("a run starts with Hold to hop off, so under the Japanese table it asks a n
   assert.deepEqual([restart(live).hold, ...asks(live)], [true, false, false]);
 });
 
+test("Hold to hop's choice changes a run under the Japanese table, which has a jump of its own for the choice to stand down, and none under the US or the PAL table, whichever way the choice stands", () => {
+  const l = level(row(10, 18), [start()]);
+  for (const hold of [false, true])
+    assert.deepEqual(
+      [OWN, TABLES, PAL].map((tables) => readsHold(ready(l, tables, hold))),
+      [true, false, false],
+    );
+});
+
 test("with Hold to hop off a frame of Up under the Japanese table leaves the ball rolling, as far on and as fast as with it on", () => {
   const rolled = (hold) => {
     const live = ready(level(row(10, 18), [start()]), OWN, hold);
@@ -933,56 +941,4 @@ test("stand puts the ball on a station with the words running on, and relevel la
     "the walkers laid at the run's frame, as the game's draw stands at it",
   );
   assert.equal(live.world.moved, 0, "the captivators' moves counted afresh");
-});
-
-test("a run recorded replays frame for frame from a fresh start", () => {
-  const l = level(row(10, 18), [
-    start(),
-    { x: 17, y: 14, z: 17, kind: 0, on: [object(0, 53, 4)] },
-    { x: 17, y: 12, z: 17, kind: 0, on: [object(0, 37)] },
-  ]);
-  const scripted = {
-    pad: ({ words: { frame: f } }) =>
-      (f >= 30 && f <= 70) || (f >= 131 && f <= 200)
-        ? PAD.up
-        : f === 90
-          ? PAD.left
-          : f === 220
-            ? PAD.up | PAD.cross
-            : 0,
-    done: () => false,
-  };
-  const wanderer = (live) => [...live.world.walkers.values()].find((w) => w.type === 53);
-  const trace = (live, driver, n) => {
-    const out = [];
-    for (let i = 0; i < n; i++) {
-      const pad = driver.pad(live);
-      const events = frame(live, pad);
-      out.push({
-        pad,
-        events,
-        pos: [...live.ball.pos],
-        h: [...live.ball.h],
-        state: live.ball.state,
-        wanderer: [...wanderer(live).pos],
-        clock: live.words.clock,
-      });
-    }
-    return out;
-  };
-  const rec = recorder(scripted);
-  const first = trace(begin(l), rec, 260);
-  assert.equal(rec.pads.length, 260);
-  assert.ok(rec.pads.includes(PAD.left) && rec.pads.includes(PAD.up | PAD.cross));
-  assert.ok(
-    first.some((t) => t.events.some((e) => e.turned)),
-    "the turn happened",
-  );
-  assert.ok(
-    first.some((t) => t.state === JUMP),
-    "and the jump",
-  );
-  assert.ok(new Set(first.map((t) => t.wanderer.join())).size > 3, "the wandering ball wandered");
-  const second = trace(begin(l), replayDriver(rec.pads), 260);
-  assert.deepEqual(second, first);
 });
