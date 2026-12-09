@@ -448,6 +448,8 @@ A browser test of play that reads the frame the map draws at, through `frameAt` 
 
 A browser test of play that holds the run's log reads it through `logged` in `playhelpers.js`, the frames it has taken, where it was cut and how its run began, which `log` in `js/play/play.js` hands a test.
 
+A browser test that holds what Keep handed the planner, in `play-routes.spec.js`, reads the route's recording through `recording` at the spec's head, the frames it runs and the stops and the outcome it closes on, as `unpack` in `js/play/recording.js` reads the route's bytes, and nothing where the route carries none.
+
 Where a test compares two reads of the frame after the ball has taken a thing, it takes them again until they agree on what stands under both, since the take's burst joins the frame only once its sheet has landed, which can be between the two.
 
 A tile's picture is painted from an intersection observer's callback, which the browser runs on a frame of its own once the tile has come within a screen of showing, so a browser test of the tiles awaits the paint with a poll rather than reading it after the step that scrolled the tile in, and reads a repaint an update or a change of density gives a tile in view in the same step, since that paint is synchronous.

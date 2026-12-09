@@ -196,6 +196,10 @@ export function pack(recording) {
   return out.length > RECORDING_CAP ? null : out;
 }
 
+/** The bytes of the recording `live` gives now, closed by its way's stops and outcome, or null. */
+export const recorded = (live) =>
+  pack(recordingOf(live.log, live.walk.stations.length, live.run.words.outcome));
+
 /** The runs `bytes` spell from `i` on, or null where `pack` would not have written them. */
 function runsIn(bytes, i) {
   const runs = [];

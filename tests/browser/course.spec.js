@@ -13,6 +13,15 @@ const JUMPED = encode({
   steps: [{ k: headingOn(0, [0, -1, 0]), o: JUMP, d: 0 }],
   marks: new Set([0, 1]),
 });
+// the start and three rolls south to a stop, with bytes behind the route that stand for a recording
+const RUN = [1, 2, 3, 250];
+const RECORDED = encode({
+  stations: [18, 17, 16, 15].map((y) => ({ cell: [17, y, 17], face: 0 })),
+  steps: Array(3).fill({ k: headingOn(0, [0, -1, 0]), o: 0 }),
+  marks: new Set([0, 3]),
+  recording: RUN,
+});
+const UNKEPT = "The route is no longer the kept run; Undo brings the run back.";
 
 /** The page point over a point of the level. */
 const at = (page, x, y, z) =>
@@ -49,6 +58,12 @@ const route = (page) =>
         marks: [...c.marks].sort((a, b) => a - b),
       }
     );
+  });
+/** The bytes of the recording the route carries, or null. */
+const carried = (page) =>
+  page.evaluate(async () => {
+    const { current } = await import(new URL("js/viewer/chrome/course.js", location.href).href);
+    return current()?.recording ?? null;
   });
 const kept = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("kula.course")));
 const hovered = (page) =>
@@ -504,6 +519,44 @@ test("Undo and Redo step the route's changes back and forward, from the strip an
   expect(errors).toEqual([]);
 });
 
+test("a stop added to a route that carries a recording, or its last stop taken back, lets the recording go, the strip saying so on the change that did, and Undo brings the route back with it", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await page.goto(`${LEVEL}/${RECORDED}`);
+  await settle(page);
+  await still(page);
+  await expect(line(page)).toHaveText("Route planner · 2 stops · recorded");
+  expect(await carried(page)).toEqual(RUN);
+  await page.keyboard.press("r");
+  await click(page, await top(page, [20, 15, 17]));
+  await expect(line(page)).toHaveText("Route planner · 3 stops");
+  await expect(status(page)).toHaveText(UNKEPT);
+  await expect(page.locator("#say")).toHaveText(`Stop 3 added on the top of 20,15,17. ${UNKEPT}`);
+  expect(await carried(page)).toBeNull();
+  // the next change by hand has no recording to let go, and says nothing of one
+  await click(page, await top(page, [20, 18, 17]));
+  await expect(line(page)).toHaveText("Route planner · 4 stops");
+  await expect(status(page)).toHaveText("");
+  await page.locator("#courseUndo").click();
+  await page.locator("#courseUndo").click();
+  await expect(line(page)).toHaveText("Route planner · 2 stops · recorded");
+  await expect(status(page)).toHaveText("");
+  expect(await carried(page)).toEqual(RUN);
+  await expect.poll(() => page.url()).toContain(`/${RECORDED}`);
+  await click(page, await top(page, [17, 15, 17]));
+  await expect(line(page)).toHaveText("Route planner · 1 stop");
+  await expect(status(page)).toHaveText(UNKEPT);
+  await expect(page.locator("#say")).toHaveText(`Last stop removed. ${UNKEPT}`);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(line(page)).toHaveText("Route planner · 2 stops · recorded");
+  // Redo takes the change again, and the route it restores carries none
+  await page.keyboard.press("Control+Shift+z");
+  await expect(line(page)).toHaveText("Route planner · 1 stop");
+  expect(await carried(page)).toBeNull();
+  expect(errors).toEqual([]);
+});
+
 test("the planner's undo keys yield to the editor's undo keys while editing", async ({ page }) => {
   const errors = trackErrors(page);
   await draft(page);
@@ -654,7 +707,7 @@ test("the route is kept with its level in this browser, the switch off, and Back
   expect(errors).toEqual([]);
 });
 
-test("a link's segment replaces the kept route, and the store follows a draft moved to a new id", async ({
+test("a link's segment replaces the kept route, one that spells the route standing leaves it as it stands, and the store follows a draft moved to a new id", async ({
   page,
   context,
 }) => {
@@ -676,6 +729,15 @@ test("a link's segment replaces the kept route, and the store follows a draft mo
   await settle(again);
   expect(await route(again)).toEqual(first);
   await expect.poll(async () => (await kept(again)).by["HIRO/0"].c).toBe(url.split("/").at(-1));
+  // the same link with the view turned: the route standing is the very one it was
+  const left = await again.evaluate(async () => {
+    const { current } = await import(new URL("js/viewer/chrome/course.js", location.href).href);
+    const stood = current();
+    location.hash = location.hash.replace("/45,35/", "/50,35/");
+    await new Promise((done) => addEventListener("hashchange", done, { once: true }));
+    return current() === stood;
+  });
+  expect(left).toBe(true);
   await again.close();
 
   // a draft's route rides under the draft's id, and follows it when another tab's copy moves it

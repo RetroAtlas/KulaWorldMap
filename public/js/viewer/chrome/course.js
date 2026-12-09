@@ -16,8 +16,10 @@ import {
   lifted,
   pieces,
   probeOf,
+  recordingOn,
   sameStation,
   shortestWalk,
+  spelledAlike,
   step,
   validate,
 } from "../walk.js";
@@ -49,6 +51,7 @@ const FULL = "The route is as long as a link can carry.";
 const UNCOPIED = "The link could not be copied; copy it from the address bar.";
 const HINT = "Click a face to add a stop, Shift-click to add a jump.";
 const HINT_TAP = "Tap a face to add a stop; the shortest roll joins it to the last.";
+const UNKEPT = "The route is no longer the kept run; Undo brings the run back.";
 const hint = () => (matchMedia("(pointer: coarse)").matches ? HINT_TAP : HINT);
 const leapNote = () => (sidebarOverlays() ? LEAPT_SHORT : LEAPT);
 const DROPPED = "taking the last stop back";
@@ -75,7 +78,8 @@ let disarmClear = () => {};
 
 export const current = () => course;
 
-/** Take `c` as the route where none stands or the last one taken here stands; false otherwise. */
+/** Take `c` as the route, with the recording it carries, where none stands or the last one taken
+    here stands; false otherwise. */
 export function adoptCourse(c) {
   if (!c?.stations?.length || (course && course !== handed)) return false;
   if (!course) record(KEPT);
@@ -85,6 +89,8 @@ export function adoptCourse(c) {
     marks: new Set([...c.marks].filter((i) => i < CAP)),
   };
   course.marks.add(0).add(course.stations.length - 1);
+  const recording = recordingOn(c);
+  if (recording) course.recording = [...recording];
   handed = course;
   heading = headingAt(course);
   note = null;
@@ -95,6 +101,7 @@ export function adoptCourse(c) {
 const editing = () => document.body.classList.contains("editing");
 const active = () => state.show.course && !editing();
 const stationOf = (c) => ({ cell: [c.x, c.y, c.z], face: c.face });
+const told = (...texts) => texts.filter(Boolean).join(" ") || null;
 
 function probeNow() {
   if (probed !== state.idx) {
@@ -258,12 +265,13 @@ function add(station, jumping = false) {
     c.marks.add(c.stations.length - 1);
   }
   const where = `the ${FACE_NAME[station.face]} of ${station.cell.join(",")}`;
+  const unkept = course?.recording ? UNKEPT : null;
   record(`adding stop ${c.marks.size} on ${where}`);
   course = c;
   heading = way ? way.heading : from.heading;
-  note = way?.note ?? null;
+  note = told(way?.note, unkept);
   changed();
-  say(`Stop ${c.marks.size} added on ${where}${way?.how ?? ""}.`);
+  say(told(`Stop ${c.marks.size} added on ${where}${way?.how ?? ""}.`, unkept));
   return true;
 }
 
@@ -272,6 +280,7 @@ function dropLast() {
   if (!course) return;
   const last = course.stations.length - 1;
   const prev = Math.max(-1, ...[...course.marks].filter((i) => i < last));
+  const unkept = course.recording && prev >= 0 ? UNKEPT : null;
   record(DROPPED);
   course =
     prev < 0
@@ -281,9 +290,9 @@ function dropLast() {
           steps: course.steps.slice(0, prev),
           marks: new Set([...course.marks].filter((i) => i <= prev)),
         };
-  note = null;
+  note = unkept;
   changed();
-  say("Last stop removed.");
+  say(told("Last stop removed.", unkept));
 }
 
 function clear() {
@@ -375,6 +384,7 @@ function sync() {
   let line = `Route planner · ${counted(stops, "stop")}`;
   if (jumps) line += ` · ${counted(jumps, "jump")}`;
   if (leaps) line += ` · ${counted(leaps, "leap")}`;
+  if (course?.recording) line += " · recorded";
   $("courseLine").textContent = line;
   $("courseUndo").disabled = !past.length;
   $("courseRedo").disabled = !future.length;
@@ -534,8 +544,8 @@ export function wireCourse() {
     write: () => (course ? encode(course) : null),
     read: (segment) => {
       const c = segment === null ? null : decode(segment);
-      if (!c) return;
-      if (!course || encode(course) !== encode(c)) record(LINKED);
+      if (!c || (course && spelledAlike(course, c))) return;
+      record(LINKED);
       adopt(c);
       remember();
     },

@@ -592,11 +592,19 @@ A face that looks into another block, or a moving platform's block, takes no sto
 
 A click on the last stop takes it back, and the strip at the map's bottom left counts the stops, the jumps and the leaps, undoes and redoes the route's changes, clears the route and copies a link that carries it.
 
+The strip's line ends in `recorded` where the route carries the recording of a run, which Keep hands the planner with the ball's way, as Rolling the ball below says; the word says that the route carries one and nothing of whether it still plays, since the planner holds a recording without reading it.
+
 A change is a stop added or taken back, the route cleared, the ball's way kept as the route or a link's route opened over it, and the changes are kept while the level is shown.
+
+A stop added or taken back by hand leaves the route without its recording, the route being no longer the way the run went, and the strip says so on the change that let it go, with what Undo does; Undo and Redo put back a route as it stood, with the recording it carried or with none.
+
+A link that spells the route standing, its recording with it, is no change: the route stands as it was, with nothing for Undo to take back.
 
 While editing, the editor's tools take the clicks and `r`, and the planner waits until editing ends.
 
 The route is kept with its level in this browser, for levels of your own as well, and it rides in the link, so a link copied with it opens with it wherever it is opened; a link without one leaves the kept route as it is.
+
+A route's recording is kept and linked with it, in the one text that spells both, so a kept way is still recorded after a reload, through Back and Forward and wherever its link is opened.
 
 A route is kept by the level shown, its slot and, where that is another disc's level, its disc, so a route planned on the PAL BONUS 30 never stands over the US one, while a level the discs share keeps one route whichever disc is shown.
 
@@ -647,6 +655,16 @@ The ball leaves golden dust behind it, which comes from the map and not from the
 ### Keep and Follow
 
 Keep on the strip hands the way the ball has come to the planner as the level's route, a jump the ball made kept as a jump, and goes on handing it over as the ball goes on, so the route grows under the ball until it is pressed again.
+
+With the way Keep hands the planner the run's recording, the pad as it was held on every frame since the run began, however late in the run Keep is pressed, so the planner's line says `recorded`.
+
+Keep hands both once more as it is pressed off and as the level ends, so the recording runs up to the press, or through the frame that ended the level, with how it ended; pressed once the level has ended, it hands the recording of the whole run.
+
+The recording ends early where something that is no press of the pad reached the run, the ball put on a face, by Play from here or by Follow starting from the route's first stop, a death forgiven, the level edited under the ball, a switch pressed in a block's panel or Hold to hop switched on the Japanese disc, and where the run has grown as long as a link can carry; the route goes on growing past it, and play says why, once as it happens while Keep is on and again whenever Keep is pressed after it.
+
+A Simon room keeps no recording, its round depending on the match carried into it, so Keep there hands the way alone and says so.
+
+Follow reads nothing of a recording: it follows a recorded route by its stops, as it follows any other.
 
 While a route stands, Follow rolls the ball along it as a player would, coming to rest only where the route turns or jumps, and stops at the route's end or at a leap, which no roll or jump follows; an arrow, Space, the pad or the button again takes the ball back.
 
@@ -837,6 +855,8 @@ A loop still playing as the switch is turned on, as the game's sounds arrive or 
 
 The URL is a permalink: `#INCA/11/45,35/0.90/17,17,17/0,0/33` is the level by its pack and its slot in it (LEVEL 42, the numbering the cheat in [level-format.md](level-format.md) takes), the yaw and pitch it is turned to, zoom, the cell it orbits around, the pan away from that cell, and the slice, and after those the selected block where there is one, and a planned route, which rides at the tail as one word the planner reads back and every earlier version of the map passes over.
 
+Where the route carries a run's recording the route's word carries it too, behind the route, past the mark at which a reader that knows of no recording stops reading the word, so a version of the map that knows of none opens such a link with the route alone.
+
 The disc rides at the tail too, as `d-eu` or `d-jp`, the US release writing none, so a link with no disc opens the US level for everyone, whatever disc the browser kept, and a code the map does not know opens the US level as a link with no disc does.
 
 A level can travel whole in its link: a segment lettered `s` at the tail carries it, under a slot of its own, `#SHARED/L3K9ZQ2/...`, whose index stands for the level's text, and the link opens the level on any device, marked "Shared" on the level line, with the author and the notes it carries under the line and `copy this level` there, which makes a level of your own out of it; nothing of it is kept in the browser until it is copied. [editor.md](editor.md) has the segment's codec.
@@ -849,7 +869,7 @@ A link to a community level taken down, to one the catalogue never held or arriv
 
 While the level is framed to fit the window, the link says `fit` in place of the zoom, the cell and the pan (`#INCA/11/45,35/fit/33`), so it opens framed to whatever window it is opened in, as one that stops at the turn does; a link that names the zoom, the cell or the pan holds the view there, and one that names the zoom alone opens at that zoom centred on the blocks, as a fit is.
 
-While the ball is being rolled the link keeps the view the ball was first put down from, so a link copied then opens the level as it looked before, or, once a run has gone on to another level, opens that level in the same view, and playing itself is never in a link.
+While the ball is being rolled the link keeps the view the ball was first put down from, so a link copied then opens the level as it looked before, or, once a run has gone on to another level, opens that level in the same view, and no link opens with the ball on the level: of playing it carries only a way Keep handed the planner, with the run's recording.
 
 Turning, panning, zooming, slicing and picking bring the entry up to date once the view has rested; choosing a level, a disc or a find makes a history entry at once, with what waits written onto the entry beneath it first, so Back returns to where you were; and Back and Forward read the bar rather than write it.
 
@@ -1218,7 +1238,21 @@ The route planner is built on the same seams and loads with the boot, since a li
 - `js/viewer/draw/ribbon.js` paints a block's pieces, the leaps and the rings and nothing of the page.
 - `js/viewer/chrome/course.js` is the planner's chrome, the clicks, the strip, the store and the link, drawing through the block hook and listening through the pointer lists and the link's tail.
 
+The course's codec spells a course's recording behind its route in the same word: the route's nibbles end at a pad nibble, which fills the last byte where their count is odd, and the recording's bytes follow from the next byte's edge, behind a byte of two pads where the count is even, so the text of a course that carries none says nothing of a recording, and a reader that stops at the pad reads either text as the route alone.
+
+The codec reads the bytes back onto the course as `recording` where the route's reading ended at such a pad and no more than `RECORDING_CAP` bytes follow, and reads a course with none where more follow or where the route's reading broke off short of a pad, at a step off the lattice, at a jump cut short or at a station it cannot read.
+
+It never looks into the bytes, and `recordingOn` in `js/viewer/walk.js` gives the recording a course carries under the same cap, by which `encode` writes it.
+
+`spelledAlike` in `js/viewer/walk.js` answers whether two courses are spelled alike, the route and the recording, by comparing their texts.
+
 The planner hands play the route standing through `current` in `js/viewer/chrome/course.js` and takes the way the ball has come as the route through `adoptCourse` there.
+
+The route `adoptCourse` takes may carry a `recording`, bytes within `RECORDING_CAP`, which the planner copies onto the route it makes of it, hands back on the route `current` gives, keeps in its store and writes in its link through the course's codec, and never reads: what the bytes hold is for the module that handed them.
+
+A route the planner makes itself, with a stop added or the last taken back, is a new route that carries none, and Undo and Redo put back the very route that stood, so a recording leaves a route changed by hand and comes back with the route by no rule of the planner's own.
+
+The planner's read of a link leaves the route standing as it is where `spelledAlike` says the link spells it, the same route with nothing kept for Undo and nothing said on the bus, and takes the link's route otherwise, as a change Undo takes back.
 
 The planner measures the editor's strip again for a module that frames the view above the strips, through `measureTools` in `js/viewer/chrome/course.js`, since a strip's own observer answers a change of its height only once the frame is laid out; the call does nothing until the planner's strip is wired.
 
@@ -1533,6 +1567,8 @@ A log counts the presses its run makes of each circuit, through `flipped`, and `
 
 `logged` and `severed` are `take` and `cut` as play makes them, over the level play holds: `logged` writes the word of the frame the run comes to, cutting the log first where the presses it is handed hold one from outside the run, and `severed` cuts the log for the reason named, each closing a cut by the stops of the way the ball has come, the station it began on among them, and by the outcome as the last frame left it.
 
+`recorded` gives the bytes of the recording play's level gives at a moment, `pack` of what `recordingOf` gives closed by the stops of the way the ball has come and the outcome as the last frame left it, and nothing where the level keeps no log; that is what Keep hands the planner with the way.
+
 `begins` answers whether standing the ball on a station leaves a log's run as it began, which it does before the run's first frame on the station the run began on, heading as it began.
 
 The recording a log gives through `recordingOf`, sharing nothing with the log, is how the run began, the runs taken and a closing of two numbers: the stops the run has made, which its caller counts, and the outcome's code as the last frame left the level, nothing while the level goes on.
@@ -1569,11 +1605,13 @@ That driver is done once the run has run the recording's frames, `end` where the
 - A draw a whole count of the game's frames on from the last so takes that count however its time strays, one on a display at the game's rate, two where the page draws every second frame of that display and as many as the display's frames a draw spans where the page misses some, where a draw a hair early would take one fewer and the next draw one more; over time the frames run stay those the clock owes, at any rate of draws.
 - It runs no game frame on a draw that brings no time, so a clock held still holds the level still.
 - It keeps a log of the run in `js/play/recording.js`, begun as the ball is put on the map, and writes into it, through `logged` there, the pad word it hands each frame, whoever gave it, the keys, the pad or a driver, before the frame runs, so the log holds every frame of the run with Motion on or off; a Simon room keeps none.
-- It cuts the log where something that is no pad word reaches the run, before the stop that thing makes is walked and saying nothing of it: the ball put on a face with the level under way, by Play from here or by Follow putting it on the route's first stop, a level laid again under the ball, and Hold to hop switched where `readsHold` in `js/play/rules.js` says the choice changes the run.
+- It cuts the log where something that is no pad word reaches the run, before the stop that thing makes is walked: the ball put on a face with the level under way, by Play from here or by Follow putting it on the route's first stop, a level laid again under the ball, and Hold to hop switched where `readsHold` in `js/play/rules.js` says the choice changes the run.
 - A put that `begins` in `js/play/recording.js` says leaves the run as it began cuts nothing, as where Play from here is pressed while an ending stands, which starts the level again on that station and then stands the ball there.
 - Any other put cuts the log even before the run's first frame, with no word taken: a run stood on a station need not be the run begun on it, since nothing is ticked off the clock of a run that begins on a clock face, so a log begun afresh there could open a recording of another run.
 - It cuts the log on a frame that finds in the map's presses a press the run did not make, which is how a switch pressed in a block's panel is heard, there being no event for it: the `flip` it hands the run with its circuits counts the run's own presses in the log.
 - An edit of the level and a switch of Hold to hop cut nothing once the level has ended, the run's last frame being in the log.
+- On each draw, once the frames the draw owes have run, it has `curtailed` in `js/play/route.js` say where Keep is on that the kept run ends where the log was cut, so a cut is said from one place whichever path made it, a full log's cut among them, and behind the sentences of the frame that made it.
+- It hands the way and the run to the planner once more, through `hand` in `js/play/route.js`, at the foot of the frame that ends the level where Keep was on as the frame began, once every event of the frame is answered: the ending lets Keep go among the frame's events, so a hand-over made there would leave out a stop the same frame makes after it, and the hand-over at the last stop before it holds neither the frame's word nor its ending.
 - It parks the panel's presses with the view and gives the level its circuits as the game loads them while the ball is on it, and as it leaves, where the level shown is the one they were parked on, gives the presses back, and the view with them unless choosing a level, opening a link or a click on the name a teleporter's panel gives for where it leads is what leaves play.
 - Where a click on the name a teleporter's panel gives for where it leads leaves play, it centres the view there as it leaves, since the click's find is drawn before play hears of it, with the view still following the ball, and writes the history entry the find opened at once, which the find wrote with the view from before play.
 - It draws the ball, its dust and the view's target where a platform has carried it.
@@ -1646,12 +1684,16 @@ Beside those stand Keep and Follow as the route stands, the pad, shown on a touc
 
 ### The way the ball has come
 
-`js/play/route.js` is the way the ball has come and the planner handshake: the stops the ball has come to, each joined to the one before by the roll or the jump that reaches it or by a leap where the ball was sent or put back, the last two stations it rested on, where following the planner's route begins, the stop the ball stands on short of the last or the first, which the ball is put on, the driver set on the route and let go, and the way handed to the planner as the route, with the live level handed in by `js/play/play.js`, which puts the ball on the first stop, says that it follows and wires Keep and Follow to it.
+`js/play/route.js` is the way the ball has come and the planner handshake: the stops the ball has come to, each joined to the one before by the roll or the jump that reaches it or by a leap where the ball was sent or put back, the last two stations it rested on, where following the planner's route begins, the stop the ball stands on short of the last or the first, which the ball is put on, the driver set on the route and let go, and the way handed to the planner as the route with the run's recording, with the live level handed in by `js/play/play.js`, which puts the ball on the first stop, says that it follows and wires Keep and Follow to it.
 
 - It makes a leap of the way the ball has come where the ball is sent.
 - It keeps the last two stations the ball rested on, so with Forgive pressed the ball is put back where it last rested or on the rest before where it died standing there.
 - A ball that jumps onto spikes with Up held and starts to roll dies moving on the block it last rested on, is put back there and dies again on every frame while Up is held, which is left so.
 - It hands the walk to the planner through an export of its chrome that takes a route where none stands or where the one standing is the last it took, so the route grows under the ball as the walk is handed over again at each station.
+- Each hand-over carries the run's recording as `recorded` in `js/play/recording.js` gives it at that moment, closed by the way's stops as they then stand, so the route's recording reaches the route's last stop, or ends at the log's cut while the stops go on growing.
+- Keep pressed off hands the way over once more before it lets go, which brings the recording up to the frame of the press, and `hand` is exported for `js/play/play.js` to make the hand-over of the frame that ends the level.
+- `curtailed` says, while Keep is on and the run's log is cut, that the kept run ends there and why, to the live region and as a toast, once to a log, which it marks as told on the level play holds.
+- As Keep is pressed it says what the route is kept with: the run to replay, the reason the kept run ends short of the way where the log was cut, which marks the log as told, or, where the level keeps no log, that a Simon room keeps none.
 
 ### What the game's events do on the map
 
@@ -1678,6 +1720,7 @@ It starts the level over, or goes on to the next by its slot, the level of the r
 - What happens on the way: the thing taken with its points, the switch thrown with its circuit, the hourglass's turn of the clock, the crumbling block's break and its fall, the last key's opening of the exits, the boost button's launch, the platform the ball rides, the teleporter sending the ball and where it is sent, the sunglasses wearing off and the arrow that refuses the roll.
 - Where the ball stands and which way it faces, as play opens, as the ball is put on a face and as the level starts again or the next is gone on to, the strip's line while the ball is on the map, and what leaving says.
 - The route's words: the ball following it, the pad named while it shows, the ball put on its first stop, why the route is done, the way the ball has come kept as the route, and a route that already stands.
+- What Keep says of the run: that the way is kept with the run to replay, why a kept run ends short of the way, a sentence to each thing that cuts a log, said with the route going on as the cut is made and said again as Keep is pressed after it, and that a Simon room keeps no run.
 - The cause of a death, read from the words' ending while its countdown runs, and what Forgive spared the ball.
 - The verdict: how the level ended, the end screen's word for the ending or the map's word for a way out, on the Japanese disc with that disc's 大変良くできました Perfect! after the map's sentence where its end screen shows it, a room's verdict with whether the round is done or lost and whose point it is, the points and the seconds left, what the ending did to the run's total, the penalty taken or the points banked, the total and the game's word where the total has gone below nothing, or that a won match starts afresh, and what a key goes on to, the level the game loads next or this one again, the pad named while it shows.
 - The HUD's figures: the time as the game's HUD counts it, one more than the whole seconds the clock holds by the disc's rules, the keys or the blocks left with the title that says which, the points, and in a Simon room the round and its moves, with the match's turn and points where a match is on, else the run's total where a run is on.

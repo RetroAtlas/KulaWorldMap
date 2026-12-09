@@ -111,7 +111,17 @@ import {
   sync,
   wireStrip,
 } from "./strip.js";
-import { drive, followFrom, followed, keep, rested, retire, walked } from "./route.js";
+import {
+  curtailed,
+  drive,
+  followFrom,
+  followed,
+  hand,
+  keep,
+  rested,
+  retire,
+  walked,
+} from "./route.js";
 import { gameFor, happened, spares, startOver as restarted } from "./events.js";
 
 const LEAVE_MS = 450;
@@ -203,6 +213,7 @@ function advance() {
     invalidatePick();
   }
   if (!live) return;
+  curtailed(live);
   if (!easeOn() && !live.ended && follow(live, shown(live), dt)) moved = true;
   if (moved) invalidatePick();
 }
@@ -273,6 +284,7 @@ function played() {
   // a tap stands until a frame reads the pad, as the level opens with it dead, and is dropped
   // while an ending stands, so its wait's last frame reads only the keys held on it
   const pad = keys.pad(heeds(run), live.driver ? live.driver.pad(run) : 0, !run.words.ending);
+  const keeping = live.keeping;
   logged(live, pad, state.presses);
   const was = !aloft(b) ? footOf(b) : null;
   const blinked = !!run.words.blink;
@@ -286,6 +298,8 @@ function played() {
     travelDust(was, footOf(b), b.n, () => under);
   }
   for (const event of events) happened(live, event);
+  // the ending let Keep go among the frame's events, ahead of a stop the frame may yet have made
+  if (keeping && live.ended) hand(live);
   rested(live, b);
   flashed(live, run.words);
   glowed(live, run.words);
@@ -426,6 +440,7 @@ function enter(at = null) {
     route: null,
     keeping: false,
     kept: null,
+    told: null,
     redraw: false,
     changing: false,
     editing: false,

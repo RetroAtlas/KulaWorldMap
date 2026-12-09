@@ -53,8 +53,19 @@ const AGAIN = "Space or Enter starts the level again.";
 const AGAIN_PAD = "Space, Enter or a tap on the pad starts the level again.";
 const ON = (title) => `Space or Enter goes on to ${title}.`;
 const ON_PAD = (title) => `Space, Enter or a tap on the pad goes on to ${title}.`;
-export const KEPT = "The way the ball has come is now the route.";
-export const KEEPING = "The way the ball has come is now the route, and grows as the ball goes on.";
+const WAY_KEPT = "The way the ball has come is now the route";
+const RUN_KEPT = ", kept with the run to replay";
+const GROWS = ", and grows as the ball goes on";
+const NO_RUN = "A Simon room keeps no run to replay.";
+const CUT_BY = {
+  put: "The ball was put on a face",
+  forgiven: "A death was forgiven",
+  level: "The level changed under the ball",
+  hold: "Hold to hop was switched",
+  press: "A switch was pressed in the panel",
+  full: "The run is as long as a link can carry",
+  gap: "A frame of the run was missed",
+};
 export const ROUTE_STANDS = "A route already stands; clear it to keep the walk.";
 export const FOLLOWING = "Following the route; an arrow or Space takes the ball back.";
 export const FOLLOWING_PAD = "Following the route; an arrow, Space or the pad takes the ball back.";
@@ -70,6 +81,19 @@ export const LEFT_PLAY_RESTORED = "Left play; the view is as it was.";
 export const faceName = (v) => DIRECTION_NAME[faceOf(v)];
 
 export const isFollowing = (text) => text === FOLLOWING || text === FOLLOWING_PAD;
+
+/** That the kept run ends where its log was cut for `why`: here, as it is cut, or there, later. */
+export const RUN_ENDS = (why, here) =>
+  `${CUT_BY[why]}, so the kept run ends ${here ? "here; the route goes on growing" : "there"}.`;
+
+/** What Keep says as it is pressed: the way kept as the route, growing where `growing`, with the
+    run to replay, or why the kept run ends short where its log was cut for `why`, or, with no
+    `run`, that a Simon room keeps none. */
+export function keptAs(growing, run, why = null) {
+  const grows = growing ? GROWS : "";
+  if (run && !why) return `${WAY_KEPT}${RUN_KEPT}${grows}.`;
+  return `${WAY_KEPT}${grows}. ${run ? RUN_ENDS(why, false) : NO_RUN}`;
+}
 
 const standing = (face, cell, h) =>
   `on the ${FACE_NAME[face]} of ${cell.join(",")}, facing ${faceName(h)}`;

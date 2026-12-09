@@ -155,7 +155,7 @@ export function shortestWalk(probe, from, to, headings = [0, 1, 2, 3]) {
 }
 
 // Five nibbles spell a station; then one a step, a jump spelling two more, a leap five more, a
-// stop mark or a pad.
+// stop mark or a pad, and past the pad, from the next byte's edge, a recording's bytes.
 function nibblesOf({ stations, steps, marks }) {
   const out = [];
   const spell = ({ cell, face }) => {
@@ -206,13 +206,24 @@ function fromBase64url(text) {
   return out;
 }
 
+const capped = (bytes) => (bytes?.length > 0 && bytes.length <= RECORDING_CAP ? bytes : null);
+
+/** The recording `course` carries, bytes within the cap that nothing here reads, or null. */
+export const recordingOn = (course) => capped(course?.recording);
+
 export function encode(course) {
   const nibbles = nibblesOf(course);
+  const recording = recordingOn(course);
   if (nibbles.length & 1) nibbles.push(PAD);
+  else if (recording) nibbles.push(PAD, PAD);
   const bytes = [];
   for (let i = 0; i < nibbles.length; i += 2) bytes.push((nibbles[i] << 4) | nibbles[i + 1]);
+  if (recording) for (const byte of recording) bytes.push(byte);
   return LETTER + toBase64url(bytes);
 }
+
+/** Whether courses `a` and `b` are spelled alike: one route, with one recording or none. */
+export const spelledAlike = (a, b) => encode(a) === encode(b);
 
 export function decode(segment) {
   if (typeof segment !== "string" || segment[0] !== LETTER) return null;
@@ -232,7 +243,12 @@ export function decode(segment) {
   if (!first) return null;
   const course = { stations: [first], steps: [], marks: new Set([0]) };
   let i = 5;
-  while (i < nibbles.length && course.stations.length < CAP) {
+  let end = -1;
+  while (i < nibbles.length) {
+    if (nibbles[i] === PAD || course.stations.length === CAP) {
+      end = i;
+      break;
+    }
     const v = nibbles[i++];
     if (v < LEAP) {
       const k = Math.floor(v / 3);
@@ -259,9 +275,12 @@ export function decode(segment) {
       course.marks.add(course.stations.length - 1);
     } else if (v === STOP) {
       course.marks.add(course.stations.length - 1);
-    } else break;
+    }
   }
   course.marks.add(course.stations.length - 1);
+  const padded = nibbles[end] === PAD && (end & 1 || nibbles[end + 1] === PAD);
+  const recording = padded ? capped(bytes.slice((end >> 1) + 1)) : null;
+  if (recording) course.recording = recording;
   return course;
 }
 

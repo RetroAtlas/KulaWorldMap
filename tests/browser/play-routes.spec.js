@@ -4,6 +4,7 @@ import {
   frozen,
   gold,
   laid,
+  settle,
   stepUntil,
   still,
   topPixels,
@@ -13,9 +14,11 @@ import {
   arcadeDraft,
   clockOf,
   flatView,
+  flipped,
   jumped,
   line,
   listening,
+  logged,
   opened,
   probe,
   route,
@@ -27,14 +30,57 @@ import {
   table,
   teleportDraft,
 } from "./playhelpers.js";
+import { keepingToasts, toastsSaid } from "./soundhelpers.js";
 import {
   DONE_WHY,
+  ENDED,
   FOLLOWING,
   FOLLOWING_PAD,
-  KEEPING,
   NO_FIRST_STOP,
+  RUN_ENDS,
+  keptAs,
 } from "../../public/js/play/phrases.js";
+import { CUT } from "../../public/js/play/recording.js";
 import { TYPE } from "../../public/js/format/lattice.js";
+
+/** The recording the planner's route carries, as play reads its bytes: the frames it runs and the
+    stops and the outcome it closes on, or null where the route carries none. */
+const recording = (page) =>
+  page.evaluate(async () => {
+    const at = (p) => import(new URL(`js/${p}`, location.href).href);
+    const [{ current }, { unpack }] = await Promise.all(
+      ["viewer/chrome/course.js", "play/recording.js"].map(at),
+    );
+    const read = unpack(current()?.recording ?? null);
+    return read && { frames: read.runs.reduce((n, [, held]) => n + held, 0), ...read.closing };
+  });
+
+/** The text this browser keeps as LEVEL 1's route, or nothing. */
+const stored = (page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem("kula.course"))?.by["HIRO/0"]?.c);
+
+/** A two-stop way kept on LEVEL 1, its text stored and in the bar: the text and the recording. */
+async function keptWay(page) {
+  const hz = await keeping(page);
+  await rolledTo(page, [17, 17, 17], hz);
+  await expect(page.locator("#courseLine")).toHaveText("Route planner · 2 stops · recorded");
+  const kept = await recording(page);
+  expect(kept).toMatchObject({ stops: 2, outcome: 0 });
+  const text = await page.evaluate(async () => {
+    const at = (p) => import(new URL(`js/${p}`, location.href).href);
+    const [{ current }, { encode }] = await Promise.all(
+      ["viewer/chrome/course.js", "viewer/walk.js"].map(at),
+    );
+    return encode(current());
+  });
+  // the store and the bar are written on timers of their own
+  await expect.poll(() => stored(page)).toBe(text);
+  await expect.poll(() => page.url()).toContain(`/${text}`);
+  return { kept, text };
+}
+
+// a way kept with its run, as Keep says it while the level goes on
+const KEEPING = keptAs(true, true);
 
 const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -67,7 +113,19 @@ const moved = async (page, most) => {
   expect(run.at(-1).station.moving).toBe(true);
 };
 
-test("Keep hands the way the ball has come to the planner and goes on handing it over as the ball goes on, until it is pressed again, the route is cleared or followed, and another's route leaves it disabled", async ({
+/** LEVEL 1 with the ball on its start and Keep pressed, Motion off and the clock held: the frames
+    a second, which bound a test's steps. */
+async function keeping(page) {
+  await opened(page, { motion: false });
+  const { hz } = await table(page);
+  await startPlay(page);
+  await frozen(page);
+  await page.locator("#keepBtn").click();
+  await expect(page.locator("#keepBtn")).toHaveAttribute("aria-pressed", "true");
+  return hz;
+}
+
+test("Keep hands the way the ball has come to the planner, with the run that made it, and goes on handing both over as the ball goes on, until it is pressed again, when it hands the run to that press, or the route is cleared or followed, and another's route leaves it disabled", async ({
   page,
 }) => {
   const errors = trackErrors(page);
@@ -86,22 +144,29 @@ test("Keep hands the way the ball has come to the planner and goes on handing it
   await keep.click();
   await expect(keep).toHaveAttribute("aria-pressed", "true");
   await expect(say(page)).toHaveText(KEEPING);
-  await expect(count).toHaveText("Route planner · 1 stop");
+  await expect(count).toHaveText("Route planner · 1 stop · recorded");
   // a roll, and the route grows under the ball without another press
   await rolledTo(page, [17, 17, 17], hz);
-  await expect(count).toHaveText("Route planner · 2 stops");
+  await expect(count).toHaveText("Route planner · 2 stops · recorded");
+  // a turn makes no stop, so its frames are handed over only as Keep is pressed again
+  await turned(page, "ArrowLeft", "-x", hz);
+  await turned(page, "ArrowRight", "-y", hz);
+  const { frames } = await logged(page);
+  expect((await recording(page)).frames).toBeLessThan(frames);
   // pressed again, the route stays as it is while the ball goes on
   await keep.click();
   await expect(keep).toHaveAttribute("aria-pressed", "false");
+  expect(await recording(page)).toEqual({ frames, stops: 2, outcome: 0 });
   await rolledTo(page, [17, 16, 17], hz);
-  await expect(count).toHaveText("Route planner · 2 stops");
+  await expect(count).toHaveText("Route planner · 2 stops · recorded");
   expect((await route(page)).stations).toHaveLength(2);
+  expect((await recording(page)).frames).toBe(frames);
   // pressed once more, the route being the ball's own route, the whole way is handed over, and the
   // block the ball crossed carries a whole roll of the route's gold
   await expect(keep).toBeEnabled();
   await keep.click();
   await expect(keep).toHaveAttribute("aria-pressed", "true");
-  await expect(count).toHaveText("Route planner · 2 stops");
+  await expect(count).toHaveText("Route planner · 2 stops · recorded");
   expect(await route(page)).toEqual({
     stations: [
       { cell: [17, 18, 17], face: 0 },
@@ -123,7 +188,7 @@ test("Keep hands the way the ball has come to the planner and goes on handing it
   await expect(keep).toBeEnabled();
   await keep.click();
   await expect(keep).toHaveAttribute("aria-pressed", "true");
-  await expect(count).toHaveText("Route planner · 2 stops");
+  await expect(count).toHaveText("Route planner · 2 stops · recorded");
   // Follow releases Keep, and an arrow takes the ball back from the route as it rolls, stopping it
   // at the next middle, where it turns
   const follow = page.locator("#followBtn");
@@ -345,7 +410,9 @@ test("Keep, pressed, keeps a jump the ball made as a jump of the route, and Foll
     { cell: [20, 17, 17], face: 0 },
   ]);
   expect(kept.marks).toEqual([0, 2]);
-  await expect(page.locator("#courseLine")).toHaveText("Route planner · 2 stops · 1 jump");
+  await expect(page.locator("#courseLine")).toHaveText(
+    "Route planner · 2 stops · 1 jump · recorded",
+  );
   await expect(keep).toHaveAttribute("aria-pressed", "true");
   // from the last stop the ball is put on the first and follows the route to its end: the roll,
   // the jump and the rest on the far block
@@ -370,7 +437,9 @@ test("Keep, pressed, keeps a jump the ball made as a jump of the route, and Foll
   const told = await said(page);
   const stops = told.slice(told.indexOf(put) + 1).filter((t) => /^\d+,\d+,\d+, top$/.test(t));
   expect(stops).toEqual(["18,17,17, top", "20,17,17, top"]);
-  await expect(page.locator("#courseLine")).toHaveText("Route planner · 2 stops · 1 jump");
+  await expect(page.locator("#courseLine")).toHaveText(
+    "Route planner · 2 stops · 1 jump · recorded",
+  );
   expect(errors).toEqual([]);
 });
 
@@ -444,5 +513,135 @@ test("Keep makes a leap of the way the ball has come where a teleporter sent it,
   ]);
   // a leap between the two ends, though a roll could join them
   expect(kept.steps).toEqual([{ k: 2, o: 0 }, { k: 2, o: 0 }, null]);
+  expect(errors).toEqual([]);
+});
+
+test("a way Keep handed over is still recorded after a reload, its run kept with the route in this browser and in the link", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  const { kept } = await keptWay(page);
+  await page.reload();
+  await settle(page);
+  await expect(page.locator("#play")).toBeHidden();
+  await expect(page.locator("#courseLine")).toHaveText("Route planner · 2 stops · recorded");
+  expect(await recording(page)).toEqual(kept);
+  expect(errors).toEqual([]);
+});
+
+test("with this browser's route gone a reload brings a way Keep handed over back from the link alone, its run with it, and this browser keeps the route again", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  const { kept, text } = await keptWay(page);
+  await page.evaluate(() => localStorage.removeItem("kula.course"));
+  await page.reload();
+  await settle(page);
+  await expect(page.locator("#courseLine")).toHaveText("Route planner · 2 stops · recorded");
+  expect(await recording(page)).toEqual(kept);
+  await expect.poll(() => stored(page)).toBe(text);
+  expect(errors).toEqual([]);
+});
+
+test("with Keep on as the level ends, the way and the run are handed over once more, with the frame that ended the level and its ending, and Keep is let go", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await arcadeDraft(page, { time: 3, motion: false });
+  const { play } = await table(page);
+  await startPlay(page);
+  await frozen(page);
+  const keep = page.locator("#keepBtn");
+  await keep.click();
+  await expect(keep).toHaveAttribute("aria-pressed", "true");
+  // with Motion off the level runs only while a key is held, so Up held runs the clock out
+  await page.keyboard.down("ArrowUp");
+  await stepUntil(page, { status: "^TIME OUT" }, 3 * play.clock.second);
+  await page.keyboard.up("ArrowUp");
+  await expect(line(page)).toHaveText(ENDED);
+  const log = await logged(page);
+  expect(log.cut).toBeNull();
+  const { stations } = await route(page);
+  expect(stations.length).toBeGreaterThan(2);
+  expect(await recording(page)).toEqual({
+    frames: log.frames,
+    stops: stations.length,
+    outcome: play.clock.out,
+  });
+  await expect(keep).toHaveAttribute("aria-pressed", "false");
+  await expect(keep).toBeEnabled();
+  expect(errors).toEqual([]);
+});
+
+test("with Keep on a switch pressed in a block's panel ends the kept run there, play saying so once, and the route goes on growing with the run as it stood", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await keepingToasts(page);
+  const hz = await keeping(page);
+  await listening(page);
+  await rolledTo(page, [17, 17, 17], hz);
+  // a press from outside the run, as the panel's button makes it, which the next frame finds
+  await flipped(page, 1, 0);
+  await rolledTo(page, [17, 16, 17], hz);
+  const ends = RUN_ENDS(CUT.press, true);
+  await expect.poll(() => said(page)).toContain(ends);
+  expect(await toastsSaid(page)).toEqual([KEEPING, ends]);
+  const log = await logged(page);
+  expect(log.cut).toEqual({ why: CUT.press, stops: 2, outcome: 0 });
+  await expect(page.locator("#courseLine")).toHaveText("Route planner · 2 stops · recorded");
+  expect((await route(page)).stations).toHaveLength(3);
+  expect(await recording(page)).toEqual({ frames: log.frames, stops: 2, outcome: 0 });
+  await rolledTo(page, [17, 15, 17], hz);
+  expect((await route(page)).stations).toHaveLength(4);
+  expect(await recording(page)).toEqual({ frames: log.frames, stops: 2, outcome: 0 });
+  // each stop since said itself, and the kept run's end was said the once
+  await expect.poll(() => said(page)).toContain("17,15,17, top");
+  expect((await said(page)).filter((text) => text === ends)).toHaveLength(1);
+  expect(await toastsSaid(page)).toEqual([KEEPING, ends]);
+  expect(errors).toEqual([]);
+});
+
+test("with Keep off a switch pressed in a block's panel ends the run's recording with nothing said, and Keep pressed after hands the run that far and says why the kept run ends there", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await keepingToasts(page);
+  await opened(page, { motion: false });
+  const { hz } = await table(page);
+  await startPlay(page);
+  await frozen(page);
+  await listening(page);
+  await rolledTo(page, [17, 17, 17], hz);
+  await flipped(page, 1, 0);
+  await rolledTo(page, [17, 16, 17], hz);
+  const log = await logged(page);
+  expect(log.cut).toEqual({ why: CUT.press, stops: 2, outcome: 0 });
+  await page.locator("#keepBtn").click();
+  const kept = keptAs(true, true, CUT.press);
+  await expect(say(page)).toHaveText(kept);
+  await expect(page.locator("#courseLine")).toHaveText("Route planner · 2 stops · recorded");
+  expect((await route(page)).stations).toHaveLength(3);
+  expect(await recording(page)).toEqual({ frames: log.frames, stops: 2, outcome: 0 });
+  // the route goes on growing, and no more is said of where the kept run ends
+  await rolledTo(page, [17, 15, 17], hz);
+  expect((await route(page)).stations).toHaveLength(4);
+  await expect.poll(() => said(page)).toContain("17,15,17, top");
+  expect(await said(page)).not.toContain(RUN_ENDS(CUT.press, true));
+  expect(await toastsSaid(page)).toEqual([kept]);
+  expect(errors).toEqual([]);
+});
+
+test("in a Simon room Keep hands the way over with no run, the planner's line saying nothing of one, and says that a Simon room keeps none to replay", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await opened(page, { hash: "/#COPYCAT/0/45,35/fit/33", motion: false });
+  await startPlay(page);
+  await page.locator("#keepBtn").click();
+  await expect(page.locator("#keepBtn")).toHaveAttribute("aria-pressed", "true");
+  await expect(say(page)).toHaveText(keptAs(true, false));
+  await expect(page.locator("#courseLine")).toHaveText("Route planner · 1 stop");
+  expect(await recording(page)).toBeNull();
   expect(errors).toEqual([]);
 });

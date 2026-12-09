@@ -7,6 +7,7 @@ import { index, startsOf } from "../../public/js/viewer/data.js";
 import {
   CAP,
   JUMP,
+  RECORDING_CAP,
   tangent,
   faceOf,
   probeOf,
@@ -22,6 +23,8 @@ import {
   validate,
   pieces,
   lifted,
+  recordingOn,
+  spelledAlike,
 } from "../../public/js/viewer/walk.js";
 
 /** A level of plain blocks, some carrying a record, laid out to order. */
@@ -356,6 +359,138 @@ test("a cut segment keeps what was read", () => {
     marks: new Set([0, 1]),
   });
   assert.deepEqual(decode(out).stations, [top(33, 10, 17)], "a step off the lattice ends it");
+});
+
+// LEVEL 1's start and two stops, an even count of nibbles, and its start alone, an odd count
+const WAY = [0x4f, 0x39, 0x06, 0x66, 0xd9, 0x99];
+const START = [0x4f, 0x39, 0x0f];
+// bytes that stand for a recording, which the codec carries and never reads
+const RUN = [1, 79, 57, 176, 2, 117, 115, 0, 3, 0, 0x93, 0x10, 0x8f, 0xff, 0x7f];
+const withRun = (course, recording = RUN) => ({ ...course, recording });
+const bytesOf = (segment) => [...Buffer.from(segment.slice(1), "base64url")];
+
+/** How many nibbles spell a course's route, the pad left out. */
+const nibbleCount = ({ stations, steps, marks }) =>
+  steps.reduce((n, s, i) => {
+    if (!s) return n + 6;
+    const stop = i + 1 < stations.length - 1 && marks.has(i + 1);
+    return n + (s.o === JUMP ? 3 : 1) + (stop ? 1 : 0);
+  }, 5);
+
+test("a course's text carries its recording behind its route and reads it back, and a course with none is spelled as ever", () => {
+  const roll = dice(29);
+  const counts = new Set();
+  for (let trial = 0; trial < 80; trial++) {
+    const course = randomCourse(roll, 1 + roll(40), trial % 2 === 1, trial % 4 > 1);
+    const recording = Array.from({ length: 1 + roll(60) }, () => roll(256));
+    const plain = bytesOf(encode(course));
+    const even = nibbleCount(course) % 2 === 0;
+    assert.equal(plain.length, Math.ceil(nibbleCount(course) / 2));
+    counts.add(even);
+    const text = encode(withRun(course, recording));
+    assert.match(text, /^r[A-Za-z0-9_-]+$/);
+    assert.deepEqual(bytesOf(text), [...plain, ...(even ? [0xff] : []), ...recording], `${trial}`);
+    const back = decode(text);
+    sameCourse(back, course);
+    assert.deepEqual(back.recording, recording);
+    assert.equal(encode(back), text, "and writes itself back unchanged");
+    assert.equal("recording" in decode(encode(course)), false, "none read where none is carried");
+    assert.equal(encode(withRun(course, [])), encode(course), "nor written for no bytes");
+  }
+  assert.deepEqual([...counts].sort(), [false, true], "routes of an odd count and of an even one");
+});
+
+test("the text of LEVEL 1's start and two stops with a recording is the route's bytes, a byte of two pads and the recording's bytes, and the text of its start alone with one is the route's bytes, which end in a pad, and the recording's bytes", () => {
+  const way = decode("r" + b64(WAY));
+  assert.equal(encode(way), "rTzkGZtmZ", "the route alone, as it is pinned");
+  assert.equal(encode(withRun(way)), "rTzkGZtmZ_wFPObACdXMAAwCTEI__fw");
+  assert.equal(encode(withRun(way)), "r" + b64([...WAY, 0xff, ...RUN]));
+  const start = decode("r" + b64(START));
+  assert.deepEqual([start.stations, start.steps], [[top(17, 18, 17)], []]);
+  assert.equal(encode(start), "rTzkP");
+  assert.equal(encode(withRun(start)), "rTzkPAU85sAJ1cwADAJMQj_9_");
+  assert.equal(encode(withRun(start)), "r" + b64([...START, ...RUN]));
+  for (const text of ["rTzkGZtmZ_wFPObACdXMAAwCTEI__fw", "rTzkPAU85sAJ1cwADAJMQj_9_"]) {
+    const read = decode(text);
+    assert.deepEqual(read.recording, RUN);
+    assert.equal(encode(read), text);
+  }
+  sameCourse(decode("rTzkGZtmZ_wFPObACdXMAAwCTEI__fw"), way);
+  sameCourse(decode("rTzkPAU85sAJ1cwADAJMQj_9_"), start);
+});
+
+test("a recording of as many bytes as its cap rides in the text and comes back whole, and one a byte longer is neither written nor read, the route standing without it", () => {
+  const way = decode("r" + b64(WAY));
+  const most = Array.from({ length: RECORDING_CAP }, (_, i) => (i * 7) & 255);
+  const text = encode(withRun(way, most));
+  assert.deepEqual(decode(text).recording, most);
+  assert.deepEqual(recordingOn(withRun(way, most)), most);
+  const over = [...most, 1];
+  assert.equal(recordingOn(withRun(way, over)), null);
+  assert.equal(encode(withRun(way, over)), encode(way), "not written");
+  const long = decode("r" + b64([...WAY, 0xff, ...over]));
+  sameCourse(long, way);
+  assert.equal("recording" in long, false, "not read");
+  const odd = decode("r" + b64([...START, ...over]));
+  assert.deepEqual([odd.stations.length, "recording" in odd], [1, false]);
+  for (const none of [null, undefined, {}, way, withRun(way, []), withRun(way, null)])
+    assert.equal(recordingOn(none), null);
+});
+
+test("bytes that follow a route whose reading did not end at a pad on a byte's edge are no recording: after a step off the lattice, a jump or a leap cut short, a pad with a nibble that is no pad behind it, nibbles with no pad at all, which are the route's own nibbles, and a route spelled on past its cap", () => {
+  const read = (bytes) => decode("r" + b64(bytes));
+  const off = encode({
+    stations: [top(33, 10, 17), top(34, 10, 17)],
+    steps: [{ k: toward(0, X), o: 0 }],
+    marks: new Set([0, 1]),
+  });
+  const none = [
+    ["a step off the lattice", [...bytesOf(off), 0xff, ...RUN], 1],
+    ["a jump whose landing leaves the lattice", [0x4f, 0x39, 0x0e, 0xbf, 0xff, ...RUN], 1],
+    ["a jump cut short", [0x4f, 0x39, 0x0e], 1],
+    ["a leap onto no face", [0x4f, 0x39, 0x0c, 0x4f, 0x39, 0x6f, ...RUN], 1],
+    ["a pad with a step behind it in its byte", [...WAY, 0xf0, ...RUN], 7],
+    ["a pad with a stop mark behind it", [...WAY, 0xfd, ...RUN], 7],
+  ];
+  for (const [name, bytes, stations] of none) {
+    const course = read(bytes);
+    assert.equal(course.stations.length, stations, name);
+    assert.equal("recording" in course, false, name);
+  }
+  const more = read([...WAY, 0x00, 0x11]);
+  assert.equal(more.stations.length, 11, "nibbles behind the route with no pad are more steps");
+  assert.equal("recording" in more, false);
+  assert.deepEqual(read([...WAY, 0xff]).stations.length, 7, "a byte of pads with nothing behind");
+  assert.equal("recording" in read([...WAY, 0xff]), false);
+  assert.deepEqual(read([...WAY, 0xff, 0]).recording, [0], "and one byte behind it is a recording");
+  const full = randomCourse(dice(3), CAP);
+  const capped = decode(encode(withRun(full)));
+  assert.deepEqual([capped.stations.length, capped.recording], [CAP, RUN], "at the route's cap");
+  const leapOn = (course) => {
+    const on = [...nibblesIn(encode(course)).slice(0, nibbleCount(course)), 0xc, 4, 0xf, 3, 9, 0];
+    on.push(...(on.length & 1 ? [0xf] : [0xf, 0xf]));
+    return [...on.flatMap((n, i) => (i & 1 ? [(on[i - 1] << 4) | n] : [])), ...RUN];
+  };
+  const short = read(leapOn(randomCourse(dice(3), CAP - 1)));
+  assert.deepEqual([short.stations.length, short.recording], [CAP, RUN], "a leap on up to the cap");
+  const past = read(leapOn(full));
+  assert.deepEqual([past.stations.length, "recording" in past], [CAP, false], "a leap on past it");
+});
+
+test("two courses are spelled alike where they are one route with one recording or none", () => {
+  const way = decode("r" + b64(WAY));
+  const start = decode("r" + b64(START));
+  const other = RUN.with(3, 177);
+  assert.equal(spelledAlike(way, decode(encode(way))), true);
+  assert.equal(spelledAlike(withRun(way), decode(encode(withRun(way)))), true);
+  assert.equal(spelledAlike(withRun(way), decode("r" + b64([...WAY, 0xff, ...RUN]))), true);
+  assert.equal(spelledAlike(withRun(way), way), false, "the link's route with no recording");
+  assert.equal(spelledAlike(way, withRun(way)), false, "the standing route with none");
+  assert.equal(spelledAlike(withRun(way), withRun(way, other)), false, "another recording");
+  assert.equal(spelledAlike(withRun(way), withRun(way, RUN.slice(0, -1))), false, "a shorter one");
+  assert.equal(spelledAlike(withRun(way), withRun(start)), false, "another route");
+  assert.equal(spelledAlike(way, { ...way, marks: new Set([0, 3, 6]) }), true);
+  assert.equal(spelledAlike(way, { ...way, marks: new Set([0, 6]) }), false, "another stop");
 });
 
 test("a station whose face is gone is hollow, and a step the lattice no longer agrees with is broken", () => {

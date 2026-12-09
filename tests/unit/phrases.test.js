@@ -5,7 +5,16 @@ import { index, levelClock, motionTableOf, setObjects } from "../../public/js/vi
 import { clockFilled, setReleases } from "../../public/js/viewer/release.js";
 import { end, frame, heeds, startRun } from "../../public/js/play/rules.js";
 import { conclude, startGame, startSimon } from "../../public/js/play/game.js";
-import { banked, howEnded, hudOf, roomTold, thenOn } from "../../public/js/play/phrases.js";
+import {
+  RUN_ENDS,
+  banked,
+  howEnded,
+  hudOf,
+  keptAs,
+  roomTold,
+  thenOn,
+} from "../../public/js/play/phrases.js";
+import { CUT } from "../../public/js/play/recording.js";
 import {
   ROOMS,
   TABLES,
@@ -362,5 +371,36 @@ test("under a release's rules the HUD counts the time as that disc's HUD does, o
   assert.equal(
     howEnded(play.ending.exit, none.words, null, play),
     `${exit} 0 points, 98 seconds left.`,
+  );
+});
+
+test("Keep says the route is kept with the run to replay, why a cut run ends short, or that a Simon room keeps none", () => {
+  const way = "The way the ball has come is now the route";
+  const grows = "and grows as the ball goes on";
+  assert.equal(keptAs(true, true), `${way}, kept with the run to replay, ${grows}.`);
+  assert.equal(keptAs(false, true), `${way}, kept with the run to replay.`);
+  const pressed = "A switch was pressed in the panel, so the kept run ends there.";
+  assert.equal(keptAs(true, true, CUT.press), `${way}, ${grows}. ${pressed}`);
+  assert.equal(keptAs(false, true, CUT.press), `${way}. ${pressed}`);
+  const room = "A Simon room keeps no run to replay.";
+  assert.equal(keptAs(true, false), `${way}, ${grows}. ${room}`);
+  assert.equal(keptAs(false, false), `${way}. ${room}`);
+});
+
+test("every word a log is cut with has a sentence of its own for where the kept run ends, said as it is cut, with the route going on, and said after", () => {
+  const said = new Set();
+  for (const why of Object.values(CUT)) {
+    const here = RUN_ENDS(why, true);
+    const there = RUN_ENDS(why, false);
+    assert.match(here, /^[A-Z][^.]+, so the kept run ends here; the route goes on growing\.$/, why);
+    assert.match(there, /^[A-Z][^.]+, so the kept run ends there\.$/, why);
+    assert.equal(there.split(", so")[0], here.split(", so")[0], why);
+    assert.doesNotMatch(here, /undefined/, why);
+    said.add(here);
+  }
+  assert.equal(said.size, Object.keys(CUT).length);
+  assert.equal(
+    RUN_ENDS(CUT.level, true),
+    "The level changed under the ball, so the kept run ends here; the route goes on growing.",
   );
 });

@@ -16,6 +16,7 @@ import {
   logOf,
   logged,
   pack,
+  recorded,
   recordingOf,
   replayDriver,
   severed,
@@ -555,6 +556,47 @@ test("play's log takes the word of the frame its run comes to, and is cut with t
   assert.equal(none.log, null);
   logged(none, UP, presses);
   assert.equal(severed(none, CUT.put), false);
+});
+
+test("play's level gives its run's recording as bytes, closed by its way's stops and its outcome or as the cut closed it, and none with no log", () => {
+  /** Play's level over a fresh run of the row on `disc`, its way `stops` long. */
+  const levelOf = (stops, disc) => {
+    const run = begin(ROW);
+    return { run, log: logOf(run, disc), walk: { stations: Array(stops).fill({}) } };
+  };
+  /** `live` played through the words of `spans`, each logged ahead of its frame. */
+  const through = (live, spans) => {
+    for (const pad of held(spans)) {
+      logged(live, pad, new Map());
+      frame(live.run, pad);
+    }
+  };
+  const live = levelOf(1, "us");
+  const read = () => unpack(recorded(live));
+  const none = { stops: 1, outcome: 0 };
+  assert.deepEqual(read(), { opening: live.log.opening, runs: [], closing: none });
+  through(live, [[20, 0]]);
+  assert.deepEqual([read().runs, read().closing], [[[0, 20]], none]);
+  live.walk.stations.push({}, {});
+  through(live, [[12, UP]]);
+  const runs = [
+    [0, 20],
+    [UP, 12],
+  ];
+  assert.deepEqual([read().runs, read().closing], [runs, { stops: 3, outcome: 0 }]);
+  assert.deepEqual(recorded(live), pack(recordingOf(live.log, 3, 0)));
+  end(live.run, play.ending.lost, []);
+  assert.deepEqual(read().closing, { stops: 3, outcome: play.ending.lost }, "the level's ending");
+  const cut = levelOf(2, "jp");
+  through(cut, [[9, LEFT]]);
+  assert.equal(severed(cut, CUT.level), true);
+  const bytes = recorded(cut);
+  cut.walk.stations.push({}, {}, {});
+  through(cut, [[30, UP]]);
+  assert.deepEqual(recorded(cut), bytes, "the bytes to the cut, as they stood");
+  const { runs: taken, closing } = unpack(bytes);
+  assert.deepEqual([taken, closing], [[[LEFT, 9]], { stops: 2, outcome: 0 }]);
+  assert.equal(recorded({ run: begin(room()), log: null, walk: { stations: [{}] } }), null);
 });
 
 // --- the replay ----------------------------------------------------------------------------

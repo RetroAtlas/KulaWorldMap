@@ -1,13 +1,14 @@
 // The way the ball has come and the planner handshake: the stops the ball has come to and the
 // steps between them, the rests a forgiven ball goes back to, the planner's route taken up from
 // the stop the ball stands on or from the first and let go, and the way handed to the planner as
-// the route.
+// the route, with the run's recording.
 import { adoptCourse, current } from "../viewer/chrome/course.js";
 import { toast } from "../viewer/ui/toast.js";
 import { sameStation, stepBetween, tangent } from "../viewer/walk.js";
 import { REST, blockUnder, faceUnder } from "./ball.js";
 import { courseDriver } from "./drive.js";
-import { DONE_WHY, KEEPING, KEPT, NO_FIRST_STOP, ROUTE_STANDS, isFollowing } from "./phrases.js";
+import { DONE_WHY, NO_FIRST_STOP, ROUTE_STANDS, RUN_ENDS, isFollowing, keptAs } from "./phrases.js";
+import { recorded } from "./recording.js";
 import { routing, say, status } from "./strip.js";
 
 /** One more stop on the way the ball has come, joined by the roll or the jump that reaches it, or
@@ -76,14 +77,15 @@ export function followed(live, why) {
   say(DONE_WHY[why]);
 }
 
-/** Hand the way the ball has come to the planner as the route: whether it took it, and where
-    another route stands keeping ends. */
-function hand(live) {
+/** Hand the way the ball has come to the planner as the route, with the run's recording as it
+    stands: whether it took it, and where another route stands keeping ends. */
+export function hand(live) {
   const { stations, steps } = live.walk;
   const c = {
     stations: [...stations],
     steps: [...steps],
     marks: new Set([0, stations.length - 1]),
+    recording: recorded(live),
   };
   // the hand-over's own course-changed is not a change from the planner's side
   live.kept = null;
@@ -94,12 +96,23 @@ function hand(live) {
   return taken;
 }
 
+/** Say once, while Keep is on, that the kept run ends where the run's log was cut, and why. */
+export function curtailed(live) {
+  const { log } = live;
+  if (!live.keeping || !log?.cut || live.told === log) return;
+  live.told = log;
+  const text = RUN_ENDS(log.cut.why, true);
+  say(text);
+  toast(text);
+}
+
 /** Keep: pressed, the way the ball has come is the route and grows under the ball
-    as it goes on; pressed again, the route stays as it is; once the level has ended the whole
-    way is handed over once. */
+    as it goes on; pressed again, it is handed over a last time and the route stays as it is;
+    once the level has ended the whole way is handed over once. */
 export function keep(live) {
   if (!live) return;
   if (live.keeping) {
+    hand(live);
     live.keeping = false;
     routing(live);
     return;
@@ -109,7 +122,9 @@ export function keep(live) {
     return;
   }
   live.keeping = !live.ended;
-  const text = live.keeping ? KEEPING : KEPT;
+  const why = live.log?.cut?.why ?? null;
+  if (why) live.told = live.log;
+  const text = keptAs(live.keeping, live.log !== null, why);
   say(text);
   toast(text);
   routing(live);
