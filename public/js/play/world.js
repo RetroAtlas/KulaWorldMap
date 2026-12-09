@@ -38,7 +38,7 @@ export const keysOf = (world) =>
 /** The index with its fruit placed as the loader places them under a run whose pickups' word is
     `fruit`: each takes the type of the first of the five whose bit in the word is clear, or keeps
     its own where every bit is set, in a copy of its marker that says so; the index itself where
-    no run stands. */
+    the word is null. */
 function placed(idx, motion, fruit) {
   if (fruit === null) return idx;
   const five = Object.entries(motion.types)
@@ -75,7 +75,7 @@ function built(kinds, hides, cell, kind) {
 }
 
 /** The level as play holds it, the walkers laid at `frame` and the fruit placed by the run's
-    pickups' word `fruit` where a run stands: the index as play holds it, the lattice's words and
+    pickups' word `fruit` where it has one: the index as play holds it, the lattice's words and
     kinds by cell, the faces' types, the word each kind reads as under the ball, the beams' ends
     and the word a lit beam's cell holds, the pickups with where each stands, the devices, the
     captivators with where each entry stands at home, its reach and what its pose needs, the

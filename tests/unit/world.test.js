@@ -824,7 +824,7 @@ const FRUITS = Object.entries(motion.types)
   .sort(([, a], [, b]) => a.take.fruit - b.take.fruit)
   .map(([type]) => Number(type));
 
-test("while a run stands a fruit takes the type of the first of the five the run's word has not, its own type where the word has every one, in a copy of its marker, and keeps the index's marker where no run stands", () => {
+test("a fruit placed by a run's fruit word takes the type of the first of the five the word has not, its own type where the word has every one, in a copy of its marker, and keeps the index's marker where the word is null", () => {
   const [first, second, third, , fifth] = FRUITS;
   const c = [17, 17, 17];
   const l = level([c], [{ x: 17, y: 17, z: 17, kind: 0, on: [object(TOP, third)] }]);
@@ -837,7 +837,7 @@ test("while a run stands a fruit takes the type of the first of the five the run
   assert.equal(fruitOf(0), first);
   assert.equal(fruitOf(15), fifth);
   assert.equal(fruitOf(31), third, "every fruit taken, the level's own");
-  assert.equal(fruitOf(null), third, "no run, the level's own");
+  assert.equal(fruitOf(null), third, "no word, the level's own");
   const w = worldOf(l, idx, TABLES, CIRCUITS, 0, 1);
   const m = w.idx.markers.get(key(c)).find((m) => m.face === TOP);
   assert.equal(m.type, second);
@@ -851,6 +851,6 @@ test("while a run stands a fruit takes the type of the first of the five the run
   assert.equal(marks[0].type, third);
   assert.equal(marks[0].placed, undefined);
   const alone = worldOf(l, idx, TABLES, CIRCUITS);
-  assert.equal(alone.idx, idx, "no run, the index itself");
+  assert.equal(alone.idx, idx, "no word, the index itself");
   assert.equal(alone.pickups.get(slot).m, marks[0]);
 });

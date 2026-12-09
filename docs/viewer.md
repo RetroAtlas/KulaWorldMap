@@ -1418,6 +1418,16 @@ Nothing is ticked off on a clock face or in a Simon room, where the clock stands
 
 A run started again after an ending takes such a station too, as `restart`'s `put`, where Play from here is pressed while the ending stands, so the clock face is judged under the ball there as it is where the press starts play.
 
+A run started again opens with the guard set unless its caller turns `restart`'s `guard` off, and then opens with the guard clear, as a run entered opens.
+
+A run started again with the guard off, on the station and with the heading, the fruit word and the choice of Hold to hop an entered run began with, plays that run's pad words as that run played them, frame for frame, outside the Simon rooms and where the circuits stand as that run found them.
+
+`startRun` sets the guard where its caller turns its `guard` on, so a run can open as one started again opens with no run before it.
+
+A run is laid with the fruit word its caller names as `fruit`, to `startRun` or to `restart`, whether or not a game stands, its fruit lying as the level's records have them where the word named is null; where its caller names none the word is the one the game carries, and null with no game.
+
+A run keeps the fruit word it is laid with as its `fruit`, and `relevel` places the fruit by it, so a level laid again under a run keeps the fruit the run was laid with.
+
 `js/play/rules.js` lays the level again under a run where a level of your own is edited with the ball on it, through `relevel`: the world laid anew from the edit, its walkers laid as the level's start lays them, at the game's frame the run stands at, and the captivators' moves counted afresh, while what was taken, marked, broken and gone stands where it still names the same thing, the ball rides on where the edit took neither its platform nor the block of the platform's body under it, a carry by a platform the edit took away is dropped, a hop the platform still carries is moved by the platform's change of place, its saved centre with it, as a riding ball's travel follows its platform, the opening's hold and the clock run on as they stood, and the keys and the blocks left are counted again.
 
 `relevel` sets a riding ball down in the level where it stood, the carry a hop that rode the platform again left it cleared, where the edit took its platform away or the probe no longer calls solid the block the ball holds under it.
@@ -1425,6 +1435,8 @@ A run started again after an ending takes such a station too, as `restart`'s `pu
 `js/play/rules.js` tells the route's driver and the frames that run with Motion off whether the guard waits, standing in a mode the disc shown does not count it in, so that only a frame with Cross up clears it, the frame after those the opening holds or one that reads the pad.
 
 `js/play/rules.js` reads the jump, in the arcade and for the Simon rooms' latch, by a new press of the face buttons the table's `jump.pressed` names, through `pressed` in `js/play/game.js`, and hands the ball the height its hop starts from as the table's `jump.laid`, where the table has them and the run's `hold` is off, which `js/play/play.js` sets from the Hold to hop switch as the run starts and again as the switch turns, and which a start again carries on, so that turning it takes effect from the next frame.
+
+A run started again takes the choice its caller names as `restart`'s `hold` in place of the one carried on, and `startRun` takes one named as its `hold`, off where none is named.
 
 `js/play/rules.js` tells the route's driver too whether the coming frame asks a new press for the jump, through `asksPress`.
 

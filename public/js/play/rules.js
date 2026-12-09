@@ -160,7 +160,11 @@ function formOf(l, skins, keys, mode) {
     them, and else one as the reset leaves it, which the game's loop runs after the start on a load
     that follows no level or one with no way out, the word `game` keeps for it flipped first and
     given as the turn, the first player's turn where no game stands. The run holds Hold to hop's
-    choice as `hold`, off as it starts, which its caller sets. */
+    choice as `hold`, which its caller sets. Its caller may say how the run begins: with `fruit`
+    the fruit are placed by that word in place of the game's word, or lie as the level's records
+    have them where it is null, and the run keeps the word it is laid with as its `fruit`; with
+    `guard` on the guard is set, as the game sets it for a level that follows another; and `hold`
+    is Hold to hop's choice as the run starts, off where none is named. */
 export function startRun(
   l,
   idx,
@@ -170,6 +174,7 @@ export function startRun(
   game = null,
   match = null,
   put = null,
+  { fruit = game?.fruit ?? null, guard = false, hold = false } = {},
 ) {
   const { play, types } = tables.motion;
   const where = put ?? at ?? startOf(l);
@@ -177,7 +182,7 @@ export function startRun(
   const mode = modeOf(l, tables);
   const opening =
     mode === SIMON ? { from: 0, to: 0, asleep: 0, wakes: 0, behind: 0 } : openingOf(play);
-  const world = worldOf(l, idx, tables, circuits, opening.behind, game?.fruit ?? null);
+  const world = worldOf(l, idx, tables, circuits, opening.behind, fruit);
   const keys = keysOf(world);
   let kept = null;
   if (mode === SIMON) {
@@ -200,7 +205,8 @@ export function startRun(
     game,
     match: kept,
     opening,
-    hold: false,
+    hold,
+    fruit,
     world,
     ball: ballAt(rulesOf(tables), where.cell, where.face, where.h),
     words: {
@@ -212,7 +218,7 @@ export function startRun(
       form: formOf(l, tables.skins, keys, mode),
       bonus: keys === 0 && mode !== SIMON,
       unmarked: world.counted.size,
-      fruit: game?.fruit ?? 0,
+      fruit: fruit ?? 0,
       standing: 0,
       cell: OFF_LATTICE,
       wait: play.start.wait,
@@ -227,7 +233,7 @@ export function startRun(
       outcome: 0,
       swell: 0,
       frozen: 0,
-      guard: 0,
+      guard: guard ? 1 : 0,
       pad: 0,
       send: -1,
       screen: SCREEN.off,
@@ -614,18 +620,19 @@ export function frame(live, pad) {
     follows another, the ball on `put` where it is put there, else on the start or at `at`, the
     game carried on, or started afresh where its total is below nothing, which is the game's end,
     and the match carried on where the level had a way out, or reset where it had not, as the
-    game's loop resets it after the start, Hold to hop's choice carried on. */
+    game's loop resets it after the start, Hold to hop's choice carried on. Its caller may say
+    otherwise how the run begins: with `guard` off the guard is clear, so the run opens as a run
+    entered opens; with `fruit` the fruit are placed by that word, or lie as the level's records
+    have them where it is null; and with `hold` Hold to hop's choice is the one named. */
 export function restart(
   live,
   at = live.at,
-  { level = live.level, idx = live.idx, put = null } = {},
+  { level = live.level, idx = live.idx, put = null, guard = true, fruit, hold = live.hold } = {},
 ) {
   const game = live.game && live.game.total < 0 ? gameOf(level, live.tables) : live.game;
   const match = live.words.outcome > 0 ? live.match : null;
-  const next = startRun(level, idx, live.tables, live.circuits, at, game, match, put);
-  next.words.guard = 1;
-  next.hold = live.hold;
-  return next;
+  const began = { fruit, guard, hold };
+  return startRun(level, idx, live.tables, live.circuits, at, game, match, put, began);
 }
 
 /** Whether a death the frame just run began can be undone, `spares` saying which endings can be:
@@ -674,8 +681,7 @@ export function relevel(live, l, idx) {
   const stood = b.riding !== null && probeOf(live).solid(b.held);
   live.level = l;
   live.idx = idx;
-  const fruit = live.game?.fruit ?? null;
-  const world = worldOf(l, idx, live.tables, live.circuits, drawnAt(live), fruit);
+  const world = worldOf(l, idx, live.tables, live.circuits, drawnAt(live), live.fruit);
   for (const slot of was.taken)
     if (world.pickups.get(slot)?.m.type === was.pickups.get(slot).m.type) took(world, slot);
   for (const [key, at] of was.marked) if (world.cells.has(key)) marked(world, key, at);
