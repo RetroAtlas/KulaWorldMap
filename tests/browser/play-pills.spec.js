@@ -230,10 +230,14 @@ test("the lethargy pill rolls the view and ghosts the screen as the game does: t
   await page.keyboard.up("ArrowUp");
   const took = toPill.at(-1);
   expect(took.view).not.toEqual(ballFrame);
-  // the canvas as the draw of `pass` after the pill's pass leaves it, before the page draws again
+  // the canvas as the draw of `pass` after the pill's pass leaves it, before the page draws again:
+  // stepped to from the pass before, since a step taken from there may be the pass itself
+  let at = took.frame;
   const drawnOn = async (pass) => {
-    await stepUntil(page, { frame: took.frame + pass - 1 }, clock);
-    const run = await stepUntil(page, { frame: took.frame + pass }, clock, { canvas: true });
+    const frame = took.frame + pass;
+    if (at < frame - 1) await stepUntil(page, { frame: frame - 1 }, clock);
+    const run = await stepUntil(page, { frame }, clock, { canvas: true });
+    at = frame;
     return run.at(-1).canvas;
   };
   // the pass the end is asked on, which draws the ghost once more, and the fade's passes after

@@ -448,6 +448,8 @@ With the page's clock running, a key tapped to move the ball while a level's ope
 
 A browser test of play that reads the frame the map draws at, through `frameAt` in `playhelpers.js` or a `frame` of `stepUntil`, counts on from the run's own frame by `ahead` in `playhelpers.js`, since the map draws a run at the game's frames, the frames play's opening leaves out ahead of it.
 
+A browser test that reads what a pass drew while the passes wait more than one blank, under the lethargy pill or through a teleporter's flash, steps to that pass from the pass before it and reads on the step that reaches it, taking no step first: the clock is held with the blanks the page's own draws left owed, up to a blank short of a pass, so the first step past a pass may be a blank or the next pass, and a draw that follows a pass with no pass of its own lays the ghost the pass kept, not the ghost it drew.
+
 A browser test of play that holds the run's log reads it through `logged` in `playhelpers.js`, the frames it has taken, where it was cut and how its run began, which `log` in `js/play/play.js` hands a test.
 
 A browser test that holds what Keep handed the planner reads the route's recording through `recording` in `playhelpers.js`, the frames it runs and the stops and the outcome it closes on, as `unpack` in `js/play/recording.js` reads the route's bytes, and nothing where the route carries none.
