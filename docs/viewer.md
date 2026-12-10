@@ -845,6 +845,8 @@ With Perspective on the ending's eye stands off the middle the view turns about,
 
 The ending lasts until Space, Enter or a tap on the pad, or the time one of the slower swings takes, near six seconds on any level, and the level then starts again from its start, as the game loads a level after an ending, unless a run goes on to the level the game picks.
 
+A level started again stands the ball where the level has its start as it loads, or on the first face it has for the ball where it has none, whatever the run that ended left of the blocks there.
+
 Where the route carries a recording, Replay on the strip is not dimmed by an ending, and pressed there it starts the level again at once and replays the kept run from the run's start ("Keep and Follow" above); Follow, on a route with none, stays dim until the level starts again.
 
 A recording that is not to be replayed starts nothing there: Replay says why, and the verdict stands.

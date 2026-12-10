@@ -310,7 +310,7 @@ export function startOver(live, { onward = true, put = null, replayed = null } =
   const went = onward && goOn(live, live.ended?.next);
   const l = went ? state.lvl : live.level;
   const idx = went ? state.idx : live.idx;
-  const probe = went || opening ? probeOf(idx) : live.probe;
+  const probe = probeOf(idx);
   const start = startOf(l, probe);
   const where = start || opening ? null : firstStandable(probe);
   if (!start && !where && !opening) {

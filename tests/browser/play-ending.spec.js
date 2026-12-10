@@ -18,7 +18,7 @@ import {
   table,
 } from "./playhelpers.js";
 import { ENDED, NO_START } from "../../public/js/play/phrases.js";
-import { TYPE } from "../../public/js/format/lattice.js";
+import { KIND, TYPE } from "../../public/js/format/lattice.js";
 
 const TIME_UP = "TIME OUT! 0 points, 0 seconds left. Space or Enter starts the level again.";
 
@@ -302,6 +302,27 @@ test("a level whose start was edited away under play starts again on the first f
   await page.keyboard.down("ArrowUp");
   await expect.poll(async () => (await probe(page)).station.face).not.toBe(0);
   await page.keyboard.up("ArrowUp");
+  expect(errors).toEqual([]);
+});
+
+test("a level with no start starts again on the first face the level has for the ball, though the block of that face broke under the ball in the run before", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await drafted(page, {
+    blocks: [[[17, 16, 17], { kind: KIND.CRUMBLING }]],
+    faces: [[[17, 17, 17], 0, null]],
+  });
+  const { hz, play } = await table(page);
+  await startPlay(page);
+  await frozen(page);
+  const first = expect.objectContaining({ block: [17, 16, 17], face: 0, moving: false });
+  expect((await probe(page)).station).toEqual(first);
+  await stepUntil(page, { eased: true }, hz);
+  await stepUntil(page, { status: "^FELL OFF" }, 20 * play.clock.second);
+  await page.keyboard.press(" ");
+  await expect(status(page)).toHaveText(NO_START);
+  expect((await probe(page)).station).toEqual(first);
   expect(errors).toEqual([]);
 });
 
