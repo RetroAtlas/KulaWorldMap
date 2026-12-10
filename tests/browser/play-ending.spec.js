@@ -305,6 +305,46 @@ test("a level whose start was edited away under play starts again on the first f
   expect(errors).toEqual([]);
 });
 
+test("the verdict stands on the strip where the ball comes to a stop on the frame the time runs out", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await arcadeDraft(page, {
+    time: 3,
+    motion: false,
+    blocks: [16, 15, 14].map((y) => [[17, y, 17], { kind: KIND.PLAIN }]),
+  });
+  const { play } = await table(page);
+  const most = 4 * play.clock.second;
+  await startPlay(page);
+  await frozen(page);
+  // a key the game does not read runs the level's frames with the ball at rest
+  const idle = async (frames) => {
+    await page.keyboard.down("ArrowDown");
+    const ran = await stepUntil(page, frames ? null : { status: "^TIME OUT" }, frames ?? most);
+    await page.keyboard.up("ArrowDown");
+    return ran.length;
+  };
+  // Up let go once the ball rolls, so that it comes to rest on the next block
+  const rolled = async (cell) => {
+    await page.keyboard.down("ArrowUp");
+    const off = await stepUntil(page, { moving: true }, most);
+    await page.keyboard.up("ArrowUp");
+    const on = await stepUntil(page, { say: cell.join(",") }, most, { say: true });
+    return { frames: off.length + on.length, say: on.at(-1).say };
+  };
+  const out = await idle();
+  await page.keyboard.press(" ");
+  const first = await rolled([17, 16, 17]);
+  const roll = await rolled([17, 15, 17]);
+  await idle(out - first.frames - 2 * roll.frames);
+  const last = await rolled([17, 14, 17]);
+  expect(last.say).toMatch(/17,14,17/);
+  await expect(line(page)).toHaveText(ENDED);
+  await expect(status(page)).toHaveText(TIME_UP);
+  expect(errors).toEqual([]);
+});
+
 test("a level with no start starts again on the first face the level has for the ball, though the block of that face broke under the ball in the run before", async ({
   page,
 }) => {

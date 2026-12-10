@@ -50,7 +50,7 @@ import {
   startOf,
   stateOf,
 } from "./traveller.js";
-import { following, forgiving, line, routing, say, status, verdict } from "./strip.js";
+import { following, forgiving, line, routing, ruled, say, status, verdict } from "./strip.js";
 import { refuge, replay, retire, walked } from "./route.js";
 
 const AT_SWITCH = 6;
@@ -260,7 +260,7 @@ function ended(live, code) {
   finishEase();
   state.frame = null;
   fit();
-  status(live, verdict(live));
+  ruled(live);
   say(verdict(live));
   live.redraw = true;
   invalidatePick();

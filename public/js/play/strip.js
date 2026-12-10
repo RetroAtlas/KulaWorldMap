@@ -89,13 +89,21 @@ export const clearSaying = () => {
 
 // --- the strip and the HUD ----------------------------------------------------------------
 
-export function status(live, text, dying = false) {
-  if (!live) return;
+function noticed(live, text, dying) {
   live.status = text;
   live.dire = dying;
   const el = $("playStatus");
   if (el.textContent !== (text ?? "")) el.textContent = text ?? "";
   el.classList.toggle("dying", dying);
+}
+
+export function status(live, text, dying = false) {
+  if (live && !live.ended) noticed(live, text, dying);
+}
+
+/** The verdict of a level that has ended as the strip's status, which nothing else then writes. */
+export function ruled(live) {
+  noticed(live, verdict(live), false);
 }
 
 function figure(id, text, title = null) {
@@ -267,7 +275,7 @@ function wirePad(hub) {
   $("padBtn").onclick = () => {
     const live = hub.live();
     padShown = !padShown;
-    if (live?.ended) status(live, verdict(live));
+    if (live?.ended) ruled(live);
     else if (isFollowing(live?.status)) status(live, following(live));
     sync(live);
   };

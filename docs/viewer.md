@@ -843,6 +843,8 @@ The two middles are one on every level but those the game's box differs on ("The
 
 With Perspective on the ending's eye stands off the middle the view turns about, at the game's field of view, the level's radius standing in for the game's own distance, and swings nearer and further as the game's eye does; in the flat view the zoom stands in for it.
 
+The verdict stands on the strip until the level starts again, whatever else the frame that ended the level brought, a stop the ball came to on that frame among it.
+
 The ending lasts until Space, Enter or a tap on the pad, or the time one of the slower swings takes, near six seconds on any level, and the level then starts again from its start, as the game loads a level after an ending, unless a run goes on to the level the game picks.
 
 A level started again stands the ball where the level has its start as it loads, or on the first face it has for the ball where it has none, whatever the run that ended left of the blocks there.
@@ -1811,6 +1813,8 @@ The frame kept for the ghost was drawn under the shake's shift of its own frame,
 ### Play's chrome
 
 `js/play/strip.js` is play's chrome, the strip, the HUD, the pad, the keys and the live region: the strip's line, the ball's block, face and heading or that the level has ended, and its status, a notice, the route's word or the verdict, in red while a death's countdown runs, the HUD's title, the level's title as the level line names it with the disc's word where the disc shown is not the US one, and the HUD's figures, each written only where it changed, with the key drawn as the legend draws it where keys are counted.
+
+`js/play/strip.js` writes the verdict of a level that has ended through `ruled` and takes no other status until the level starts again, so nothing the frame that ended the level brings after its ending, a stop the ball comes to, a teleporter's send or a pill wearing off, writes over the verdict.
 
 Beside those stand Keep and Follow as the route stands, the pad, shown on a touch screen until its button puts it away, `p`, the arrow keys, Space, Enter and Esc, read into the keys the frame samples or passed to the handlers it is wired with, Forgive's flag, the height the strip takes from the map for the camera's framing, and the sentences the live region is told, one an animation frame, those a game frame says held until the frame is done so that only its last is heard, with the live level handed in by `js/play/play.js`, which wires it once with its handlers.
 
