@@ -668,7 +668,9 @@ On a route that carries a recording the strip's Follow button reads Replay, and 
 
 A replay so passes what the run passed and no step of a route spells: a fall through a crumbling block, a turn made in the air, a ride on a moving platform, a teleporter's send, a boost button's launch and a jump under the bouncy pill.
 
-Replay throws away the run under way, so where that run holds a press, made by a key, by the pad, by a route followed or by a kept run replayed, and the level has not ended, the first press of the button starts nothing and asks to be pressed again within a moment, as the planner's Clear does; at a level's start and at an ending it acts at once, and an ending does not dim it as it dims Follow.
+Replay throws away the run under way, so where that run holds a press, made by a key, by the pad or by a route followed, and the level has not ended, the first press of the button starts nothing and asks to be pressed again within a moment, as the planner's Clear does; at a level's start and at an ending it acts at once, and an ending does not dim it as it dims Follow.
+
+The keys a kept run gives as it replays are no press of the run under way, so Replay pressed again after a replay left to run, or let go by the button, acts at once.
 
 Pressed while Keep is on, the button first has Keep hand the way and the recording over once more, as Keep pressed off hands them, so what is replayed is the recording as it stands at that press, a turn or a wait since the last stop with it; a first press that only asks hands nothing over.
 
@@ -1647,7 +1649,9 @@ The cut keeps the closing handed with it, the stops the run has made and how the
 
 A log counts the presses its run makes of each circuit, through `flipped`, and `turnedOutside` answers whether the map's presses turn a circuit otherwise than those turn it, each circuit's count odd or even, since whether a circuit is turned is all a run reads of the presses and all the map keeps of them when it settles them.
 
-A log notes as `pressed` that its run was handed one of the four keys, by any word `take` is handed, a word handed after the log's cut among them, since a run whose log was cut before its first press still holds the presses made after.
+A log notes as `pressed` that its run was handed one of the four keys, by any word `take` is handed that no replay gave, a word handed after the log's cut among them, since a run whose log was cut before its first press still holds the presses made after.
+
+A word `take` is handed as one a replay gave, by `logged` while a driver that replays has the ball and by `runOn`, is no press, since a kept run replayed holds nothing that starting the level again would lose.
 
 `logged` and `severed` are `take` and `cut` as play makes them, over the level play holds: `logged` writes the word of the frame the run comes to, cutting the log first where the presses it is handed hold one from outside the run, and `severed` cuts the log for the reason named, each closing a cut by the stops of the way the ball has come, the station it began on among them, and by the outcome as the last frame left it.
 

@@ -207,6 +207,8 @@ test("on a route that carries its run the Follow button reads Replay: pressed wh
   await expect(status(page)).toHaveText(REPLAYING);
   expect((await probe(page)).station).toMatchObject({ block: [17, 18, 17], moving: false });
   expect(await logged(page)).toEqual({ frames: 0, cut: null, opening });
+  // the keys the kept run gives as it replays are no press of the run under way
+  await stepUntil(page, { moving: true }, hz);
   await replay.click();
   await expect(replay).toHaveAttribute("aria-pressed", "false");
   await expect(status(page)).toHaveText("");

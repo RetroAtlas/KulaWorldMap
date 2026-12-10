@@ -119,11 +119,12 @@ export function cut(log, why, stops, outcome = 0) {
   return true;
 }
 
-/** Take the pad word of the frame `frame` into `log`, or cut it there: whether it was taken. */
-export function take(log, frame, pad, stops) {
+/** Take the pad word of the frame `frame` into `log`, or cut it there: whether it was taken. A
+    word that is the run's `own`, which no replay gave, counts as a press of it. */
+export function take(log, frame, pad, stops, own = true) {
   if (!log) return false;
   const word = pad & READ;
-  log.pressed ||= word !== 0;
+  if (own) log.pressed ||= word !== 0;
   if (log.cut) return false;
   const last = log.runs.at(-1);
   const on = last?.[0] === word;
@@ -166,7 +167,7 @@ export const severed = (live, why) =>
 /** Log `pad` for the frame `live` comes to, a press from outside the run cutting the log first. */
 export function logged(live, pad, presses) {
   if (turnedOutside(live.log, presses)) severed(live, CUT.press);
-  take(live.log, live.run.words.frame, pad, live.walk.stations.length);
+  take(live.log, live.run.words.frame, pad, live.walk.stations.length, !live.driver?.replays);
 }
 
 /** The recording `log` gives now, sharing nothing with it, closed as it was cut or as handed in. */
@@ -311,7 +312,7 @@ export function replayDriver({ runs, closing }, stations = null, from = 0) {
   };
 }
 
-/** Whether a press to replay `route`'s recording asks first: a key reached the run `live` holds. */
+/** Whether a press to replay `route`'s recording asks first: the run `live` holds has a press. */
 export const asksTwice = (route, live) =>
   recordingOn(route) !== null && !!live && !live.ended && !live.driver && !!live.log?.pressed;
 
@@ -413,7 +414,7 @@ export function runOn(live) {
   const { run, walk, driver } = live;
   while (run.words.frame < driver.from && !run.words.outcome) {
     const pad = driver.pad(run);
-    take(live.log, run.words.frame, pad, walk.stations.length);
+    take(live.log, run.words.frame, pad, walk.stations.length, false);
     for (const event of frame(run, pad)) {
       const stop = stopOf(run, event);
       if (stop) stopped(walk, stop.station, stop.leap);

@@ -692,7 +692,7 @@ test("a replay watched over its route's stops says of each frame whether the kep
   assert.equal(watch(stationsOf(3), lost).done(at(8), stationsOf(3)), stale);
 });
 
-test("a press to replay asks first only on a recorded route whose run under way was handed a key", () => {
+test("a press to replay asks first only on a recorded route whose run under way was handed a key that no replay gave", () => {
   /** Play's level over `run`, its level going on with no driver. */
   const levelOf = (run = begin(ROW)) => ({
     run,
@@ -734,6 +734,16 @@ test("a press to replay asks first only on a recorded route whose run under way 
   const none = { ...levelOf(begin(room())), log: null };
   handed(none, UP);
   assert.equal(asksTwice(route, none), false);
+  const watched = { ...levelOf(), driver: { replays: true } };
+  handed(watched, UP);
+  watched.driver = null;
+  assert.equal(asksTwice(route, watched), false, "a key a replay gave");
+  handed(watched, UP);
+  assert.equal(asksTwice(route, watched), true, "a key handed once the replay let go");
+  const followed = { ...levelOf(), driver: {} };
+  handed(followed, UP);
+  followed.driver = null;
+  assert.equal(asksTwice(route, followed), true, "a key a route followed by its stops gave");
 });
 
 // --- a hand's run, recorded and replayed ---------------------------------------------------

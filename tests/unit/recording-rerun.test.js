@@ -763,6 +763,7 @@ test("a run started again and run on unseen to a stop's frame stands as a replay
     assert.deepEqual(live.rests, then.rests, `stop ${i}: the rests`);
     assert.deepEqual([...live.broken], then.broken, `stop ${i}: the blocks broken`);
     assert.deepEqual([live.log.frames, live.log.cut], [from, null], `stop ${i}: the log`);
+    assert.equal(live.log.pressed, false, `stop ${i}: no press of the run's own`);
     const words = runsOf(hand.words.slice(0, from));
     assert.deepEqual(recordingOf(live.log, i + 1).runs, words, `stop ${i}: the words to it`);
   }
