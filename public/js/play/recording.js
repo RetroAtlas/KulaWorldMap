@@ -30,7 +30,7 @@ const MORE = 8;
 const NEXT = 128;
 
 /** The most frames a recording runs. */
-export const CEILING = 108000;
+export const CEILING = 36000;
 
 /** Why a log is cut, a word for each thing that cuts one. */
 export const CUT = {
