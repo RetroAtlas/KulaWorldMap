@@ -29,6 +29,7 @@ HOURGLASS = 35
 COUNTED_KINDS = frozenset({0, 1, 2, 4, 6, 7})
 INNER = range(1, 33)
 LASER_KIND = 8
+CRUMBLING_KIND = 6
 NORMALS = ((0, 0, -1), (1, 0, 0), (0, 1, 0), (0, -1, 0), (-1, 0, 0), (0, 0, 1))
 
 
@@ -89,8 +90,11 @@ def plays_bonus(level, skins):
 
 def _built(hides, kinds_at, cell, kind):
     """Whether the game builds a face of the block: one of its six looks at no
-    block its kind hides behind, or at one it is built unseen behind. A laser's
-    own cell hides as the plain block the loader has made of it."""
+    block its kind hides behind, or at one it is built unseen behind, and a
+    crumbling block builds all six. A laser's own cell hides as the plain block
+    the loader has made of it."""
+    if kind == CRUMBLING_KIND:
+        return True
     hidden = hides["kinds"].get(str(kind), hides["other"])
     unseen = hides["unseen"] if str(kind) not in hides["kinds"] else ()
     for n in NORMALS:

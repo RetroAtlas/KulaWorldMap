@@ -68,8 +68,10 @@ function kindsAt(blocks) {
   return kinds;
 }
 
-/** How many of a block's six faces the game builds, by the rule the renderer draws them. */
+/** How many of a block's six faces the game builds, by the rule the renderer draws them: a
+    crumbling block builds all six, those it hides behind a neighbour unseen until it breaks. */
 function built(hides, kinds, cell, kind) {
+  if (kind === KIND.CRUMBLING) return FACE_NORMAL.length;
   const own = hides.kinds[String(kind)] ?? hides.other;
   const unseen = String(kind) in hides.kinds ? [] : hides.unseen;
   let n = 0;

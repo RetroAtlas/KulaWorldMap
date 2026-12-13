@@ -99,6 +99,19 @@ test("the face count is the renderer's rule, replayed over every shipped level",
   }
 });
 
+test("a crumbling block builds all six faces, those against a block it hides behind unseen", () => {
+  const row = [KIND.PLAIN, KIND.CRUMBLING, KIND.CRUMBLING, KIND.PLAIN].map((kind, i) =>
+    plain([10 + i, 10, 10], kind),
+  );
+  assert.equal(counts(project(row), HIDES).faces, 24);
+  const walled = FACE_NORMAL.map((n) => plain([10 + n[0], 10 + n[1], 10 + n[2]]));
+  walled.push(plain([10, 10, 10], KIND.CRUMBLING));
+  const idx = index(toLevel(project(walled), 1));
+  const inside = idx.cells.get(cellKey(10, 10, 10));
+  assert.ok(FACE_NORMAL.every((_, g) => hasFace(idx, inside, g)));
+  assert.equal(counts(project(walled), HIDES).blocks, 7);
+});
+
 test("the disc's maxima are the most any shipped level counts, counter by counter", () => {
   const most = Object.fromEntries(COUNTERS.map((what) => [what, 0]));
   for (const l of mapData.levels) {

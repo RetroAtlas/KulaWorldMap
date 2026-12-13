@@ -171,12 +171,13 @@ function placed(c) {
 
 /** Whether the block at a cell has face `g`, in the game's numbering, as the
     game builds it: a face hidden behind its neighbour is built all the same
-    where the neighbour is a kind it leaves the face unseen behind. */
+    where the neighbour is a kind it leaves the face unseen behind, and every
+    face of a crumbling block is, unseen until the block breaks. */
 export function hasFace(idx, c, g) {
   const n = FACE_NORMAL[g];
   const nb = idx.cells.get(cellKey(c.x + n[0], c.y + n[1], c.z + n[2]));
   const kind = kindOf(c, idx, cellKey(c.x, c.y, c.z));
-  if (!nb || !hiddenBehind(kind, nb, idx)) return true;
+  if (kind === KIND.CRUMBLING || !nb || !hiddenBehind(kind, nb, idx)) return true;
   const hides = skinsTable().hides;
   const unseen = !(String(kind) in hides.kinds) && hides.unseen;
   return !!unseen && unseen.includes(kindOf(nb, idx, cellKey(nb.x, nb.y, nb.z)));

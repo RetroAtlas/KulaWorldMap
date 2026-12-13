@@ -18,6 +18,7 @@ SKINS = json.loads(OBJECTS.read_text())["skins"]
 HIDES = SKINS["hides"]
 FIRST = 5
 INVISIBLE = 3
+CRUMBLING = 6
 SETTINGS = 9
 KEY = SKINS["keys"]["type"]
 
@@ -54,6 +55,13 @@ class TheTally(unittest.TestCase):
         self.assertEqual(tallied(level([0, 10, 17, 0, 10, 33, 17, 0, 10, 10, 17, 0], []), FIRST, HIDES), 1)
         platform = {"x": 10, "y": 10, "z": 17, "kind": 5, "f": [2, 1, 10, 10, 17, 10, 14, 17], "on": []}
         self.assertEqual(tallied(level([10, 10, 17, FIRST, 12, 12, 17, 0], [platform]), FIRST, HIDES), 1)
+
+
+    def test_a_crumbling_block_walled_in_on_every_side_is_counted(self):
+        cells = [10, 10, 17, FIRST]
+        for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+            cells += [10 + d[0], 10 + d[1], 17 + d[2], 0]
+        self.assertEqual(tallied(level(cells, [record(10, 10, 17, CRUMBLING)]), FIRST, HIDES), 7)
 
 
 class TheLaser(unittest.TestCase):

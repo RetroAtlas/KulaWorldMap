@@ -1166,6 +1166,10 @@ class Validates(unittest.TestCase):
         self.assertEqual(counts(p, HIDES)["faces"], 772)
         self.assertIn("772 faces: over the cap of 768", texts(validate(p, HIDES), "error"))
 
+    def test_a_crumbling_block_builds_all_six_faces_those_it_hides_unseen(self):
+        row = [plain((10 + i, 10, 10), kind) for i, kind in enumerate((0, 6, 6, 0))]
+        self.assertEqual(counts(project(row), HIDES)["faces"], 24)
+
     def test_the_object_cap_counts_what_the_loader_numbers(self):
         coin = {"type": COIN, "variant": 0}
         six = {f"t{j}": coin for j in range(6)}

@@ -410,7 +410,7 @@ def cycles(code, r):
 
 
 def hiding(r):
-    """The neighbours a face is not built toward, or built unseen behind, by
+    """The neighbours a face is hidden behind, not built or built unseen, by
     the kind of the block it belongs to, which picks the path the game takes.
     Of the kinds the path for every other face names, the ones it builds a
     face unseen behind rather than not at all are given apart. A single kind

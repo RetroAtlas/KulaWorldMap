@@ -1175,8 +1175,11 @@ def _kinds_at(blocks):
 def _built(hides, kinds, cell, kind):
     """How many of a block's six faces the game builds: a face toward a kind the
     block's kind hides behind is not, unless the block's kind is one that is
-    built unseen behind it. A laser's own cell hides as the plain block the
+    built unseen behind it, and a crumbling block builds all six, those it hides
+    unseen until it breaks. A laser's own cell hides as the plain block the
     loader has made of it."""
+    if kind == CRUMBLING_KIND:
+        return len(DIRECTIONS)
     own = hides["kinds"].get(_js_text(kind), hides["other"])
     unseen = hides["unseen"] if _js_text(kind) not in hides["kinds"] else ()
     n = 0
