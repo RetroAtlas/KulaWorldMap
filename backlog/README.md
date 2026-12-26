@@ -1,7 +1,7 @@
 # Backlog
 
 The open questions, one file per question, numbered once and never renumbered: a number is not reused after its file goes, so the sequence has gaps.
-[README.md](../README.md) is the summary a reader meets first, [CLAUDE.md](../CLAUDE.md) carries the conventions every change follows, and [docs/](../docs/) carries the formats and the addresses they came from.
+[README.md](../README.md) is the summary a reader meets first, [CLAUDE.md](../CLAUDE.md) carries the conventions every change follows, and [docs/](../docs/) carries the formats and what the game does.
 
 A question earns a file when the gap between finding it and answering it is long enough for the reasoning to be forgotten: what it would settle, a sketch of how, and what has already been ruled out.
 A nit fixed within the hour is a commit message, not an entry here.

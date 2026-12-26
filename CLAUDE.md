@@ -4,7 +4,9 @@ Guidance for AI agents working in this repo.
 Read [README.md](README.md) first: what this is, how to run and rebuild it, and which document holds what.
 
 This file is rules.
-The readings of the disc and the evidence for each are in [docs/](docs/), the viewer's controls and modules in [docs/viewer.md](docs/viewer.md), and the argument for a reading is in the commit that landed it, so a new finding goes to those places and not here.
+What the game does is in [docs/](docs/), and the addresses a reading of it rests on are in the tools under `tools/`.
+The viewer's controls and modules are in [docs/viewer.md](docs/viewer.md), and the argument for a reading is in the commit that landed it.
+A new finding goes to those places and not here.
 
 ## Before touching the parser, the viewer's axes or the artwork
 
@@ -64,6 +66,10 @@ No commit message reports what a test found, a test of its own or any other: eve
 - [`backlog/`](backlog/) holds the open questions, one file per question, with what has been ruled out.
   Read it before starting anything large.
   A question earns a file when the gap between finding it and answering it is long enough for the reasoning to be forgotten; the commit that answers it deletes the file and says what was decided.
+- A doc holds what the code cannot show: a rule, a trap, what the game does, where the map departs from it and why, what a control does for the visitor, where to look.
+  It lists nothing that exists, as a folder's modules, a file's exports, what a test asserts or a count a test or a tool gives, but where a rule here asks for the list.
+- A reading of the disc that a tool under `tools/` or a map under `tools/maps/` holds stands in its doc as what the game does, without the addresses, which stand in the tool beside what each does;
+  an address neither holds stays in the doc, since nothing else keeps it.
 - A paragraph or a bullet of the docs, the backlog, the README or this file makes one point: what one control does, one module's job, one rule, or one reading and what it rests on.
   A new point is a paragraph or a bullet of its own beside the one it qualifies, never one more clause on one that makes a point already, and one that would pass 1,000 characters is cut where its sentences or clauses join, in the commit that grows it.
   The unit tests hold each to that length, whatever lines it runs over.
