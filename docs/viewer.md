@@ -23,6 +23,7 @@ A level opens framed to fit the window and stays fitted as the window changes, u
 Once a search has centred the view on a find, dragging turns about the find for as long as it stays selected.
 
 **Pan** with Shift-drag, a right-drag, two fingers or the arrow keys, and `d` makes a plain drag pan rather than turn.
+With Shift held an arrow pans about three times as far at a press.
 
 **Zoom** with the wheel or a pinch, anchored wherever the pointer is, or with `+` / `-`, about the middle of the view.
 
@@ -43,9 +44,12 @@ their edges, the broken outline of a block that is not solidly there, the route 
 
 ## The panel
 
+**Point** at a block and a tip beside the pointer gives its cell, its kind's name where it has one, and what stands on it and on which face.
+The readout at the map's bottom right gives the cell too, with the zoom and the turn.
+
 **Click** a block or an object for what the game stores about it:
 its lattice cell, its kind and type, and the raw fields its record carries, each by its word in the slot and, where what it holds is known, by name.
-Where a click has another meaning, a right click or a long press selects all the same, and `Esc` clears.
+Where a click has another meaning, a right click or a long press selects all the same, and `Esc` or the panel's × clears.
 
 A switch's panel has a button that presses it as the ball would, turning every laser, teleporter and switch of its colour over, what travels finding the beams' cells open or shut, until you leave the level.
 
@@ -146,15 +150,17 @@ Hold to hop, off by default, lets a held jump repeat on the Japanese disc, as th
 
 Turning Hold to hop over while the ball is on the level takes effect from the game's next frame.
 
-`s` shows and hides the sidebar itself.
+`s`, or the menu button at the map's top left, shows and hides the sidebar itself.
 
 A key that closes the sidebar while the keyboard's focus is on a control inside it hands that focus to the menu button, since the closed sidebar's controls can hold none and the browser would drop it.
 
 Only the keyboard's focus is handed on, since the button that holds it takes Enter, which at a level's ending would otherwise start the level again.
 
-Where the sidebar overlays the map, as on a phone, going to a find closes it.
+Where the sidebar overlays the map, as on a phone, a press on the map beside it closes it, and so does going to a find.
 
 `?` opens the list of the keys and gestures.
+
+`about this map`, at the sidebar's foot, opens the About, which says what the map is, whose work it draws on and how to get in touch.
 
 The list and the buttons' tooltips name Ctrl and Alt as the keyboard in front of you does, Cmd and Option on an Apple one, and the map takes Ctrl and Cmd alike in the chords it lists.
 
@@ -167,7 +173,14 @@ A space means every term must match and a comma or `or` means any (`coin, key`),
 A search for objects or blocks lists every one the game places, those on this level first, then the rest of those in its world, then those in the other worlds;
 Enter or a click goes to one and selects it, and the list stays for the next.
 
+Enter goes to the marked find, which is the first until the up and down arrows move the mark, through the list and round its ends.
+
+A long group lists its first few finds, with a row under them that shows the rest.
+
+`Esc` empties the box, sets the bar under it back to All and gives the keys back to the map, and the × in the box does the same but keeps the keys there for another search.
+
 The bar under the box narrows a search to the world or the level in hand, or, by level, lists the levels that hold the thing with the one holding most of it first.
+`search everywhere`, beside the count of a search so narrowed, widens it again.
 
 A search is of the disc shown.
 
@@ -484,6 +497,7 @@ on a phone the strip keeps a row for the prompt, so nothing moves under the seco
 A long press selects whatever is under the finger from any tool, as a right click does with a mouse.
 
 On a phone the palette and the panel open as sheets at the foot of the map, one at a time, the strip standing above whichever is open and the map still turning above that.
+The × on either puts it away, as `Esc` does.
 
 What a tap places or clears is selected as with a mouse, but the panel's sheet stays down, through every redraw of the draft, so a floor is built without a sheet to put away at every block;
 a long press, or a tap with Select, opens it.
@@ -760,6 +774,8 @@ A level of your own and a final start again from their own start after every end
 
 Dragging turns the view about the ball, the wheel zooms, and `f` frames the ball again.
 
+The view pans as it does on the map, but the arrow keys pan only with Shift held, since play takes them without it.
+
 With Perspective on the wheel, a pinch and `+` and `-` bring the eye nearer the ball or take it further, the ball holding its place on the screen and the game's field of view kept.
 
 With Perspective on `f` takes the eye back to the game's distance behind the ball, keeping the turn a drag gave the view.
@@ -781,6 +797,8 @@ with nothing under it there play is left, or, where the cell under it lies along
 
 `Esc` leaves play with the view and the slice as they were before, or with the ball's view where the run has gone on to another level since, and choosing a level, opening a link, going to a find on another level or a click on the name a teleporter's panel gives for where it leads leaves play too, keeping the view it goes to;
 a find on the level shown selects its block while play goes on.
+
+The strip's Leave does as `Esc` does, and so do `p` and the ball at the map's bottom right pressed again; with a block selected `Esc` clears that first.
 
 Where the view does not go back, a turn the game's eye gave it is not kept:
 the map takes the turn it had before play, since the eye's turn, from straight behind the ball, would show a level head-on, the sides along `x` edge-on, while a turn the flat view gave stays as it is.
@@ -805,7 +823,7 @@ Turning the switch off, leaving play or starting the level again cuts what play 
 ## Permalinks
 
 The URL is a permalink:
-`#INCA/11/45,35/0.90/17,17,17/0,0/33` is the level by its pack and its slot in it (LEVEL 42, the numbering the cheat in [level-format.md](level-format.md) takes), the yaw and pitch it is turned to, zoom, the cell it orbits around, the pan away from that cell, and the slice, and after those the selected block where there is one, and a planned route, which rides at the tail as one word the planner reads back and every earlier version of the map passes over.
+`#INCA/11/45,35/0.90/17,17,17/0,0/33` is the level by its pack and its slot in it (LEVEL 42, the numbering the cheat in [level-format.md](level-format.md) takes), the yaw and pitch it is turned to, zoom, the cell it orbits around, the pan away from that cell, and the slice, and after those the selected block where there is one, and a planned route, which rides at the tail as one word lettered `r` that the planner reads back and every earlier version of the map passes over.
 
 Where the route carries a run's recording the route's word carries it too, behind the route, past the mark at which a reader that knows of no recording stops reading the word, so a version of the map that knows of none opens such a link with the route alone.
 
