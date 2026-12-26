@@ -114,6 +114,8 @@ Switching it on again starts the level afresh, and a system set to reduce motion
 
 ## The switches and Settings
 
+The reset beside the sidebar's Display heading puts the switches under it and the slice back as a first visit has them, and leaves the switches in Settings as they are.
+
 The gear at the top of the sidebar, or `Shift-s`, opens Settings, for the switches used less.
 
 The boxes the map opens, Settings among them, close on `Esc`, on their ×, on a click beside them and on the browser's Back, and where the sidebar overlays the map `Esc` closes the sidebar before it clears anything.
@@ -426,7 +428,7 @@ What was laid is selected, so the panel is right there, and a block laid above t
 
 ### Undo and redo
 
-`Ctrl-Z` undoes the last change to the draft on screen and `Ctrl-Shift-Z` takes it again, as the strip's Undo and Redo do, letters typed into the title close together joining one step, and `Delete` or `Backspace` erases what is selected.
+`Ctrl-Z` undoes the last change to the draft on screen and `Ctrl-Shift-Z` or `Ctrl-Y` takes it again, as the strip's Undo and Redo do, letters typed into the title close together joining one step, and `Delete` or `Backspace` erases what is selected.
 
 The steps belong to this visit alone, kept for each draft until the page is left, and a form field keeps the browser's own keys.
 
@@ -506,6 +508,8 @@ The route knows the blocks and nothing of what stands on them or of ice, so it r
 A face that looks into another block, or a moving platform's block, takes no stop, and though the shortest way may run over a platform at rest, the route is not drawn across it.
 
 A click on the last stop takes it back, and the strip at the map's bottom left counts the stops, the jumps and the leaps, undoes and redoes the route's changes, clears the route and copies a link that carries it.
+
+`Backspace` takes the last stop back too, while no block is selected, and `Ctrl-Z` undoes the route's last change and `Ctrl-Shift-Z` or `Ctrl-Y` takes it again.
 
 The strip's line ends in `recorded` where the route carries the recording of a run, which Keep hands the planner with the ball's way, as Rolling the ball below says;
 the word says that the route carries one and nothing of whether it still plays, since the planner holds a recording without reading it.
