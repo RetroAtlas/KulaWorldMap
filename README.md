@@ -77,20 +77,12 @@ python3 tools/kula_build.py
 That writes `public/map_data.json` and `public/objects.json`, the levels and the objects' meshes, `public/tex/sparks.png`, the sprites the game's effects draw, `public/sfx/HIRO.sfx`, the game's sound bank whole as the disc stores it, and `public/releases/us.json`, the release's rules, its packs' layout, a digest of each world's model table and quads and the readings of its executable the meshes are read with, all five generated **and committed**, so regenerate them rather than hand-editing.
 
 The other two discs are read the same way, `$KULA_DISC_EU` naming the PAL image and `$KULA_DISC_JP` the Japanese one:
-`python3 tools/kula_build.py --release eu` writes `public/releases/eu.json`, that release's rules, its packs' layout and the levels of its disc that differ from the North American data, and `--release jp` writes `public/releases/jp.json` the same way, both generated and committed too.
+`python3 tools/kula_build.py --release eu` writes `public/releases/eu.json`, that release's rules, its packs' layout, the levels of its disc that differ from the North American data and what its models, its jump's arc and its executable's motion and skins tables change from `public/objects.json`, and `--release jp` writes `public/releases/jp.json` the same way, both generated and committed too.
 
 Each of those two runs also lays, under `public/tex/eu/` or `public/tex/jp/`, sheets of the atlases' size carrying only the textures its disc draws differently from the North American one, which its release file names world by world beside the tint of any world whose blocks that disc colours otherwise, the sheets generated and committed too.
 
-Each of those two runs also records in its release file, against `public/objects.json`, the whole model list of every object type its disc draws otherwise and the jump's arc where its disc has another, the rest of the meshes being the North American ones.
-
 Each of those two runs also names in its release file the sound bank its disc plays:
 the North American one where the disc's bank is that one byte for byte, as the PAL disc's bank is, and otherwise one of its own laid under `public/sfx/eu/` or `public/sfx/jp/`, as the Japanese disc's bank is, generated and committed too.
-
-A run whose release has a map under `tools/maps/` reads that release's executable through it and records in the release file, against `public/objects.json` again, what the executable's motion and skins tables change from the North American ones, a key of either table whole and a type's or a kind's entry of the motion table whole, the rest of the tables being the North American ones;
-a release with no map records nothing there.
-
-A map that still has pending rows is not read through, the run saying so, since the build never ships a table read through an unfinished map;
-the run keeps the tables the release file already carries instead, a key it lacks being the North American one, and stops with a sentence where those cannot be kept.
 
 `python3 tools/kula_build.py --all` rebuilds every release whose variable is set, the North American data first, since the other two are written against it.
 
