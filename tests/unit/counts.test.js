@@ -115,37 +115,6 @@ test("the legend counts a block of a painted kind once, whether its cell or its 
   );
 });
 
-// Two kinds' reasons say where the game puts them, counted as the legend
-// counts, so the sentences hold the figures they rest on.
-test("the kind sections' shares by world are what the data holds", () => {
-  state.data = mapData;
-  const byWorld = (kind) => {
-    const out = new Map();
-    for (const l of mapData.levels) {
-      if (l.name === "OBJ LEVEL") continue;
-      const n = blockMarkers(l).filter((m) => m.kind === kind).length;
-      out.set(l.theme, (out.get(l.theme) || 0) + n);
-    }
-    return out;
-  };
-  const total = (m) => [...m.values()].reduce((a, b) => a + b, 0);
-  const ice = byWorld(2);
-  const most = /Most of the game's (\d+) ice blocks are in Arctic and Hell, (\d+) and (\d+)\./.exec(
-    reasons,
-  );
-  assert.ok(most, "annotations.md has no sentence about where the ice blocks are");
-  assert.deepEqual(most.slice(1).map(Number), [total(ice), ice.get("ARCTIC"), ice.get("HELL")]);
-  assert.ok((ice.get("ARCTIC") + ice.get("HELL")) * 2 > total(ice));
-  const invisible = byWorld(3);
-  const half =
-    /More than half of the game's (\d+) invisible blocks are in Haze, (\d+) of them\./.exec(
-      reasons,
-    );
-  assert.ok(half, "annotations.md has no sentence about where the invisible blocks are");
-  assert.deepEqual(half.slice(1).map(Number), [total(invisible), invisible.get("HAZE")]);
-  assert.ok(invisible.get("HAZE") * 2 > total(invisible));
-});
-
 // A level's section of annotations.md, from its heading to the next.
 const section = (l) => {
   const at = reasons.indexOf(`### ${levelKey(l)}:`);

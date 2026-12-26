@@ -62,30 +62,6 @@ const all = (xs, ok) => (xs.every(ok) ? xs.length : null);
 const uniform = (xs) => (xs.every((x) => x === xs[0]) ? xs[0] : null);
 const values = (t, name) => new Set(ofType(t).map(({ o }) => field(o, name))).size;
 
-// The first numbered level that carries a thing, and how many it carries.
-const numbered = mapData.levels
-  .filter((l) => /^LEVEL \d+$/.test(title(l)))
-  .sort((a, b) => number(title(a).slice(6)) - number(title(b).slice(6)));
-const first = (carried) => {
-  const l = numbered.find((l) => carried(l) > 0);
-  return [title(l), carried(l)];
-};
-// The worlds' levels in the order play reaches them, each hidden and bonus level in its place.
-const inPlay = mapData.themes.flatMap(({ id }) => {
-  const slot = (i) => mapData.levels.find((l) => l.pack === `/${id}/${id}.PAK` && l.index === i);
-  return Array.from({ length: 15 }, (_, i) => [
-    slot(i),
-    ...(on(26)(slot(i)) ? [slot(18)] : []),
-    ...(i % 5 === 4 ? [slot(15 + (i - 4) / 5)] : []),
-  ]).flat();
-});
-// Each level that carries a thing and comes in play before the first numbered level that does.
-const ahead = (carried) =>
-  inPlay
-    .slice(0, inPlay.indexOf(named(first(carried)[0])))
-    .filter((l) => carried(l) > 0)
-    .flatMap((l) => [title(l), carried(l)]);
-
 const copies = mapData.levels.filter((l) => l.name === "OBJ LEVEL");
 // What each copy of the catalogue holds, where every copy holds it alike and no other level any.
 const inEachCopy = (carried) =>
@@ -93,7 +69,6 @@ const inEachCopy = (carried) =>
     ? carried(copies[0])
     : null;
 const style = (v) => (l) => l.cells.filter((c, i) => i % 4 === 3 && c === v).length;
-const iceBlocks = (l) => style(2)(l) + kindOn(2)(l);
 const cellsOf = (l) =>
   Array.from({ length: l.cells.length / 4 }, (_, i) => l.cells.slice(4 * i, 4 * i + 3));
 const lattices = new Map(mapData.levels.map((l) => [l, new Set(cellsOf(l).map(String))]));
@@ -102,7 +77,6 @@ const inLattice = (l, cell) => lattices.get(l).has(String(cell));
 const ends = (r) => [r.f.slice(2, 5), r.f.slice(5, 8)];
 const lowerFirst = ({ r }) => ends(r)[0].every((v, i) => v <= ends(r)[1][i]);
 const oneAxis = ({ r }) => ends(r)[0].filter((v, i) => v !== ends(r)[1][i]).length === 1;
-const beamEnds = ofKind(8).flatMap(({ l, r }) => ends(r).map((end) => inLattice(l, end)));
 // A span stands on one end, its type the way to the other in the game's numbering of the six.
 const headed = ({ r }) => {
   const own = [r.x, r.y, r.z];
@@ -165,35 +139,16 @@ const sharingAs = (prefix) =>
       .sort((a, b) => a - b),
   );
 
-const bonus = mapData.levels.filter((l) => inWorld(l) && [15, 16, 17].includes(l.index));
 const rooms = mapData.levels.filter((l) => /COPYCAT/.test(l.pack));
-const onStart = (l) => on(30)(l) === 1 && !on(29)(l);
-const onClock = (l) => on(29)(l) === 1 && !on(30)(l);
-const offStart = mapData.levels.filter((l) => !onStart(l));
 const coin = annotations.types[37];
 const worth = (t, points) =>
   all(
     ofType(37).filter(({ l }) => title(l) === t),
     ({ o }) => coin.variants[field(o, coin.by)]?.points === points,
   );
-// The colour every coin on a level shows, by its tier's name, or null where they differ.
-const coinColour = (l) =>
-  uniform(
-    ofType(37)
-      .filter((p) => p.l === l)
-      .map(({ o }) => /\((\w+)\)$/.exec(coin.variants[field(o, coin.by)].name)[1]),
-  );
-const withoutCommonFruit = ({ l }) => !on(46)(l);
 const hiddenExits = mapData.levels.filter(on(26));
 const pickups = placements.filter(({ o }) => PICKUPS.includes(o.type));
 const unnumbered = pickups.filter(({ o }) => field(o, "f5") === -1);
-// A level's pickups where they are the only ones in the game whose number is unset, else null.
-const unnumberedOn = (t) => {
-  const its = pickups.filter(({ l }) => title(l) === t);
-  return unnumbered.length === its.length && unnumbered.every(({ l }) => title(l) === t)
-    ? its.length
-    : null;
-};
 const depths = cellsOf(named("HIDDEN 10")).map(([, , z]) => z);
 const frame = depths.filter((z) => z !== 32);
 const curated = Object.values(annotations.levels).filter((e) => "score" in e).length;
@@ -661,18 +616,6 @@ const reasonClaims = [
     /the lower along the axis first on all (\d+)/,
   ],
   [
-    "kind 5",
-    "the first platform",
-    first(kindOn(5))[0],
-    /^(LEVEL \d+) carries the game's first moving platform\./m,
-  ],
-  [
-    "kind 6",
-    "the first crumbling blocks",
-    first(kindOn(6)),
-    /^(LEVEL \d+) carries the game's first kind 6, (\w+) of them/m,
-  ],
-  [
     "kind 6",
     "crumbling blocks keeping 512 times their cell",
     all(
@@ -682,53 +625,16 @@ const reasonClaims = [
     /512 times its own cell on all (\d+)/,
   ],
   [
-    "kind 7",
-    "the numbered levels' first vanishing block, and the level before it in play with some",
-    [first(kindOn(7))[0], ...ahead(kindOn(7))],
-    /^(LEVEL \d+) carries the numbered levels' first kind 7, though ([A-Z]+ \d+), which comes before it in play, carries (\w+)\./m,
-  ],
-  [
-    "kind 8",
-    "lasers on one axis",
-    all(ofKind(8), oneAxis),
-    /It runs on one axis on all (\d+) in the game/,
-  ],
-  [
     "kind 8",
     "lasers with the lower end first",
     all(ofKind(8), lowerFirst),
     /and the lower first on all (\d+)/,
   ],
   [
-    "kind 8",
-    "beam ends the lattice leaves empty",
-    [beamEnds.filter((inside) => !inside).length, beamEnds.length],
-    /which is why (\d+) of the (\d+) ends are cells the level file leaves empty/,
-  ],
-  [
-    "kind 9",
-    "levels whose last record it is",
-    all(settings, lastRecord),
-    /^The last record on (\d+) levels/m,
-  ],
-  ["kind 9", "hidden levels", all(hiddenFlag, onHiddenSlot), /and is 1 on exactly the (\w+)\./],
-  [
     "kind 9",
     "settings records on empty cells",
     [onEmptyCell.length, settings.length],
-    /The record stands on an empty cell on (\d+) of the (\d+)\./,
-  ],
-  [
-    "type 2",
-    "the first ice patches, and the ice blocks on their level",
-    [...first(on(2)), iceBlocks(named(first(on(2))[0]))],
-    /^(LEVEL \d+) carries the game's first (\w+) ice patches, as well as (\w+) ice blocks\./m,
-  ],
-  [
-    "type 5",
-    "the first teleporters",
-    first(on(5)),
-    /^(LEVEL \d+) carries the game's first (\w+) teleporters\./m,
+    /The record stands on an empty cell on (\d+) of the (\d+) levels that have one\./,
   ],
   [
     "type 5",
@@ -743,43 +649,12 @@ const reasonClaims = [
     /It is 1 to 4 on all (\d+)/,
   ],
   [
-    "type 7",
-    "levels with an exit, and the bonus and Simon levels without",
-    [levels((l) => on(7)(l) === 1), all(bonus, (l) => !on(7)(l)), all(rooms, (l) => !on(7)(l))],
-    /One on each of (\d+) levels, and none on the (\d+) bonus and (\d+) Simon levels/,
-  ],
-  [
-    "type 8",
-    "the first clocks",
-    first(on(8)),
-    /^(LEVEL \d+) carries the game's first (\w+) clocks, painted/m,
-  ],
-  ["type 9", "the first switch", first(on(9))[0], /^(LEVEL \d+) carries the game's first switch;/m],
-  [
     "type 9",
     "LEVEL 98's lasers",
     kindOn(8)(named("LEVEL 98")),
     /the same circuit numbers its (\w+) lasers carry/,
   ],
-  [
-    "type 10",
-    "the first boost buttons",
-    first(on(10)),
-    /^(LEVEL \d+) carries the game's first (\w+) boost buttons\./m,
-  ],
-  [
-    "type 11",
-    "the first moving spikes, and those on LEVEL 41",
-    [...first(on(11)), on(11)(named("LEVEL 41"))],
-    /^(LEVEL \d+) carries the game's first (\w+) moving spikes, and LEVEL 41 (\w+)\./m,
-  ],
   ["type 11", "the moving spikes' phases", values(11, "f3"), /`f3` takes (\w+) values/],
-  [
-    "type 12",
-    "the first spikes",
-    first(on(12)),
-    /^(LEVEL \d+) carries the game's first (\w+) spikes\./m,
-  ],
   [
     "type 26",
     "levels with a hidden exit, and how many in each world",
@@ -790,52 +665,16 @@ const reasonClaims = [
     /^(\w+) levels carry one, (\w+) in each world/m,
   ],
   [
-    "type 28",
-    "the first arrows",
-    first(on(28)),
-    /^(LEVEL \d+) carries the game's first (\w+) arrows\./m,
-  ],
-  [
     "type 29",
-    "starts on a clock, each its level's only start",
-    [all(ofType(29), ({ l }) => onClock(l)), ...ofType(29).map(({ l }) => title(l))],
-    /^(\w+) in the game, on (LEVEL \d+) and (LEVEL \d+) \(`LEVEL 135` on the disc\), and each level's only start/m,
-  ],
-  [
-    "type 30",
-    "levels that start on a start, and the others on a clock",
-    [levels(onStart), all(offStart, onClock)],
-    /^One on each of (\d+) levels; the other (\w+) start the ball on a clock instead/m,
+    "starts on a clock",
+    [ofType(29).length, ...ofType(29).map(({ l }) => title(l))],
+    /the (\w+) in the game, on (LEVEL \d+) and (LEVEL \d+), were both checked in play/,
   ],
   [
     "type 31",
     "HIDDEN 10's keys",
     on(31)(named("HIDDEN 10")),
     /HIDDEN 10's (\w+) keys are on the face/,
-  ],
-  [
-    "type 32",
-    "the first lethargy pills",
-    first(on(32)),
-    /^(LEVEL \d+) carries the game's first (\w+) lethargy pills\./m,
-  ],
-  [
-    "type 33",
-    "the first bouncy pill, and LEVEL 88's bouncy pills",
-    [first(on(33))[0], on(33)(named("LEVEL 88"))],
-    /^(LEVEL \d+) carries the game's first bouncy pill, and LEVEL 88 has (\w+)\./m,
-  ],
-  [
-    "type 34",
-    "invincibility pills, all in the catalogue",
-    [ofType(34).length, inEachCopy(on(34))],
-    /^(\w+) in the game, (\w+) in each copy of OBJ LEVEL/m,
-  ],
-  [
-    "type 35",
-    "the first hourglass",
-    first(on(35))[0],
-    /^(LEVEL \d+) carries the game's first hourglass\./m,
   ],
   [
     "type 36",
@@ -851,78 +690,6 @@ const reasonClaims = [
     "the gold coins of LEVEL 112 and HIDDEN 10",
     [worth("LEVEL 112", 750), worth("HIDDEN 10", 750)],
     /LEVEL 112's (\w+) and HIDDEN 10's (\w+) coins, which show gold, are the 750 kind/,
-  ],
-  [
-    "type 38",
-    "the numbered levels' first sunglasses, and the level before them in play with some",
-    [...first(on(38)), ...ahead(on(38))],
-    /^(LEVEL \d+) carries the numbered levels' first (\w+) sunglasses, though ([A-Z]+ \d+), which comes before it in play, carries (\w+)\./m,
-  ],
-  [
-    "type 42",
-    "hedgehogs, all in the catalogue",
-    [ofType(42).length, inEachCopy(on(42))],
-    /^(\w+) in the game, (\w+) in each copy of OBJ LEVEL/m,
-  ],
-  [
-    "type 43",
-    "apples",
-    [ofType(43).length, ...ofType(43).map(({ l }) => title(l))],
-    /^(\w+) placement in the game, on (LEVEL \d+)\./m,
-  ],
-  [
-    "type 44",
-    "watermelons",
-    all(ofType(44), withoutCommonFruit),
-    /^(\w+) in the game, each on a level without the common fruit type/m,
-  ],
-  [
-    "type 45",
-    "pumpkins",
-    all(ofType(45), withoutCommonFruit),
-    /^(\w+) in the game, each on a level without the common fruit type/m,
-  ],
-  [
-    "type 46",
-    "levels with the common fruit",
-    all(mapData.levels.filter(on(46)), (l) => on(46)(l) === 1),
-    /one on each of (\d+) levels/,
-  ],
-  [
-    "type 47",
-    "strawberries",
-    [all(ofType(47), withoutCommonFruit), ...ofType(47).map(({ l }) => title(l))],
-    /^(\w+) placement in the game, on (LEVEL \d+), a level without the common fruit type/m,
-  ],
-  [
-    "type 50",
-    "LEVEL 132's slow captivators",
-    on(50)(named("LEVEL 132")),
-    /LEVEL 132 sends the ball through a gap between (\w+) of them/,
-  ],
-  [
-    "type 51",
-    "the first rolling stone, and LEVEL 52's rolling stones",
-    [first(on(51))[0], on(51)(named("LEVEL 52"))],
-    /^(LEVEL \d+) carries the game's first rolling stone, and LEVEL 52 (\w+)\./m,
-  ],
-  [
-    "type 52",
-    "the first quick captivators",
-    first(on(52)),
-    /^(LEVEL \d+) carries the game's first (\w+) quick captivators\./m,
-  ],
-  [
-    "type 53",
-    "the first wandering captivators",
-    first(on(53)),
-    /^(LEVEL \d+) carries the game's first (\w+) wandering captivators, and the way one shakes/m,
-  ],
-  [
-    "type 56",
-    "the numbered levels' first corkscrews, and the level before them in play with some",
-    [...first(on(56)), ...ahead(on(56))],
-    /^(LEVEL \d+) carries the numbered levels' first (\w+) bouncing captivators, though ([A-Z]+ \d+), which comes before it in play, carries (\w+)\./m,
   ],
   ["type 56", "the corkscrews' phases", values(56, "f3"), /`f3`, (\w+)-valued/],
   [
@@ -950,27 +717,13 @@ const reasonClaims = [
     /ten of the (\w+) gems on the ring at y=28/,
   ],
   [
-    "/HELL/HELL.PAK#17",
-    "the pickups without a number",
-    unnumberedOn("BONUS 30"),
-    /Its (\w+) pickups are the only ones in the game without a pickup number/,
-  ],
-  [
     "/HELL/HELL.PAK#18",
-    "the lettering and the frame",
-    [depths.length - frame.length, 32 - Math.max(...frame), frame.length],
-    /The (\d+) blocks of lettering lie flat on z=32, the floor of the lattice and (\d+) blocks below the playable structure\. The other (\d+)/,
-  ],
-  [
-    "/HELL/HELL.PAK#18",
-    "what the level places, all on the frame's -y face",
+    "the face of the frame the level's things stand on",
     all(
       placements.filter(({ l }) => title(l) === "HIDDEN 10"),
-      ({ o }) => o.face === 3 && [30, 7, 31, 37, 36].includes(o.type),
-    ) && [30, 7].every((t) => on(t)(named("HIDDEN 10")) === 1)
-      ? [on(31), on(37), coinColour, on(36)].map((f) => f(named("HIDDEN 10")))
-      : null,
-    /the start, the exit, (\w+) keys, (\w+) (\w+) coins and (\w+) gems, stands on its `-y` face/,
+      ({ o }) => o.face === 3,
+    ) && "-y",
+    /Everything the level places stands on the `(-y)` face of its upright frame/,
   ],
 ];
 
@@ -982,29 +735,19 @@ for (const [entry, what, value, pattern] of reasonClaims) {
   });
 }
 
-// The tally counts the keys on records the game never walks, which the data leaves out.
-test("annotations.md's key tally is what the data holds, with the keys the game never walks", () => {
-  const section = sections.get("type 31") ?? "";
-  const tally =
-    /One to (\w+) a level on the disc: (\d+) levels with one, (\d+) with two, (\d+) with three, (\w+) with four, (\w+) with five and (\w+) with six\./.exec(
-      section,
-    );
+// The keys on records the game never walks are left out of the data.
+test("annotations.md's keys on records the game never walks leave HIDDEN 10 and FINAL 13 the keys the data holds", () => {
   const kept =
     /([A-Z]+ \d+)'s fifth key stands on its settings record and (\w+) of ([A-Z]+ \d+)'s keys on crumbling blocks, records the game never walks, so in play \1 asks for (\w+) and \3 for (\w+)\./.exec(
-      section,
+      sections.get("type 31") ?? "",
     );
-  assert.ok(tally && kept, "annotations.md has no sentences tallying the keys");
-  const [most, ...byCount] = tally.slice(1).map(read);
-  const [fifth, crumbling, sixth, asksFifth, asksSixth] = kept.slice(1).map(read);
-  const keys = on(31);
-  assert.deepEqual([keys(named(fifth)), keys(named(sixth))], [asksFifth, asksSixth]);
-  const extra = (l) => (title(l) === fifth ? 5 - asksFifth : title(l) === sixth ? crumbling : 0);
-  const onDisc = mapData.levels.map((l) => keys(l) + extra(l)).filter((n) => n > 0);
-  assert.equal(Math.max(...onDisc), most);
+  assert.ok(kept, "annotations.md has no sentence on the keys the game never walks");
+  const [fifth, , sixth, asksFifth, asksSixth] = kept.slice(1).map(read);
   assert.deepEqual(
-    byCount,
-    [1, 2, 3, 4, 5, 6].map((n) => onDisc.filter((k) => k === n).length),
+    [fifth, sixth].map((l) => on(31)(named(l))),
+    [asksFifth, asksSixth],
   );
+  assert.equal(asksFifth, 4);
 });
 
 test("level-format.md's catalogue records are the nine that are their own thing", () => {

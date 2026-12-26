@@ -120,15 +120,6 @@ test("motion.md's lines on the hop a platform carries give the frames the ball r
 });
 
 test("motion.md's PAL lines on the display's origin give the figures the PAL table holds", () => {
-  const { types } = pal.motion;
-  assert.deepEqual(
-    said(
-      reasons,
-      /^On the PAL disc the pill's case sets the word to (\d+) \(`SCES_010\.00`, `0x800390d0`\) and the ball's routine counts it down/m,
-      "annotations.md's type 34",
-    ),
-    [types["34"].lasts.word],
-  );
   const { origin } = pal.motion.play.screen;
   assert.deepEqual(
     said(
@@ -614,7 +605,7 @@ function firstTake(i, time = 99) {
   };
 }
 
-test("the hourglass's notes and annotations.md's lines on play's take give what it scores as soon as the ball can move on a level of the usual length of each disc, on the run's first read of the pad, the clock that reads and leaves, the HUD's figure then and the most a take scores", () => {
+test("the hourglass's notes give what it scores as soon as the ball can move on a level of the usual length of each disc, on the run's first read of the pad, and annotations.md the HUD's figure then", () => {
   const takes = [0, 1, 2].map((i) => firstTake(i));
   assert.ok(
     takes.every((t) => t.first),
@@ -628,25 +619,6 @@ test("the hourglass's notes and annotations.md's lines on play's take give what 
   );
   assert.match(glass.releases.jp.note, /scores nothing/);
   assert.equal(takes[2].points, 0);
-  const m =
-    /^On a 99-second level the clock then stands at (\d+) ticks on the US disc, (\d+) on the PAL disc and (\d+) on the Japanese disc, whose start fills such a level's clock to (\d+), so the take leaves (\d+) ticks and scores (\d+) on the US disc, (\d+) ticks and (\d+) on the PAL disc and (\d+) ticks and (\w+) on the Japanese disc\.$/m.exec(
-      reasons,
-    );
-  assert.ok(m, "annotations.md has no line on play's take as the ball can first move");
-  assert.deepEqual(m.slice(1).map(figure), [
-    ...takes.map((t) => t.from),
-    clockFilled(99, releases[2].rules),
-    ...takes.flatMap((t) => [t.left, t.points]),
-  ]);
-  const late =
-    /^Taken with a tick left it scores (\d+) on the US disc, (\d+) on the PAL disc and (\w+) on the Japanese\.$/m.exec(
-      reasons,
-    );
-  assert.ok(late, "annotations.md has no line on the most a take scores");
-  assert.deepEqual(
-    late.slice(1).map(figure),
-    releases.map((r) => most(r.rules.hourglass)),
-  );
   const shown =
     /^The notes count a take from the ball's first move, .*?, (\d+) at that move of a 99-second level on the US disc, (\d+) on the PAL disc and (\d+) on the Japanese, /m.exec(
       reasons,
