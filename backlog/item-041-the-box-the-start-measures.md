@@ -10,7 +10,8 @@ The level's load also runs the vanishing block's loader (`0x80025cfc`, `0x800271
 
 The measure counts every cell whose word is not −1 (`0x80033f88` to `0x80033f90`, `0x800340e4` to `0x800340ec`), so its box takes in every run and both ends of every beam, which the map's box, the `min` and `max` the build takes from the lattice's own cells, leaves out.
 
-On three levels that widens the box: LEVEL 74's run reaches y 23 where its blocks stop at 18, LEVEL 92's beam ends at y 21 where its blocks stop at 19, and HIDDEN 6's run reaches y 11 where its blocks start at 12, the Japanese disc's HIDDEN 6, a level of its own, having no platform.
+On three levels that widens the box:
+LEVEL 74's run reaches y 23 where its blocks stop at 18, LEVEL 92's beam ends at y 21 where its blocks stop at 19, and HIDDEN 6's run reaches y 11 where its blocks start at 12, the Japanese disc's HIDDEN 6, a level of its own, having no platform.
 
 So the game's ending turns LEVEL 74 about a middle 2.5 blocks further along y than the map's box gives, LEVEL 92 about one a block further and HIDDEN 6 about one half a block back, and stands the eye 256 further on LEVEL 74 and LEVEL 92, 4784 where the lattice's cells alone would give 4528, HIDDEN 6's root rounding to the same 4272 either way.
 

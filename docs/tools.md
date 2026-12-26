@@ -1,6 +1,8 @@
 # What is in `tools/`
 
-Dependency-free Python 3, standard library only. `oxipng` is used to compress images where it is on PATH, and `ogcard.js`, `icons.js`, `community.js` and `prose.js` are the four Node tools. Every tool that reads the disc takes it from `$KULA_DISC`, a raw 2352-byte-sector `.bin` image, which is never committed.
+Dependency-free Python 3, standard library only.
+`oxipng` is used to compress images where it is on PATH, and `ogcard.js`, `icons.js`, `community.js` and `prose.js` are the four Node tools.
+Every tool that reads the disc takes it from `$KULA_DISC`, a raw 2352-byte-sector `.bin` image, which is never committed.
 
 A tool that reads a release's disc takes its image from `--disc`, else from `$KULA_DISC`, `$KULA_DISC_EU` or `$KULA_DISC_JP` by the release, and refuses one whose boot line names another release's executable.
 
@@ -57,7 +59,8 @@ A tool that reads a release's disc takes its image from `--disc`, else from `$KU
 | `prose.js` | break the prose of the Markdown files named, or of the README, `CLAUDE.md`, `docs/` and `backlog/` where none is, a sentence to a line (Node) |
 | `serve.py` | local static server, caching off, 404.html like the host |
 
-`kula_build.py` writes the four JSON files, the sheet and the sound bank in under a second, laid out so that a rebuild diffs line by line, or model by model, and refuses to write when the level file's cross-check fails ([level-format.md](level-format.md)) or when a cap or a loader figure the level writer's checks rest on is not what the executable holds ([editor.md](editor.md)). [tgi.md](tgi.md), [ggi.md](ggi.md) and [sound.md](sound.md) show the artwork, geometry and sound bank tools' own switches.
+`kula_build.py` writes the four JSON files, the sheet and the sound bank in under a second, laid out so that a rebuild diffs line by line, or model by model, and refuses to write when the level file's cross-check fails ([level-format.md](level-format.md)) or when a cap or a loader figure the level writer's checks rest on is not what the executable holds ([editor.md](editor.md)).
+[tgi.md](tgi.md), [ggi.md](ggi.md) and [sound.md](sound.md) show the artwork, geometry and sound bank tools' own switches.
 
 `kula_map.py --report <id>` lists, for a hand read, the pending rows, the lui pairs the derivation passed over, each with the US lui and use and the release's placements of them, the hand's tuned, absent, shift and reshaped rows and every row placed at a renamed or a loose tier.
 
@@ -77,7 +80,8 @@ The same run reads the disc's `/HIRO/HIRO.GGI` through `kula_ggi.py` and records
 
 It stops where that file differs from the US one in what the release file does not carry, a type's models missing or added, a ball that is none of the US fourteen, a shadow or an effects' sprite drawn otherwise or another block size, since the release file would otherwise say nothing of the change.
 
-Where the release has a map under `maps/`, the same run reads its executable through it, as `kula_motion.py` and `kula_skins.py` do, and records in the release file, under `objects` after the jump's arc, what its motion and skins tables change from those of the committed `public/objects.json`: a key of either table whole where its value differs, but for the motion table's types and kinds, whose entries it records one level down, an entry whole where any value in it differs.
+Where the release has a map under `maps/`, the same run reads its executable through it, as `kula_motion.py` and `kula_skins.py` do, and records in the release file, under `objects` after the jump's arc, what its motion and skins tables change from those of the committed `public/objects.json`:
+a key of either table whole where its value differs, but for the motion table's types and kinds, whose entries it records one level down, an entry whole where any value in it differs.
 
 The skins' tint stays out of that record, since the artwork entry carries the tint of every world the disc colours otherwise already, and the run stops where a world's tint is not the US one and the artwork entry names none for it.
 

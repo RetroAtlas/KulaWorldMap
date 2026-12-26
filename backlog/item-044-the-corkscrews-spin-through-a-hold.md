@@ -20,4 +20,5 @@ The viewer's own clock steps the bounce on every frame, where the closed form an
 
 ## Ruled out
 
-Posing the spin by the frame rather than by the moves: through a hold the game's spin runs at the held angle's one rate rather than at the bounce's rate, so the frame would be as wrong as the moves, the other way.
+Posing the spin by the frame rather than by the moves:
+through a hold the game's spin runs at the held angle's one rate rather than at the bounce's rate, so the frame would be as wrong as the moves, the other way.

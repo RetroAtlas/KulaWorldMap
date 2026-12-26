@@ -2,7 +2,8 @@
 
 ## What and why
 
-A draft's overview on the level line lists what the checks find in the file, and nothing of whether the ball can come by its key, a coin or anything else it takes: a key on a block across a gap, or under a plate whose every edge the side rule refuses, is found only by playing the level.
+A draft's overview on the level line lists what the checks find in the file, and nothing of whether the ball can come by its key, a coin or anything else it takes:
+a key on a block across a gap, or under a plate whose every edge the side rule refuses, is found only by playing the level.
 
 A walk over the blocks alone, the planner's rolls from the start with no jump, teleporter, platform, ice or fall counted, once named every pickup it did not reach, and on any level with a jump that was most of them, a level with one jump listing a dozen things the ball takes with ease, so it was dropped as noise.
 
@@ -20,7 +21,8 @@ The search is pure, so it would live in a module of its own with a unit test of 
 
 ## Open
 
-- The size of the state: a platform's phase, each circuit's state, which crumbling blocks are gone and which pickups are taken multiply the rest states, and what the search can leave out of a state without missing a path.
+- The size of the state:
+  a platform's phase, each circuit's state, which crumbling blocks are gone and which pickups are taken multiply the rest states, and what the search can leave out of a state without missing a path.
 - The cost: whether the search runs at every edit, as the overview is built, or on request, or in a worker, and what it costs on a phone on a level at the caps.
 - Where it lives, since the editor's modules import nothing of play and hear from it through its seams alone.
 - What it names: every pickup, or the key and the exit alone, without which the level cannot be finished, and whether a pickup only a fall off the level reaches counts as reached.
