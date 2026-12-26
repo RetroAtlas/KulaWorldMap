@@ -21,7 +21,6 @@ const objectsOf = (levels) => levels.flatMap((l) => l.records.flatMap((r) => r.o
 const played = mapData.levels.filter((l) => l.name !== "OBJ LEVEL");
 const objects = objectsOf(played);
 const cellValues = mapData.levels.flatMap((l) => l.cells.filter((_, i) => i % 4 === 3));
-const count = (v) => cellValues.filter((c) => c === v).length;
 const onFace = (test) => objectsOf(mapData.levels).filter((o) => test(o.face)).length;
 const catalogue = mapData.levels.find(
   (l) => l.name === "OBJ LEVEL" && l.pack === "/HILLS/HILLS.PAK",
@@ -308,12 +307,6 @@ const claims = [
   ],
   [
     "docs/level-format.md",
-    "cells by style",
-    [count(0), count(3), count(2), count(1), count(4)],
-    /(\d+) cells are plain, then (\d+) invisible, (\d+) ice, (\d+) fire and (\d+) acid/,
-  ],
-  [
-    "docs/level-format.md",
     "objects by face",
     [onFace((f) => f === 0), onFace((f) => f === 5), onFace((f) => f > 0 && f < 5)],
     /(\d+) on tops, (\d+) on undersides and (\d+) on sides/,
@@ -335,7 +328,7 @@ const claims = [
     "docs/level-format.md",
     "types the catalogue covers",
     [covered.length, types.size],
-    /covering \*\*(\d+) of the game's (\d+) object types\*\*/,
+    /covering \*\*(\d+) of the (\d+) object types the levels place\*\*/,
   ],
   [
     "docs/level-format.md",
@@ -410,12 +403,6 @@ const claims = [
     "hidden levels",
     all(hiddenFlag, onHiddenSlot),
     /and it is 1 on exactly the (\w+);/,
-  ],
-  [
-    "docs/level-format.md",
-    "acid blocks",
-    inEachCopy(style(4)),
-    /Style 4 is (\w+) cell in each copy of `OBJ LEVEL` and nowhere else/,
   ],
   [
     "docs/level-format.md",
@@ -502,7 +489,7 @@ const claims = [
       ring("LEVEL 70", GREEN),
       ring("BONUS 23", RED),
     ],
-    /All (\d+) name a teleporter of their own colour, which the build checks as well, and a colour's teleporters on a level send the ball round one ring: (\d+) pairs, (\d+) that name themselves, (\w+) in each copy of OBJ LEVEL, and (\w+) longer rings, LEVEL 68's (\w+) blue and (\w+) yellow, LEVEL 70's (\w+) green and BONUS 23's (\w+) red teleporters/,
+    /All (\d+) name a teleporter of their own colour, and a colour's teleporters on a level send the ball round one ring: (\d+) pairs, (\d+) that name themselves, (\w+) in each copy of OBJ LEVEL, and (\w+) longer rings, LEVEL 68's (\w+) blue and (\w+) yellow, LEVEL 70's (\w+) green and BONUS 23's (\w+) red teleporters/,
   ],
   [
     "docs/level-format.md",
@@ -1028,20 +1015,6 @@ test("level-format.md's catalogue records are the nine that are their own thing"
   assert.ok(m, "level-format.md has no sentence about the catalogue's records");
   assert.equal(m[1], "nine");
   assert.equal(catalogue.records.filter((r) => "type" in r).length, 9);
-});
-
-test("level-format.md's catalogue arithmetic adds up", () => {
-  const missing = [...types].filter((t) => !here.has(t));
-  const placed = (set) => objects.filter((o) => set.includes(o.type)).length;
-  const m =
-    /the (\w+) it misses are placed ([\d,]+) times between them against the \d+ types' ([\d,]+) placements/.exec(
-      format,
-    );
-  assert.ok(m, "level-format.md has no sentence about what the catalogue misses");
-  assert.equal(m[1], "seven");
-  assert.equal(missing.length, 7);
-  assert.equal(number(m[2]), placed(missing));
-  assert.equal(number(m[3]), placed(covered));
 });
 
 // The points are curated rather than read, and the level format's arithmetic

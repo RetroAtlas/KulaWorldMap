@@ -90,7 +90,7 @@ from straight above the compass names the top and the four ways round it, and fr
 
 ## The objects
 
-`m` switches the objects between the game's own meshes and markers, a diamond with its type number, and `o` hides them with the shadow the game paints into the face under a pickup, leaving what a device, an exit or the clock paints on its face.
+`m` switches the objects between the game's own meshes and markers, a diamond with its type number, hollow where it stands for a device that is off, and `o` hides them with the shadow the game paints into the face under a pickup, leaving what a device, an exit or the clock paints on its face.
 The level's settings have no mesh, so among the meshes their marker shows only on the selected block.
 
 A thing on a face turned away from you is hidden by its own block wherever the block covers it, as in play, and `x` shows what the blocks cover faintly through them;
