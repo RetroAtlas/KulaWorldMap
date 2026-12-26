@@ -237,9 +237,9 @@ const running = () =>
       live.driver !== null;
 
 /** Step the game frames `dt` ms owe, each taking the blanks the run's words ask, the level
-    running at rest with Motion on and only while the ball moves, a key is held or the guard waits
-    without it, and the ending's view in the level's place once it has ended, with
-    Motion on alone: whether anything moved. */
+    running at rest with Motion on and without it only while the ball moves, the game moves it of
+    itself, a key is held, a driver has the ball or the guard waits, and the ending's view in the
+    level's place once it has ended, with Motion on alone: whether anything moved. */
 function stepped(dt) {
   let moved = false;
   if (running()) {

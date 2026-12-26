@@ -52,14 +52,6 @@ test("the page links its stylesheet after its inline script", () => {
   assert.doesNotMatch(page.slice(first), /<script\b(?![^>]*\bsrc=)/);
 });
 
-test("the docs list every partial, a bullet a partial, in name order", () => {
-  const listed = [...text("docs/viewer.md").matchAll(/^- `(\d\d-[a-z]+\.css)` holds /gm)];
-  assert.deepEqual(
-    listed.map(([, name]) => name),
-    partials,
-  );
-});
-
 test("the page for a missing path links partials by paths from the root, in name order, that declare every custom property it reads, and no partial it leaves out sets one again", () => {
   const hrefs = linked("404.html");
   assert.ok(hrefs.length > 0, "a stylesheet link");

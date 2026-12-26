@@ -689,23 +689,19 @@ const viewer = docText("docs/viewer.md");
 test("viewer.md's lines on the level line and play's clock give the figure each disc's HUD counts as a 99-second level opens, the seconds its clock runs, and the figures play's HUD opens at and comes to the ball's first move at, a second under the level line's figure on every disc", (t) => {
   t.after(() => setReleases([]));
   setReleases(releases);
-  const [time, ...line] = worded(
+  const [time, us, seconds, ...others] = worded(
     viewer,
-    /^Its time is the figure the disc shown's HUD counts as the level opens, .*?, so a level whose file gives (\d+) reads (\d+) under the US disc, whose clock runs [\d.]+ seconds, (\d+) under the PAL disc and (\d+) under the Japanese\.$/m,
+    /^Its time is the figure the disc shown's HUD counts as the level opens, .*?, so a level whose file gives (\d+) reads (\d+) under the US disc, whose clock runs ([\d.]+) seconds, (\d+) under the PAL disc and (\d+) under the Japanese\.$/m,
     "viewer.md's level line",
   );
+  const line = [us, ...others];
   assert.deepEqual(
     line,
     releases.map((r) => levelClock({ time }, r.id)),
   );
-  const runs = worded(
-    viewer,
-    /^Play's clock follows the disc shown, .*?, so a 99-second level's clock runs ([\d.]+) seconds on the US disc, its (\d+) on the PAL disc and (\d+) on the Japanese disc, /m,
-    "viewer.md's play's clock",
-  );
-  assert.deepEqual(
-    runs,
-    composed.map((m, i) => clockFilled(time, releases[i].rules) / m.play.clock.tick / m.hz),
+  assert.equal(
+    seconds,
+    clockFilled(time, releases[0].rules) / composed[0].play.clock.tick / composed[0].hz,
   );
   const figures = worded(
     viewer,

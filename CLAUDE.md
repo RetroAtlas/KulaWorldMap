@@ -122,8 +122,7 @@ No commit message reports what a test found, a test of its own or any other: eve
 - A set of kinds or types that more than one layer reads sits beside `KIND` and `TYPE`, so no two modules keep a copy of it.
 - The stylesheet is the partials under `public/css`, each named `NN-word.css`, a two-digit rank and one lowercase word, and linked from `index.html` in name order, which is the cascade;
   the unit tests hold the page's links to the folder's listing.
-- A new rule goes in the partial of the surface it styles, and a rule two surfaces share stands with the surface it names first;
-  "How it is built" in [docs/viewer.md](docs/viewer.md) lists what each partial holds, and a commit that adds or moves a surface, or adds a partial, brings the list up to date.
+- A new rule goes in the partial of the surface it styles, and a rule two surfaces share stands with the surface it names first.
 - A rule under reduced motion, under a phone's width or in a short window goes in `90-narrow.css`, which is linked last so that the rule wins a tie against the rule it narrows.
 - The unit tests hold the blocks under reduced motion, under a phone's width and in a short window to the partial linked last.
 - A new partial takes a free rank between the partial it must follow and the one that must follow it, a multiple of five where one is free;
