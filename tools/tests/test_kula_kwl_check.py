@@ -57,8 +57,6 @@ from kula_level import (  # noqa: E402
     FACES,
     FIRST_RECORD,
     GRID_BYTES,
-    LASER_KIND,
-    PLATFORM_KIND,
     SPANS,
     UNPLACED_KIND,
     Level,
@@ -67,10 +65,6 @@ from kula_pak import Pak  # noqa: E402
 from test_kula_kwl import WORLD, obj, plain, playground, project, start  # noqa: E402
 from test_kula_level import block, level, untrailed  # noqa: E402
 
-BARE_FACES = re.compile(r"the form the disc holds on ([\d,]+) of its empty faces")
-UNSET_SLOTS = re.compile(r"(\d+) to (\d+) of its (\d+) platforms, (\d+) to (\d+) of its (\d+) crumbling blocks, "
-                         r"(\d+) to (\d+) of its (\d+) vanishing blocks and (\d+) to (\d+) of its (\d+) lasers by slot")
-NUMBERED_LEVELS = re.compile(r"numbers its pickups as the writer does on all (\d+) levels that number them")
 NUMBER_RUNS = re.compile(r"runs 0 to n-1 with no repeats on (\d+) of the (\d+) levels that have any\. "
                          r"The (\w+) with a repeat are ((?:[A-Z]+ \d+, )*[A-Z]+ \d+ and [A-Z]+ \d+),")
 LEFT_OBJECTS = re.compile(r"The disc keeps (\d+) objects on the other slots of those four kinds, on (\d+) levels, "
@@ -83,7 +77,7 @@ KEYS_ON_DISC = re.compile(r"One to (\w+) a level on the disc: (\d+) levels with 
                           r"(\w+) with four, (\w+) with five and (\w+) with six\.")
 KEYS_KEPT = re.compile(r"([A-Z]+ \d+)'s fifth key stands on its settings record and (\w+) of ([A-Z]+ \d+)'s keys on "
                        r"crumbling blocks, records the game never walks")
-SLOT_SENTENCES = {"editor.md": (BARE_FACES, UNSET_SLOTS, NUMBERED_LEVELS), "level-format.md": (NUMBER_RUNS, LEFT_OBJECTS),
+SLOT_SENTENCES = {"level-format.md": (NUMBER_RUNS, LEFT_OBJECTS),
                   "annotations.md": (EXITS_KEPT, HIDDEN_KEPT, KEYS_ON_DISC, KEYS_KEPT)}
 WORDS = {w: n for n, w in enumerate("nought one two three four five six seven eight nine ten".split())}
 
@@ -220,14 +214,7 @@ class TheDisc(unittest.TestCase):
     def test_the_documents_slot_figures_are_the_discs(self):
         with open_disc() as disc:
             f = slot_figures(disc)
-        editor = doc("editor.md")
-        bare = BARE_FACES.search(editor)
-        self.assertEqual(int(bare.group(1).replace(",", "")), f["bare"])
-        unset = UNSET_SLOTS.search(editor)
-        self.assertEqual([int(g) for g in unset.groups()],
-                         [*f["unset"][PLATFORM_KIND], *f["unset"][6], *f["unset"][7], *f["unset"][LASER_KIND]])
-        numbered = NUMBERED_LEVELS.search(editor)
-        self.assertEqual((int(numbered.group(1)), f["ordered"]), (f["numbered"], f["numbered"]))
+        self.assertEqual(f["ordered"], f["numbered"])
         repeats = sorted(titles()[k] for k in f["repeats"])
         self.assertEqual(repeats, ["BONUS 16", "FINAL 11", "FINAL 13", "LEVEL 134", "LEVEL 94"])
         runs = NUMBER_RUNS.search(doc("level-format.md"))

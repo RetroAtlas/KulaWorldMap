@@ -17,7 +17,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kula_disc import packs
 from kula_kwl import (
-    BARE,
     CAPS,
     CAPTIVATORS,
     CRUMBLING_KIND,
@@ -426,12 +425,10 @@ DROPPED = {"us": US_DROPPED, "eu": {UNFLAGGED: 142, BARE_RECORDS: 2, NO_TRAILER:
 
 
 def slot_figures(disc):
-    """What the disc's slots hold, as the docs state it of the NTSC-U disc: the bare slots on blocks
-    of kinds 0 to 4, the unused slots of the four payload kinds that are -1
-    throughout, by slot, the objects on those slots, the levels they stand on
-    and how many are a fire or a type 4 alone in the second slot of a crumbling
+    """What the disc's slots hold, as the docs state it of the NTSC-U disc: the
+    objects on the unused slots of the four payload kinds, the levels they stand
+    on and how many are a fire or a type 4 alone in the second slot of a crumbling
     or vanishing block, and how the pickups are numbered."""
-    bare, unset, totals = 0, {k: Counter() for k in PAYLOAD_KINDS}, Counter()
     left = Counter()
     numbered = ordered = 0
     repeats = []
@@ -441,18 +438,14 @@ def slot_figures(disc):
             L = Level(pak.level(i), pak.name(i), theme)
             walked, every, here = [], [], 0
             for r in L.records:
-                for j, s in enumerate(r.slots):
-                    if r.kind < BLOCK_KINDS and list(s[1:]) == BARE[1:] and (j == 0 or s[0] == -1):
-                        bare += 1
+                for s in r.slots:
                     if s[1] in PICKUPS and r.kind != UNPLACED_KIND:
                         every.append(s[5])
                         if r.kind < BLOCK_KINDS:
                             walked.append(s[5])
                 if r.kind in PAYLOAD_KINDS:
-                    totals[r.kind] += 1
                     for j in range(2 if r.kind in SPAN_KINDS else 1, FACES):
                         s = r.slots[j]
-                        unset[r.kind][j] += all(w == -1 for w in s)
                         if s[1] > 0:
                             here += 1
                             left["alone"] += (r.kind in (CRUMBLING_KIND, VANISHING_KIND) and j == 1 and s[1] in (1, 4)
@@ -465,8 +458,7 @@ def slot_figures(disc):
                 every = [n for n in every if n != -1]
                 if len(set(every)) != len(every):
                     repeats.append((path, i))
-    return {"bare": bare, "unset": {k: (min(c.values()), max(c.values()), totals[k]) for k, c in unset.items()},
-            "left": (left["objects"], left["levels"], left["alone"]),
+    return {"left": (left["objects"], left["levels"], left["alone"]),
             "numbered": numbered, "ordered": ordered, "repeats": sorted(repeats)}
 
 

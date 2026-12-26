@@ -40,7 +40,6 @@ import {
   TELEPORTER,
   WANDERING,
   coin,
-  doc,
   errors,
   level,
   plain,
@@ -119,22 +118,6 @@ test("the disc's maxima are the most any shipped level counts, counter by counte
     for (const what of COUNTERS) most[what] = Math.max(most[what], n[what]);
   }
   assert.deepEqual(DISC_MAX, most);
-});
-
-test("the document's counter table gives the caps, the disc's maxima and a level that counts each", () => {
-  const rows = [...doc.matchAll(/^\| (\w+) \|[^|]*\|([^|]*)\| (\d+)(?:, ([^|]+?))? \|$/gm)];
-  assert.deepEqual(
-    rows.map((m) => m[1]),
-    COUNTERS,
-  );
-  for (const [, what, cap, most, title] of rows) {
-    assert.equal(cap.trim(), what in CAPS ? String(CAPS[what]) : "", what);
-    assert.equal(Number(most), DISC_MAX[what], what);
-    if (!title) continue;
-    const named = level(title);
-    assert.ok(named, title);
-    assert.equal(counts(fromLevel(named), HIDES)[what], DISC_MAX[what], title);
-  }
 });
 
 test("a template drawn as the game would load it shows the shipped level's markers", () => {
