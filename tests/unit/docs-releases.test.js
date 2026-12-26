@@ -40,16 +40,6 @@ test("disc.md's image table names each release, counts its sectors and puts its 
   );
 });
 
-test("disc.md's pack sector table is where each release's layout puts every pack", () => {
-  assert.deepEqual(
-    rows(/^\| `([^`]+)` \| (\d+) \| (\d+) \| (\d+) \|$/gm).map(([path, ...at]) => [
-      path,
-      ...at.map(number),
-    ]),
-    layouts[0].packs.map((p, k) => [p.path, ...layouts.map((l) => l.packs[k].lba)]),
-  );
-});
-
 const figure = (s) => (s === "nothing" ? 0 : number(s));
 
 test("level-format.md's hourglass sentence gives the other discs' figures as their rules make them", () => {

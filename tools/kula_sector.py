@@ -16,8 +16,9 @@
 
 The EDC's polynomial is (x^16 + x^15 + x^2 + 1)(x^16 + x^2 + x + 1), run least
 significant bit first from a zero register with no final inversion. The ECC
-works in GF(2^8) over x^8 + x^4 + x^3 + x^2 + 1 and reads the 2064 bytes it
-covers as two planes, the even bytes and the odd. P lays a plane out as 24
+is the Reed-Solomon product code ECMA-130 lays out: it works in GF(2^8) over
+x^8 + x^4 + x^3 + x^2 + 1 and reads the 2064 bytes it covers as two planes,
+the even bytes and the odd. P lays a plane out as 24
 rows of 43 and closes each column with two parity bytes; Q lays the plane and
 its P parity out as 26 rows of 43 and closes each of the 26 diagonals. Both
 codes have the check matrix of a row of ones over a row of descending powers

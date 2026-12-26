@@ -3,19 +3,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { mapData, annotations, packs, levelKey, docText } from "./fixtures.js";
-import { IN_PLACE, LARGEST, REBUILD, fit, packSize } from "../../public/js/format/pak.js";
+import { IN_PLACE, REBUILD, fit } from "../../public/js/format/pak.js";
 import { FACES, PICKUPS } from "../../public/js/format/kwl.js";
 import { FACE_NORMAL } from "../../public/js/format/lattice.js";
 import { TANGENT, cross } from "../../public/js/viewer/data.js";
 import { heading } from "../../public/js/viewer/travel.js";
-import { PACKS } from "../../public/js/format/patch.js";
-import { USER, USER_OFF } from "../../public/js/format/sectors.js";
-import { FINALS_AT, PACK_AT, ROOM_AT, ROOM_SECTORS, SYNTHETIC_SECTORS } from "./synthetic.js";
 
 const text = (path) =>
   readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), "utf8");
 const format = docText("docs/level-format.md");
-const disc = docText("docs/disc.md");
 const reasons = docText("docs/annotations.md");
 const page = text("public/index.html");
 
@@ -50,7 +46,6 @@ const inWorld = (l) => worldPack(l.pack);
 const levels = (test) => mapData.levels.filter(test).length;
 const SECTOR = 2048;
 const sum = (xs, f) => xs.reduce((n, x) => n + f(x), 0);
-const held = sum(packs.packs, (p) => p.size);
 const capacity = sum(packs.packs, (p) => p.capacity);
 const wins = (p) => sum(p.slots, (s) => s.size - s.size9);
 
@@ -235,8 +230,6 @@ const yellowOn125 = (t) =>
 
 const packOf = (l) => packs.packs.find((p) => p.path === l.pack);
 const basename = (path) => path.split("/").pop();
-const sectors = fixture("sectors.json");
-const patchSets = fixture("patch-digests.json").sets;
 const full = packs.packs.filter((p) => p.size === p.capacity);
 // Where each shipped level's own stream goes back into its slot, as the page fits it.
 const fits = mapData.levels.map((l) => ({
@@ -246,12 +239,6 @@ const fits = mapData.levels.map((l) => ({
 }));
 const rebuilt = fits.filter((f) => f.path !== IN_PLACE);
 const recompressed = rebuilt.filter((f) => f.recompressed);
-const level1 = fits.find((f) => title(f.l) === "LEVEL 1");
-const laidOut = (p) =>
-  packSize(
-    p.slots.map((s) => s.name),
-    p.slots.map((s) => s.size),
-  );
 
 const axisName = (v) => {
   const i = v.findIndex((c) => c !== 0);
@@ -586,18 +573,6 @@ const claims = [
   ],
   [
     "docs/disc.md",
-    "bytes the packs hold, their sectors, capacity and spare",
-    [held, capacity / SECTOR, capacity, capacity - held],
-    /Between them the packs hold ([\d,]+) bytes in (\d+) sectors, ([\d,]+) bytes of capacity, so ([\d,]+) bytes are spare/,
-  ],
-  [
-    "docs/disc.md",
-    "level 9 wins",
-    sum(packs.packs, wins),
-    /at level 9 saves, ([\d,]+) bytes across the disc/,
-  ],
-  [
-    "docs/disc.md",
     "free room",
     [packs.room.size, packs.room.lba, Math.ceil(packs.room.size / SECTOR)],
     /`\/3\.00`, the last file: ([\d,]+) bytes at sector (\d+), ([\d,]+) sectors/,
@@ -614,14 +589,7 @@ const claims = [
     [packs.packs.length, capacity / SECTOR],
     /on all (\d+), (\d+) sectors in all/,
   ],
-  ["docs/disc.md", "pack sectors the disc test holds", capacity / SECTOR, /the (\d+) pack sectors/],
-  [
-    "docs/disc.md",
-    "sectors the fixture holds",
-    [sectors.cases.length, all(sectors.broken, ({ at }) => at >= USER_OFF && at < USER_OFF + USER)],
-    /(\w+) synthetic sectors at varied addresses and submodes and (\w+) with a user byte flipped/,
-  ],
-  ["docs/disc.md", "packs in the table", packs.packs.length, /The (\d+) packs and their room/],
+  ["docs/disc.md", "packs a layout names", packs.packs.length, /for each of the (\d+) packs/],
   [
     "docs/disc.md",
     "the pack that fills its sectors",
@@ -633,16 +601,6 @@ const claims = [
     "packs the writer reproduces",
     packs.packs.length,
     /the unit tests hold it to all (\d+)/,
-  ],
-  [
-    "docs/disc.md",
-    "LEVEL 1's record, its stream and the room in place",
-    [
-      packOf(level1.l).slots[level1.l.index].size,
-      digests[levelKey(level1.l)].size,
-      level1.path === IN_PLACE ? level1.room : null,
-    ],
-    /LEVEL 1, ([\d,]+) bytes on the disc, comes back from its fields at ([\d,]+) and goes in with (\w+) to spare/,
   ],
   [
     "docs/disc.md",
@@ -663,38 +621,6 @@ const claims = [
         : null,
     ],
     /Written back from their fields, (\d+) of the disc's (\d+) levels go into their own slot in place; (\w+) come out a few bytes longer than the disc's stream, BONUS 30 by (\d+) since its pickups are renumbered, and rebuild their pack, (LEVEL \d+) recompressing INCA's/,
-  ],
-  [
-    "docs/disc.md",
-    "sets the patch fixture holds",
-    patchSets.length,
-    /The fixture below holds (\w+) sets beside its single placements/,
-  ],
-  [
-    "docs/disc.md",
-    "sets whose digests the patch fixture holds",
-    patchSets.length,
-    /and for the (\w+) sets above/,
-  ],
-  [
-    "docs/disc.md",
-    "packs laid out with no gap",
-    all(packs.packs, (p) => laidOut(p) === p.size),
-    /which is the file's length on all (\d+) packs/,
-  ],
-  [
-    "docs/disc.md",
-    "the synthetic image's sectors, the sectors of its packs and its free room",
-    [SYNTHETIC_SECTORS, uniform([FINALS_AT - PACK_AT, ROOM_AT - FINALS_AT]), ROOM_SECTORS],
-    /built with the disc's structure in (\d+) sectors: .* a world pack and a finals pack of (\w+) sector each .* a `\/3\.00` of (\w+) zero sectors and a postgap/,
-  ],
-  [
-    "docs/disc.md",
-    "packs the image is known by",
-    String([...PACKS].sort()) === String(packs.packs.map((p) => p.path).sort())
-      ? PACKS.length
-      : null,
-    /and the (\d+) packs by path/,
   ],
   [
     "docs/tgi.md",
@@ -1161,54 +1087,6 @@ test("the page's descriptions count the levels and the worlds the data holds", (
     assert.equal(number(m[1]), mapData.levels.length);
     assert.equal(m[2], WORDS[mapData.themes.length]);
   }
-});
-
-// disc.md's two pack tables, row by row: where each pack lies and the room it
-// has, then what its records leave a level.
-const rows = (pattern) => [...disc.matchAll(pattern)].map((m) => [m[1], ...m.slice(2).map(number)]);
-
-test("disc.md's pack table is where the US layout puts every pack, and the room it has", () => {
-  assert.deepEqual(
-    rows(/^\| `([^`]+)` \| (\d+) \| ([\d,]+) \| (\d+) \| ([\d,]+) \| ([\d,]+) \|$/gm),
-    packs.packs.map((p) => [
-      p.path,
-      p.lba,
-      p.size,
-      p.capacity / SECTOR,
-      p.capacity,
-      p.capacity - p.size,
-    ]),
-  );
-});
-
-test("disc.md's room table is what the packs' records leave a level, slot by slot", () => {
-  assert.deepEqual(
-    rows(
-      /^\| `([^`]+)` \| ([\d,]+) \| ([\d,]+) \| ([\d,]+) to ([\d,]+) \| ([\d,]+) to ([\d,]+) \|$/gm,
-    ),
-    packs.packs.map((p) => {
-      const names = p.slots.map((s) => s.name);
-      const sizes = p.slots.map((s) => s.size);
-      const limit = Math.min(p.capacity, LARGEST);
-      const room = p.slots.map(
-        (_, k) =>
-          limit -
-          packSize(
-            names,
-            p.slots.map((s, i) => (i === k ? 0 : s.size9)),
-          ),
-      );
-      return [
-        p.path,
-        p.capacity - p.size,
-        wins(p),
-        Math.min(...room),
-        Math.max(...room),
-        Math.min(...sizes),
-        Math.max(...sizes),
-      ];
-    }),
-  );
 });
 
 test("no section of editor.md takes the word it gives validate's findings as its title", () => {

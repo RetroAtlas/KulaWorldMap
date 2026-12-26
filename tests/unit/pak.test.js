@@ -22,7 +22,7 @@ import {
 import { deflate } from "../../public/js/format/deflate.js";
 import { writeKwl } from "../../public/js/format/kwl.js";
 import { USER } from "../../public/js/format/sectors.js";
-import { planAll } from "../../public/js/format/patch.js";
+import { PACKS, planAll } from "../../public/js/format/patch.js";
 import {
   SYNTHETIC_PACK,
   stored,
@@ -82,6 +82,10 @@ test("the container is the table, the names each with their two bytes, the paddi
 test("every pack of the disc is its names and records laid out, with no gap", () => {
   assert.equal(packs.packs.length, 21);
   for (const p of packs.packs) assert.equal(packSize(names(p), sizes(p)), p.size, p.path);
+});
+
+test("the packs an image is known by are the packs of the shipped layout", () => {
+  assert.deepEqual([...PACKS].sort(), packs.packs.map((p) => p.path).sort());
 });
 
 test("a shipped level's own stream goes back into its slot in place, but for six that rebuild their pack", () => {
