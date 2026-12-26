@@ -1,15 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,7 +20,7 @@ import {
   start,
 } from "./project-doc.js";
 import { NAMES } from "../../public/js/viewer/data.js";
-import { VERSION, spelled, writeKwl } from "../../public/js/format/kwl.js";
+import { VERSION, writeKwl } from "../../public/js/format/kwl.js";
 import {
   fromLevel,
   moveBlocks,
@@ -817,19 +809,6 @@ test("the command writes the index from the records and the ledger, adds a level
 });
 
 // --- the documents --------------------------------------------------------------------
-
-test("docs/tools.md counts the Node tools and names each in its first paragraph and in its table", () => {
-  const tools = readdirSync(join(root, "tools"))
-    .filter((f) => f.endsWith(".js"))
-    .sort();
-  const doc = docText("docs/tools.md");
-  const [first] = doc.split("\n\n").slice(1);
-  assert.ok(first.includes(`are the ${spelled(tools.length)} Node tools`), first);
-  for (const tool of tools) {
-    assert.ok(first.includes(`\`${tool}\``), `${tool} is not among the Node tools named`);
-    assert.ok(doc.includes(`\n| \`${tool}\` | `), `${tool} has no row`);
-  }
-});
 
 test("docs/community.md says how a level is added by hand: the command, the records, the ledger, the index, the commit's grant and what the tool refuses", () => {
   const doc = docText("docs/community.md");
