@@ -107,7 +107,7 @@ CHECKS = [
     (0x80022e44, "lw $t2, 24($a3)", "the parser of the .GGI takes the header's section sizes"),
     (0x80022e60, "sll $t2, $t2, 1", "in halfwords"),
     (0x80022e8c, "addu $v0, $v1, $v0", "summed from the first section's start"),
-    (0x80022ea0, "sw $v0, 11296($gp)", "and keeps where the fifth begins"),
+    (0x80022ea0, "sw $v0, 11296($gp)", "and keeps where the jump's section begins"),
     (0x8002f2ec, "lw $v1, 23384($v1)", "which the ball's init takes"),
     (0x8002f368, "sw $v1, 6452($gp)", "as the jump's table"),
     (0x8002f5f0, "lw $v0, 120($s0)", "the forward jump needs a block under the ball"),

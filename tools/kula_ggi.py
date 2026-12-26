@@ -397,7 +397,7 @@ def texture_sheet(g):
     print(f"{len(tex)} sprites -> {OUT / 'textures.png'} and textures.md")
 
 
-# The fifth section is the jump's arc: a count, three pads, then rows of i16 height, right and back.
+# Section 5, counted from 0, is the jump's arc: a count, three pads, then rows of i16 height, right and back.
 ARC = 5
 ARC_HEAD = 8
 ROW = 6
