@@ -100,6 +100,9 @@ it exists so that a reader meeting a higher number can say the file is newer tha
 - A colour or a variant outside its range, or missing, is 0.
 - A platform's `length` whose run reaches past the edge from the run's upper end is the most the edge leaves room for, or 1 where it leaves none, and one below 1 is 1.
 - A face key that is not one of the six, a second spelling of a face already named, and a face entry with nothing standing there, a type of 0 or below, or one that is missing or not a whole number, are left out.
+- Of two spellings of one face the plain one is read, `"5"` over `"05"`, wherever each stands in the file, and of two with zeros ahead of the number the first.
+- `faces` on a block of kinds 5 to 8, which carries none, is kept without a line and written back, for the checks to name as an error, and the level file holds nothing of it.
+- A colour in `circuits` that is not one of the four is left out, `"01"` among them, since a colour has one spelling, and one that is neither `"on"` nor `"off"` starts on.
 - A block is left out where it has no cell of three whole numbers and a kind, where its cell lies outside the lattice, where its kind is not 0 to 8, where an earlier block that was kept stands on its cell, or where it is a span with no far end, or one on its own cell, outside the lattice or along no one axis from its cell, since the writer has no bytes for any of these.
 - A key the reader does not know is passed over in silence.
 
