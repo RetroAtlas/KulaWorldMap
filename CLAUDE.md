@@ -67,6 +67,10 @@ No commit message reports what a test found, a test of its own or any other: eve
 - A paragraph or a bullet of the docs, the backlog, the README or this file makes one point: what one control does, one module's job, one rule, or one reading and what it rests on.
   A new point is a paragraph or a bullet of its own beside the one it qualifies, never one more clause on one that makes a point already, and one that would pass 1,000 characters is cut where its sentences or clauses join, in the commit that grows it.
   The unit tests hold each to that length, whatever lines it runs over.
+- The prose of the docs, the backlog, the README and this file breaks by sentence, never at a width:
+  a line ends with its sentence, and in a sentence of more than 200 characters with each semicolon or colon that ends a clause too.
+  No line ends inside a code span, a link, a quotation or a parenthesis, a list item's further lines are indented to its text, and a heading, a table, a code block and a quote keep the lines they have.
+  `node tools/prose.js` does the breaking, in the files it is named or in all of them, and the unit tests fail a file it would change.
 - A possessive keeps its noun, in the docs, the backlog, the README, this file, the site's text, a comment and a test's title:
   "as the game's eye does", never "as the game's does", and "the pick's sound never", never "the pick's never", since one left bare reads as a slip.
   A list's possessives may share the noun that follows the last of them, a possessive may stand before the code span that names its noun, and "of its own" stands.

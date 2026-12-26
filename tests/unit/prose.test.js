@@ -282,6 +282,24 @@ test("run on a file, the tool rewrites it once and says so", () => {
   }
 });
 
+test("the README, CLAUDE.md, docs/ and backlog/ are as the tool leaves them", () => {
+  for (const path of ["README.md", "CLAUDE.md", "docs/testing.md", "backlog/README.md"])
+    assert.ok(docs.includes(path), `${path} is held`);
+  for (const path of docs) {
+    const text = readFileSync(root + path, "utf8");
+    const found = faults(text).map((fault) => `${path}:${fault}`);
+    assert.equal(found.length, 0, `${found.join("\n")}\n\`node tools/prose.js ${path}\` mends it`);
+    assert.equal(mended(text), text, path);
+  }
+});
+
+test("from a paragraph a line, the tool breaks each file as it stands", () => {
+  for (const path of docs) {
+    const text = readFileSync(root + path, "utf8");
+    assert.equal(mended(unbroken(text)), text, path);
+  }
+});
+
 const LONGEST = 1000;
 
 test("every paragraph and table row of the docs is short enough to make one point", () => {

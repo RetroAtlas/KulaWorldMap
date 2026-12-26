@@ -1,6 +1,6 @@
 # JSON keeps its committed formats
 *.json
-# prose Markdown is never wrapped
+# prose Markdown breaks by sentence, which tools/prose.js does
 *.md
 # the one vendored library keeps its own formatting
 public/js/vendor/

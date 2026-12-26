@@ -56,7 +56,7 @@ A tool that reads a release's disc takes its image from `--disc`, else from `$KU
 | `ogcard.js` | render the social card from the map itself (Node, needs Playwright) |
 | `icons.js` | render the raster icons from the favicon (Node, needs Playwright) |
 | `community.js` | the community levels' records under `catalogue/levels/` joined into `public/community/index.json`, the index the page reads, each record held to the gates a link's level passes, to the levels the three discs ship by digest and, where a copy names the level it came from, by the share of their blocks, a level that resembles one of them noted, and to the other records by digest, and a level sent in added from its link or its file under the id `catalogue/ids.json` names (Node, [community.md](community.md)) |
-| `prose.js` | break the prose of the Markdown files named, or of the README, `CLAUDE.md`, `docs/` and `backlog/` where none is, a sentence to a line (Node) |
+| `prose.js` | break the prose of the Markdown files named, or of the README, `CLAUDE.md`, `docs/` and `backlog/` where none is, a sentence to a line, by the rule under "Conventions" in [CLAUDE.md](../CLAUDE.md) (Node) |
 | `serve.py` | local static server, caching off, 404.html like the host |
 
 `kula_build.py` writes the four JSON files, the sheet and the sound bank in under a second, laid out so that a rebuild diffs line by line, or model by model, and refuses to write when the level file's cross-check fails ([level-format.md](level-format.md)) or when a cap or a loader figure the level writer's checks rest on is not what the executable holds ([editor.md](editor.md)).
