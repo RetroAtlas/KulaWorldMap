@@ -35,7 +35,7 @@ once it has stored the ball's rise at 326 it puts a rise of exactly 492 at nothi
 To build it, the tool that reads that disc's jump reads the measure's rise beside it and holds it to the disc, the table ships it, null on the US and PAL discs, and play's measure puts a rise of that word at nothing where it keeps the rise.
 
 Two of motion.md's sentences rest on less than a listing:
-that a snapped centre lying in a block lands inside it where it was less than 156 in, the wall met at 412 standing between, follows from the landing's arithmetic and was not read off a case;
+that a snapped centre lying in a block lands inside it where it was less than 156 over the block's far face, the wall met at 412 standing between, follows from the landing's arithmetic and was not read off a case;
 and the call at `0x8004f108` the −66 landing makes, the pad's vibration under the vibration option, is made on a bounce and on a hit on a block above too (`0x80030924`, `0x80030a94`), which the map has no pad to shudder for.
 
 The ending's view:

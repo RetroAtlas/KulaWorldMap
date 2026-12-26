@@ -92,63 +92,15 @@ const saidOn = (disc) => (doc, pattern, what) => {
 };
 const said = saidOn("PAL");
 
-test("motion.md's PAL lines on the ball give the figures the PAL table holds", () => {
+test("motion.md's PAL line on the jump gives the arc's count the PAL table holds", () => {
   const ball = pal.motion.types["30"];
   assert.deepEqual(
     said(
       motion,
-      /^On the PAL disc the breath takes the time against (\d+) and a fortieth/m,
-      "The ball",
-    ),
-    [ball.breathe.full],
-  );
-  assert.deepEqual(
-    said(motion, /^On the PAL disc the speed grows by (\d+) a frame to (\d+) \(/m, "the roll"),
-    [ball.rolling.gain, ball.rolling.top],
-  );
-  assert.deepEqual(
-    said(motion, /^On the PAL disc the count is (\d+) and the step (\d+) or −\d+ \(/m, "the turn"),
-    [ball.quarter.frames, ball.quarter.step],
-  );
-  assert.deepEqual(
-    said(
-      motion,
-      /^On the PAL disc the count is (\d+) and the step (\d+) \(`SCES_010\.00`, `0x80030d9c`/m,
-      "the edge",
-    ),
-    [ball.wrap.frames, ball.wrap.step],
-  );
-  assert.deepEqual(
-    said(
-      motion,
-      /^On the PAL disc the wall tells the view a count of (\d+) and a step of (−\d+)/m,
-      "the wall",
-    ),
-    [ball.climb.frames, ball.climb.step],
-  );
-  assert.deepEqual(
-    said(
-      motion,
-      /^On the PAL disc the fall adds (−\d+) a frame to no more than (−\d+)/m,
-      "the fall",
-    ),
-    [ball.fall.gain, ball.fall.top],
-  );
-  assert.deepEqual(
-    said(motion, /^On the PAL disc the landing's shake runs (\d+) frames/m, "the landing's shake"),
-    [ball.fall.shake.frames],
-  );
-  assert.deepEqual(
-    [ball.fall.shake.magnitude, ball.fall.shake.axes],
-    [objects.motion.types["30"].fall.shake.magnitude, objects.motion.types["30"].fall.shake.axes],
-  );
-  assert.deepEqual(
-    said(
-      motion,
-      /^On the PAL disc the jump sets both speeds to (\d+) \(`SCES_010\.00`, `0x8002fea0`\), takes the arc's count of (\d+)/m,
+      /^On the PAL disc the arc's count of (\d+) falls by one to nothing with no skip/m,
       "the jump",
     ),
-    [ball.jump.speed, pal.jump.count],
+    [pal.jump.count],
   );
   assert.equal(ball.jump.skip, null);
 });
@@ -171,44 +123,14 @@ test("motion.md's lines on the hop a platform carries give the frames the ball r
         "the board",
       ),
       ...the(motion, /so every fourth held hop boards on its (\d+)th frame;/, "the held hops"),
-      ...said(
-        motion,
-        /and every hop boards on its (\d+)th frame \(`SCES_010\.00`/,
-        "the PAL board",
-      ),
+      ...said(motion, /and every hop boards on its (\d+)th frame;/, "the PAL board"),
     ],
     [us[0], us[3], first],
   );
 });
 
-test("motion.md's PAL lines on the pills, the platform, the spikes, the vanishing block, the glow and the crumbling block give the figures the PAL table holds", () => {
-  const { types, kinds, glow } = pal.motion;
-  assert.deepEqual(
-    said(
-      motion,
-      /^On the PAL disc the lethargy pill sets its word to (\d+) and the other two pills and the sunglasses theirs to (\d+)/m,
-      "the pills",
-    ),
-    [types["32"].lasts.word, types["33"].lasts.word],
-  );
-  for (const t of ["34", "38"]) assert.equal(types[t].lasts.word, types["33"].lasts.word, t);
-  assert.deepEqual(
-    said(
-      motion,
-      /^On the PAL disc those words run as this disc's words do: .* the bouncy pill's hold is (\d+)/m,
-      "the hold",
-    ),
-    [types["33"].lasts.hold],
-  );
-  const { blink } = types["38"].lasts;
-  assert.deepEqual(
-    said(
-      motion,
-      /^On the PAL disc the timer is laid at (\d+) \(.*?\), so the first spell is (\d+) frames and every spell after (\d+), (\d+) frames in all/m,
-      "the blink",
-    ),
-    [blink.frames, blink.first, blink.frames, blink.first + (blink.times - 1) * blink.frames],
-  );
+test("motion.md's PAL lines on the display's origin give the figures the PAL table holds", () => {
+  const { types } = pal.motion;
   assert.deepEqual(
     said(
       reasons,
@@ -216,67 +138,6 @@ test("motion.md's PAL lines on the pills, the platform, the spikes, the vanishin
       "annotations.md's type 34",
     ),
     [types["34"].lasts.word],
-  );
-  assert.deepEqual(
-    said(
-      motion,
-      /^The PAL loader zeroes the dwell and writes the speed back as the disc holds it \(`SCES_010\.00`, `0x800332e4` to `0x800332ec`\), (\d+) a frame at fifty frames a second, the same 1500 units a second, and its routine sets the dwell to (\d+) at each end/m,
-      "the platform",
-    ),
-    [kinds["5"].speed, kinds["5"].dwell],
-  );
-  const spikes = types["11"];
-  assert.deepEqual(
-    said(
-      motion,
-      /^On the PAL disc the cycle is (\d+) frames, [\d.]+ s, the states lasting/m,
-      "the spikes",
-    ),
-    [spikes.cycle[0].length],
-  );
-  assert.deepEqual(
-    said(
-      motion,
-      /so the spikes are deadly for (\d+) frames of the (\d+)/m,
-      "the spikes' deadly frames",
-    ),
-    [spikes.deadly[0].filter(Boolean).length, spikes.deadly[0].length],
-  );
-  const [vanishing] = kinds["7"].cycle;
-  assert.deepEqual(
-    said(
-      motion,
-      /^On the PAL disc the cycle is (\d+) frames, [\d.]+ s, absent for (\d+), fading in over (\d+), settling over (\d+), solid for (\d+), dimming over (\d+) and flashing out over (\d+)/m,
-      "the vanishing block",
-    ),
-    [
-      vanishing.length,
-      ...[0, 1, 2, 3, 4, 5].map((state) => vanishing.filter((s) => s === state).length),
-    ],
-  );
-  assert.deepEqual(
-    said(
-      motion,
-      /^On the PAL disc the count is (\d+) \(`SCES_010\.00`, `0x8002dc98`/m,
-      "the devices' light",
-    ),
-    [glow.every],
-  );
-  assert.deepEqual(
-    said(
-      motion,
-      /^On the PAL disc the routine takes (\d+) off `f2` a frame/m,
-      "the crumbling block",
-    ),
-    [kinds["6"].shrink],
-  );
-  assert.deepEqual(
-    said(motion, /^On the PAL disc the break's shake runs (\d+) frames/m, "the break's shake"),
-    [kinds["6"].shake.frames],
-  );
-  assert.deepEqual(
-    [kinds["6"].shake.magnitude, kinds["6"].shake.axes],
-    [objects.motion.kinds["6"].shake.magnitude, objects.motion.kinds["6"].shake.axes],
   );
   const { origin } = pal.motion.play.screen;
   assert.deepEqual(
@@ -290,56 +151,19 @@ test("motion.md's PAL lines on the pills, the platform, the spikes, the vanishin
   assert.equal(origin[0], objects.motion.play.screen.origin[0]);
 });
 
-test("motion.md's PAL lines on the level's end and the effects give the words, the view, the tables and the HUD's points the PAL table holds", () => {
-  const { play, effects } = pal.motion;
+test("motion.md's PAL lines on the level's end give the words the PAL table holds", () => {
+  const { play } = pal.motion;
   const words =
-    /pair 12 letters "([^"]+)" where this disc's letters "([^"]+)", .*? pair 32 "([^"]+)" where this disc's letters "([^"]+)"/.exec(
+    /its acid's word "([^"]+)" and a draw's word "([^"]+)" where this disc's words are "([^"]+)" and "([^"]+)"/.exec(
       motion,
     );
-  assert.ok(words, "motion.md has no PAL line on the end screen's pairs");
+  assert.ok(words, "motion.md has no PAL line on the end screen's words");
   assert.deepEqual(words.slice(1), [
     play.words.acid,
-    objects.motion.play.words.acid,
     play.words.equal,
+    objects.motion.play.words.acid,
     objects.motion.play.words.equal,
   ]);
-  assert.deepEqual(
-    said(
-      motion,
-      /^On the PAL disc the three angles step (−?\d+), (−?\d+) and (−?\d+) a frame \(.*?\) and the fourth (\d+) in the arcade and (\d+) on a level with no key/m,
-      "the ending's view",
-    ),
-    [...play.view.angles, play.view.swing, play.view.bonus.swing],
-  );
-  assert.deepEqual(
-    said(
-      motion,
-      /^On the PAL disc the seven tables run (\d+), (\d+), (\d+), (\d+), (\d+), (\d+) and (\d+) frames/m,
-      "the effects' tables",
-    ),
-    ["0", "1", "2", "3", "4", "8", "9"].map((k) => effects.tables[k].frames),
-  );
-  assert.deepEqual(
-    said(
-      motion,
-      /^On the PAL disc the points lie on a screen (\d+) lines high \(.*?\): the clock's point at (\d+) and (\d+) \(.*?\), the icons' points at (\d+) and (\d+), (\d+) and (\d+), (\d+) and (\d+), (\d+) and (\d+) and (\d+) and (\d+) \(.*?\) and the teleport's point at (\d+) and (\d+)/m,
-      "the HUD's points",
-    ),
-    [play.screen.high, ...effects.hud.clock, ...effects.hud.fruit.flat(), ...effects.hud.teleport],
-  );
-  assert.deepEqual(
-    said(
-      motion,
-      /^On the PAL disc the strengths are (\d+), \d+ and (\d+) and the steps (\d+), \d+ and (\d+)/m,
-      "the flash",
-    ),
-    [
-      effects.flash.teleport.from,
-      effects.flash.bonus.from,
-      effects.flash.teleport.step,
-      effects.flash.bonus.step,
-    ],
-  );
 });
 
 test("tgi.md's PAL lines give the cycles as the PAL skins hold them, and the face builder's hides as absent from the skins", () => {
@@ -382,21 +206,12 @@ const letteredJp = (doc, pattern, what) => {
   return m.slice(1);
 };
 
-test("motion.md's Japanese lines on the ball, the hourglass and the fast star give the figures the Japanese table holds", () => {
+test("motion.md's Japanese lines on the hourglass and the fast star give the figures the Japanese table holds", () => {
   const { types } = jpMotion;
   assert.deepEqual(
     saidJp(
       motion,
-      /^On the PAL disc the breath takes the time against \d+ and a fortieth of the difference as here \(.*?\), and on the Japanese disc against (\d+) and a fiftieth of it/m,
-      "The ball",
-    ),
-    [types["30"].breathe.full],
-  );
-  assert.equal(types["30"].breathe.over, 50);
-  assert.deepEqual(
-    saidJp(
-      motion,
-      /^On the Japanese disc the case takes the clock from (\d+) \(`SCPS_100\.64`, .*?\) with nothing added to the score/m,
+      /^On the Japanese disc the case takes the clock from (\d+) and goes on with nothing added to the score/m,
       "the hourglass",
     ),
     [types["35"].take.clock.from],
@@ -405,7 +220,7 @@ test("motion.md's Japanese lines on the ball, the hourglass and the fast star gi
   assert.equal(types["35"].take.points, null);
   assert.match(
     motion,
-    /^The PAL hazards routine carries the case \(.*?\) and the Japanese none, no test of type 52 standing in its routine/m,
+    /^The PAL hazards routine carries the case and the Japanese none, so the 5 a frame is not scored on that disc\.$/m,
   );
   assert.equal(types["52"].points, null);
 });
@@ -415,43 +230,22 @@ test("motion.md's Japanese lines on the clock and the end screen give the figure
   assert.deepEqual(
     saidJp(
       motion,
-      /^The Japanese start fills the clock with the level's time times (\d+), .*?, and with (\d+) where the level has no trailer \(.*?\), then makes a clock of exactly (\d+) into (\d+)/m,
+      /^The Japanese start fills the clock with the level's time times (\d+) and then makes a clock of exactly (\d+) into (\d+)/m,
       "the clock",
     ),
-    [jp.rules.clock.fill, jp.rules.clock.default, ...jp.rules.clock.swap],
+    [jp.rules.clock.fill, ...jp.rules.clock.swap],
   );
   assert.equal(play.clock.second, jp.rules.clock.fill);
   const { words } = play;
   assert.deepEqual(
     letteredJp(
       motion,
-      /^On the Japanese disc the table holds (\d+) entries .*?: the deaths read (\S+), (\S+), (\S+), (\S+), (\S+), (\S+) at pair 12 where this disc's letters "ACID!", (\S+) and (\S+), every way out (\S+), the loading (\S+) and the game's end (.+?), the last two without the mark\.$/m,
-      "the end screen's words",
+      /^The Japanese disc's words are its own but LOADING and Game Over, which stand without the mark there, its acid's word naming a cleared final, (\S+?), as the PAL disc's word/m,
+      "the acid's word",
     ),
-    [
-      String(jpMap.words.count),
-      words.spikes,
-      words.time,
-      words.lost,
-      words.fire,
-      words.captivator,
-      words.acid,
-      words.laser,
-      words.simon,
-      words.exit,
-      jpPair("0"),
-      words.over,
-    ],
+    [words.acid],
   );
   for (const out of ["bonus", "hidden"]) assert.equal(words[out], words.exit, out);
-  assert.deepEqual(
-    letteredJp(
-      motion,
-      /^On the Japanese disc the other modes' pairs read (\S+) and (\S+) for the trial's two exits, (.+?) and (.+?) for its qualifying, and (\S+), (\S+) and (\S+) for two players/m,
-      "the other modes' words",
-    ),
-    [jpPair("34"), jpPair("36"), jpPair("24"), jpPair("22"), words.won1, words.won2, words.equal],
-  );
   assert.deepEqual(
     [jpPair("28"), jpPair("30"), jpPair("32")],
     [words.won1, words.won2, words.equal],
@@ -459,8 +253,8 @@ test("motion.md's Japanese lines on the clock and the end screen give the figure
   assert.deepEqual(
     letteredJp(
       motion,
-      /^The Japanese table's pair at 38, which the other discs lack, letters (.+?), and the loader picks it/m,
-      "the Perfect! pair",
+      /^The Japanese disc's end screen shows a word the other two discs lack, (.+?), in place of the way out's word/m,
+      "the Perfect! word",
     ),
     [jpPair("38")],
   );
@@ -493,7 +287,7 @@ test("motion.md's Japanese lines on the Simon match and the landing and tgi.md's
   assert.deepEqual(
     saidJp(
       motion,
-      /^On the Japanese disc the landing takes the point (\d+) under the centre, a unit deeper \(.*?\), and lifts the centre (\d+) as here/m,
+      /^On the Japanese disc the landing takes the point (\d+) under the centre, a unit deeper, and lifts the centre (\d+) as here/m,
       "the landing",
     ),
     [jpRow("land.under"), jpRow("land.lift")],

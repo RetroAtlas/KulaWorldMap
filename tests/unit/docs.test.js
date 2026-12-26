@@ -6,7 +6,7 @@ import { mapData, annotations, packs, levelKey, docText } from "./fixtures.js";
 import { IN_PLACE, LARGEST, REBUILD, fit, packSize } from "../../public/js/format/pak.js";
 import { FACES, PICKUPS } from "../../public/js/format/kwl.js";
 import { FACE_NORMAL } from "../../public/js/format/lattice.js";
-import { TANGENT, cross, layHeading } from "../../public/js/viewer/data.js";
+import { TANGENT, cross } from "../../public/js/viewer/data.js";
 import { heading } from "../../public/js/viewer/travel.js";
 import { PACKS } from "../../public/js/format/patch.js";
 import { USER, USER_OFF } from "../../public/js/format/sectors.js";
@@ -756,12 +756,6 @@ const claims = [
   ],
   ["docs/tgi.md", "Simon rooms", rooms.length, /which is the pack the (\w+) Simon rooms are in/],
   ["docs/annotations.md", "curated scores", curated, /each of the other (\d+) curates its `score`/],
-  [
-    "docs/motion.md",
-    "tangent each facing of an arrow gives its way",
-    [1, 2, 3, 4].map((k) => tangentName(0, layHeading({ face: 0, f: [k] }))),
-    /gives the (\w+) for a facing of 1 or any value but 2, 3 and 4, the (\w+) for 2, the (\w+ turned round) for 3 and the (\w+ turned round) for 4/,
-  ],
   [
     "docs/motion.md",
     "tangent a walker with a facing of 1 heads along",

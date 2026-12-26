@@ -3,7 +3,7 @@
 ## What and why
 
 The sidebar lists each Simon room under the world the game plays it in on the mode's first round, Hiro's room first, which is a reading of the US executable:
-its next-level routine steps the world word and the room's slot together from the first, so the k-th room is played in the k-th world on the first round, and the PAL executable does the same ("The Simon rooms" in [docs/motion.md](../docs/motion.md), [docs/tgi.md](../docs/tgi.md)).
+its next-level routine steps the world word and the room's slot together from the first, so the k-th room is played in the k-th world on the first round ("The Simon rooms" in [docs/motion.md](../docs/motion.md), [docs/tgi.md](../docs/tgi.md)), and the PAL executable does the same.
 The Japanese executable, `SCPS_100.64`, holds no such list:
 its branch picks the next room by the player's progress and a counted word, so the world a room is played in there is open, and the map draws the Japanese rooms, which are the US rooms byte for byte, in the US worlds, as it draws any level the release file does not carry.
 
