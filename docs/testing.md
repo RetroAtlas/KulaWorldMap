@@ -129,14 +129,6 @@ Sound effects stands on by default, so a test whose premise is the switch off, a
 The held clock holds no sound:
 a voice leaves `voices` as its sample ends in real time, and what the page puts out is on the audio's clock, so a test that counts a run's voices steps the frames itself in one evaluate, and one that hears polls a frame at a time under a deadline and never waits a fixed time.
 
-The test of a pick while the ball is on the level, in `play-sounds.spec.js`, picks with a plain click, since a right click is offered to no tool and so would sound though play took every click for itself.
-
-The test of the level started again, in `play-sounds.spec.js`, steps no frame after the press, since the reaper's next pass takes the cut loop off play's bus whether or not the level's sound was made afresh, and counts the start's sources, since the first run's start may still sound on the bus as the level ends.
-
-The test of a link that brings another disc to a page already open, in `boot.spec.js`, opens on no link and follows one to another level, so that a page that took the first link it hears for the one its visit opened on, or kept the bank anew on every `level-changed`, would fetch nothing and fail it.
-
-The test of a link back to a disc whose textures have landed goes from the Japanese disc to the US disc within one world, so that no `atlas-loaded` follows the link, and a page that waited for one would fetch nothing and fail it.
-
 The suite runs in Chromium, where Playwright grants the page activation and a context runs as it is made, so no browser test holds the unlock a press makes in a browser that starts a page's sound only from a press;
 `js/viewer/ui/audio.js` keeps the unlock within the press, before anything is awaited.
 
@@ -144,13 +136,6 @@ The unit tests of `js/viewer/ui/audio.js` run in a browser of the test's own, so
 
 What the suite holds of the unlock is, for the presses that ask for the ball, the event it is made within, and for `p` among them that play is asked for first, which `makingContexts` and `askedAndBegun` in `soundhelpers.js` read;
 no browser test reads the event of the unlock that a pick, Play sound or the Sound effects switch makes.
-
-The tests of the level's start on a context yet to run, in `play-suspended.spec.js`, hold the clock before the press, since `js/viewer/ui/audio.js` counts a context as waking for three seconds of the page's clock from its press, and play's modules load on that press, over as long as the machine takes.
-
-In `heard.spec.js` the page's output is heard where anything stands in the analysers' whole span, so that a look that comes late still finds a short sound, and silent where nothing stands in the newest sixth of a second, a stretch none of the bank's loops falls silent for.
-
-Two looks at the two sides' analysers can fall a block of samples apart, so a test compares the sides by their peaks over the whole sound, through `loudest` at the head of `heard.spec.js`.
-It begins `loudest` before it steps the frames to the sound, which can pass out of the analysers' span in a stall, and then holds the frames until `loudest` is done, since a later sound begun before the silence would be measured with it.
 
 A test that hears play keeps the disc's bank back until play has drawn a frame, through `playUnheard` at the head of `heard.spec.js`, since the arcade's level opens on its start's sound, about two seconds long, which would be heard over the sound the test means, and a one-shot that play calls before its bank has landed is never heard late.
 

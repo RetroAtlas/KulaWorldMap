@@ -16,7 +16,8 @@ import { TYPE } from "../../public/js/format/lattice.js";
 
 /** Have the page's audio context say it is suspended, leave its resume unsettled and tell of no
     change of state, as one a press has asked to run stands until it runs, from before the page
-    loads. */
+    loads: Chromium tells of a context's running a moment after it makes one, which would end the
+    wait the page keeps for a waking context. */
 const yetToRun = (page) =>
   page.addInitScript(() => {
     Object.defineProperty(BaseAudioContext.prototype, "state", { get: () => "suspended" });
@@ -50,6 +51,7 @@ async function begunWaking(page) {
   await settle(page);
   await bank;
   const { sound } = await table(page);
+  // held before the press, which loads play's modules while the page's clock times the waking
   await frozen(page);
   const look = firstSounds(page);
   await page.keyboard.press("p");

@@ -8,10 +8,12 @@ const BANK = "**/sfx/HIRO.sfx";
 // the block ahead of the start, and the one to its right
 const AHEAD = [17, 16, 17];
 const BESIDE = [18, 16, 17];
-// how many of the analysers' newest samples stand empty where the output is silent
+// how many of the analysers' newest samples stand empty where the output is silent, a stretch no
+// loop of the bank falls silent for
 const QUIET = 8192;
 
-/** Whether the page's output comes to be heard within `ms`, or with `on` off comes to silence. */
+/** Whether the page's output comes to be heard within `ms`, or with `on` off comes to silence.
+    Heard is over the analysers' whole span, so that a late look still finds a short sound. */
 const comes = (page, on, ms) =>
   page.evaluate(
     async ([on, ms, quiet]) => {
@@ -29,8 +31,8 @@ const audible = (page, ms = 3000) => comes(page, true, ms);
 
 const silent = (page, ms = 3000) => comes(page, false, ms);
 
-/** The most each side reaches at the page's output over one sound, left then right, or over
-    `ms`. */
+/** The most each side reaches at the page's output over one sound, left then right, or over `ms`:
+    single looks at the two sides' analysers can fall a block of samples apart. */
 const loudest = (page, ms = 3000) =>
   page.evaluate(
     async ([ms, quiet]) => {
@@ -104,6 +106,8 @@ test("moving spikes to the right of the ball in play are heard louder on the rig
     faces: [[BESIDE, 0, { type: TYPE.MOVING_SPIKES }]],
   });
   const { number } = await momentOf(page, TYPE.MOVING_SPIKES, "rise");
+  // begun before the step to the sound, which can pass out of the analysers' span in a stall; the
+  // frames then wait on it, since a later sound would be measured with this one
   const heard = loudest(page);
   await firstTwo(page, number, 300);
   const [left, right] = await heard;

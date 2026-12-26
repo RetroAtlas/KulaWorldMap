@@ -362,6 +362,7 @@ test("with Sound effects on, a pick of a thing while the ball is on the level pl
   const coin = await pickable(page, TYPE.COIN);
   const { number, sample, gain } = await momentOf(page, TYPE.COIN, "take");
   const heard = firstPreviews(page);
+  // a right click is offered to no tool, so it would sound though play took every click
   await page.mouse.click(coin.x, coin.y);
   expect(await heard).toEqual([
     { bus: "previews", number, sample, loop: false, reverb: false, left: gain, right: gain },
@@ -460,8 +461,10 @@ test("Space as the level has ended starts it again with its sound made afresh, t
   await stepUntil(page, { line: ENDED }, 4 * hz);
   const before = (await voicesOf(page, start)).length;
   await page.keyboard.press(" ");
+  // no frame is stepped, since the reaper's next pass takes the cut loop off the bus either way
   expect((await onPlay(page)).map((v) => v.number)).not.toContain(number);
   expect((await voicesOf(page, sample)).map((v) => v.stopped)).toEqual([true]);
+  // counted, since the first run's start may still sound on the bus
   expect(await voicesOf(page, start)).toHaveLength(before + 1);
 });
 

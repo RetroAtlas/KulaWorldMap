@@ -227,6 +227,8 @@ test("with Sound effects on, a link that brings another disc to a page already o
     await route.continue();
   });
   await soundOn(page);
+  // opened on no link and led to another level, so that a page that takes the first link for its
+  // visit's own, or keeps the bank anew on every `level-changed`, fetches nothing
   await page.goto("/");
   await settle(page);
   await expect.poll(() => asked.filter((p) => p.startsWith("/sfx/"))).toEqual(["/sfx/HIRO.sfx"]);
@@ -252,6 +254,7 @@ test("with Sound effects on, a link that brings back a disc whose textures have 
   await page.goto("/#HIRO/0/45,35/fit/33/d-jp");
   await settle(page);
   await expect.poll(() => asked.filter((p) => p.startsWith("/sfx/"))).toEqual(["/sfx/jp/HIRO.sfx"]);
+  // within one world, so that a page that waits for its textures to land again fetches nothing
   await page.evaluate(() => {
     location.hash = "#HIRO/1/45,35/fit/33";
   });
