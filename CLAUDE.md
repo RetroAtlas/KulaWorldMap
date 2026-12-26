@@ -5,19 +5,19 @@ Read [README.md](README.md) first: what this is, how to run and rebuild it, and 
 
 This file is rules.
 What the game does is in [docs/](docs/), and the addresses a reading of it rests on are in the tools under `tools/`.
-The viewer's controls and modules are in [docs/viewer.md](docs/viewer.md), and the argument for a reading is in the commit that landed it.
+[docs/viewer.md](docs/viewer.md) says what the viewer's controls do and why the viewer is built as it is, and the argument for a reading is in the commit that landed it.
 A new finding goes to those places and not here.
 
 ## Before touching the parser, the viewer's axes or the artwork
 
 Read [docs/level-format.md](docs/level-format.md) before changing anything under `tools/` that reads a level, or anything in the viewer that turns a cell into a point on the screen.
 
-Four readings in it cost more than the rest to get right, and none can be settled from the disc alone, since a mirror image or a shifted framing reads as cleanly as the truth and a kind is named by what the game shows:
+Four readings in it cost more than the rest to get right, since a mirror image reads as cleanly as the truth, a shifted framing passes the check of each record's coordinates and a kind is named by what the game shows:
 
 - The lattice is 34 x 34 x 34, indexed `x*1156 + y*34 + z`.
   `z` counts downward, so the smallest `z` in a level is its highest block, and seen from above with `x` to the right, `y` counts down the page.
 - The cell closes a record; it does not open the next one.
-  The build's cross-check passes under both framings, so it cannot tell them apart.
+  The build's check of a record's coordinates passes under both framings, and what refuses the wrong one is its check that no trailer stands among the records.
 - The six slots of a record are the six faces of its block, in the order top, `+x`, `+y`, `-y`, `-x`, underside.
   A slot has no position of its own: 51 records are zeroed past the first slot, and a range test on slots once read 255 objects out of them.
 - The five lattice styles and a record's kind word are one enumeration of block kinds; what stands on a block is named by its type alone.
@@ -28,9 +28,17 @@ A points value changes only with the arithmetic in [docs/level-format.md](docs/l
 
 Do not re-derive the lattice from file sizes.
 
-Read [docs/camera.md](docs/camera.md) before touching the start camera the viewer draws or the view it takes in play and at an ending, [docs/tgi.md](docs/tgi.md) before touching `tools/kula_tgi.py`, `tools/kula_tex.py` or `tools/kula_skins.py`, or anything in the viewer that picks a texture for a face, [docs/ggi.md](docs/ggi.md) before touching `tools/kula_ggi.py`, and [docs/sound.md](docs/sound.md) before touching `tools/kula_sfx.py`, `tools/kula_motion_sound.py` or `tools/kula_motion_moments.py`, or anything in the viewer that plays a sound.
+Read the document of what a change touches before making it:
 
-Read [docs/community.md](docs/community.md) before touching the catalogue of community levels, its records, the tool that joins them or the share codec, and [backlog item 37](backlog/item-037-an-intake-that-runs-itself.md) before the intake it designs.
+- [docs/camera.md](docs/camera.md): the start camera the viewer draws, and the view it takes in play and at an ending.
+- [docs/tgi.md](docs/tgi.md): how the artwork is read, and which texture a face takes.
+- [docs/ggi.md](docs/ggi.md): how the objects' meshes and lights are read.
+- [docs/motion.md](docs/motion.md): what the game does every frame to the ball, to each thing and to the clock, which play and the map's motion follow.
+- [docs/sound.md](docs/sound.md): how the sound bank and the moments the game sounds are read, and what the viewer plays of them.
+- [docs/community.md](docs/community.md): the catalogue of community levels, its records and the tool that joins them.
+- "The link that carries a level" in [docs/editor.md](docs/editor.md): the text a link carries a level in.
+- [docs/disc.md](docs/disc.md): how a level is placed onto a disc's image and carried in a patch.
+- [Backlog item 37](backlog/item-037-an-intake-that-runs-itself.md): an intake for the community levels, which is designed and not built.
 
 [docs/viewer.md](docs/viewer.md) says what every control of the viewer does, so a change to one brings it up to date in the same commit.
 
@@ -46,17 +54,13 @@ Read [docs/community.md](docs/community.md) before touching the catalogue of com
 - `ruff check tools/` at the release [.github/workflows/ci.yml](.github/workflows/ci.yml) pins, which `pipx run ruff==<release> check tools/` runs without installing it.
 - `npm run test:browser` when the viewer or its tests changed.
 
-A change to the viewer that is to draw exactly as before, a move, a re-wiring or a speed-up, is proven with `npm run pixels`, which renders the working tree and `HEAD` over the matrix in `tests/pixels/cases.js` with the clock held still, with the editor absent and with it loaded, and names every capture whose map, pick, hit test or animation differs, or whose strip and HUD say something else with the ball on a level, and passes when it names none.
-A change meant to draw differently does not run it: most captures show the thing it changes, so the list says nothing its browser test and a look in the viewer do not.
-
-The matrix also stands the ball on a level, so a move inside play is proven by `npm run pixels` as a move inside the viewer is.
-
-A change to the stylesheet that is to show exactly as before, a rule moved, a file cut or a selector regrouped, is proven with `npm run styles`, which opens the page at the working tree and at `HEAD` in the interface states of `tests/styles/states.js`, each waiting for what it opened to stand, and compares the computed style of every element and of every `::before` and `::after` it draws, read as the state stands under reduced motion, with motion allowed and every animation held at its first frame, and with hover, focus and active forced on every element, each alone and all at once, and names every state in which one differs, with the properties, and passes when it names none.
-A change meant to show differently does not run it.
+A change to the viewer that is to draw exactly as before, a move, a re-wiring or a speed-up, inside play or out of it, is proven with `npm run pixels`, and a change to the stylesheet that is to show exactly as before, a rule moved, a file cut or a selector regrouped, with `npm run styles`.
+Each renders the working tree and `HEAD`, names what differs and passes when it names nothing, and [docs/testing.md](docs/testing.md) says what its pass cannot show.
+A change meant to draw or to show differently runs neither: most of what it would name is the change itself, so the list says nothing its browser test and a look in the viewer do not.
 
 A new surface earns a state in the list of its subject beside `tests/styles/states.js`, and `npm run styles -- --unseen` names every rule of the stylesheet no state shows.
 
-Where a change is about speed, `npm run frame` says where a frame's main-thread time goes, part by part, at a phone's size with the CPU slowed, and given a ref measures that ref beside the working tree, and `npm run boot` opens the page over a throttled network and says when its first paint, its first frame and its first textured frame land, given a ref beside that ref's paint and frames;
+Where a change is about speed, `npm run frame` says where a frame's main-thread time goes, and `npm run boot` when a visit's first paint and first frames land over a throttled network, each beside a ref's figures where one is given;
 both are there to reach for, not checks a commit must pass.
 
 No commit message reports what a test found, a test of its own or any other: every commit passes them all.
@@ -75,12 +79,10 @@ No commit message reports what a test found, a test of its own or any other: eve
   The unit tests hold each to that length, whatever lines it runs over.
 - The prose of the docs, the backlog, the README and this file breaks by sentence, never at a width:
   a line ends with its sentence, and in a sentence of more than 200 characters with each semicolon or colon that ends a clause too.
-  No line ends inside a code span, a link, a quotation or a parenthesis, a list item's further lines are indented to its text, and a heading, a table, a code block and a quote keep the lines they have.
   `node tools/prose.js` does the breaking, in the files it is named or in all of them, and the unit tests fail a file it would change.
 - A possessive keeps its noun, in the docs, the backlog, the README, this file, the site's text, a comment and a test's title:
   "as the game's eye does", never "as the game's does", and "the pick's sound never", never "the pick's never", since one left bare reads as a slip.
-  A list's possessives may share the noun that follows the last of them, a possessive may stand before the code span that names its noun, and "of its own" stands.
-  The unit tests fail a line of the docs whose possessive meets a stop, a verb or a word that opens a clause.
+  The unit tests fail one in the docs that meets a stop, a verb or a word that opens a clause, and pass one left bare before any other word.
 - A `##` title is renamed only in a commit that updates every citation of it, since the docs cite their own sections and each other's sections by title.
   A long section takes `###` subsections at its own turns, in its own words, repeating no heading of its document, unless its readings open on bold leads, which head them already;
   `docs/annotations.md` takes none, since its tests read every `###` as an entry and end a section at any heading.
@@ -88,7 +90,7 @@ No commit message reports what a test found, a test of its own or any other: eve
 - The Pages deploy is the last job of [.github/workflows/ci.yml](.github/workflows/ci.yml) and `needs` every check job in it, so a push to `main` publishes only what passed;
   a check that lands in a workflow of its own would gate nothing.
   The job is the one OddworldMap runs, action versions included.
-- CI runs the browser suite in Playwright's own container image at the version `package.json` pins `@playwright/test` to, the image carrying the browser build that version expects, so the job installs none;
+- CI runs the browser suite in Playwright's own container image at the version `package.json` pins `@playwright/test` to;
   a bump of the pin moves the image's tag in [.github/workflows/ci.yml](.github/workflows/ci.yml) in the same commit, which the unit tests hold.
 - What the site says, anything under `public/` a visitor can read or hear, is for someone looking at the map.
   Take out how the project knows a thing: the evidence for a reading, the counts and cross-checks that prove it, and what is or is not decoded yet.
@@ -129,8 +131,7 @@ No commit message reports what a test found, a test of its own or any other: eve
   none is renamed to make room, and no rank is under 10, which leaves room ahead of the base.
 - Every module under `public/js`, partial under `public/css`, spec under `tests/browser`, file under `tests/unit`, other script under `tests/` and tool or test under `tools/` is held under a size by the unit tests:
   1,000 lines for a unit test or a tool and 800 for a module, a partial, a spec or any other script under `tests/`.
-- A file already over its cap stands in the size test's table at its allowance, the next hundred above its size;
-  a commit that shrinks it lowers the row, none raises one, and the commit that brings it under the cap takes its row out.
+  A file already over its cap has a row in the size test's table, which a commit may lower and none may raise ("The budgets" in [docs/testing.md](docs/testing.md)).
 - A change that would push a file past its cap or its row splits the file first, in a commit of its own, where its sections join, a subject to a file.
 - A module without section comments gains them before it is split.
 - A partial takes no section comments: its selectors mark where its surfaces join, and it is split there.
@@ -189,23 +190,8 @@ After any change to the level writers, whoever holds the discs runs `python3 too
 
 ### Where a check lives
 
-- A check lives where what it checks is computed.
-- A unit test holds anything a module computes: the simulation, the camera's arithmetic, the sentences, the formats and their readers and writers.
-- A browser test holds only what only a browser shows: layout and boxes, a pointer or a key reaching a control, focus, the lazy load, the canvas's pixels and the live region.
-- A browser test asserts the wiring, that the strip says one thing after another, and never replays frame by frame what a unit test replays.
-- A game formula is never re-derived in a test; the test reads the table's word and the module's result.
-- A new browser test is one behaviour; a test that would assert a second is cut in two, the second taking the first's setup through a helper.
-- A browser test of play holds the page's clock before its first step of the game and steps the game through the shared helpers, reading the frames it means;
-  it waits on the wall clock only where the wall clock is its subject.
-- The live region, the toasts, the drawer and the hash's deferred write run on timers and animation frames the held clock does not drive, and a held-clock test awaits or flushes them.
-- A browser test runs under five seconds on a developer's machine and ten in CI;
-  one that cannot carries `test.slow()` with a line saying what it waits for, and the suite's reporter names any other and fails the run.
-- A spec file is one subject, named for it; a new test goes in the spec of its subject, and a new spec is made only for a subject no spec holds.
-- A spec at its cap splits by the behaviours it holds, each file named for them.
-- A helper two specs need moves to a helper module beside them, named for what it serves; a helper one spec needs stays at that spec's head.
-- A feature commit adds a unit test where the change is arithmetic, one assertion to the browser test of the same behaviour where it is wiring, and a new browser test only for a new behaviour the browser alone shows.
-- A commit that adds a browser test names in its body the unit test, by file and title, that holds what the change computes.
-- A reading only the disc can hold is held by the tool's own check against the disc, or by a rebuild that changes nothing committed.
+A check lives where what it checks is computed: a unit test holds what a module computes, a browser test what only a browser shows, and a tool's own check against the disc what only the disc can hold.
+Read [docs/testing.md](docs/testing.md) before adding or changing a test: it has the rules each kind of test keeps to, the helpers and the budgets.
 
 ## Naming
 

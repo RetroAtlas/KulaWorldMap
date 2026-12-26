@@ -106,7 +106,7 @@ the North American one where the disc's bank is that one byte for byte, as the P
 - [docs/disc.md](docs/disc.md): the disc image and its sectors, how the three discs differ, and how a level is placed onto it and carried in a patch.
 - [docs/community.md](docs/community.md): the community levels, the catalogue that carries them, its shape, its gates and the slots its levels open under.
 - [docs/tools.md](docs/tools.md): what the tools need, the order they are run in, and what the build does with a map that has pending rows.
-- [docs/testing.md](docs/testing.md): the checks, how each suite runs, what its pass cannot show and how a test is added.
+- [docs/testing.md](docs/testing.md): the checks, how each suite runs, what its pass cannot show, which check a thing belongs in, how a test is added, and the budgets.
 - [CLAUDE.md](CLAUDE.md): the rules for changing any of it, and [backlog/](backlog/) the open questions.
 
 ## Licensing

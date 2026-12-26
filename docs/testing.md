@@ -2,8 +2,7 @@
 
 Every check of the repo lives where what it checks is computed:
 a unit test for what a module computes, a browser test for what only a browser shows, a pixel capture for a change meant to draw as before, a comparison of computed styles for a change to the stylesheet meant to show as before, and the Python suite for the tools, with the disc where a reading needs it.
-[CLAUDE.md](../CLAUDE.md) states the rules under "Where a check lives";
-this document says how each suite runs and what its pass cannot show, what holds a reading to its disc, how a test is added, and the budgets.
+This document says how each suite runs and what its pass cannot show, what holds a reading to its disc, which check a thing belongs in, how a test is added, and the budgets.
 What a test file holds, the titles of its tests say, and no list here says it again.
 
 ## The suites
@@ -36,6 +35,11 @@ CI stops each job the deploy waits on at a count of minutes the workflow names, 
 it proves a change meant to draw as before, a move or a re-wiring, and is not run for one meant to draw differently.
 
 The matrix runs with the editor absent and again with it loaded by a level kept in storage, that side working Your levels open and scrolled into view so the level's tile paints before every capture, and a still paint that left the frame's view or its switches swapped would show in the map's hashes.
+
+A capture reads the map, the pick a pointer is answered from and what the hit test finds in it, and with the ball on a level the words of the strip and the HUD, in Chromium at one size of window, so a change to the compass, the panel, the sidebar or a phone's layout passes unseen.
+The editor is loaded and never opened on a level, so nothing it draws over one is captured.
+
+The ball is stood on a level and never moved, and the one ending captured is the ending of a clock run out, so a roll, a jump, a thing taken and every other ending are in no capture.
 
 `npm run styles` opens the page at the working tree and at a ref, `HEAD` unless one is given, in each interface state of `tests/styles/states.js`, and compares the computed style of every element and of every `::before` and `::after` it draws, naming every state in which one differs, with the elements and the properties;
 it proves a change to the stylesheet meant to show as before, a rule moved or a file cut, and is not run for one meant to show differently.
@@ -90,14 +94,19 @@ A game formula is never re-derived in a test; the test reads the table's word an
 
 ## How a test is added
 
+A new browser test is one behaviour; a test that would assert a second is cut in two, the second taking the first's setup through a helper.
+
 A spec file is one subject, named for it: a new browser test goes in the spec of its subject, and a new spec is made only for a subject no spec holds.
+A spec at its cap splits by the behaviours it holds, each file named for them.
+
 The helpers two specs need live in a helper module beside them:
 `tests/browser/helpers.js` holds what the map's specs share, and each other module is named for its area, as `playhelpers.js` is for play;
 a helper one spec needs stays at that spec's head.
 Read a helper module's exports before writing a helper of your own.
 
-A feature commit adds a unit test where the change is arithmetic, one assertion to the browser test of the same behaviour where it is wiring, and a new browser test only for a new behaviour the browser alone shows;
-its body names the unit test, by file and title, that holds what the change computes.
+A feature commit adds a unit test where the change is arithmetic, one assertion to the browser test of the same behaviour where it is wiring, and a new browser test only for a new behaviour the browser alone shows.
+
+A commit that adds a browser test names in its body the unit test, by file and title, that holds what the change computes.
 
 A browser test that reads a point to click soon after the page opens waits through `still` in `helpers.js` for the page's transitions to end, since the sidebar slides in as the page opens, the canvas narrowing and the fitted view following it, and a point read on the way stands beside the thing once the slide has ended.
 
