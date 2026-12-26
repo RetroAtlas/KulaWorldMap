@@ -186,8 +186,8 @@ class Ggi:
 
 
 # The last section is the sprites: `u32 count`, then per sprite `i16 bpp, i16 abr`,
-# for a paletted one `u16 x, y` of its palette in VRAM, `i16 inline, u16 late`
-# and the palette's words where `inline` is 0, and then `u16 x, y, w, h` of
+# `u16 x, y` of its palette in VRAM, unset for a 16-bit one, `i16 inline, u16 late`,
+# a paletted one's palette where `inline` is 0, and then `u16 x, y, w, h` of
 # the image with its pixels where `late` is 0, w in pixels and the data padded
 # to four bytes. Everything is a VRAM upload, like the artwork's uploads.
 TEXTURES = 6
