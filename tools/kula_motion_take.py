@@ -117,7 +117,7 @@ CHECKS = [
     (0x80051390, "beq $s5, $zero, 0x800513b8", "and draws every face through it"),
     (0x8002a3e8, "jal 0x8002bf50", "the frame's draw runs the blink before the light"),
     (0x8002a3c8, "lw $s0, 12096($gp)", "under a gate of its own"),
-    (0x8002a3d8, "bne $s0, $v0, 0x8002a6c8", "which is not read"),
+    (0x8002a3d8, "bne $s0, $v0, 0x8002a6c8", "and runs neither while that is not 1"),
     (0x8003b300, "bltz $v0, 0x8003b310", "and the invincibility pill's word"),
     (0x8003b30c, "sw $v0, -23744($at)", "by its step"),
     (0x8003b31c, "bltz $v0, 0x8003b35c", "and while that runs"),
