@@ -114,7 +114,7 @@ the run keeps the tables the release file already carries instead, a key it lack
 - [docs/disc.md](docs/disc.md): the disc image, its sectors and the room in each pack, and how a level is placed onto it and carried in a patch.
 - [docs/community.md](docs/community.md): the community levels, the catalogue that carries them, its shape, its gates and the slots its levels open under.
 - [docs/tools.md](docs/tools.md): what each tool under `tools/` does.
-- [docs/testing.md](docs/testing.md): the checks, what each suite holds, how it runs and how a test is added.
+- [docs/testing.md](docs/testing.md): the checks, how each suite runs, what its pass cannot show and how a test is added.
 - [CLAUDE.md](CLAUDE.md): the rules for changing any of it, and [backlog/](backlog/) the open questions.
 
 ## Licensing

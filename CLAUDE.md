@@ -32,7 +32,7 @@ Read [docs/community.md](docs/community.md) before touching the catalogue of com
 
 [docs/viewer.md](docs/viewer.md) says what every control of the viewer does, so a change to one brings it up to date in the same commit.
 
-[docs/testing.md](docs/testing.md) says what each suite of checks is, how it runs and how a test is added, so a change to a suite, a helper module or the config brings it up to date in the same commit.
+[docs/testing.md](docs/testing.md) says how each suite of checks runs, what its pass cannot show and how a test is added, so a change to one of those brings it up to date in the same commit.
 
 ## Before a commit
 

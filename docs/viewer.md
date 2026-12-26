@@ -1270,7 +1270,7 @@ twice on the disc's largest level, HIDDEN 10, where the game's eye sees two and 
 
 In Firefox a frame through a lens costs as much as the flat view's frame to twice as much, and in Apple's WebKit less than it, but for a level of invisible blocks, whose added textures keep the pattern and cost that engine three times the flat view's frame ([backlog item 46](../backlog/item-046-an-added-texture-through-the-games-eye-in-webkit.md)).
 
-`npm run frame -- --play` measures a frame through the lens, with `--show perspective=false` the flat view's frame behind the ball, and with `--engine` either of them in Firefox or WebKit ([testing.md](testing.md)).
+`npm run frame -- --play` measures a frame through the lens, with `--show perspective=false` the flat view's frame behind the ball, and with `--engine` either of them in Firefox or WebKit.
 
 Under a lens a cell is painted, and laid on the pick, only where a sphere of a block and a half about its middle, which holds its block and what stands on it, reaches inside each of the four planes through the eye and a side of the canvas.
 
