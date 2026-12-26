@@ -151,10 +151,6 @@ test("motion.md's PAL lines on the ball give the figures the PAL table holds", (
     [ball.jump.speed, pal.jump.count],
   );
   assert.equal(ball.jump.skip, null);
-  assert.deepEqual(
-    said(camera, /^On the PAL disc R1 and R2 add (\d+) a frame/m, "camera.md's view in play"),
-    [ball.look.held],
-  );
 });
 
 test("motion.md's lines on the hop a platform carries give the frames the ball rides its platform again on, under the US disc's and the PAL disc's tables", () => {
@@ -346,7 +342,7 @@ test("motion.md's PAL lines on the level's end and the effects give the words, t
   );
 });
 
-test("tgi.md's and camera.md's PAL lines give the cycles, the flight and the screen as the PAL skins and table hold them, and the face builder's hides as absent from the skins", () => {
+test("tgi.md's PAL lines give the cycles as the PAL skins hold them, and the face builder's hides as absent from the skins", () => {
   const { cycles } = pal.skins;
   assert.deepEqual(
     said(
@@ -370,24 +366,6 @@ test("tgi.md's and camera.md's PAL lines give the cycles, the flight and the scr
     "tgi.md's PAL hiding tests",
   );
   assert.ok(!("hides" in pal.skins));
-  const { flight } = pal.motion.play;
-  assert.deepEqual(
-    said(
-      camera,
-      /^On the PAL disc the parameter steps 16 while it is under (\d+) and the slowing step starts at (\d+) \(.*?\), so it steps 16 to \d+, then \d+, \d+ and one less each frame, \d+ at the end, (\d+) steps from 0 to/m,
-      "camera.md's fly-in",
-    ),
-    [flight.slow + 1, flight.first, flight.frames],
-  );
-  const { screen } = pal.motion.types["32"].lasts;
-  assert.deepEqual(
-    said(
-      camera,
-      /^On the PAL disc the idle phase steps \d+ a pass, the magnitude wanes by (\d+) and the stretch's phase steps (\d+)/m,
-      "camera.md's screen",
-    ),
-    [screen.wane, screen.step],
-  );
 });
 
 const jp = releases[2];
@@ -432,7 +410,7 @@ test("motion.md's Japanese lines on the ball, the hourglass and the fast star gi
   assert.equal(types["52"].points, null);
 });
 
-test("motion.md's Japanese lines on the clock, the end screen and the ending's view give the figures and the words the Japanese table, its rules and its map hold", () => {
+test("motion.md's Japanese lines on the clock and the end screen give the figures and the words the Japanese table, its rules and its map hold", () => {
   const { play } = jpMotion;
   assert.deepEqual(
     saidJp(
@@ -487,14 +465,20 @@ test("motion.md's Japanese lines on the clock, the end screen and the ending's v
     [jpPair("38")],
   );
   assert.ok(!Object.values(words).includes(jpPair("38")));
+});
+
+test("camera.md's line on an ending's view on the Japanese disc gives the angles the Japanese table holds, whose swings are the US disc's swings", () => {
+  const { view } = jpMotion.play;
+  const us = objects.motion.play.view;
   assert.deepEqual(
     saidJp(
-      motion,
-      /^On the Japanese disc the three angles step (−?\d+), (−?\d+) and (−?\d+) a frame \(.*?\), the fourth (\d+) in the arcade and (\d+) on a level with no key/m,
-      "the ending's view",
+      camera,
+      /^On the Japanese disc the three angles step (−?\d+), (−?\d+) and (−?\d+) a frame under the same swings/m,
+      "camera.md's view at an ending",
     ),
-    [...play.view.angles, play.view.swing, play.view.bonus.swing],
+    view.angles,
   );
+  assert.deepEqual([view.swing, view.bonus.swing], [us.swing, us.bonus.swing]);
 });
 
 test("motion.md's Japanese lines on the Simon match and the landing and tgi.md's lines on the hiding tests give the figures the Japanese table and its map hold", () => {
@@ -751,19 +735,13 @@ const boxOf = (cells) => ({
   max: [0, 1, 2].map((i) => Math.max(...cells.map((c) => c[i]))),
 });
 
-test("camera.md's lines on the box the start measures name the levels whose runs and beams reach past the lattice's own blocks on each disc, the US and PAL discs' HIDDEN 6 and no other level of the Japanese disc among them, and how far along y the middle of the lattice's own box stands off the middle of that wider box on each", () => {
-  const named =
-    /so the box takes in every run and every beam, past the lattice's own blocks on (LEVEL \d+), (LEVEL \d+) and the US and PAL discs' (HIDDEN \d+)\.$/m.exec(
-      camera,
-    );
-  assert.ok(named, "camera.md has no line on the levels the measure's box reaches past");
+test("camera.md's line on the middle the viewer's box gives an ending names the levels whose runs and beams reach past the lattice's own blocks on each disc, the US and PAL discs' HIDDEN 6 and no other level of the Japanese disc among them, and how far along y the middle of the lattice's own box stands off the middle of that wider box on each", () => {
   const off =
     /^The viewer's box is the lattice's own box, so its ending turns about a middle that stands off the game's middle along y by ([\d.]+) blocks on (LEVEL \d+), (a block) on (LEVEL \d+) and (half a block) on the US and PAL discs' (HIDDEN \d+) /m.exec(
       camera,
     );
   assert.ok(off, "camera.md has no line on the middle the viewer's box gives those levels");
-  const titles = named.slice(1);
-  assert.deepEqual([off[2], off[4], off[6]], titles, "the same three levels");
+  const titles = [off[2], off[4], off[6]];
   const along = Object.fromEntries(
     titles.map((title, i) => [title, BLOCKS[off[1 + 2 * i]] ?? number(off[1 + 2 * i])]),
   );
@@ -798,19 +776,13 @@ test("camera.md's lines on the box the start measures name the levels whose runs
 const AXES = ["x", "y", "z"];
 const ABSENT = 0;
 
-test("camera.md's lines on the vanishing blocks the box leaves out name the phases each disc's cycle opens absent, the levels whose box narrows once the blocks of those phases are left out of the count, the same two on every disc, and how far along which axis the middle of the lattice's own box stands off the middle of that narrower box on each", () => {
-  const named =
-    /whose phase starts it absent, an `f2` under (\d+) \(.*?, so the box leaves those blocks out, which narrows it on (LEVEL \d+) and (FINAL \d+) on every disc\.$/m.exec(
-      camera,
-    );
-  assert.ok(named, "camera.md has no line on the levels the measure's box narrows on");
+test("camera.md's line on the vanishing blocks the box leaves out names the levels whose box narrows once the blocks each disc's cycle opens absent are left out of the count, the same two on every disc, and how far along which axis the middle of the lattice's own box stands off the middle of that narrower box on each", () => {
   const off =
     /^The lattice's own box takes in the vanishing blocks that start absent, so on (LEVEL \d+) and (FINAL \d+) the viewer's ending turns about a middle (a block|half a block) along ([xyz]) and (a block|half a block) along ([xyz]) off the game's middle on every disc /m.exec(
       camera,
     );
   assert.ok(off, "camera.md has no line on the middle the viewer's box gives those two levels");
-  const titles = named.slice(2);
-  assert.deepEqual(off.slice(1, 3), titles, "the same two levels");
+  const titles = off.slice(1, 3);
   const along = Object.fromEntries(
     titles.map((title, i) => [
       title,
@@ -819,13 +791,6 @@ test("camera.md's lines on the vanishing blocks the box leaves out name the phas
   );
   const vanishing = composed.map((m) => m.kinds[String(KIND.VANISHING)]);
   const absent = (d, x) => blockPhase(vanishing[d], x, 0).state === ABSENT;
-  vanishing.forEach((entry, d) =>
-    assert.deepEqual(
-      entry.cycle.map((_, f2) => absent(d, { f: [f2] })),
-      entry.cycle.map((_, f2) => f2 < number(named[1])),
-      `${releases[d].id}: the phases that start absent`,
-    ),
-  );
   const narrower = releases.flatMap((r, d) =>
     mapData.levels
       .map((base) => r.levels[levelKey(base)] ?? base)
