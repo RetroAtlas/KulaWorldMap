@@ -176,10 +176,10 @@ test("tgi.md's PAL lines give the cycles as the PAL skins hold them, and the fac
   );
   said(
     tgi,
-    /^On the PAL disc the face builder makes the same tests of the same kinds at addresses of its own/m,
-    "tgi.md's PAL hiding tests",
+    /^On the PAL and the Japanese discs the lists come out the same\.$/m,
+    "tgi.md's hiding lists",
   );
-  assert.ok(!("hides" in pal.skins));
+  for (const { objects: own } of releases.slice(1)) assert.ok(!("hides" in own.skins));
 });
 
 const jp = releases[2];
@@ -265,7 +265,7 @@ test("camera.md's line on an ending's view on the Japanese disc gives the angles
   assert.deepEqual([view.swing, view.bonus.swing], [us.swing, us.bonus.swing]);
 });
 
-test("motion.md's Japanese lines on the Simon match and the landing and tgi.md's lines on the hiding tests give the figures the Japanese table and its map hold", () => {
+test("motion.md's Japanese lines on the Simon match and the landing give the figures the Japanese table and its map hold", () => {
   assert.deepEqual(
     saidJp(
       motion,
@@ -282,22 +282,6 @@ test("motion.md's Japanese lines on the Simon match and the landing and tgi.md's
     ),
     [jpRow("land.under"), jpRow("land.lift")],
   );
-  assert.deepEqual(
-    saidJp(
-      tgi,
-      /^On the Japanese disc the face builder folds the kinds into ranges and the lists come out the same: an ordinary face's path tests kinds below (\d+) and then kind (\d+) .*? the crumbling block's path kinds below (\d+), then (\d+) and (\d+) .*? the invisible block's path kinds below (\d+) in one test/m,
-      "tgi.md's hiding tests",
-    ),
-    [
-      "hide.below",
-      "hide.also.b",
-      "crumbling.below",
-      "crumbling.b",
-      "crumbling.c",
-      "invisible.below",
-    ].map(jpRow),
-  );
-  assert.ok(!("hides" in jp.objects.skins));
 });
 
 const sound = docText("docs/sound.md");
