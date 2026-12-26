@@ -1,6 +1,6 @@
 # What is in `tools/`
 
-Dependency-free Python 3, standard library only. `oxipng` is used to compress images where it is on PATH, and `ogcard.js`, `icons.js` and `community.js` are the three Node tools. Every tool that reads the disc takes it from `$KULA_DISC`, a raw 2352-byte-sector `.bin` image, which is never committed.
+Dependency-free Python 3, standard library only. `oxipng` is used to compress images where it is on PATH, and `ogcard.js`, `icons.js`, `community.js` and `prose.js` are the four Node tools. Every tool that reads the disc takes it from `$KULA_DISC`, a raw 2352-byte-sector `.bin` image, which is never committed.
 
 A tool that reads a release's disc takes its image from `--disc`, else from `$KULA_DISC`, `$KULA_DISC_EU` or `$KULA_DISC_JP` by the release, and refuses one whose boot line names another release's executable.
 
@@ -54,6 +54,7 @@ A tool that reads a release's disc takes its image from `--disc`, else from `$KU
 | `ogcard.js` | render the social card from the map itself (Node, needs Playwright) |
 | `icons.js` | render the raster icons from the favicon (Node, needs Playwright) |
 | `community.js` | the community levels' records under `catalogue/levels/` joined into `public/community/index.json`, the index the page reads, each record held to the gates a link's level passes, to the levels the three discs ship by digest and, where a copy names the level it came from, by the share of their blocks, a level that resembles one of them noted, and to the other records by digest, and a level sent in added from its link or its file under the id `catalogue/ids.json` names (Node, [community.md](community.md)) |
+| `prose.js` | break the prose of the Markdown files named, or of the README, `CLAUDE.md`, `docs/` and `backlog/` where none is, a sentence to a line (Node) |
 | `serve.py` | local static server, caching off, 404.html like the host |
 
 `kula_build.py` writes the four JSON files, the sheet and the sound bank in under a second, laid out so that a rebuild diffs line by line, or model by model, and refuses to write when the level file's cross-check fails ([level-format.md](level-format.md)) or when a cap or a loader figure the level writer's checks rest on is not what the executable holds ([editor.md](editor.md)). [tgi.md](tgi.md), [ggi.md](ggi.md) and [sound.md](sound.md) show the artwork, geometry and sound bank tools' own switches.
