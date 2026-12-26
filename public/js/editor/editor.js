@@ -980,9 +980,8 @@ export function runPreview() {
   return { anchor: pending.anchor, far, cells, verdicts: by, blocked };
 }
 
-/** Each cell of a run by what else lies in it: a block or the edge, which the
-    checks refuse, or another laser's beam or another platform's run, which they
-    do not, a laser's far end on a plain or a laser's block being one it may end on. */
+/** Each cell of a run by what else lies in it: a block or the edge, another laser's beam or another
+    platform's run, but free where a laser's far end is on a plain block or a laser. */
 function verdicts(doc, span, cells) {
   const beams = new Set();
   const runs = new Set();
