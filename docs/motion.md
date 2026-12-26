@@ -118,6 +118,14 @@ the heading becomes the old normal, up the wall, the normal the old heading turn
 
 The heading the view lays there is the normal it saved as its last ramp ended, or as the start ran it, so it is the old normal only where no ramp still runs as the wall is met.
 
+At the closed end of a passage one block high, with Up held, that ramp still runs as the ball meets the ceiling, ten frames after the end wall where the ramp takes sixteen, so the heading laid there is the floor's normal, straight against the ceiling's normal and into the block the ball now stands on.
+The wall's test then takes the ball again on every frame, laying the centre back and starting the ramp anew, so the ball hangs there with its view pitching on without end, whatever is pressed but the jump:
+the block throws a jump back at once, and where Up is let go the ball then rests, its heading still into the block.
+On the PAL disc the ceiling comes eight frames after the wall and the ramp takes fourteen, and on the Japanese disc both are as here.
+
+This is read by stepping each disc's own routine over such a passage of plain blocks, and no screen has shown it yet ([backlog item 48](../backlog/item-048-the-ceiling-met-in-a-walls-ramp.md)).
+Play's climb lays the ball's own normal whatever the ramp does, so there its ball rolls onto the ceiling and back along it, as the game's ball does where Up is let go at the end wall and pressed again once the ramp is over.
+
 The wall takes the ball whatever stands beside the block under;
 its one gate is that the roll was allowed at all, which asks that the floor ahead be there under the wall, or both cells beside the block under be empty, or the ball be on ice.
 
