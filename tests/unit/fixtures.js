@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { unbroken } from "../../tools/prose.js";
 
 const at = (p) => fileURLToPath(new URL(`../../public/${p}`, import.meta.url));
 
@@ -12,6 +13,10 @@ export const releases = ["us", "eu", "jp"].map((id) =>
 export const packs = releases.find((r) => r.id === "us").packs;
 export const discs = releases.map(({ id, name, boot, sectors }) => ({ id, name, boot, sectors }));
 export const levelKey = (l) => `${l.pack}#${l.index}`;
+
+/** A document at `path` from the repository's root, each paragraph on one line. */
+export const docText = (path) =>
+  unbroken(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
 
 // Two kinds the disc numbers and the data does not: the record every level
 // ends with ships as the level's time rather than as a record, and the one kind

@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
   annotations,
+  docText,
   mapData,
   most,
   objects,
@@ -398,7 +399,7 @@ test("the rules are what each release's executable sets", () => {
 });
 
 test("the README's sentence on the slots that differ is what the files hold", () => {
-  const readme = readFileSync(fileURLToPath(new URL("../../README.md", import.meta.url)), "utf8");
+  const readme = docText("README.md");
   const m =
     /share (\d+) of their (\d+) levels byte for byte, the PAL disc differing in (\w+) slots and the Japanese in (\w+)/.exec(
       readme,

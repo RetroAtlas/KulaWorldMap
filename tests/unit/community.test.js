@@ -13,7 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { levelKey, mapData, releases } from "./fixtures.js";
+import { docText, levelKey, mapData, releases } from "./fixtures.js";
 import {
   EXIT,
   HIDES,
@@ -822,7 +822,7 @@ test("docs/tools.md counts the Node tools and names each in its first paragraph 
   const tools = readdirSync(join(root, "tools"))
     .filter((f) => f.endsWith(".js"))
     .sort();
-  const doc = text("docs/tools.md");
+  const doc = docText("docs/tools.md");
   const [first] = doc.split("\n\n").slice(1);
   assert.ok(first.includes(`are the ${spelled(tools.length)} Node tools`), first);
   for (const tool of tools) {
@@ -832,7 +832,7 @@ test("docs/tools.md counts the Node tools and names each in its first paragraph 
 });
 
 test("docs/community.md says how a level is added by hand: the command, the records, the ledger, the index, the commit's grant and what the tool refuses", () => {
-  const doc = text("docs/community.md");
+  const doc = docText("docs/community.md");
   const at = doc.indexOf("\n## Adding a level by hand\n");
   assert.ok(at > 0, "no section on adding a level by hand");
   const section = doc.slice(at);

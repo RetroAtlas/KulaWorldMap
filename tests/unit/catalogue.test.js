@@ -1,8 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { mapData } from "./fixtures.js";
+import { docText, mapData } from "./fixtures.js";
 import { HIDES, KEY, WORLD, level, plain, project, start } from "./project-doc.js";
 import { VERSION } from "../../public/js/format/kwl.js";
 import { TEXT_MOST, TITLE_MOST, fromLevel, writeProject } from "../../public/js/format/project.js";
@@ -19,10 +17,7 @@ import {
   writeCatalogue,
 } from "../../public/js/format/catalogue.js";
 
-const doc = readFileSync(
-  fileURLToPath(new URL("../../docs/community.md", import.meta.url)),
-  "utf8",
-);
+const doc = docText("docs/community.md");
 const templates = mapData.levels.map((l) => fromLevel(l));
 const read = (source, hides = HIDES) => readCatalogue(source, { hides });
 const one = (title, more = {}) =>

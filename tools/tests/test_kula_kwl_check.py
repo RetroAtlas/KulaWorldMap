@@ -15,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from docs_fixture import doc  # noqa: E402
 from kula_disc import BASE, DISC_VARS, EXE, RELEASES, open_disc, open_release, packs  # noqa: E402
 from kula_kwl import (  # noqa: E402
     BARE,
@@ -66,9 +67,6 @@ from kula_pak import Pak  # noqa: E402
 from test_kula_kwl import WORLD, obj, plain, playground, project, start  # noqa: E402
 from test_kula_level import block, level, untrailed  # noqa: E402
 
-EDITOR_DOC = Path(__file__).resolve().parents[2] / "docs" / "editor.md"
-FORMAT_DOC = Path(__file__).resolve().parents[2] / "docs" / "level-format.md"
-ANNOTATIONS_DOC = Path(__file__).resolve().parents[2] / "docs" / "annotations.md"
 BARE_FACES = re.compile(r"the form the disc holds on ([\d,]+) of its empty faces")
 UNSET_SLOTS = re.compile(r"(\d+) to (\d+) of its (\d+) platforms, (\d+) to (\d+) of its (\d+) crumbling blocks, "
                          r"(\d+) to (\d+) of its (\d+) vanishing blocks and (\d+) to (\d+) of its (\d+) lasers by slot")
@@ -85,8 +83,8 @@ KEYS_ON_DISC = re.compile(r"One to (\w+) a level on the disc: (\d+) levels with 
                           r"(\w+) with four, (\w+) with five and (\w+) with six\.")
 KEYS_KEPT = re.compile(r"([A-Z]+ \d+)'s fifth key stands on its settings record and (\w+) of ([A-Z]+ \d+)'s keys on "
                        r"crumbling blocks, records the game never walks")
-SLOT_SENTENCES = {EDITOR_DOC: (BARE_FACES, UNSET_SLOTS, NUMBERED_LEVELS), FORMAT_DOC: (NUMBER_RUNS, LEFT_OBJECTS),
-                  ANNOTATIONS_DOC: (EXITS_KEPT, HIDDEN_KEPT, KEYS_ON_DISC, KEYS_KEPT)}
+SLOT_SENTENCES = {"editor.md": (BARE_FACES, UNSET_SLOTS, NUMBERED_LEVELS), "level-format.md": (NUMBER_RUNS, LEFT_OBJECTS),
+                  "annotations.md": (EXITS_KEPT, HIDDEN_KEPT, KEYS_ON_DISC, KEYS_KEPT)}
 WORDS = {w: n for n, w in enumerate("nought one two three four five six seven eight nine ten".split())}
 
 
@@ -194,11 +192,11 @@ class TheTables(unittest.TestCase):
 
 class TheDocuments(unittest.TestCase):
     def test_the_sentences_the_disc_test_reads_still_match_its_patterns_without_the_disc(self):
-        for doc, patterns in SLOT_SENTENCES.items():
-            text = doc.read_text()
+        for name, patterns in SLOT_SENTENCES.items():
+            text = doc(name)
             for pattern in patterns:
-                with self.subTest((doc.name, pattern.pattern)):
-                    self.assertIsNotNone(pattern.search(text), f"{doc.name} has no sentence matching {pattern.pattern}")
+                with self.subTest((name, pattern.pattern)):
+                    self.assertIsNotNone(pattern.search(text), f"{name} has no sentence matching {pattern.pattern}")
 
 
 @unittest.skipUnless(os.environ.get("KULA_DISC"), "needs the disc")
@@ -222,43 +220,43 @@ class TheDisc(unittest.TestCase):
     def test_the_documents_slot_figures_are_the_discs(self):
         with open_disc() as disc:
             f = slot_figures(disc)
-        doc = EDITOR_DOC.read_text()
-        bare = BARE_FACES.search(doc)
+        editor = doc("editor.md")
+        bare = BARE_FACES.search(editor)
         self.assertEqual(int(bare.group(1).replace(",", "")), f["bare"])
-        unset = UNSET_SLOTS.search(doc)
+        unset = UNSET_SLOTS.search(editor)
         self.assertEqual([int(g) for g in unset.groups()],
                          [*f["unset"][PLATFORM_KIND], *f["unset"][6], *f["unset"][7], *f["unset"][LASER_KIND]])
-        numbered = NUMBERED_LEVELS.search(doc)
+        numbered = NUMBERED_LEVELS.search(editor)
         self.assertEqual((int(numbered.group(1)), f["ordered"]), (f["numbered"], f["numbered"]))
         repeats = sorted(titles()[k] for k in f["repeats"])
         self.assertEqual(repeats, ["BONUS 16", "FINAL 11", "FINAL 13", "LEVEL 134", "LEVEL 94"])
-        runs = NUMBER_RUNS.search(FORMAT_DOC.read_text())
+        runs = NUMBER_RUNS.search(doc("level-format.md"))
         self.assertEqual((int(runs.group(1)), int(runs.group(2))), (f["numbered"] - len(f["repeats"]), f["numbered"]))
         self.assertEqual(runs.group(3), "five")
         self.assertEqual(sorted(runs.group(4).replace(" and ", ", ").split(", ")), repeats)
-        left = LEFT_OBJECTS.search(FORMAT_DOC.read_text())
+        left = LEFT_OBJECTS.search(doc("level-format.md"))
         self.assertEqual(tuple(int(g) for g in left.groups()), f["left"])
 
     def test_annotations_counts_of_what_the_disc_keeps_on_records_never_walked_are_the_discs(self):
         title = titles()
         with open_disc() as disc:
             held = held_by_record(disc, (EXIT, HIDDEN_EXIT, KEY))
-        doc = ANNOTATIONS_DOC.read_text()
+        reasons = doc("annotations.md")
 
         def at_least(typ, n):
             return sorted(title[k] for k, c in held.items() if held_of(c, typ) >= n)
 
         for typ in (EXIT, HIDDEN_EXIT):
             self.assertEqual([k for k, c in held.items() if held_of(c, typ, walked=True) > 1], [], typ)
-        exits = EXITS_KEPT.search(doc)
+        exits = EXITS_KEPT.search(reasons)
         self.assertEqual((WORDS[exits.group(1)], [exits.group(2)]), (len(at_least(EXIT, 2)), at_least(EXIT, 3)))
-        hidden = HIDDEN_KEPT.search(doc)
+        hidden = HIDDEN_KEPT.search(reasons)
         self.assertEqual((WORDS[hidden.group(1)], sorted(hidden.group(2, 3))),
                          (len(at_least(HIDDEN_EXIT, 2)), at_least(HIDDEN_EXIT, 2)))
-        tally = KEYS_ON_DISC.search(doc)
+        tally = KEYS_ON_DISC.search(reasons)
         keys = Counter(held_of(c, KEY) for c in held.values() if held_of(c, KEY))
         self.assertEqual([WORDS.get(g) or int(g) for g in tally.groups()], [max(keys), *(keys[n] for n in range(1, 7))])
-        kept = KEYS_KEPT.search(doc)
+        kept = KEYS_KEPT.search(reasons)
         self.assertEqual({title[k]: {kind: n for (t, kind), n in c.items() if t == KEY and kind >= BLOCK_KINDS}
                           for k, c in held.items() if held_of(c, KEY, walked=False)},
                          {kept.group(1): {UNPLACED_KIND: 1}, kept.group(3): {CRUMBLING_KIND: WORDS[kept.group(2)]}})

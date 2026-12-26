@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { annotations, mapData, objects } from "./fixtures.js";
+import { annotations, docText, mapData, objects } from "./fixtures.js";
 import { NAMES, setAnnotations, setObjects } from "../../public/js/viewer/data.js";
 import { state } from "../../public/js/viewer/state.js";
 import { FORMAT } from "../../public/js/format/kwl.js";
@@ -68,10 +66,7 @@ export const warnings = (blocks, more) =>
 
 export const level = (title) => mapData.levels.find((l) => (l.shown || l.name) === title);
 
-export const doc = readFileSync(
-  fileURLToPath(new URL("../../docs/editor.md", import.meta.url)),
-  "utf8",
-);
+export const doc = docText("docs/editor.md");
 
 /** `p` with its last `k` blocks moved past its far side on x, so what the two share is the rest. */
 export function nudged(p, k) {

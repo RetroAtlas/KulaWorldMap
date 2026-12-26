@@ -1,8 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { mapData, objects, releases } from "./fixtures.js";
+import { docText, mapData, objects, releases } from "./fixtures.js";
 import { KIND, TYPE } from "../../public/js/format/lattice.js";
 import { DOWN, FULL, SAMPLE, responseOf } from "../../public/js/viewer/reverb.js";
 import { clockFilled } from "../../public/js/viewer/release.js";
@@ -10,7 +8,7 @@ import { secondsOf } from "../../public/js/play/phrases.js";
 import { fullOf, overOf, tickOf } from "../../public/js/play/sounds.js";
 import { sidesOf } from "../../public/js/viewer/sounds.js";
 
-const sound = readFileSync(fileURLToPath(new URL("../../docs/sound.md", import.meta.url)), "utf8");
+const sound = docText("docs/sound.md");
 const number = (s) => Number(s.replace(/,/g, "").replace("\u2212", "-"));
 const list = (s) => s.split(/, | and /);
 const WORDS = { one: 1, two: 2, three: 3 };

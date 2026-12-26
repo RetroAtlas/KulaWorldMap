@@ -142,19 +142,22 @@ export const faults = (text) => {
   return found;
 };
 
-/** A file's text with every fault of its prose mended, and nothing else of it changed. */
-export const mended = (text) => {
+const relaid = (text, linesOf) => {
   const lines = text.split("\n");
   const out = [];
   let kept = 0;
   for (const { at, indent, own } of paragraphs(text)) {
-    const [first, ...rest] = broken(joined(own));
+    const [first, ...rest] = linesOf(joined(own));
     out.push(...lines.slice(kept, at - 1), lines[at - 1].slice(0, indent) + first);
     out.push(...rest.map((line) => " ".repeat(indent) + line));
     kept = at - 1 + own.length;
   }
   return [...out, ...lines.slice(kept)].join("\n");
 };
+/** A file's text with every fault of its prose mended, and nothing else of it changed. */
+export const mended = (text) => relaid(text, broken);
+/** A file's text with each paragraph and list item on one line, and nothing else of it changed. */
+export const unbroken = (text) => relaid(text, (whole) => [whole]);
 
 const within = (dir) =>
   readdirSync(new URL(dir, ROOT))

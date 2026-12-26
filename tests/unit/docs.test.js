@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { mapData, annotations, packs, levelKey } from "./fixtures.js";
+import { mapData, annotations, packs, levelKey, docText } from "./fixtures.js";
 import { IN_PLACE, LARGEST, REBUILD, fit, packSize } from "../../public/js/format/pak.js";
 import { FACES, PICKUPS } from "../../public/js/format/kwl.js";
 import { FACE_NORMAL } from "../../public/js/format/lattice.js";
@@ -14,9 +14,9 @@ import { FINALS_AT, PACK_AT, ROOM_AT, ROOM_SECTORS, SYNTHETIC_SECTORS } from "./
 
 const text = (path) =>
   readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), "utf8");
-const format = text("docs/level-format.md");
-const disc = text("docs/disc.md");
-const reasons = text("docs/annotations.md");
+const format = docText("docs/level-format.md");
+const disc = docText("docs/disc.md");
+const reasons = docText("docs/annotations.md");
 const page = text("public/index.html");
 
 const objectsOf = (levels) => levels.flatMap((l) => l.records.flatMap((r) => r.on));
@@ -772,7 +772,7 @@ const claims = [
 
 for (const [file, what, value, pattern] of claims) {
   test(`${file}'s ${what} is what the data holds`, () => {
-    const m = pattern.exec(text(file));
+    const m = pattern.exec(docText(file));
     assert.ok(m, `${file} has no sentence matching ${pattern}`);
     assert.deepEqual(m.slice(1).map(read), [].concat(value));
   });
@@ -1270,7 +1270,7 @@ test("disc.md's room table is what the packs' records leave a level, slot by slo
 });
 
 test("no section of editor.md takes the word it gives validate's findings as its title", () => {
-  const titles = text("docs/editor.md")
+  const titles = docText("docs/editor.md")
     .split("\n")
     .filter((line) => /^#+ /.test(line));
   assert.deepEqual(

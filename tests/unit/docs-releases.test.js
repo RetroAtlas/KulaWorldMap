@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import { annotations, levelKey, mapData, most, objects, releases } from "./fixtures.js";
+import { annotations, docText, levelKey, mapData, most, objects, releases } from "./fixtures.js";
 import { RULES, heldHops, travelling } from "./ball-lattice.js";
 import { HOURGLASS, TABLES, circuits, level, object, row, start } from "./rules-level.js";
 import { KIND, cellsAlong } from "../../public/js/format/lattice.js";
@@ -16,12 +16,10 @@ import { frame, heeds, openingOf, restart, startRun } from "../../public/js/play
 import { sounded, soundsOf, tickOf } from "../../public/js/play/sounds.js";
 import { drawnAt, frameShown } from "../../public/js/play/world.js";
 
-const text = (path) =>
-  readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), "utf8");
-const disc = text("docs/disc.md");
-const format = text("docs/level-format.md");
-const readme = text("README.md");
-const reasons = text("docs/annotations.md");
+const disc = docText("docs/disc.md");
+const format = docText("docs/level-format.md");
+const readme = docText("README.md");
+const reasons = docText("docs/annotations.md");
 const number = (s) => Number(s.replace(/,/g, ""));
 const rows = (pattern) => [...disc.matchAll(pattern)].map((m) => m.slice(1));
 const layouts = releases.map((r) => r.packs);
@@ -82,9 +80,9 @@ test("the README's hourglass sentence gives each disc's figure as its rules make
   );
 });
 
-const motion = text("docs/motion.md");
-const tgi = text("docs/tgi.md");
-const camera = text("docs/camera.md");
+const motion = docText("docs/motion.md");
+const tgi = docText("docs/tgi.md");
+const camera = docText("docs/camera.md");
 const pal = releases[1].objects;
 const signed = (s) => number(s.replace("\u2212", "-"));
 const saidOn = (disc) => (doc, pattern, what) => {
@@ -394,7 +392,9 @@ test("tgi.md's and camera.md's PAL lines give the cycles, the flight and the scr
 
 const jp = releases[2];
 const jpMotion = jp.objects.motion;
-const jpMap = JSON.parse(text("tools/maps/jp.json"));
+const jpMap = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../../tools/maps/jp.json", import.meta.url)), "utf8"),
+);
 const jpRow = (key) => Object.values(jpMap.rows).find((r) => r.key === key).value;
 const jpPair = (index) => jpMap.words.pairs[index][0];
 const saidJp = saidOn("Japanese");
@@ -532,7 +532,7 @@ test("motion.md's Japanese lines on the Simon match and the landing and tgi.md's
   assert.ok(!("hides" in jp.objects.skins));
 });
 
-const sound = text("docs/sound.md");
+const sound = docText("docs/sound.md");
 /** Each disc's motion table composed as the viewer composes it, the release's keys over the
     base's keys. */
 const composed = releases.map(({ objects: { motion: own } }) => ({
@@ -684,7 +684,7 @@ test("sound.md's line on the short level's ticks in play gives the calls play's 
   crossed.forEach((c, i) => assert.ok(c >= opening[i].start, "crossed before play's opening"));
 });
 
-const viewer = text("docs/viewer.md");
+const viewer = docText("docs/viewer.md");
 
 test("viewer.md's lines on the level line and play's clock give the figure each disc's HUD counts as a 99-second level opens, the seconds its clock runs, and the figures play's HUD opens at and comes to the ball's first move at, a second under the level line's figure on every disc", (t) => {
   t.after(() => setReleases([]));

@@ -2,14 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { objects, releases } from "./fixtures.js";
+import { docText, objects, releases } from "./fixtures.js";
 import { decodeBlocks, decodeSample } from "../../public/js/viewer/adpcm.js";
 import { discWord } from "../../public/js/viewer/release.js";
 import { LATE, bankOf } from "../../public/js/viewer/sounds.js";
 import { WAKE } from "../../public/js/viewer/ui/audio.js";
 
 const at = (path) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
-const sound = readFileSync(at("docs/sound.md"), "utf8");
+const sound = docText("docs/sound.md");
 const WORDS = [
   ..."no one two three four five six seven eight nine ten".split(" "),
   ..."eleven twelve thirteen fourteen fifteen sixteen".split(" "),

@@ -5,7 +5,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { broken, faults, files, mended, paragraphs } from "../../tools/prose.js";
+import { docText } from "./fixtures.js";
+import { broken, faults, files, mended, paragraphs, unbroken } from "../../tools/prose.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const docs = files();
@@ -231,6 +232,41 @@ test("the tool mends every fault of a file's prose and changes nothing else", ()
   assert.deepEqual(faults(want), []);
 });
 
+test("a file read a paragraph a line keeps every other line of its own", () => {
+  const text = [
+    "# One. Two.",
+    "Three.",
+    "Four:",
+    "- five;",
+    "  six.",
+    "",
+    "      Seven.",
+    "      Eight.",
+    "",
+    "  Nine.  ",
+    "  Ten,",
+    "eleven.",
+    "| twelve. |",
+    "| thirteen. |",
+  ].join("\n");
+  assert.equal(
+    unbroken(text),
+    [
+      "# One. Two.",
+      "Three. Four:",
+      "- five; six.",
+      "",
+      "      Seven.",
+      "      Eight.",
+      "",
+      "  Nine.  ",
+      "  Ten, eleven.",
+      "| twelve. |",
+      "| thirteen. |",
+    ].join("\n"),
+  );
+});
+
 test("run on a file, the tool rewrites it once and says so", () => {
   const dir = mkdtempSync(join(tmpdir(), "prose-"));
   const file = join(dir, "one.md");
@@ -246,30 +282,16 @@ test("run on a file, the tool rewrites it once and says so", () => {
   }
 });
 
-// What may follow a line directly; any other line that does is a wrapped paragraph.
-const OPENS = /^(#{1,6} |\||```|!\[|\s*([-*+]|\d+\.) )/;
+const LONGEST = 1000;
 
-test("a paragraph of the docs is one line, never wrapped", () => {
-  for (const path of docs) {
-    let fenced = false;
-    lines(path).forEach((line, i, all) => {
-      if (line.startsWith("```")) fenced = !fenced;
-      if (fenced || i === 0 || !line.trim() || !all[i - 1].trim()) return;
-      if (OPENS.test(line) || /^(#{1,6} |\||!\[)/.test(all[i - 1])) return;
-      assert.fail(`${path}:${i + 1} runs on from the line before it`);
-    });
-  }
-});
-
-const LONGEST_LINE = 1000;
-
-test("every line of the docs is short enough to diff whole", () => {
-  const long = [];
-  for (const path of docs)
-    lines(path).forEach((line, i) => {
-      if (line.length > LONGEST_LINE) long.push(`${path}:${i + 1} (${line.length})`);
-    });
-  assert.deepEqual(long, [], "cut each where its sentences or clauses join, a point to a line");
+test("every paragraph and table row of the docs is short enough to make one point", () => {
+  const long = docs.flatMap((path) =>
+    docText(path)
+      .split("\n")
+      .filter((whole) => whole.length > LONGEST)
+      .map((whole) => `${path}: ${whole.slice(0, 60)} (${whole.length})`),
+  );
+  assert.deepEqual(long, [], "cut each where its sentences or clauses join, a point to each");
 });
 
 // A possessive with no noun after it: one that meets a stop, a verb or a word that opens a clause.

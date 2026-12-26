@@ -1,8 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { mapData, annotations, objects, releases, levelKey } from "./fixtures.js";
+import { mapData, annotations, objects, releases, levelKey, docText } from "./fixtures.js";
 import {
   setAnnotations,
   setObjects,
@@ -33,18 +31,9 @@ import {
 setAnnotations(annotations);
 setObjects(objects);
 
-const doc = readFileSync(
-  fileURLToPath(new URL("../../docs/level-format.md", import.meta.url)),
-  "utf8",
-);
-const reasons = readFileSync(
-  fileURLToPath(new URL("../../docs/annotations.md", import.meta.url)),
-  "utf8",
-);
-const editor = readFileSync(
-  fileURLToPath(new URL("../../docs/editor.md", import.meta.url)),
-  "utf8",
-);
+const doc = docText("docs/level-format.md");
+const reasons = docText("docs/annotations.md");
+const editor = docText("docs/editor.md");
 const level = (title) => mapData.levels.find((l) => (l.shown || l.name) === title);
 
 test("a level's objects are the markers that stand on a face", () => {

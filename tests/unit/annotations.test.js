@@ -1,8 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { mapData, annotations, objects, releases, levelKey } from "./fixtures.js";
+import { mapData, annotations, objects, releases, levelKey, docText } from "./fixtures.js";
 import { state } from "../../public/js/viewer/state.js";
 import {
   setAnnotations,
@@ -20,10 +18,7 @@ import {
   setReleases,
 } from "../../public/js/viewer/release.js";
 
-const reasons = readFileSync(
-  fileURLToPath(new URL("../../docs/annotations.md", import.meta.url)),
-  "utf8",
-);
+const reasons = docText("docs/annotations.md");
 
 // annotations.json is hand-curated against generated data, so every key in it
 // has to name something the data still has.

@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from docs_fixture import doc  # noqa: E402
 from kula_disc import EXE_BASE, RELEASES  # noqa: E402
 from kula_motion_code import Code, Map, Readings  # noqa: E402
 from kula_motion_light import spike_cycle  # noqa: E402
@@ -42,7 +43,6 @@ JP_WORDS = {
 }
 HELD_TO = (OUTCOME_READ, START_CALL, FIRST_CUT, FIRST_GATE, *FAILED)    # the base's instructions those are held to
 ALONE_KEYS = [key for _, key, *_ in ALONE_IMMEDIATES] + ["heard.alone"]
-SOUND_DOC = Path(__file__).resolve().parents[2] / "docs" / "sound.md"
 # The lines of sound.md on the bound the end screen's count rises under and on the count the pause screen lays.
 BOUND = re.compile(r"^Each pass the routine counts a word at `0x[0-9a-f]+` up by \d+ while it stands under (\d+),", re.M)
 PAUSED = re.compile(r"^The pause screen lays the count at (\d+) on every pass", re.M)
@@ -352,7 +352,7 @@ class GameEnd(unittest.TestCase):
                         over_laid(started(release, moved))
 
     def test_sound_md_gives_the_count_s_bound_and_the_pause_screen_s_count_as_the_bound_each_map_holds_for_both_its_discs(self):
-        said = [pattern.search(SOUND_DOC.read_text()) for pattern in (BOUND, PAUSED)]
+        said = [pattern.search(doc("sound.md")) for pattern in (BOUND, PAUSED)]
         self.assertNotIn(None, said, "sound.md has no line on the count's bound or none on the pause screen's count")
         for release in ("eu", "jp"):
             bound = next(row for row in Map.read(release)["rows"].values() if row.get("key") == "over.bound")

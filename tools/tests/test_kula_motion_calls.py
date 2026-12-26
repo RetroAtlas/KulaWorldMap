@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from docs_fixture import doc  # noqa: E402
 from kula_disc import RELEASES  # noqa: E402
 from kula_motion import CHECKS  # noqa: E402
 from kula_motion_calls import CALLS, UNREAD, counted  # noqa: E402
@@ -26,7 +27,6 @@ HIGH, CARRIED, LOW = 0x0004, 0x0005, 0xddbc     # the US routine's address in ha
 SPARE = 0x80060000        # a place on the US where no call stands
 CHEATS = (0x800474ac, 0x80047834)     # where the cheats' routine starts on the US, and the routine after it
 LANDING = 0x8003c2f0      # the corkscrew's landing's call on the US
-SOUND_DOC = Path(__file__).resolve().parents[2] / "docs" / "sound.md"
 COUNTS = re.compile(r"its calls number other than (\d+) on the US disc, (\d+) on the PAL and (\d+) on the Japanese\.")
 
 
@@ -153,7 +153,7 @@ class Counted(unittest.TestCase):
                 self.assertEqual(counted(calling("us", words=words), CHECKS)[0], COUNT["us"])
 
     def test_sound_md_gives_each_disc_the_count_the_reader_keeps_for_it(self):
-        counts = COUNTS.search(SOUND_DOC.read_text())
+        counts = COUNTS.search(doc("sound.md"))
         self.assertIsNotNone(counts, "sound.md has no line on the count of the routine's calls")
         self.assertEqual([int(n) for n in counts.groups()], [CALLS[release] for release in ("us", "eu", "jp")])
 
