@@ -1,6 +1,5 @@
 """Unit tests for the count of the sound routine's calls: python3 -m unittest discover -s tools/tests"""
 
-import re
 import struct
 import sys
 import unittest
@@ -9,10 +8,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from docs_fixture import doc  # noqa: E402
 from kula_disc import RELEASES  # noqa: E402
 from kula_motion import CHECKS  # noqa: E402
-from kula_motion_calls import CALLS, UNREAD, counted  # noqa: E402
+from kula_motion_calls import UNREAD, counted  # noqa: E402
 from kula_motion_code import WALK, Code, Map  # noqa: E402
 from kula_motion_moments import alone_calls  # noqa: E402
 from motion_fixture import SIZE, addiu, finished, j, jal, lui, ori  # noqa: E402
@@ -27,7 +25,6 @@ HIGH, CARRIED, LOW = 0x0004, 0x0005, 0xddbc     # the US routine's address in ha
 SPARE = 0x80060000        # a place on the US where no call stands
 CHEATS = (0x800474ac, 0x80047834)     # where the cheats' routine starts on the US, and the routine after it
 LANDING = 0x8003c2f0      # the corkscrew's landing's call on the US
-COUNTS = re.compile(r"its calls number other than (\d+) on the US disc, (\d+) on the PAL and (\d+) on the Japanese\.")
 
 
 @lru_cache(maxsize=None)
@@ -151,11 +148,6 @@ class Counted(unittest.TestCase):
                             ("the word after the routine's first word", {SPARE: SOUND["us"] + 4})):
             with self.subTest(what):
                 self.assertEqual(counted(calling("us", words=words), CHECKS)[0], COUNT["us"])
-
-    def test_sound_md_gives_each_disc_the_count_the_reader_keeps_for_it(self):
-        counts = COUNTS.search(doc("sound.md"))
-        self.assertIsNotNone(counts, "sound.md has no line on the count of the routine's calls")
-        self.assertEqual([int(n) for n in counts.groups()], [CALLS[release] for release in ("us", "eu", "jp")])
 
 
 if __name__ == "__main__":

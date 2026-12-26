@@ -44,7 +44,7 @@ JP_WORDS = {
 HELD_TO = (OUTCOME_READ, START_CALL, FIRST_CUT, FIRST_GATE, *FAILED)    # the base's instructions those are held to
 ALONE_KEYS = [key for _, key, *_ in ALONE_IMMEDIATES] + ["heard.alone"]
 # The lines of sound.md on the bound the end screen's count rises under and on the count the pause screen lays.
-BOUND = re.compile(r"^Each pass the routine counts a word at `0x[0-9a-f]+` up by \d+ while it stands under (\d+),", re.M)
+BOUND = re.compile(r"^Each pass the end screen counts a word up by \d+ while it stands under (\d+),", re.M)
 PAUSED = re.compile(r"^The pause screen lays the count at (\d+) on every pass", re.M)
 
 
