@@ -30,7 +30,7 @@ Do not re-derive the lattice from file sizes.
 
 Read [docs/camera.md](docs/camera.md) before touching the start camera the viewer draws or the view it takes in play and at an ending, [docs/tgi.md](docs/tgi.md) before touching `tools/kula_tgi.py`, `tools/kula_tex.py` or `tools/kula_skins.py`, or anything in the viewer that picks a texture for a face, [docs/ggi.md](docs/ggi.md) before touching `tools/kula_ggi.py`, and [docs/sound.md](docs/sound.md) before touching `tools/kula_sfx.py`, `tools/kula_motion_sound.py` or `tools/kula_motion_moments.py`, or anything in the viewer that plays a sound.
 
-Read [docs/community.md](docs/community.md) before touching the catalogue of community levels, its records or the tool that joins them, the share codec or the intake's design.
+Read [docs/community.md](docs/community.md) before touching the catalogue of community levels, its records, the tool that joins them or the share codec, and [backlog item 37](backlog/item-037-an-intake-that-runs-itself.md) before the intake it designs.
 
 [docs/viewer.md](docs/viewer.md) says what every control of the viewer does, so a change to one brings it up to date in the same commit.
 
