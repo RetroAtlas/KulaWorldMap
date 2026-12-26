@@ -31,9 +31,12 @@ test("the Level card edits the draft as the game would load it, keeping the view
   await expect(page.locator("#chipLine b")).toHaveText("Spiral II");
   const author = page.locator("#draftAuthor");
   await expect(author).toHaveAttribute("maxlength", "80");
-  await author.fill("Mario");
+  await author.fill("mariobob");
   await page.locator("#draftNotes").fill("A spiral up the wall.");
-  expect(await docOf(page, id)).toMatchObject({ author: "Mario", notes: "A spiral up the wall." });
+  expect(await docOf(page, id)).toMatchObject({
+    author: "mariobob",
+    notes: "A spiral up the wall.",
+  });
 
   const icons = () =>
     page.evaluate(async () => {
@@ -116,7 +119,7 @@ test("the Level card edits the draft as the game would load it, keeping the view
   );
   await written(page, (s) => s?.drafts[id]?.doc).toMatchObject({
     title: "Spiral II",
-    author: "Mario",
+    author: "mariobob",
     notes: "A spiral up the wall.",
     world: "INCA",
     time: 45,
@@ -126,15 +129,15 @@ test("the Level card edits the draft as the game would load it, keeping the view
   expect((await stored(page)).drafts[id].edits).toBeGreaterThanOrEqual(5);
 
   // the name typed last is remembered in this browser and signs the next level made here
-  expect(await page.evaluate(() => localStorage.getItem("kula.author"))).toBe("Mario");
+  expect(await page.evaluate(() => localStorage.getItem("kula.author"))).toBe("mariobob");
   await toList(page);
   await page.locator("#draftNew").click();
   await expect(page.locator("#draftRows button")).toHaveCount(2);
   expect(await docOf(page, (await shown(page)).draft)).toMatchObject({
-    author: "Mario",
+    author: "mariobob",
     notes: "",
   });
-  await expect(author).toHaveValue("Mario");
+  await expect(author).toHaveValue("mariobob");
   expect(errors).toEqual([]);
 });
 
