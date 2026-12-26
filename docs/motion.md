@@ -488,7 +488,7 @@ The lethargy pill sets its word, at `0x800ba338`, to 360 and, where the count of
 
 Each pass the hazards routine takes 2 off the word while it is not negative and ticks the clock 4 more, 724 ticks beyond its own over 181 passes, the routine testing the word before it counts it down, and on the pass it finds the word at nothing it asks the effect's end.
 
-While the mode word stands the frame loop waits two blanks a pass instead of one ("The frame" above), from the pass after the pill's pass to the one the fade clears it on, 192 passes, 384 blanks, 6.4 s, so the ball and everything that moves run at half pace in real time, and the clock, 5 ticks a pass at 30 passes a second, loses 3 of its seconds a second where it loses 1.2, 18 of its seconds in the 6 s the 181 passes last, 11 more than those seconds cost otherwise.
+While the mode word stands the frame loop waits two blanks a pass instead of one ("The frame" above), from the pass after the pill's pass to the one the fade clears it on, 192 passes, 384 blanks, 6.4 s, so the ball and everything that moves run at half pace in real time, and the clock, 5 ticks a pass at 30 passes a second, loses 2.5 of the HUD's seconds a second where it loses 1, 15 of them in the 6 s the 181 passes last, 9 more than those seconds cost otherwise.
 
 Play clears the mode on the frame the level's outcome is written, as the game's loop clears the mode word on the ending's first pass ([camera.md](camera.md)), so the ending's view shows no ghost and its passes wait one blank each, or the flash's blanks while a teleport's flash still stands.
 

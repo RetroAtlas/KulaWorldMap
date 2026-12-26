@@ -192,11 +192,11 @@ Named for what it does in play: the ball and everything else run at half pace wh
 The echo its note gives rests on the sound call, which sends to a reverb every voice it keys on while the pill slows the game ([sound.md](sound.md) "The hall under the lethargy pill").
 
 How long it lasts rests on the code:
-it lasts 181 passes of the game's loop, six seconds at two blanks each, and costs 724 ticks beyond the clock's own ticks, 14.5 of its seconds at fifty ticks to the second ([motion.md](motion.md)), which the note gives as about fifteen.
+it lasts 181 passes of the game's loop, six seconds at two blanks each, and costs 724 ticks beyond the clock's own ticks, about twelve of the HUD's seconds at sixty ticks to the second ([motion.md](motion.md)), which the note gives.
 
-On the PAL disc it lasts 151 passes, six seconds at two blanks each of a fiftieth, and costs 604 ticks, about twelve of that disc's seconds at fifty ticks to the second, which its note gives.
+On the PAL disc it lasts 151 passes, six seconds at two blanks each of a fiftieth, and costs 604 ticks, about twelve of that disc's seconds at fifty ticks to the second, so the note holds there as it stands.
 
-On the Japanese disc the pill's model is grey ([ggi.md](ggi.md)), and it lasts the 181 passes and costs the 724 ticks the US one does, about twelve of that disc's seconds at sixty ticks to the second, which its note gives with the grey named.
+On the Japanese disc the pill's model is grey ([ggi.md](ggi.md)), which its note there names, and it lasts the 181 passes and costs the 724 ticks the US one does, that disc's HUD counting sixty ticks to the second as well.
 
 ### type 33: Bouncy pill
 
