@@ -59,12 +59,24 @@ jobs:
           name: browser-test-results-${{ matrix.shard }}
           path: test-results/
 
+  # apart from the deploy, since GitHub lists an artifact some time after its upload,
+  # and a deploy run again must not upload a second one
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          # public/ is the served site; everything else is repo-only
+          path: "public"
+
   deploy:
-    needs: [lint, python, browser]
+    needs: [lint, python, browser, upload]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
       pages: write
       id-token: write
     # a deploy in flight is never cancelled; a newer one queued behind it drops the ones between
@@ -75,11 +87,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          # public/ is the served site; everything else is repo-only
-          path: "public"
       - uses: actions/deploy-pages@v5
         id: deployment

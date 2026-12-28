@@ -89,7 +89,8 @@ No commit message reports what a test found, a test of its own or any other: eve
 - The deployed site is `public/`, and the host serves that directory, so repo artefacts (`README.md`, this file) cannot ship by accident.
 - The Pages deploy is the last job of [.github/workflows/ci.yml](.github/workflows/ci.yml) and `needs` every check job in it, so a push to `main` publishes only what passed;
   a check that lands in a workflow of its own would gate nothing.
-  The job is the one OddworldMap runs, action versions included.
+- The site is uploaded in a job of its own beside the checks, which the deploy `needs` with them, since GitHub can list an artifact some time after its upload and a deploy that looks too soon finds none.
+  The two jobs are the ones OddworldMap runs, action versions included, but for the purge at the end of its deploy.
 - CI runs the browser suite in Playwright's own container image at the version `package.json` pins `@playwright/test` to;
   a bump of the pin moves the image's tag in [.github/workflows/ci.yml](.github/workflows/ci.yml) in the same commit, which the unit tests hold.
 - What the site says, anything under `public/` a visitor can read or hear, is for someone looking at the map.
