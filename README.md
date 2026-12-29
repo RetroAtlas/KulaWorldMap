@@ -111,7 +111,7 @@ the North American one where the disc's bank is that one byte for byte, as the P
 
 ## Licensing
 
-Copyright (C) 2026 mariobob, under GPL-2.0 (see [LICENSE](LICENSE)).
+Copyright (C) 2026 mariobob, under GPL-3.0 or any later version (see [LICENSE](LICENSE)).
 The licence covers the code here and nothing else:
 the tooling ships no game code, and the levels, artwork, models and sounds taken from the discs are © the rights holders in Kula World, presented for research and preservation.
 
