@@ -42,12 +42,12 @@ import { inflate } from "../format/inflate.js";
 const LEVEL = 6;
 const BINARY = "application/octet-stream";
 const NOTE =
-  "This puts your levels in the game, in place of levels you choose. It makes a patch for your own disc image, or a patched copy of it, to play on an emulator.";
+  "Puts your levels in the game in place of ones you choose. You get a patch for your own disc image, or a patched copy of it, to play in an emulator.";
 const PRIVATE = "Read in your browser; nothing is uploaded.";
 const OLDER = "Making the patch needs a newer browser, one that can unpack the game's files.";
 const ERRORS = "A level with errors cannot go on the disc until they are fixed.";
 const NO_TABLE =
-  "The game's face table could not be loaded, so the checks cannot run in full and the level cannot go on the disc from here.";
+  "The game's face table did not load, so the level cannot be checked in full or put on the disc from here.";
 const CLEAN = "no warnings";
 const NO_LAYOUT = "The disc's layout could not be loaded, so the fit waits for the image.";
 const CLASHED = "Give each level a slot of its own above.";

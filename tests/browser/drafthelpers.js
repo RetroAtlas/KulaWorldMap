@@ -5,7 +5,7 @@ export const EDIT = "/#HIRO/0/45,35/fit/33";
 export const KEY = "kula.drafts";
 
 export const NO_ROOM =
-  "This browser gives the map no room to keep levels, so they will live only until the page is closed.";
+  "This browser has no room to keep levels. They last only until you close the page.";
 
 /** A store holding one draft, as another tab or an earlier visit would have left it. */
 export const KEPT = {

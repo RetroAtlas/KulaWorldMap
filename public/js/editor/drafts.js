@@ -9,10 +9,8 @@ import { empty, heldLevels, merge, parse, serialize } from "../format/store.js";
 const SAID = "kula.drafts.said";
 const SETTLE = 300;
 const FULL = "This browser cannot hold more drafts; save them to files and delete some.";
-const NO_ROOM =
-  "This browser gives the map no room to keep levels, so they will live only until the page is closed.";
-const FLEETING =
-  "This browser cannot keep your levels, so they will live only until the page is closed.";
+const NO_ROOM = "This browser has no room to keep levels. They last only until you close the page.";
+const FLEETING = "This browser cannot keep your levels. They last only until you close the page.";
 const REFUSED = "This browser could not keep your levels just now. Save them to files to be safe.";
 const NUMBERED_OUT =
   "This browser has run out of numbers for its levels, so no more can be made here.";

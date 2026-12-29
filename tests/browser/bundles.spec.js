@@ -216,7 +216,7 @@ test("a level of a bundle the disc cannot show is left out and said, in a toast 
   const errors = trackErrors(page);
   const levels = [LEVELS[0], setMeta(LEVELS[1], { world: "NOWHERE" }), LEVELS[2]];
   await openedBundle(page, writeBundle({ ...HEAD, levels }), 2);
-  const line = "level 1 (Spiral 2) names a world the disc has not; it is left out";
+  const line = "level 1 (Spiral 2) names a world that is not on the disc; it is left out";
   await expect(page.locator("#toastStack .toast")).toHaveText([
     line,
     `Opened 2 levels from ${NAME} as a bundle.`,

@@ -9,7 +9,7 @@ export const LETTER = "s";
 export const SEGMENT_MOST = 200000;
 export const NOT_CARRIED = "That link does not carry a level the map can read.";
 export const TOO_LONG = "That link is far longer than any link that carries a level.";
-export const NO_WORLD = "That link names a world the disc has not.";
+export const NO_WORLD = "That link names a world that is not on the disc.";
 export const NEWER = "Opening a level from a link needs a newer browser, one that can unpack it.";
 
 const BASE64URL = /^[A-Za-z0-9_-]*$/;

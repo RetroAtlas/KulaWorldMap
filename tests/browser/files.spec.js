@@ -210,7 +210,7 @@ test("opening a file makes a saved draft out of what it holds, or refuses it wit
     file("nowhere.kula.json", writeProject({ ...project, world: "NOWHERE" })),
   );
   await expect(page.locator("#toastStack .toast").first()).toHaveText(
-    "That file names a world the disc has not.",
+    "That file names a world that is not on the disc.",
   );
   await expect(rows).toHaveCount(3);
   crowd[2047] = { cell: [32, 32, 2], kind: 0, faces: { 0: { type: 9, variant: 0 } } };

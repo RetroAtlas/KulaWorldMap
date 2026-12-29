@@ -10,10 +10,10 @@ import { closeDialog, openDialog } from "../viewer/ui/dialog.js";
 import { WORLDS } from "../format/kwl.js";
 
 const PASTE_NOTE =
-  "Paste a link from this map that carries a level, or a link from the community's level viewer. The level opens as a copy among your levels, in the world the link names or the one on screen where it names none.";
+  "Paste the link of a shared level, from this map or the community's level viewer. It opens as a copy in Your levels. If the link names no world, the level takes the one on screen.";
 const PASTE_FIRST = "Paste the link first.";
 const PATCH_NOTE =
-  "A patch carries only what it changes, so its levels come back whole over the disc image it was made for.";
+  "A patch holds only what it changes. To read its levels, give the disc image it was made for.";
 const NO_CHANGE = "The patch changes no level of this image.";
 const heldOver = (name) => `Read over ${name}, the image you gave to patch the game's disc.`;
 
@@ -65,7 +65,7 @@ const packNote = (path, world, release) => {
   const own = packWorld(path, release);
   return own
     ? `A level opens in the world its pack belongs to, ${worldName(own)}.`
-    : "A level opens in the world the game plays it in, the one the map lists it under.";
+    : "A level opens in the world the map lists it under.";
 };
 
 // A closed dialog gives its history entry back with a Back of its own, which

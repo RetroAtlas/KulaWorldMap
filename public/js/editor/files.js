@@ -39,12 +39,11 @@ import { pickFromDisc, pickFromPack, pickFromPatch, slotTitle, slotWorld } from 
 
 const NOT_MAP = "That file is not one of the map's level files.";
 const NOT_LEVEL = "That file is neither one of the map's level files nor a level file of the game.";
-const TOO_LARGE =
-  "That file is far larger than any level file, and it does not read as a disc image.";
+const TOO_LARGE = "That file is too large for a level file and is not a disc image.";
 const CUE_SHEET = "That file is a cue sheet; open the disc image it names, the .bin beside it.";
 export const RAW_ONLY =
   "is a disc image of 2048-byte sectors; the map reads the raw image of 2352-byte sectors, the .bin a .cue names";
-const NO_WORLD = "That file names a world the disc has not.";
+const NO_WORLD = "That file names a world that is not on the disc.";
 const NO_LEVELS = "That bundle holds no level the map can open";
 const NO_PACKS = "That disc image holds no packs of levels.";
 const NOT_PACKED = "That slot does not hold a level the game could unpack.";
@@ -283,7 +282,7 @@ function writable(read) {
     gates a file's level passes. */
 function leftOut(read) {
   const where = `level ${read.at} (${read.project.title || UNTITLED})`;
-  if (!WORLDS.includes(read.project.world)) return `${where} names a world the disc has not`;
+  if (!WORLDS.includes(read.project.world)) return `${where} names a world that is not on the disc`;
   const why = unwritable(read);
   return why ? `${where} cannot be read as a level: ${why}` : null;
 }

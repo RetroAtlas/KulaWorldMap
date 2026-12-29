@@ -326,7 +326,7 @@ test("a Simon room from a disc image opens in the world the map lists it under, 
   await dialog.locator("#importPack").selectOption({ index: 2 });
   await expect(dialog.locator("#importSlot option")).toHaveText(["SIMON 1", "SIMON 2"]);
   await expect(dialog.locator("#importNote")).toHaveText(
-    "A level opens in the world the game plays it in, the one the map lists it under.",
+    "A level opens in the world the map lists it under.",
   );
   await dialog.locator("#importSlot").selectOption({ index: 1 });
   await dialog.locator("#importOpen").click();
@@ -478,7 +478,7 @@ test("a rip of 2048-byte sectors, a cue sheet and a file far too large are each 
   await refused(
     "huge.dat",
     new Uint8Array(FILE_MOST + 1),
-    "That file is far larger than any level file, and it does not read as a disc image.",
+    "That file is too large for a level file and is not a disc image.",
   );
   await expect(page.locator("#draftRows button")).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -592,7 +592,7 @@ test("a pasted link opens a shared level, the map's own link or the community vi
   await expect(dialog).toBeVisible();
   await expect(dialog.locator("#pasteTitle")).toHaveText("Open a shared level");
   await expect(dialog.locator("#pasteNote")).toHaveText(
-    "Paste a link from this map that carries a level, or a link from the community's level viewer. The level opens as a copy among your levels, in the world the link names or the one on screen where it names none.",
+    "Paste the link of a shared level, from this map or the community's level viewer. It opens as a copy in Your levels. If the link names no world, the level takes the one on screen.",
   );
   await expect(link).toBeFocused();
   await dialog.locator("#pasteOpen").click();

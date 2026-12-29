@@ -85,7 +85,7 @@ const crowded = project(
   ),
   { title: "" },
 );
-const NO_WORLD = "names a world the disc has not";
+const NO_WORLD = "names a world that is not on the disc";
 const CROWDED = "cannot be read as a level: 2049 records: over the cap of 123";
 const NONE = "That bundle holds no level the map can open";
 const openBundle = (document) => readLevelFile(bytes(document), "set.kula-bundle.json", "MARS");

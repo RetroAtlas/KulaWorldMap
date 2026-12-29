@@ -4,7 +4,7 @@ title: "A level for the community levels: "
 body:
   - type: markdown
     attributes:
-      value: The link from the share box of the level's card carries the level whole, the name in its Author field included, which is the name the level is credited to. The community levels take levels of your own, not edits of the game's levels. A person looks at every level before it appears.
+      value: Paste the link from the share box of the level's card. It holds the whole level, which is credited to the name in its Author field. Community levels must be your own, not edits of the game's levels. A person checks every level before it appears.
   - type: textarea
     id: link
     attributes:

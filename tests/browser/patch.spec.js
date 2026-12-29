@@ -48,7 +48,7 @@ test("the draft goes onto the disc as the fixture's bytes, the slot kept on the 
   await expect(dialog).toBeVisible();
   await expect(dialog.locator("#patchTitle")).toHaveText("Patch the game's disc");
   await expect(dialog.locator("#patchTitle + p")).toHaveText(
-    "This puts your levels in the game, in place of levels you choose. It makes a patch for your own disc image, or a patched copy of it, to play on an emulator.",
+    "Puts your levels in the game in place of ones you choose. You get a patch for your own disc image, or a patched copy of it, to play in an emulator.",
   );
   for (const live of ["#patchFit", "#patchStatus", "#patchReady"])
     await expect(dialog.locator(live)).toHaveAttribute("aria-live", "polite");
@@ -272,7 +272,7 @@ test("without the game's face table the checks still run, the table is said to b
   await page.goto(EDIT);
   await settle(page);
   const missing =
-    "The game's face table could not be loaded, so the checks cannot run in full and the level cannot go on the disc from here.";
+    "The game's face table did not load, so the level cannot be checked in full or put on the disc from here.";
   const broken = synthetic(6, "No start");
   delete broken.blocks[0].faces;
   const id = await opened(page, "no-start.kula.json", broken);

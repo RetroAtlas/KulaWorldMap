@@ -16,19 +16,19 @@ import { kinName } from "./shipped.js";
 import * as drafts from "./drafts.js";
 
 const NOTE =
-  "This link carries the whole level, so anyone who opens it sees it on the map and can copy it to make it their own. The link holds the level as it is now. Share it again after you change it.";
+  "The link holds the whole level as it is now, so share it again after a change. Anyone who opens it can play the level or copy it.";
 const HAS_ERRORS =
   "A level with errors has no link until they are fixed. The level line's note lists them.";
 const TOO_LONG = "This level is too large for a link. Save it as a file instead.";
 const COPIED = "Link copied.";
 const UNCOPIED = "The link could not be copied. Select it in the field and copy it yourself.";
 const SEND_NOTE =
-  "A level sent in is shared under CC BY 4.0 with credit to its author, and a person looks at every level before it appears. The community levels take levels of your own, not edits of the game's levels.";
+  "Shared under CC BY 4.0, credited to its author. A person checks every level before it appears. Community levels must be your own, not edits of the game's levels.";
 const GATE = "Give the level an author first, so it can be credited.";
 const KIN = (title) =>
-  `This level still holds much of the game's ${title}, so it cannot be sent in. The community levels take levels of your own. The link and the file work as they are.`;
+  `Too close to ${title} to send in: community levels must be your own. The link and the file still work.`;
 const PASTE =
-  "This link is too long to fill the form in by itself, so copy it and paste it into the form's Link field.";
+  "The link is too long for the form to fill in by itself. Copy it and paste it into the form's Link field.";
 
 let ui = null;
 

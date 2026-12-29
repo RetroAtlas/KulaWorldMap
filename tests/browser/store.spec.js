@@ -282,7 +282,7 @@ test("a browser whose storage cannot be read keeps the levels in memory alone, a
   await page.locator("#draftNew").click();
   await expect(page.locator("#draftRows button")).toHaveCount(1);
   await expect(page.locator("#toastStack .toast")).toHaveText([
-    "This browser cannot keep your levels, so they will live only until the page is closed.",
+    "This browser cannot keep your levels. They last only until you close the page.",
   ]);
   expect((await shown(page)).li).toBe(-1);
   await page.locator("#draftTitle").fill("Fleeting");
