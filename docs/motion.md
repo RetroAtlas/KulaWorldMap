@@ -1017,7 +1017,7 @@ Each frame the ball's routine, the hazards in it, runs before the moving blocks 
 
 ## The vanishing block
 
-Kind 7 runs through six states, its first slot's `f2` on the disc, 0 to 3, the phase it starts from:
+Kind 7 runs through six states, which the routine at `0x8002b6ec` steps, dispatching on the state through `0x80010044`, from the phase its first slot's `f2` gives on the disc, 0 to 3:
 
 | state | what it is | lasts | what shows |
 | --- | --- | --- | --- |

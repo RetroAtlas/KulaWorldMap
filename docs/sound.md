@@ -111,6 +111,9 @@ The loader lays the SPU's reverb out as libspu's hall, and the sound call sends 
 
 The loader lays the hall at mode 5 with its depth at 0x7fff on both sides, so it comes back at full scale on every disc, and mode 5's preset of 32 registers is the one psx-spx gives as Hall.
 
+The library turns the reverb on only where its check at `0x8006aa50` finds the work area free, and it always does:
+the check looks through a table of the blocks handed out, which the library's start lays at nothing (`0x80069cb4`) and nothing else writes.
+
 A voice keyed on while the word stands is sent to the hall for as long as it sounds, and one keyed on after it clears is not, however the hall still rings.
 
 The pill's own take rings in the hall, its case writing the mode word before its call, and the word stands from that pass until the screen's fade clears it or the level ends ([motion.md](motion.md)).
