@@ -46,6 +46,26 @@ const OVER = {
   "tools/tests/test_kula_kwl.py": 1600,
 };
 
+// A doc stands here at the next thousand words above its size, a row raised only
+// for what belongs in the doc, so that the growth shows in the diff.
+const WORDS = {
+  "CLAUDE.md": 4000,
+  "README.md": 2000,
+  "docs/annotations.md": 6000,
+  "docs/camera.md": 4000,
+  "docs/community.md": 3000,
+  "docs/disc.md": 3000,
+  "docs/editor.md": 9000,
+  "docs/ggi.md": 4000,
+  "docs/level-format.md": 6000,
+  "docs/motion.md": 33000,
+  "docs/sound.md": 10000,
+  "docs/testing.md": 4000,
+  "docs/tgi.md": 4000,
+  "docs/tools.md": 1000,
+  "docs/viewer.md": 22000,
+};
+
 const lines = (path) => readFileSync(join(root, path), "utf8").split("\n").length - 1;
 const nextHundred = (n) => Math.floor(n / 100) * 100 + 100;
 const capOf = (path) => KINDS.find(([dir]) => path.startsWith(`${dir}/`))[1];
@@ -83,4 +103,22 @@ test("the table names only files still over their cap, at the next hundred above
       );
   }
   assert.deepEqual(stale, []);
+});
+
+test("every doc stands in the table of words, at the next thousand above its size", () => {
+  const docs = ["CLAUDE.md", "README.md", ...under("docs", [".md"])];
+  const wrong = Object.keys(WORDS)
+    .filter((path) => !docs.includes(path))
+    .map((path) => `${path}: gone; move or take out its row`);
+  for (const path of docs) {
+    const n = readFileSync(join(root, path), "utf8").split(/\s+/).filter(Boolean).length;
+    const row = WORDS[path];
+    const next = Math.floor(n / 1000) * 1000 + 1000;
+    if (n >= row)
+      wrong.push(
+        `${path}: ${n} words, over its ${row}; cut what the code, a test or a tool says already, and raise the row to ${next} only for what belongs there`,
+      );
+    else if (row !== next) wrong.push(`${path}: ${n} words; write its row as ${next}`);
+  }
+  assert.deepEqual(wrong, []);
 });

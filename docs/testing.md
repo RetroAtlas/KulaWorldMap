@@ -186,6 +186,9 @@ A module, a stylesheet partial, a spec or any other script under `tests/` but a 
 a file already over its cap stands in the test's table at the next hundred above its size, a row a commit may lower and none may raise, and the commit that brings the file under the cap takes its row out.
 A change that would push a file past its cap or its row splits the file first, where its sections join, a subject to a file.
 
+Each doc, the README and CLAUDE.md stand in a second table of that test, at the next thousand words above their size.
+A commit that takes one past its row cuts first, and raises the row only for what belongs in the doc, so that the growth shows in the diff.
+
 A browser test runs under five seconds on a developer's machine and ten in CI;
 one that cannot carries `test.slow()` with a line saying what it waits for, and the suite's reporter names any other and fails the run.
 The suite's wall time locally is its tests' time spread over the workers; in CI it is the sum over the workers of each shard, so only cheaper tests lower it.

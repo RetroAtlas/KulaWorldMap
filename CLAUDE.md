@@ -72,6 +72,8 @@ No commit message reports what a test found, a test of its own or any other: eve
   A question earns a file when the gap between finding it and answering it is long enough for the reasoning to be forgotten; the commit that answers it deletes the file and says what was decided.
 - A doc holds what the code cannot show: a rule, a trap, what the game does, where the map departs from it and why, what a control does for the visitor, where to look.
   It lists nothing that exists, as a folder's modules, a file's exports, what a test asserts or a count a test or a tool gives, but where a rule here asks for the list.
+- Each doc, the README and this file have a row of words in the size test's table ("The budgets" in [docs/testing.md](docs/testing.md)):
+  a commit that outgrows one cuts first, and raises the row only for what belongs there.
 - A reading of the disc that a tool under `tools/` or a map under `tools/maps/` holds stands in its doc as what the game does, without the addresses, which stand in the tool beside what each does;
   an address neither holds stays in the doc, since nothing else keeps it.
 - A paragraph or a bullet of the docs, the backlog, the README or this file makes one point: what one control does, one module's job, one rule, or one reading and what it rests on.
