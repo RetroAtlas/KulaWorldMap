@@ -112,6 +112,7 @@ the North American one where the disc's bank is that one byte for byte, as the P
 ## Licensing
 
 Copyright (C) 2026 mariobob, under GPL-2.0 (see [LICENSE](LICENSE)).
-The licence covers the code here and nothing else: the tooling ships no game code, and the extracted level data is © the rights holders in Kula World, presented for research and preservation.
+The licence covers the code here and nothing else:
+the tooling ships no game code, and the levels, artwork, models and sounds taken from the discs are © the rights holders in Kula World, presented for research and preservation.
 
 A rights holder who wants something taken down can write to hello@retroatlas.org.
