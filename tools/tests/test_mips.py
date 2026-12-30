@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kula_disc import EXE_BASE  # noqa: E402
 from kula_motion_code import Code  # noqa: E402
-from mips import DOES, GOES, LAPS, RAM, Machine, decode  # noqa: E402
+from mips import DOES, GOES, LAPS, RAM, Machine, assemble, decode, encode  # noqa: E402
 
 R = {"zero": 0, "at": 1, "v0": 2, "v1": 3, "a0": 4, "a1": 5, "a2": 6, "a3": 7,
      "t0": 8, "t1": 9, "sp": 29, "ra": 31}
@@ -89,6 +89,39 @@ def lui(rt, imm):
 
 def sltiu(rt, rs, imm):
     return (0x0B << 26) | (R[rs] << 21) | (R[rt] << 16) | (imm & 0xFFFF)
+
+
+class Assembled(unittest.TestCase):
+    def test_a_line_is_the_word_the_disassembler_prints_as_it(self):
+        for word in (0, addiu("sp", "sp", -32), lw("v0", "sp", -4), sw("ra", "sp", 16), sb("a0", "at", 0x7FFF),
+                     lbu("a0", "at", -0x8000), sll("v0", "v1", 31), or_("v0", "a0", "a1"), addu("a2", "v0", "zero"),
+                     beq("v0", "zero", AT, AT + 64), bne("v0", "v1", AT, AT - 64), j(AT + 0x1000), jr("ra"),
+                     0x0C000000 | j(AT) & 0x3FFFFFF, 0x3C018007, 0x3442FFFF, 0x18400003, 0x1C40FFFF):
+            line = decode(word, AT)[0]
+            self.assertEqual(encode(line, AT), word, line)
+
+    def test_a_line_no_word_reads_as_stops_the_assembler_and_is_named(self):
+        for line in ("addiu $v0, $v0, 65536", "lw $v0, 4", "move $v0, $a0", "addu $v0, $v1", "beq $v0, $zero, there",
+                     "sll $v0, $v0, 32", "mult $v0, $v1"):
+            with self.assertRaises(SystemExit) as stop:
+                encode(line, AT)
+            self.assertEqual(str(stop.exception), f"no word reads as `{line}` at 0x{AT:08x}")
+
+    def test_a_label_is_the_address_of_the_line_after_it_wherever_a_line_names_it(self):
+        words, labels = assemble("""
+over:   addiu $a0, $a0, -1
+        bne $a0, $zero, over
+        nop
+        beq $v0, $zero, out
+        nop
+        jal over
+        nop
+out:    jr $ra
+        nop
+""", AT)
+        self.assertEqual(labels, {"over": AT, "out": AT + 28})
+        self.assertEqual(words, [addiu("a0", "a0", -1), bne("a0", "zero", AT + 4, AT), 0, beq("v0", "zero", AT + 12, AT + 28), 0,
+                                 0x0C000000 | j(AT) & 0x3FFFFFF, 0, jr("ra"), 0])
 
 
 class Shifts(unittest.TestCase):

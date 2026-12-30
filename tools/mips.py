@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Disassemble the game's MIPS code, and run it.
+"""Disassemble the game's MIPS code, assemble a routine to go into it, and run it.
 
     python3 tools/mips.py --at 0x80033f6c --count 60
 
@@ -115,6 +115,62 @@ def decode(word, pc):
     if name in LOGIC:
         return f"{name} {R(rt)}, {R(rs)}, {imm}", None
     return f"{name} {R(rt)}, {R(rs)}, {simm}", None
+
+
+FUNCTS = {name: n for n, name in SPECIAL.items()}
+CODES = {name: n for n, name in OPS.items()}
+
+
+def encode(line, pc):
+    """The word the disassembler prints as the line at `pc`, or the tool's exit where it is none of the plain
+    instructions of the CPU."""
+    name, *fields = re.findall(r"[\w-]+", line)
+    regs = [REG.index(f) for f in fields if f in REG]
+    word = None
+    try:
+        n = next((int(f, 0) for f in fields if f not in REG), 0)
+        near = n - pc - 4 >> 2 & 0xFFFF
+        if name == "nop":
+            word = 0
+        elif name in ("sll", "srl", "sra"):
+            word = regs[1] << 16 | regs[0] << 11 | n << 6 | FUNCTS[name]
+        elif name == "jr":
+            word = regs[0] << 21 | FUNCTS[name]
+        elif name in FUNCTS:
+            word = regs[1] << 21 | regs[2] << 16 | regs[0] << 11 | FUNCTS[name]
+        elif name in ("j", "jal"):
+            word = CODES[name] << 26 | n >> 2 & 0x3FFFFFF
+        elif name in ("beq", "bne"):
+            word = CODES[name] << 26 | regs[0] << 21 | regs[1] << 16 | near
+        elif name in ("blez", "bgtz"):
+            word = CODES[name] << 26 | regs[0] << 21 | near
+        elif name == "lui":
+            word = CODES[name] << 26 | regs[0] << 16 | n & 0xFFFF
+        else:
+            word = CODES[name] << 26 | regs[1] << 21 | regs[0] << 16 | n & 0xFFFF
+    except (KeyError, IndexError, ValueError):
+        pass
+    if word is None or decode(word, pc)[0] != line:
+        sys.exit(f"no word reads as `{line}` at 0x{pc:08x}")
+    return word
+
+
+def assemble(text, at):
+    """The words of a routine that goes in at `at`, and the address of each label in it: a line an instruction as the
+    disassembler prints it, a label and a colon before the line it names and its name where a branch or a jump gives
+    an address."""
+    lines, labels = [], {}
+    for raw in text.splitlines():
+        label, colon, line = raw.rpartition(":")
+        if colon:
+            labels[label.strip()] = at + 4 * len(lines)
+        if line.strip():
+            lines.append(line.strip())
+    words = []
+    for i, line in enumerate(lines):
+        head, _, last = line.rpartition(" ")
+        words.append(encode(f"{head} 0x{labels[last]:08x}" if last in labels else line, at + 4 * i))
+    return words, labels
 
 
 def listing(blob, base, start, count, mark=()):
