@@ -37,6 +37,7 @@ from itertools import zip_longest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kula_loader
 import kula_motion_blocks
 import kula_motion_code
 import kula_motion_effects
@@ -58,7 +59,7 @@ from mips import decode
 # The readers whose lists hold the anchors, in the order the printouts take them, and the lists.
 MODULES = (kula_motion_code, kula_motion_things, kula_motion_light, kula_motion_roll, kula_motion_jump, kula_motion_take,
            kula_motion_harms, kula_motion_blocks, kula_motion_run, kula_motion_simon, kula_motion_effects, kula_motion_sound,
-           kula_motion_moments, kula_skins)
+           kula_motion_moments, kula_skins, kula_loader)
 LISTS = ("CHECKS", "IMMEDIATES", "MULTIPLIERS", "DIVISORS", "GREYS", "SCANS")
 
 RADII = (10, 5, 3)      # the windows tried about an anchor, widest first

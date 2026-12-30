@@ -42,6 +42,10 @@ def addiu(rt, rs, imm):
     return (9 << 26) | (R[rs] << 21) | (R[rt] << 16) | (imm & 0xFFFF)
 
 
+def sltiu(rt, rs, imm):
+    return (0x0B << 26) | (R[rs] << 21) | (R[rt] << 16) | (imm & 0xFFFF)
+
+
 def andi(rt, rs, imm):
     return (0x0C << 26) | (R[rs] << 21) | (R[rt] << 16) | (imm & 0xFFFF)
 

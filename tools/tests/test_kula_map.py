@@ -715,7 +715,7 @@ class Base(unittest.TestCase):
 class Registries(unittest.TestCase):
     def test_every_registry_entry_of_every_module_names_a_kind_the_writer_knows_and_holds_a_leaf_of_it(self):
         entries = registries(MODULES)
-        self.assertEqual({e.module for e in entries}, {m.__name__ for m in MODULES} - {"kula_motion_blocks"})
+        self.assertEqual({e.module for e in entries}, {m.__name__ for m in MODULES} - {"kula_loader", "kula_motion_blocks"})
         for e in entries:
             with self.subTest(f"{e.module}.{e.name}"):
                 self.assertIn(e.kind, KINDS)

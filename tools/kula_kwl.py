@@ -18,7 +18,8 @@ the lattice values and the filler words, is left out and rebuilt here.
 `canonical` writes the one level file a project means, `read_kwl` reads any
 file the game would load and repairs what the lattice contradicts, `validate`
 says what the game would make of a project, and `--check` holds the rebuild to
-the disc word for word outside the words the game never reads.
+the disc word for word outside the words the game never reads, and `counts` to
+what the disc's own level loader counts.
 """
 import argparse
 import base64
@@ -1773,7 +1774,8 @@ def main():
                     help=f"rewrite the streams of {VECTORS.relative_to(ROOT)} from its inputs")
     ap.add_argument("--hostile", action="store_true",
                     help=f"rewrite what the readers give for the documents of {HOSTILE.relative_to(ROOT)}")
-    ap.add_argument("--check", action="store_true", help="hold the rebuild of every disc level to the disc")
+    ap.add_argument("--check", action="store_true",
+                    help="hold the rebuild of every disc level to the disc, and the counts to the disc's own loader")
     ap.add_argument("--release", choices=list(RELEASES), default=None,
                     help="the release whose tables --check holds the disc to; defaults to the one its boot line names")
     ap.add_argument("--disc", default=None,
@@ -1827,12 +1829,14 @@ def main():
         print(f"{len(fixture['cases'])} documents -> {HOSTILE.relative_to(ROOT)}")
     elif args.check:
         from kula_kwl_check import check, residuals
+        from kula_loader import check as check_counts
         disc = open_release(args.release, args.disc) if args.release else open_disc(args.disc)
         release = args.release or release_of(disc)
         if release is None:
             sys.exit(f"{disc.f.name} boots none of the three releases' executables; say whose tables hold it with --release")
         with disc:
             failures, classes, dropped = check(disc, release)
+            failures += check_counts(disc, release)
         unlisted = residuals(classes, dropped, release)
         for line in unlisted:
             print(f"not in the table: {line}", file=sys.stderr)

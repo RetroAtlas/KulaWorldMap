@@ -505,3 +505,11 @@ All 230 levels of each of the three discs play as that disc's levels do.
 
 Outside the mask the rebuild differs from a disc in the words the tool's own table lists for its release and in no others, each a leftover nothing on its level reads, and `--check` fails where a count moves or a class appears, so a writer change that moves one is a finding and not a filler;
 the check also holds the three constants the writer puts in an object slot by type, `F9`, `F10` and `F14`, to the values most of the disc's objects of that type carry, so a wrong constant fails the check and not only the digests.
+
+**The loader's own counts.**
+The same run holds three of the tools' counts to the game:
+`tools/kula_loader.py` runs the disc's own level loader, out of its executable, on each level as `canonical` writes it until the loader has built the level's faces, and the faces and the blocks it has counted by then have to be what `counts` gives, and the blocks it leaves a level with no key to mark what `tallied` in `tools/kula_score.py` gives.
+
+The disc's levels stand few of the kinds side by side, so the loader also runs on levels made up to stand every kind before and after every other along each axis, and a platform at every length.
+
+A change to either function or to `skins.hides` is run against the three discs, as a change to a writer is.

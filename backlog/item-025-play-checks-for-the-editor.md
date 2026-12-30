@@ -5,6 +5,7 @@
 The editor writes a level as the game's bytes and puts it on the disc, and everything the writers do is held to the disc and to each other:
 
 - The canonical rebuild of all 230 shipped levels goes back word for word outside the unread mask (`python3 tools/kula_kwl.py --check`, with the disc).
+- The faces and blocks the editor counts are what the disc's own level loader counts, run on those levels and on levels made up to stand every kind of block beside every other (the same command).
 - The JS writer's bytes are the Python writer's bytes on every level (`tests/fixtures/kwl-digests.json`).
 - Every sector a placement writes is rebuilt as the disc has it and checks.
 - The synthetic image patched by each path gives the same patched image, PPF and VCDIFF from both sides (`tests/fixtures/patch-digests.json`), with the PPF applied and the VCDIFF decoded in the tests and by xdelta3 where it is installed.
