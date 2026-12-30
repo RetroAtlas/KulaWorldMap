@@ -590,9 +590,9 @@ class TheTool(unittest.TestCase):
                     "--out", str(scratch / "spiral"), "--disc", str(scratch / "image.bin"), "--image"]
             quiet = contextlib.redirect_stderr(io.StringIO())
 
-            def planned_over_failing_reads(disc, items):
+            def planned_over_failing_reads(disc, items, *shown):
                 with mock.patch.object(Disc, "raw", side_effect=OSError(errno.EIO, os.strerror(errno.EIO))):
-                    return plan_all(disc, items)
+                    return plan_all(disc, items, *shown)
 
             with mock.patch.object(sys, "argv", argv), quiet, mock.patch("kula_patch.plan_all", planned_over_failing_reads), \
                     self.assertRaises(SystemExit) as cm:

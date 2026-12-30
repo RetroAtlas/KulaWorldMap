@@ -31,6 +31,7 @@ from kula_sector import (  # noqa: E402
     USER_OFF,
     check,
     close,
+    crc,
     ecc,
     edc,
     fixture,
@@ -110,6 +111,10 @@ class TheSector(unittest.TestCase):
         last = sector(16, noise(3), EOF_SUBMODE)
         self.assertNotEqual(last[EDC_OFF:ECC_OFF], here[EDC_OFF:ECC_OFF])
         self.assertNotEqual(last[ECC_OFF:], here[ECC_OFF:])
+
+    def test_the_check_of_any_bytes_is_the_edcs_own(self):
+        self.assertEqual(crc(b"123456789"), 0x6EC2EDC4)
+        self.assertEqual(crc(b""), 0)
 
     def test_a_sector_of_nothing_carries_no_parity(self):
         raw = sector(109457, bytes(USER), 0)

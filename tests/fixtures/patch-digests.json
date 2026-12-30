@@ -147,5 +147,63 @@
    "ppf": "45df33e96a7e506abe9bc2685a210f774c6ee44548b7e54ff3120453d525a041",
    "xdelta": "fcc734025674df1239f1e59ca9a952963f4397b6fcdaa3507fe0c36db9574d63"
   }
- ]
+ ],
+ "run": {
+  "image": "be01e4241986a6e7b38de8d628007daa47b1749894f5b96a67a9993fcc7bfdc8",
+  "program": {
+   "table": 1934,
+   "was": 3325216477,
+   "code": [
+    {
+     "at": 64,
+     "words": [
+      1006927879,
+      2357525276
+     ]
+    },
+    {
+     "at": 3072,
+     "words": [
+      65011720,
+      0,
+      4294967295
+     ]
+    }
+   ]
+  },
+  "executable": 39,
+  "ending": 2,
+  "items": [
+   {
+    "blocks": 6,
+    "pack": "/HIRO/HIRO.PAK",
+    "slot": 1,
+    "title": "Spiral",
+    "world": "HELL"
+   },
+   {
+    "blocks": 5,
+    "pack": "/HIRO/HIRO.PAK",
+    "slot": 0,
+    "title": "Tower",
+    "world": "HIRO"
+   },
+   {
+    "blocks": 4,
+    "pack": "/HIRO/HIROFI.PAK",
+    "slot": 1,
+    "title": "Helix",
+    "world": "MARS"
+   }
+  ],
+  "sectors": [
+   25,
+   26,
+   39,
+   40
+  ],
+  "patched": "4dbc72f93d94cbe9e2d12c8ecf26b98010e4e62e7ceee334f0af3d2dc3866e24",
+  "ppf": "99819d349702c8d1851690999a02aa1a16154293342359097f4a1989dd236d4f",
+  "xdelta": "82e30a23803080e3490431916d3662cfb1cbbeb510815c5f1e7baf9993c63dbb"
+ }
 }

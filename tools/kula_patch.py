@@ -17,6 +17,14 @@ unless --release names another disc, whose level it is where that disc's file
 under public/releases/ holds the slot. Several levels, each --level paired
 with the --into after it, are placed in the order given, each over the image
 as the earlier ones left it, and the sectors of every placement are one patch.
+
+A level keeps the artwork, the sky, the light and the music of its own world in
+whatever slot of the campaign it takes, a .kwl file's world being its slot's
+unless --world names one. Where the levels fill LEVEL 1 onwards with none left
+out, the game can end after the last of them, which it does where one of them
+wears another world's artwork or --ending says so, and --no-ending has it go on
+to the disc's next level.
+
 A PPF 3.0 patch is what the PlayStation emulators lay over an untouched image,
 each reading it from a place of its own, two of them from a folder named after
 the executable the image boots; an xdelta patch, VCDIFF as xdelta3 writes it,
@@ -36,9 +44,11 @@ import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kula_disc import RELEASE_FILES, RELEASES, file_at, open_disc, output_at, release_of
+from kula_disc import RELEASE_FILES, RELEASES, THEMES, file_at, open_disc, output_at, release_of
 from kula_kwl import DATA, OBJECTS, canonical, describe, level_at, project_at, template, validate
+from kula_looks import own_look, place_of, run_of
 from kula_place import (
+    EXE_AT,
     SYNTHETIC_FINALS,
     SYNTHETIC_PACK,
     Patched,
@@ -47,6 +57,7 @@ from kula_place import (
     plan_all,
     synthetic,
     synthetic_image,
+    synthetic_program,
     verify_all,
     written,
 )
@@ -187,6 +198,8 @@ TITLE = "Spiral"
 CASES = [("in place", 6), ("rebuild", 30), ("rebuild, recompressed", 60), ("relocate", 120)]
 SETS = [("two in one pack", [(6, SYNTHETIC_PACK, SLOT, TITLE), (30, SYNTHETIC_PACK, 2, "Tower")]),
         ("across packs", [(6, SYNTHETIC_PACK, SLOT, TITLE), (5, SYNTHETIC_FINALS, 0, "Tower")])]
+RUN = [((6, SYNTHETIC_PACK, SLOT, TITLE), "HELL"), ((5, SYNTHETIC_PACK, 0, "Tower"), "HIRO"),
+       ((4, SYNTHETIC_FINALS, 1, "Helix"), "MARS")]
 
 
 def digest(blob):
@@ -202,7 +215,8 @@ def items_of(members):
 def fixture(scratch):
     """The digests of the synthetic image patched by each path and by each set
     of levels placed together, written beside the image's own digest so a port
-    can hold its image to this one first."""
+    can hold its image to this one first, and those of a run of levels, each in
+    a world's artwork, on the image with an executable."""
     image = Path(scratch) / "synthetic.bin"
     image.write_bytes(synthetic_image())
     out = {"image": digest(image.read_bytes()), "pack": SYNTHETIC_PACK, "slot": SLOT, "title": TITLE, "cases": [], "sets": []}
@@ -232,6 +246,21 @@ def fixture(scratch):
             "ppf": digest(ppf(image, planned.writes, description(title for *_, title in items))),
             "xdelta": digest(vcdiff(image, planned.writes)),
         })
+    exe, program = synthetic_program()
+    image.write_bytes(synthetic_image(exe))
+    items = items_of(member for member, _ in RUN)
+    looks = {(pack_path, slot): world for (_, pack_path, slot, _), world in RUN}
+    ending = run_of(place_of(pack_path, slot) for pack_path, slot, *_ in items)
+    planned = place_all(image, items, patched, looks=looks, ending=ending, program=program)
+    out["run"] = {
+        "image": digest(image.read_bytes()), "program": program, "executable": EXE_AT, "ending": ending,
+        "items": [{"blocks": n, "pack": pack_path, "slot": slot, "title": title, "world": world}
+                  for (n, pack_path, slot, title), world in RUN],
+        "sectors": [lba for lba, _ in planned.writes],
+        "patched": digest(patched.read_bytes()),
+        "ppf": digest(ppf(image, planned.writes, description(title for *_, title in items))),
+        "xdelta": digest(vcdiff(image, planned.writes)),
+    }
     text = json.dumps(out, indent=1) + "\n"
     hit = HEX_RUN.search(text)
     if hit:
@@ -278,7 +307,9 @@ def main():
     ap.add_argument("--ppf", action="store_true", help="write NAME.ppf")
     ap.add_argument("--xdelta", action="store_true", help="write NAME.xdelta")
     ap.add_argument("--image", action="store_true", help="write NAME.bin and NAME.cue")
-    ap.add_argument("--world", default="HIRO", help="the world a .kwl file is read as being for")
+    ap.add_argument("--world", choices=THEMES, help="the world a .kwl file is read as being for; its slot's where none is given")
+    ap.add_argument("--ending", action=argparse.BooleanOptionalAction, default=None,
+                    help="have the game end after the last level, or go on to the disc's next one, where the levels fill LEVEL 1 onwards")
     ap.add_argument("--release", choices=list(RELEASES), default="us",
                     help="the disc whose level a PACK#slot names, where that disc's level differs from the US one")
     ap.add_argument("--fixture", action="store_true", help=f"write {FIXTURE.relative_to(ROOT)}")
@@ -311,14 +342,14 @@ def main():
         sys.exit(f"{named(asked[0])} cannot be written: {e.strerror}")
 
     hides = json.loads(OBJECTS.read_text())["skins"]["hides"]
-    items = []
+    items, looks = [], {}
     for arg, into in zip(args.level, intos):
-        project, report = load_level(arg, args.world, args.release)
-        for line in report:
-            print(line, file=sys.stderr)
         pack_path, _, slot = into.rpartition("#")
         if not pack_path or not re.fullmatch(r"[0-9]+", slot):
             sys.exit(f"--into wants a pack path and a slot, like {INTO}, not {into!r}")
+        project, report = load_level(arg, args.world or own_look(pack_path, int(slot)) or THEMES[0], args.release)
+        for line in report:
+            print(line, file=sys.stderr)
         project["into"] = into
         findings = validate(project, hides)
         for finding in findings:
@@ -331,11 +362,17 @@ def main():
         except ValueError as e:
             sys.exit(str(e))
         items.append((pack_path, int(slot), stream, title))
+        looks[pack_path, int(slot)] = project["world"]
+    others = [key for key, world in looks.items() if own_look(*key) not in (None, world)]
+    run = run_of(place_of(pack_path, slot) for pack_path, slot, *_ in items)
+    if args.ending and not run:
+        sys.exit("--ending wants the levels to fill LEVEL 1 onwards with none left out")
+    ends = bool(others) if args.ending is None else args.ending
 
     disc = open_disc(src)
     try:
         with disc:
-            planned = plan_all(disc, items)
+            planned = plan_all(disc, items, looks, (run if ends else 0) if run else None)
             release = release_of(disc)
     except ValueError as e:
         sys.exit(str(e))
@@ -356,8 +393,11 @@ def main():
 
     for (pack_path, slot, stream, title), placed in zip(items, planned.placed):
         recompressed = ", the other levels recompressed" if placed.fit.recompressed else ""
+        kept = f", in {looks[pack_path, slot]}'s artwork" if planned.looks and (pack_path, slot) in others else ""
         print(f"{title} ({len(stream)} bytes) into {pack_path}#{slot}: {placed.fit.path}{recompressed}, "
-              f"{placed.fit.room} bytes of room, the pack {placed.fit.size} bytes at sector {placed.lba}")
+              f"{placed.fit.room} bytes of room, the pack {placed.fit.size} bytes at sector {placed.lba}{kept}")
+    if planned.looks and run and ends:
+        print(f"the game ends after LEVEL {run}")
     if wanted["image"]:
         print(f"{len(planned.writes)} sectors written: {', '.join(str(lba) for lba, _ in planned.writes)}")
         print(f"{named('.bin')} and {named('.cue')}")

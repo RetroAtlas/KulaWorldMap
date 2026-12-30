@@ -181,16 +181,22 @@ class Looks(NamedTuple):
 
 
 OWN = Looks(bytes(w for n in (PLACES, FINALS) for w in range(len(THEMES)) for _ in range(n)), None)
-PACKS = {f"/{t}/{t}{finals}.PAK": first + n * w for finals, first, n in (("", 0, PLACES), ("FI", len(THEMES) * PLACES, FINALS))
-         for w, t in enumerate(THEMES)}
+PACKS = {f"/{t}/{t}{finals}.PAK": range(first + n * w, first + n * (w + 1))
+         for finals, first, n in (("", 0, PLACES), ("FI", len(THEMES) * PLACES, FINALS)) for w, t in enumerate(THEMES)}
 
 
 # --- the places -----------------------------------------------------------------
 
 def place_of(pack_path, slot):
     """The place a slot is in the table, or None for a Simon room's, which has none."""
-    first = PACKS.get(pack_path.upper())
-    return None if first is None else first + slot
+    places = PACKS.get(pack_path.upper(), ())
+    return places[slot] if slot < len(places) else None
+
+
+def own_look(pack_path, slot):
+    """The world whose look the disc gives a slot, or None for a Simon room, which takes that of the world it opens in."""
+    place = place_of(pack_path, slot)
+    return None if place is None else THEMES[OWN.worlds[place]]
 
 
 def run_of(places):

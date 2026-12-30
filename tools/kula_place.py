@@ -4,7 +4,8 @@
     from kula_place import place, place_all
     placed = place(image, "/HIRO/HIRO.PAK", 0, stream, out, title="Spiral")
     planned = place_all(image, [("/HIRO/HIRO.PAK", 0, stream, "Spiral"),
-                                ("/HIRO/HIRO.PAK", 1, other, "Tower")], out)
+                                ("/HIRO/HIRO.PAK", 1, other, "Tower")], out,
+                        looks={("/HIRO/HIRO.PAK", 1): "HELL"}, ending=2)
 
 The game reads a pack by its directory record's size into a 32,768-byte
 buffer and takes each record by the offset and size the pack's table gives,
@@ -27,12 +28,22 @@ moved once may be rebuilt in its new place or moved again. The sectors of
 every placement are merged, a later one replacing an earlier at the same
 address, so the set is one patch.
 
+A level shows the look of the world its slot is in unless `looks` gives its
+place another world, and `ending` says how many of the campaign's levels the
+game ends after, 0 for its own end past the last of them. Either is written
+over the executable by kula_looks and the release's `program` entry, once
+every level is placed; what neither names stays as the image has it, and an
+executable that shows all of it already is left alone. One that is neither the
+release's own nor one a patch has written is left alone too, with a warning
+where a look or an end was asked for.
+
 The image is known by its structure, not by a hash: a raw image of 2352-byte
 sectors with the volume descriptor at sector 16, the system identifier the
 console looks for, a SYSTEM.CNF whose boot line names one of the three
 releases' executables, that release's sector count and the 21 packs by path.
 What is missing is a warning, so a synthetic image drives the tests.
 """
+import json
 import shutil
 import struct
 import sys
@@ -42,8 +53,9 @@ from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from disc import Disc, record, set_record
-from kula_disc import RELEASES, THEMES, release_of
+from kula_disc import RELEASE_FILES, RELEASES, THEMES, release_of
 from kula_kwl import FORMAT, VERSION, canonical
+from kula_looks import OWN, TABLE, Looks, looks_of, own_look, place_after, place_of, with_looks
 from kula_pak import Pak, pack
 from kula_sector import (
     DATA_SUBMODE,
@@ -52,6 +64,7 @@ from kula_sector import (
     USER,
     USER_OFF,
     check,
+    crc,
     raw_sector,
     rewrite,
     sector,
@@ -67,6 +80,7 @@ PVD = 16
 SYSTEM_ID = b"PLAYSTATION"
 PACKS = ([f"/{t}/{t}.PAK" for t in THEMES] + [f"/{t}/{t}FI.PAK" for t in THEMES]
          + ["/HIRO/COPYCAT.PAK"])
+CHANGED = "the image's program is not the disc's, so each level wears its slot's artwork and the game goes on after the last"
 CUE = 'FILE "{}" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00\n'
 
 
@@ -99,10 +113,15 @@ class Placed(NamedTuple):
 class Planned(NamedTuple):
     """Several placements: each item's Placed in the order given, the sectors
     to write merged in address order, a later one replacing an earlier at the
-    same address, and what says the image is not an image of the disc."""
+    same address, what says the image is not an image of the disc, the looks
+    its program shows afterwards, None where the program is not one a patch
+    can change, and the path and the bytes of that program where the patch
+    writes it, else None."""
     placed: list
     writes: list
     warnings: list
+    looks: object
+    program: object
 
 
 def pack_name(title, old):
@@ -266,10 +285,46 @@ class Patched(Disc):
         return self.writes.get(lba) or super().raw(lba)
 
 
-def plan_all(disc, items):
+def _shown(disc, looks, ending, entry):
+    """The looks the image's program shows once the levels wear theirs and the
+    game ends where it is to, or None where the program is not one a patch can
+    change, and its path and its bytes where that changes it, else None."""
+    release = release_of(disc)
+    if entry is None and release:
+        entry = json.loads(RELEASE_FILES[release].read_text())["program"]
+    path = RELEASES[release]["exe"] if release else None
+    exe = disc.read_file(path) if path in disc.files else b""
+    held = looks_of(exe, entry) if entry else None
+    if held is None:
+        return None, None
+    worlds = bytearray(held.worlds)
+    for place, world in looks.items():
+        worlds[place] = world
+    shown = Looks(bytes(worlds), held.ending if ending is None else place_after(ending) if ending else None)
+    return shown, None if shown == held else (path, with_looks(exe, entry, shown))
+
+
+def _rewritten(disc, key, blob):
+    """The sectors of a file that differ once it holds the bytes given, as many
+    as it held, each under its own subheader."""
+    lba, _ = disc.files[key]
+    out = []
+    for i in range(0, len(blob), USER):
+        raw = disc.raw(lba + i // USER)
+        user = blob[i:i + USER].ljust(USER, b"\0")
+        if user != raw[USER_OFF:USER_OFF + USER]:
+            out.append((lba + i // USER, rewrite(raw, user)))
+    return out
+
+
+def plan_all(disc, items, looks=None, ending=None, program=None):
     """The sectors that put each stream into its slot, the items (pack path,
     slot, stream, title) each planned over the image as the earlier ones left
-    it, in the order given."""
+    it, in the order given. `looks` gives the world an item's (pack path, slot)
+    is to wear, the slot's own where it gives none; `ending` is how many of the
+    campaign's levels the game ends after, 0 for its own end and None for the
+    end the image has; and `program` is the entry both are set by, the release
+    file's where none is given."""
     named = set()
     for pack_path, slot, _, _ in items:
         if (pack_path.upper(), slot) in named:
@@ -285,7 +340,14 @@ def plan_all(disc, items):
                 f, where, writes = _plan(view, pack_path, slot, stream, title)
         placed.append(Placed(f, where, writes, warnings))
         merged.update(writes)
-    return Planned(placed, sorted(merged.items()), warnings)
+    worn = {place_of(pack_path, slot): THEMES.index((looks or {}).get((pack_path, slot), own_look(pack_path, slot)))
+            for pack_path, slot, _, _ in items if own_look(pack_path, slot)}
+    shown, written_over = _shown(disc, worn, ending, program)
+    if shown is None and (ending or any(OWN.worlds[place] != world for place, world in worn.items())):
+        warnings = [*warnings, CHANGED]
+    if written_over:
+        merged.update(_rewritten(disc, *written_over))
+    return Planned(placed, sorted(merged.items()), warnings, shown, written_over)
 
 
 def verify(disc, pack_path, slot, stream, placed):
@@ -309,13 +371,16 @@ def verify_all(disc, items, planned):
     """Read every pack touched back through the readers and hold it to the
     plan: the directory places it where the last placement into it put it and
     it reads back as that placement's records and names, every item's slot
-    inflates to its level, and every merged sector checks."""
+    inflates to its level, the program is the one planned where the plan writes
+    it, and every merged sector checks."""
     last = {pack_path.upper(): i for i, (pack_path, *_) in enumerate(items)}
     for i, ((pack_path, slot, stream, _), placed) in enumerate(zip(items, planned.placed)):
         if last[pack_path.upper()] == i:
             verify(disc, pack_path, slot, stream, placed)
         elif zlib.decompress(Pak(disc.read_file(pack_path)).entries[slot]["blob"]) != zlib.decompress(stream):
             raise ValueError(f"{pack_path}#{slot} does not inflate to the level")
+    if planned.program and disc.read_file(planned.program[0]) != planned.program[1]:
+        raise ValueError(f"{planned.program[0]} does not read back as planned")
     for lba, raw in planned.writes:
         if not check(raw):
             raise ValueError(f"sector {lba} does not check")
@@ -372,10 +437,11 @@ def place(image, pack_path, slot, stream, out, title=None):
     return placed
 
 
-def place_all(image, items, out):
-    """Copy the image to out with every stream placed, prove the copy, and say what was done."""
+def place_all(image, items, out, **shown):
+    """Copy the image to out with every stream placed and the looks and the end `plan_all` takes set, prove the copy,
+    and say what was done."""
     with Disc(image) as disc:
-        planned = plan_all(disc, items)
+        planned = plan_all(disc, items, **shown)
     written(image, out, planned.writes, lambda disc: verify_all(disc, items, planned))
     return planned
 
@@ -393,6 +459,8 @@ POSTGAP = 4
 SYNTHETIC_SECTORS = ROOM_AT + ROOM_SECTORS + POSTGAP
 SYNTHETIC_PACK = "/HIRO/HIRO.PAK"
 SYNTHETIC_FINALS = "/HIRO/HIROFI.PAK"
+EXE_AT = ROOM_AT + ROOM_SECTORS
+EXE_SECTORS = 2
 PICKUPS = (37, 36, 31, 32, 33, 34, 35, 38)
 SIDES = (10, 12, 1, 2, 8)
 
@@ -427,12 +495,25 @@ def synthetic_packs():
     return [(SYNTHETIC_PACK, PACK_AT, world), (SYNTHETIC_FINALS, FINALS_AT, finals)]
 
 
-def synthetic_image():
+def synthetic_program():
+    """An executable of two sectors for the synthetic image, and the `program` entry that sets its looks: a table that
+    lies across both sectors and two stretches of code, one in each."""
+    exe = bytes((7 * i + (i >> 8)) & 0xFF for i in range(EXE_SECTORS * USER))
+    table = USER - TABLE // 2
+    code = [{"at": 64, "words": [0x3C048007, 0x8C84FB1C]}, {"at": USER + 1024, "words": [0x03E00008, 0, 0xFFFFFFFF]}]
+    under = [exe[table:table + TABLE], *(exe[c["at"]:c["at"] + 4 * len(c["words"])] for c in code)]
+    return exe, {"table": table, "was": crc(b"".join(under)), "code": code}
+
+
+def synthetic_image(exe=b""):
     """A few sectors with the disc's structure, every one built whole: the volume
     descriptor, the root and one world's directory, SYSTEM.CNF, two one-sector
     packs of small levels, the world pack's streams at level 1 so that recompression
-    wins room, a /3.00 of zero sectors and a postgap."""
+    wins room, a /3.00 of zero sectors, the executable SYSTEM.CNF boots where one is
+    given and a postgap."""
     packs_ = synthetic_packs()
+    boots = [record(f"{RELEASES['us']['boot']};1", EXE_AT, len(exe))] if exe else []
+    sectors = SYNTHETIC_SECTORS + len(sectors_of(EXE_AT, len(exe)))
     cnf = f"BOOT = cdrom:{RELEASES['us']['boot']};1\r\nTCB = 4\r\nEVENT = 16\r\nSTACK = 0X801FFF00\r\n".encode()
     pvd = bytearray(USER)
     pvd[0] = 1
@@ -440,7 +521,7 @@ def synthetic_image():
     pvd[6] = 1
     pvd[8:40] = SYSTEM_ID.ljust(32)
     pvd[40:72] = b" " * 32
-    pvd[80:88] = struct.pack("<I", SYNTHETIC_SECTORS) + struct.pack(">I", SYNTHETIC_SECTORS)
+    pvd[80:88] = struct.pack("<I", sectors) + struct.pack(">I", sectors)
     pvd[120:128] = struct.pack("<H", 1) + struct.pack(">H", 1) + struct.pack("<H", 1) + struct.pack(">H", 1)
     pvd[128:132] = struct.pack("<H", USER) + struct.pack(">H", USER)
     pvd[156:190] = record(b"\0", ROOT_AT, USER, 2)
@@ -450,7 +531,7 @@ def synthetic_image():
     terminator[6] = 1
     root = (record(b"\0", ROOT_AT, USER, 2) + record(b"\1", ROOT_AT, USER, 2)
             + record("3.00;1", ROOM_AT, ROOM_SECTORS * USER) + record("HIRO", WORLD_AT, USER, 2)
-            + record("SYSTEM.CNF;1", CNF_AT, len(cnf)))
+            + b"".join(boots) + record("SYSTEM.CNF;1", CNF_AT, len(cnf)))
     world = record(b"\0", WORLD_AT, USER, 2) + record(b"\1", ROOT_AT, USER, 2)
     for path, at, blob in packs_:
         world += record(path.rsplit("/", 1)[1] + ";1", at, len(blob))
@@ -460,6 +541,8 @@ def synthetic_image():
         users[at] = (blob, EOF_SUBMODE)
     for i in range(ROOM_SECTORS):
         users[ROOM_AT + i] = (b"", DATA_SUBMODE)
+    for at in range(0, len(exe), USER):
+        users[EXE_AT + at // USER] = (exe[at:at + USER], DATA_SUBMODE if at + USER < len(exe) else EOF_SUBMODE)
     return b"".join(sector(lba, bytes(users.get(lba, (b"", 0))[0]).ljust(USER, b"\0"),
                            users.get(lba, (b"", 0))[1])
-                    for lba in range(SYNTHETIC_SECTORS))
+                    for lba in range(sectors))

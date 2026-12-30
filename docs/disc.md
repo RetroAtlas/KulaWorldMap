@@ -164,6 +164,13 @@ Each is placed over the image as the earlier ones left it, in the order given.
 
 The page works a fit out from the layout of the chosen disc alone before it has the image, so an image whose packs are not the disc's packs gives another fit when it is read, and that one is the truth.
 
+**The looks and the end** are written once every level is placed.
+A level's place takes the look of the level's own world, and every other place keeps the look the image shows there.
+The end is set where the levels fill the campaign from LEVEL 1 on with none left out, to come after the last of them or not at all, and elsewhere the image keeps the end it has.
+
+The executable is written only where that changes what it shows, the sectors that differ each rewritten under its own subheader, so the patch of levels that lie in their own worlds, with no end asked for, is the levels alone.
+An executable that is neither the release's own nor one a patch has written is left as it is, with a warning where a look or an end was asked for.
+
 ## What changes on the disc
 
 A placement is a list of sectors, each built whole with its address, subheader, EDC and ECC, and written only where it differs from the sector the image has.
