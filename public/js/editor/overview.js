@@ -7,8 +7,8 @@ import { showCell } from "../viewer/chrome/detail.js";
 import { noteWith } from "../viewer/chrome/navigate.js";
 import { sidebarOverlays } from "../viewer/chrome/sidebar.js";
 import { get } from "./drafts.js";
-import { CAPS, COUNTER_WORDS, DISC_MAX } from "../format/kwl.js";
-import { ERROR, counts, describe, playsAs, validate } from "../format/checks.js";
+import { COUNTER_WORDS, DISC_MAX } from "../format/kwl.js";
+import { ERROR, capsOf, counts, describe, playsAs, validate } from "../format/checks.js";
 import { place3, plural } from "./editing.js";
 
 let wired = false;
@@ -68,7 +68,7 @@ function tally(findings) {
 
 function countsLine(n) {
   const line = el("p", { className: "counts" });
-  Object.entries(CAPS)
+  Object.entries(capsOf(n))
     .filter(([what]) => n[what] !== null)
     .forEach(([what, cap], i) => {
       const span = el("span", {

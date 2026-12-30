@@ -25,6 +25,7 @@ import {
 import { DRAFT_PACK, fromLevel, setBlock, toLevel } from "../../public/js/format/project.js";
 import {
   COUNTERS,
+  capsOf,
   counts,
   describe,
   overCaps,
@@ -509,6 +510,7 @@ test("a document that bypassed the reader is checked alike on both sides", () =>
     objects: 1,
     platforms: 2,
     lasers: 4,
+    beams: 6,
     vanishing: 1,
     crumbling: 0,
     captivators: 0,
@@ -666,6 +668,40 @@ test("the light and the moving spikes caps", () => {
   assert.deepEqual(warnings(spikes.slice(0, 5)), []);
   spikes[11].faces[4] = { type: 11, variant: 0 };
   assert.ok(errors(spikes).includes("65 moving spikes: over the cap of 64"));
+});
+
+test("the cap on cells of beam is what the lasers leave of the table they share", () => {
+  const lasers = (sizes) =>
+    sizes.map((n, i) => ({
+      cell: [1 + 2 * (i % 16), 1 + 2 * Math.floor(i / 16), 1],
+      kind: KIND.LASER,
+      far: [1 + 2 * (i % 16), 1 + 2 * Math.floor(i / 16), 2 + n],
+      colour: 0,
+    }));
+  const withStart = (more) => [plain([5, 30, 5], 0, { 0: start() }), ...more];
+  const spread = (cells, many) =>
+    lasers(Array.from({ length: many }, (_, i) => Math.floor((cells + i) / many)));
+  for (const [many, cap] of [
+    [3, 65],
+    [9, 65],
+    [10, 64],
+    [27, 63],
+    [28, 62],
+  ]) {
+    const full = withStart(spread(cap, many));
+    const n = counts(project(full), HIDES);
+    assert.deepEqual([n.lasers, n.beams], [many, cap]);
+    assert.deepEqual(errors(full), [], `${many} lasers`);
+    const over = withStart(spread(cap + 1, many));
+    const sentence = `${cap + 1} cells of beam: over the cap of ${cap}`;
+    assert.deepEqual(errors(over), [sentence]);
+    assert.equal(overCaps(project(over), HIDES), sentence);
+  }
+  assert.equal(counts(project(lasers([0])), HIDES).beams, 0);
+  for (const far of [undefined, [1, 1, 1], [1, 2, 3]])
+    assert.equal(counts(project([{ ...lasers([4])[0], far }]), HIDES).beams, 0);
+  assert.equal(capsOf({ lasers: 0 }).beams, 66);
+  assert.equal(capsOf({ lasers: 2048 }).beams, 0);
 });
 
 test("a platform longer than its record has room for", () => {

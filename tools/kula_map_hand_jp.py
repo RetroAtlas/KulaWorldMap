@@ -128,6 +128,11 @@ ABSENT = {
 SHIFTS = {}
 
 RESHAPED = {
+    0x800676dc: (0x800406b0, "lui $v0, 0x000c",
+                 "the next table past the beams is the frame's ordering tables on this disc, 256 bytes each, which the frame "
+                 "clears here, where on the US a word of the library's stands there and the table of things after it"),
+    0x800676e0: (0x800406b4, "addiu $v0, $v0, -15064",
+                 "and its low half; the draw builds an address 256 bytes under it, where it counts the same tables from one"),
     0x80040a7c: (0x80040548, "jal 0x80069010",
                  "the callback's install through the system library, the addiu that builds the callback's address "
                  "standing in its delay slot where the US has it before the call"),

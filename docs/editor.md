@@ -279,6 +279,8 @@ The caps, past which a count is an error, are the room the game's memory holds, 
 - The moving spikes' init appends every type 11 on a plain block to a list which has room for 64 before the next table.
 - The captivators' 180-byte entries run to the next table after 32.
 - The crumbling and vanishing blocks' index lists hold 64 each before the tables that follow them.
+- The table of beams has room for 4,095 words and the one that closes it before the next table, and a laser takes 7 of them and each cell between its ends 62, so the cap on cells of beam falls as lasers join:
+  65 with 1 to 9 of them, 64 with 10.
 
 The cap on platforms, 8, is a conservative choice with no traced table behind it.
 
@@ -507,9 +509,11 @@ Outside the mask the rebuild differs from a disc in the words the tool's own tab
 the check also holds the three constants the writer puts in an object slot by type, `F9`, `F10` and `F14`, to the values most of the disc's objects of that type carry, so a wrong constant fails the check and not only the digests.
 
 **The loader's own counts.**
-The same run holds three of the tools' counts to the game:
+The same run holds what the tools count of a level to the game:
 `tools/kula_loader.py` runs the disc's own level loader, out of its executable, on each level as `canonical` writes it until the loader has built the level's faces, and the faces and the blocks it has counted by then have to be what `counts` gives, and the blocks it leaves a level with no key to mark what `tallied` in `tools/kula_score.py` gives.
 
-The disc's levels stand few of the kinds side by side, so the loader also runs on levels made up to stand every kind before and after every other along each axis, and two platforms one record after the other at every length the checks allow.
+It walks the table of beams the loader has filled as well, whose words have to be what the lasers and the cells of beam in `counts` take.
+
+The disc's levels stand few of the kinds side by side and reach neither the longest platform the checks allow nor the fullest table of beams, so the loader also runs on levels made up to stand every kind before and after every other along each axis, two platforms one record after the other at every length up to that one, and beams that fill their table to its last word.
 
 A change to either function or to `skins.hides` is run against the three discs, as a change to a writer is.

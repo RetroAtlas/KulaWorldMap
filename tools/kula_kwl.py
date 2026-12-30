@@ -147,6 +147,8 @@ SETTINGS_CELL = (0, 0, 0)
 CAPS = {"records": 123, "faces": 768, "blocks": 256, "objects": 255, "platforms": 8,
         "vanishing": 64, "crumbling": 64, "captivators": 32, "lights": 32, "spikes": 64}
 LENGTH_CAP = 4       # the blocks a platform's record has room for the faces of
+# The words the table of beams has for them beside the one that closes it, and those a laser and each cell of its beam take.
+BEAM_WORDS, LASER_WORDS, CELL_WORDS = 4095, 7, 62
 ENTERED_KINDS = frozenset({0, 1, 2, 3, 4, CRUMBLING_KIND, VANISHING_KIND, LASER_KIND})   # the kinds whose blocks the loader enters in its table
 
 ERROR, WARNING = "error", "warning"
@@ -1193,7 +1195,7 @@ def _built(hides, kinds, cell, kind):
     return n
 
 
-COUNTERS = ("records", "cells", "faces", "blocks", "objects", "platforms", "lasers",
+COUNTERS = ("records", "cells", "faces", "blocks", "objects", "platforms", "lasers", "beams",
             "vanishing", "crumbling", "captivators", "keys", "lights", "spikes")
 COUNTER_WORDS = {
     "records": "records",
@@ -1203,6 +1205,7 @@ COUNTER_WORDS = {
     "objects": "objects the loader numbers",
     "platforms": "platforms",
     "lasers": "lasers",
+    "beams": "cells of beam",
     "vanishing": "vanishing blocks",
     "crumbling": "crumbling blocks",
     "captivators": "captivators",
@@ -1213,6 +1216,17 @@ COUNTER_WORDS = {
 
 
 TABLE_COUNTERS = ("faces", "blocks")   # the counters that need the skins table
+
+
+def caps_of(n):
+    """The caps on a level of these counts: its lasers leave their beams the less of the table they share."""
+    return {**CAPS, "beams": max(0, (BEAM_WORDS - LASER_WORDS * n["lasers"]) // CELL_WORDS)}
+
+
+def _beam_of(b):
+    """The cells of a laser's beam between its ends."""
+    axis = span_axis(b["cell"], b["far"]) if _is_far(b.get("far")) else None
+    return 0 if axis is None else abs(b["far"][axis] - b["cell"][axis]) - 1
 
 
 def counts(project, hides):
@@ -1240,6 +1254,7 @@ def counts(project, hides):
             n["platforms"] += 1
         elif kind == LASER_KIND:
             n["lasers"] += 1
+            n["beams"] += _beam_of(b)
         elif kind == VANISHING_KIND:
             n["vanishing"] += 1
         elif kind == CRUMBLING_KIND:
@@ -1288,15 +1303,15 @@ def _slot_of(pack, index):
     return False
 
 
-def _over_cap(what, n):
-    return f"{n} {COUNTER_WORDS[what]}: over the cap of {CAPS[what]}"
+def _over_cap(what, n, cap):
+    return f"{n} {COUNTER_WORDS[what]}: over the cap of {cap}"
 
 
 def record_overflow(project):
     """The checks' sentence for a project whose blocks carry more records than a link
     word can name, which the writer has no bytes for; None where it has room."""
     carried = sum(_carries(b) for b in _as_page(project["blocks"]))
-    return _over_cap("records", counts(project, None)["records"]) if carried > LINK_RECORDS else None
+    return _over_cap("records", counts(project, None)["records"], CAPS["records"]) if carried > LINK_RECORDS else None
 
 
 def validate(project, hides):
@@ -1405,9 +1420,9 @@ def validate(project, hides):
         warn("face table missing: faces and blocks not counted")
     if n["keys"] and not any(o["type"] in (EXIT, HIDDEN_EXIT) for b in blocks for o in _faces_of(b).values()):
         warn("a key and no exit")
-    for what, cap in CAPS.items():
+    for what, cap in caps_of(n).items():
         if n[what] is not None and n[what] > cap:
-            err(_over_cap(what, n[what]))
+            err(_over_cap(what, n[what], cap))
     out.sort(key=lambda f: f[0] != ERROR)
     return out
 

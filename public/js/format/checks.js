@@ -93,6 +93,7 @@ export const COUNTERS = [
   "objects",
   "platforms",
   "lasers",
+  "beams",
   "vanishing",
   "crumbling",
   "captivators",
@@ -100,6 +101,23 @@ export const COUNTERS = [
   "lights",
   "spikes",
 ];
+
+/** The words the game's table of beams has for them beside the one that closes it, and those a
+    laser and each cell of its beam take. */
+const BEAM_WORDS = { table: 4095, laser: 7, cell: 62 };
+
+/** The caps on a level of these counts: its lasers leave their beams the less of the table they
+    share. */
+export function capsOf({ lasers }) {
+  const left = BEAM_WORDS.table - BEAM_WORDS.laser * lasers;
+  return { ...CAPS, beams: Math.max(0, Math.floor(left / BEAM_WORDS.cell)) };
+}
+
+/** The cells of a laser's beam between its ends. */
+const beamOf = (b) => {
+  const axis = hasFar(b) ? spanAxis(b.cell, b.far) : null;
+  return axis === null ? 0 : Math.abs(b.far[axis] - b.cell[axis]) - 1;
+};
 
 /** The counters that need the skins table, null when the table is missing. */
 export const TABLE_COUNTERS = ["faces", "blocks"];
@@ -127,8 +145,10 @@ export function counts(project, hides) {
   }
   for (const b of blocks) {
     if (b.kind === KIND.PLATFORM) n.platforms++;
-    else if (b.kind === KIND.LASER) n.lasers++;
-    else if (b.kind === KIND.VANISHING) n.vanishing++;
+    else if (b.kind === KIND.LASER) {
+      n.lasers++;
+      n.beams += beamOf(b);
+    } else if (b.kind === KIND.VANISHING) n.vanishing++;
     else if (b.kind === KIND.CRUMBLING) n.crumbling++;
     if (carries(b)) n.records++;
     for (const [, o] of facesOf(b)) {
@@ -338,21 +358,21 @@ function validateCircuits(project, warn, names) {
   });
 }
 
-const overCap = (what, n) => `${n} ${COUNTER_WORDS[what]}: over the cap of ${CAPS[what]}`;
+const overCap = (what, n, cap) => `${n} ${COUNTER_WORDS[what]}: over the cap of ${cap}`;
 
 /** The checks' sentence for a project whose blocks carry more records than a link word can
     name, which the writer has no bytes for; null where it has room. */
 export function recordOverflow(project) {
   const carried = project.blocks.filter(carries).length;
-  return carried > LINK_RECORDS ? overCap("records", counts(project).records) : null;
+  return carried > LINK_RECORDS ? overCap("records", counts(project).records, CAPS.records) : null;
 }
 
 /** The checks' sentence for the first of the game's caps a project is over, in the order the caps
     stand and counted as `counts` counts them; null where every counted cap holds. */
 export function overCaps(project, hides) {
   const n = counts(project, hides);
-  for (const [what, cap] of Object.entries(CAPS))
-    if (n[what] !== null && n[what] > cap) return overCap(what, n[what]);
+  for (const [what, cap] of Object.entries(capsOf(n)))
+    if (n[what] !== null && n[what] > cap) return overCap(what, n[what], cap);
   return null;
 }
 
@@ -463,8 +483,8 @@ export function validate(project, hides, names = {}) {
     )
   )
     warn("a key and no exit");
-  for (const [what, cap] of Object.entries(CAPS))
-    if (n[what] !== null && n[what] > cap) err(overCap(what, n[what]));
+  for (const [what, cap] of Object.entries(capsOf(n)))
+    if (n[what] !== null && n[what] > cap) err(overCap(what, n[what], cap));
   return [...out.filter((f) => f.level === ERROR), ...out.filter((f) => f.level !== ERROR)];
 }
 

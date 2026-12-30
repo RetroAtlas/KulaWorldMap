@@ -1142,7 +1142,7 @@ class Validates(unittest.TestCase):
             "warning: 2 starts: the game takes face 0 of 12,5,5",
             "warning: yellow circuit: starts off, no switch",
         ])
-        self.assertEqual(counts(spelled, HIDES), {"records": 10, "cells": 10, "faces": 75, "blocks": 9, "objects": 1, "platforms": 2, "lasers": 4, "vanishing": 1, "crumbling": 0, "captivators": 0, "keys": 0, "lights": 0, "spikes": 0})
+        self.assertEqual(counts(spelled, HIDES), {"records": 10, "cells": 10, "faces": 75, "blocks": 9, "objects": 1, "platforms": 2, "lasers": 4, "beams": 6, "vanishing": 1, "crumbling": 0, "captivators": 0, "keys": 0, "lights": 0, "spikes": 0})
         self.assertEqual(plays_as(spelled), "Plays as a hidden bonus level since it has no key, with the glass ball on half-seen blocks.")
 
     def test_the_targets_slot_is_a_run_of_ascii_digits_and_the_world_and_the_target_are_quoted_as_written(self):
@@ -1237,6 +1237,13 @@ class Validates(unittest.TestCase):
         self.assertEqual(self.warnings(spikes[:5]), [])
         spikes[11]["faces"]["4"] = {"type": 11, "variant": 0}
         self.assertIn("65 moving spikes: over the cap of 64", self.errors(spikes))
+
+    def test_the_cap_on_cells_of_beam_is_what_the_lasers_leave_of_the_table_they_share(self):
+        for many, cap in ((9, 65), (10, 64), (27, 63), (28, 62)):
+            for cells, errors in ((cap, []), (cap + 1, [f"{cap + 1} cells of beam: over the cap of {cap}"])):
+                lasers = [{"cell": [1 + i, 1, 1 + 2 * (i % 2)], "kind": LASER_KIND, "far": [1 + i, 2 + (cells + i) // many, 1 + 2 * (i % 2)],
+                           "colour": 0} for i in range(many)]
+                self.assertEqual(self.errors([plain((5, 5, 30), t0=start()), *lasers]), errors)
 
     def test_a_platform_longer_than_its_record_has_room_for(self):
         def rail(length):

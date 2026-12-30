@@ -173,8 +173,9 @@ test("a draft's note carries how it plays, its counts and the findings, each fin
     "0 of 32 captivators",
     "0 of 32 devices that cast a light",
     "0 of 64 moving spikes",
+    "0 of 66 cells of beam",
   ]);
-  await expect(note.locator(".counts .zero")).toHaveCount(7);
+  await expect(note.locator(".counts .zero")).toHaveCount(8);
   // a counter at nought is the chip's own text dimmed, the others at full strength
   await expect(note.locator(".counts .zero").first()).toHaveCSS("opacity", "0.7");
   await expect(note.locator(".counts span").first()).toHaveCSS("opacity", "1");
@@ -259,6 +260,7 @@ test("without the face table the counts line leaves the faces and the blocks out
     "0 of 32 captivators",
     "0 of 32 devices that cast a light",
     "0 of 64 moving spikes",
+    "0 of 66 cells of beam",
   ]);
   await expect(
     page.locator("#chipNote .findings li", { hasText: "face table missing" }),

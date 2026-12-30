@@ -11,7 +11,7 @@ from kula_disc import EXE_BASE  # noqa: E402
 from kula_motion_code import Code, Map, registry  # noqa: E402
 
 R = {"at": 1, "v0": 2, "v1": 3, "a0": 4, "a1": 5, "a2": 6, "a3": 7, "t0": 8, "s0": 16, "s5": 21, "zero": 0,
-     "gp": 28, "sp": 29, "ra": 31}
+     "gp": 28, "sp": 29, "fp": 30, "ra": 31}
 
 
 def sll(rd, rt, sa):

@@ -1,4 +1,4 @@
-"""Unit tests for the check on the counts of faces and blocks: python3 -m unittest discover -s tools/tests
+"""Unit tests for the check on the counts of faces, blocks and beams: python3 -m unittest discover -s tools/tests
 
 The disc classes at the end need one, each release's own, every one skipped without its variable. The rest run a loader
 of a few instructions, laid where each release has the instructions the check matches.
@@ -17,10 +17,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import kula_kwl  # noqa: E402
 from kula_disc import BASE, DISC_VARS, RELEASES, open_release  # noqa: E402
-from kula_kwl import CAPS, LENGTH_CAP, OBJECTS, canonical, counts  # noqa: E402
+from kula_kwl import (BEAM_WORDS, CELL_WORDS, LASER_WORDS, LENGTH_CAP, OBJECTS, canonical, caps_of,  # noqa: E402
+                      counts)
 from kula_level import CELLS, LASER_KIND, PLATFORM_KIND, Level  # noqa: E402
-from kula_loader import (BEAM, BUILDS, CHECKS, COUNTERS, LEVEL, LOADER, STOOD, Loader, check, differing,  # noqa: E402
-                         made_up, shipped)
+from kula_loader import (BEAM, BEAMS, BUILDS, CHECKS, COUNTERS, LEVEL, LOADER, PAST_BEAMS, STOOD, Loader,  # noqa: E402
+                         check, differing, made_up, shipped)
 from kula_motion_code import MAPS, Code, Map, unhex  # noqa: E402
 from motion_fixture import SIZE, addiu, addu, bne, jal, jr, lhu, lui, ori, sll, sltiu, sw  # noqa: E402
 from test_kula_kwl import plain, project  # noqa: E402
@@ -29,7 +30,9 @@ HIDES = json.loads(OBJECTS.read_text())["skins"]["hides"]
 # Each instruction the check matches on the base's executable, where it stands and its word.
 MATCHED = {LOADER: addiu("sp", "sp", -32), LEVEL[0]: lui("v0", 0x15), LEVEL[1]: ori("v0", "v0", 0xE000),
            BUILDS: jal(0x80026f2c), 0x80026f6c: sw("zero", "gp", 5840), 0x80026f70: sw("zero", "gp", 11160),
-           0x80026f74: sw("zero", "gp", 5836)}
+           0x80026f74: sw("zero", "gp", 5836), BEAMS[0]: lui("s0", 0xC), BEAMS[1]: addiu("s0", "s0", 19572),
+           0x80028510: addiu("s0", "s0", 28), 0x80051918: addiu("fp", "zero", 248), 0x80028a60: sw("v0", "s0", 0),
+           PAST_BEAMS[0]: lui("at", 0xD), PAST_BEAMS[1]: sw("a0", "at", -29580)}
 
 
 def places(release):
@@ -43,7 +46,7 @@ def places(release):
 def executable(release):
     """The release's executable with nothing in it but what the check matches and, where the face builder has set its
     counts to nought, a walk of the lattice that gives every block of a cell's own word six faces and its entry, and
-    leaves those of the first three kinds to mark."""
+    leaves those of the first three kinds to mark, and a table of beams closed with none in it."""
     at = places(release)
     offset = {what: at[addr][1] & 0xFFFF for what, addr in COUNTERS.items()}
     start = max(at[addr][0] for addr in COUNTERS.values()) + 4
@@ -54,7 +57,8 @@ def executable(release):
             sltiu("at", "v1", 3), addu("a3", "a3", "at"),
             addiu("a1", "a1", -1), bne("a1", "zero", loop + 28, loop), 0,
             sll("v1", "a2", 2), addu("v1", "v1", "a2"), addu("v1", "v1", "a2"), sw("v1", "gp", offset["faces"]),
-            sw("a2", "gp", offset["blocks"]), jr("ra"), sw("a3", "gp", offset["blocks to mark"])]
+            sw("a2", "gp", offset["blocks"]), addiu("v1", "zero", -1), lui("at", at[BEAMS[0]][1] & 0xFFFF),
+            sw("v1", "at", at[BEAMS[1]][1] & 0xFFFF), jr("ra"), sw("a3", "gp", offset["blocks to mark"])]
     blob = bytearray(SIZE[release])
     for addr, word in [*at.values(), *((start + 4 * i, w) for i, w in enumerate(walk))]:
         struct.pack_into("<I", blob, addr - RELEASES[release]["base"], word)
@@ -86,8 +90,26 @@ class TheLoader(unittest.TestCase):
         for release in RELEASES:
             with self.subTest(release):
                 run = loader(release)
-                self.assertEqual(run.counts(canonical(APART)), {"faces": 12, "blocks": 2, "blocks to mark": 1})
-                self.assertEqual(run.counts(canonical(project([]))), {"faces": 0, "blocks": 0, "blocks to mark": 0})
+                self.assertEqual(run.counts(canonical(APART)),
+                                 {"faces": 12, "blocks": 2, "blocks to mark": 1, "words of beam": 0})
+                self.assertEqual(set(run.counts(canonical(project([]))).values()), {0})
+
+    def test_the_table_of_beams_is_walked_by_each_lasers_count_of_cells_to_the_word_that_closes_it(self):
+        run = loader()
+        for cells in ((), (0,), (3,), (2, 0, 30)):
+            table = b"".join(struct.pack("<I", n) + bytes(24 + 248 * n) for n in cells)
+            run.machine.lay(run.beams, table + b"\xff" * 4)
+            with self.subTest(cells):
+                self.assertEqual(run.beamed(), LASER_WORDS * len(cells) + CELL_WORDS * sum(cells))
+        run.machine.lay(run.beams, struct.pack("<I", 67))
+        with self.assertRaises(SystemExit) as stopped:
+            run.beamed()
+        self.assertEqual(str(stopped.exception), "its beams run past their table")
+
+    def test_a_table_of_beams_with_other_room_than_the_checks_give_it_stops_the_check(self):
+        with mock.patch("kula_loader.BEAM_WORDS", 4096), self.assertRaises(SystemExit) as stopped:
+            loader()
+        self.assertEqual(str(stopped.exception), "the table of beams has room for 4095 words and the one that closes it, not 4096")
 
     def test_the_checks_match_the_words_laid_here(self):
         self.assertEqual([addr for addr, _, _ in CHECKS], list(MATCHED))
@@ -110,12 +132,13 @@ class TheCounts(unittest.TestCase):
             "LASER: the loader counts 0 faces, the tools 12",
             "LASER: the loader counts 0 blocks, the tools 2",
             "LASER: the loader counts 0 blocks to mark, the tools 2",
+            "LASER: the loader counts 0 words of beam, the tools 193",
         ])
 
     def test_a_level_the_loader_does_not_get_through_is_named_and_the_rest_are_counted(self):
         run = mock.Mock()
         run.counts.side_effect = [SystemExit("the code at 0x80028de8 reaches past the memory"),
-                                  {"faces": 12, "blocks": 2, "blocks to mark": 2}]
+                                  {"faces": 12, "blocks": 2, "blocks to mark": 2, "words of beam": 0}]
         self.assertEqual(differing(run, [("APART", APART), ("TOUCHING", TOUCHING)], HIDES), [
             "APART: the code at 0x80028de8 reaches past the memory",
             "TOUCHING: the loader counts 12 faces, the tools 10",
@@ -175,6 +198,10 @@ class TheLevelsMadeUp(unittest.TestCase):
         levels = [level["blocks"] for _, level in made_up() if all(b["kind"] == PLATFORM_KIND for b in level["blocks"])]
         self.assertEqual([[b["length"] for b in blocks] for blocks in levels], [[n, n] for n in range(1, LENGTH_CAP + 1)])
 
+    def test_one_fills_the_table_of_beams_to_its_last_word(self):
+        n = [counts(project(level["blocks"]), HIDES) for _, level in made_up()]
+        self.assertEqual(max(LASER_WORDS * c["lasers"] + CELL_WORDS * c["beams"] for c in n), BEAM_WORDS)
+
     def test_each_is_a_level_the_game_has_room_for_under_a_name_of_its_own(self):
         names = [name for name, _ in made_up()]
         self.assertEqual(len(set(names)), len(names))
@@ -182,7 +209,7 @@ class TheLevelsMadeUp(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(Level(canonical(level)).verify(), [])
                 n = counts(project(level["blocks"]), HIDES)
-                self.assertEqual([what for what, cap in CAPS.items() if n[what] > cap], [])
+                self.assertEqual([what for what, cap in caps_of(n).items() if n[what] > cap], [])
 
 
 class Loaded:

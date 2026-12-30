@@ -5,7 +5,7 @@
 The editor writes a level as the game's bytes and puts it on the disc, and everything the writers do is held to the disc and to each other:
 
 - The canonical rebuild of all 230 shipped levels goes back word for word outside the unread mask (`python3 tools/kula_kwl.py --check`, with the disc).
-- The faces and blocks the editor counts are what the disc's own level loader counts, run on those levels and on levels made up to stand every kind of block beside every other (the same command).
+- The faces, the blocks and the beams the editor counts are what the disc's own level loader builds, run on those levels and on levels made up to stand every kind of block beside every other (the same command).
 - The JS writer's bytes are the Python writer's bytes on every level (`tests/fixtures/kwl-digests.json`).
 - Every sector a placement writes is rebuilt as the disc has it and checks.
 - The synthetic image patched by each path gives the same patched image, PPF and VCDIFF from both sides (`tests/fixtures/patch-digests.json`), with the PPF applied and the VCDIFF decoded in the tests and by xdelta3 where it is installed.
@@ -23,7 +23,7 @@ To play, each on PCSX-Redux, which bundles OpenBIOS and reads a PPF beside the i
 - A vanishing block with a phase of 4 or 5, read as "dims at once" from the code and never placed on the disc.
 - A device, a teleporter, exit, switch or hidden exit, on a block that is not plain, which the checks refuse since the glow loader takes kind 0 alone;
   the refusal is a reading of the code and a level that breaks it would say whether it is right.
-- Levels at the caps: 123 records, 768 faces, 255 objects and 32 lights, and one over each, where the code says the tables run into their neighbours.
+- Levels at the caps: 123 records, 768 faces, 255 objects, 32 lights and 9 lasers with 65 cells of beam, and one over each, where the code says the tables run into their neighbours.
 - A keyless level, which plays as a bonus level and takes the bonus ball by the slot's place on the disc's bonus slots and ball 10 elsewhere, the stand-in the viewer draws;
   whether the game's own counter agrees for a draft in a numbered slot.
 - A keyless level with a fire, ice or acid block, a moving platform, or a fire, ice or clock face or an exit on a block, none of which any of the disc's thirty keyless levels has:
