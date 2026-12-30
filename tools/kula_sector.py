@@ -90,12 +90,17 @@ EDC_TABLE = _crc_table(EDC_POLY)
 TIMES_ALPHA, OVER_ALPHA1 = _field()
 
 
-def edc(raw):
-    """The CRC-32 of a sector's subheader and user data."""
+def crc(data):
+    """The bytes' CRC-32, under the polynomial a sector's own is kept by."""
     e = 0
-    for v in raw[SUBHEADER_OFF:EDC_OFF]:
+    for v in data:
         e = (e >> 8) ^ EDC_TABLE[(e ^ v) & 0xFF]
     return e
+
+
+def edc(raw):
+    """The CRC-32 of a sector's subheader and user data."""
+    return crc(raw[SUBHEADER_OFF:EDC_OFF])
 
 
 def parity(body, start, step, count, wrap):

@@ -54,7 +54,7 @@ const WORDS = {
   "docs/annotations.md": 6000,
   "docs/camera.md": 4000,
   "docs/community.md": 3000,
-  "docs/disc.md": 3000,
+  "docs/disc.md": 4000,
   "docs/editor.md": 9000,
   "docs/ggi.md": 4000,
   "docs/level-format.md": 6000,

@@ -74,10 +74,10 @@ export KULA_DISC="/path/to/Roll Away.bin"
 python3 tools/kula_build.py
 ```
 
-That writes `public/map_data.json` and `public/objects.json`, the levels and the objects' meshes, `public/tex/sparks.png`, the sprites the game's effects draw, `public/sfx/HIRO.sfx`, the game's sound bank whole as the disc stores it, and `public/releases/us.json`, the release's rules, its packs' layout, a digest of each world's model table and quads and the readings of its executable the meshes are read with, all five generated **and committed**, so regenerate them rather than hand-editing.
+That writes `public/map_data.json` and `public/objects.json`, the levels and the objects' meshes, `public/tex/sparks.png`, the sprites the game's effects draw, `public/sfx/HIRO.sfx`, the game's sound bank whole as the disc stores it, and `public/releases/us.json`, the release's rules, what a patch writes over its executable to give a slot another world's look, its packs' layout, a digest of each world's model table and quads and the readings of its executable the meshes are read with, all five generated **and committed**, so regenerate them rather than hand-editing.
 
 The other two discs are read the same way, `$KULA_DISC_EU` naming the PAL image and `$KULA_DISC_JP` the Japanese one:
-`python3 tools/kula_build.py --release eu` writes `public/releases/eu.json`, that release's rules, its packs' layout, the levels of its disc that differ from the North American data and what its models, its jump's arc and its executable's motion and skins tables change from `public/objects.json`, and `--release jp` writes `public/releases/jp.json` the same way, both generated and committed too.
+`python3 tools/kula_build.py --release eu` writes `public/releases/eu.json`, that release's rules, what a patch writes over its executable, its packs' layout, the levels of its disc that differ from the North American data and what its models, its jump's arc and its executable's motion and skins tables change from `public/objects.json`, and `--release jp` writes `public/releases/jp.json` the same way, both generated and committed too.
 
 Each of those two runs also lays, under `public/tex/eu/` or `public/tex/jp/`, sheets of the atlases' size carrying only the textures its disc draws differently from the North American one, which its release file names world by world beside the tint of any world whose blocks that disc colours otherwise, the sheets generated and committed too.
 

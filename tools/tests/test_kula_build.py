@@ -67,6 +67,7 @@ from kula_kwl import (  # noqa: E402
 )
 from kula_kwl_check import UNTRACED, figure_failures  # noqa: E402
 from kula_level import BLOCK_KINDS, FACE  # noqa: E402
+from kula_looks import program  # noqa: E402
 from kula_motion import readings  # noqa: E402
 from kula_motion_code import Readings  # noqa: E402
 from kula_pak import Pak  # noqa: E402
@@ -127,6 +128,7 @@ def level(pack, index, **more):
 BASE_LEVELS = [level("/HIRO/HIRO.PAK", 0, shown="LEVEL 1"), level("/HIRO/HIRO.PAK", 1, shown="LEVEL 2"),
                level("/HIRO/HIROFI.PAK", 0, shown="FINAL 1")]
 BASE_PACKS = ["/HIRO/HIRO.PAK", "/HIRO/HIROFI.PAK"]
+PROGRAM = {"table": 64, "was": 7, "code": [{"at": 292, "words": [1, 2]}, {"at": 400, "words": [3]}]}
 
 
 class TheComparison(unittest.TestCase):
@@ -156,15 +158,15 @@ class TheComparison(unittest.TestCase):
         self.assertEqual(slot_problems(self.base, [levels[0], levels[1], {**levels[2], "shown": "FINAL 2"}], BASE_PACKS),
                          ["/HIRO/HIROFI.PAK#0, FINAL 2, stands where the base has /HIRO/HIROFI.PAK#0, FINAL 1"])
 
-    def test_the_file_keys_the_identity_the_rules_the_layout_the_art_the_objects_and_the_levels_in_order(self):
+    def test_the_file_keys_the_identity_the_rules_the_program_the_layout_the_art_the_objects_and_the_levels_in_order(self):
         art = {"quads": {}, "sheets": {}, "tint": {}}
         models = {"readings": {}, "types": {}, "jump": {}}
-        data = release_json("eu", {"hz": 50}, {"room": {}, "packs": []}, art, models, {"/HIRO/HIRO.PAK#0": {}})
-        self.assertEqual(list(data), ["id", *IDENTITY, "rules", "packs", "art", "objects", "levels"])
+        data = release_json("eu", {"hz": 50}, PROGRAM, {"room": {}, "packs": []}, art, models, {"/HIRO/HIRO.PAK#0": {}})
+        self.assertEqual(list(data), ["id", *IDENTITY, "rules", "program", "packs", "art", "objects", "levels"])
         self.assertEqual(data["id"], "eu")
         self.assertEqual({k: data[k] for k in IDENTITY}, {k: RELEASES["eu"][k] for k in IDENTITY})
-        self.assertEqual((data["rules"], data["packs"], data["art"], data["objects"], data["levels"]),
-                         ({"hz": 50}, {"room": {}, "packs": []}, art, models, {"/HIRO/HIRO.PAK#0": {}}))
+        self.assertEqual([data[k] for k in ("rules", "program", "packs", "art", "objects", "levels")],
+                         [{"hz": 50}, PROGRAM, {"room": {}, "packs": []}, art, models, {"/HIRO/HIRO.PAK#0": {}}])
 
 
 COPYCAT = "/HIRO/COPYCAT.PAK"
@@ -285,13 +287,13 @@ class TheObjects(unittest.TestCase):
         self.assertEqual(list(out), ["readings", "types", "jump", "motion", "skins"])
         self.assertEqual((out["motion"], out["skins"]), ({"hz": 50, "kinds": {"5": {"dwell": 40}}}, {"hides": {"other": []}}))
 
-    def test_the_file_lays_each_model_and_each_entry_of_the_tables_on_a_line_of_its_own_and_reads_back_the_same(self):
+    def test_the_file_lays_each_model_entry_and_stretch_of_code_on_a_line_of_its_own_and_reads_back_the_same(self):
         base, sheet = committed(ggi(), set(PLACED))
         g = ggi(types={7: [quad(7, dz=40), quad(9, dz=40)], 28: [ARROW]})
         motion = {"hz": 50, "play": {"clock": {"second": 50}, "wait": {"fire": 21}},
                   "types": {"30": {"breathe": {"full": 5000}}, "32": {"lasts": {"word": 300}}}, "kinds": {"5": {"dwell": 40}}}
         skins = {"hides": {"other": [1, 2]}}
-        data = release_json("eu", {"hz": 50}, {"packs": []}, {},
+        data = release_json("eu", {"hz": 50}, PROGRAM, {"packs": []}, {},
                             release_objects(g, base, READINGS, sheet, motion=motion, skins=skins), {})
         text = laid_out(data)
         self.assertEqual(json.loads(text), data)
@@ -302,6 +304,8 @@ class TheObjects(unittest.TestCase):
         for key, value in (("hz", 50), ("play", motion["play"]), ("30", motion["types"]["30"]), ("32", motion["types"]["32"]),
                            ("5", motion["kinds"]["5"]), ("hides", skins["hides"])):
             self.assertIn(f'"{key}": ' + json.dumps(value, separators=(",", ":")), lines)
+        for stretch in PROGRAM["code"]:
+            self.assertIn(json.dumps(stretch, separators=(",", ":")), lines)
         self.assertNotIn("\0", text)
 
 
@@ -507,7 +511,7 @@ class ReleaseFile:
     def written(self):
         if self.release == BASE:
             code = code_of(self.disc, BASE)
-            return release_json(BASE, rules_of(code, BASE), layout_of(self.disc), base_art(tgis_of(self.disc)),
+            return release_json(BASE, rules_of(code, BASE), program(code, BASE), layout_of(self.disc), base_art(tgis_of(self.disc)),
                                 base_objects(mesh_readings(readings(code))), {})
         return other_release(self.disc, self.release)[0]
 

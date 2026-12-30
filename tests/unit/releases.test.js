@@ -60,6 +60,7 @@ const KEYS = [
   "boot",
   "sectors",
   "rules",
+  "program",
   "packs",
   "art",
   "objects",
@@ -74,7 +75,7 @@ const WORDS = "no one two three four five six seven eight nine ten eleven twelve
 );
 const number = (s) => (WORDS.includes(s) ? WORDS.indexOf(s) : Number(s));
 
-test("the three files are the US, PAL and Japanese releases, each its identity, rules, layout, art, objects and levels", () => {
+test("the three files are the US, PAL and Japanese releases, each its identity, rules, program, layout, art, objects and levels", () => {
   assert.deepEqual(
     releases.map((r) => r.id),
     ["us", "eu", "jp"],
@@ -84,7 +85,7 @@ test("the three files are the US, PAL and Japanese releases, each its identity, 
     for (const k of ["label", "name", "region", "serial", "boot"])
       assert.ok(typeof r[k] === "string" && r[k].length, `${r.id} ${k}`);
     assert.ok(Number.isInteger(r.sectors) && r.sectors > 0, r.id);
-    for (const k of ["rules", "packs", "art", "objects", "levels"])
+    for (const k of ["rules", "program", "packs", "art", "objects", "levels"])
       assert.ok(r[k] && typeof r[k] === "object" && !Array.isArray(r[k]), `${r.id} ${k}`);
   }
 });

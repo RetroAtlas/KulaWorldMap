@@ -108,6 +108,30 @@ A level placed in its slot's own bytes keeps the slot's name, since nothing else
 A pack rebuilt or moved names the slot after the level's title, in upper-case ASCII and no longer than the name it replaces, or keeps the old name where the title gives nothing;
 the length rule keeps the name table from growing, so that how much room a slot has is a matter of the records alone and a fit worked out from the table's sizes is never optimistic.
 
+## The look of a place
+
+The game goes by the world and the slot it is in for a level's number, for what a lost ball costs and for a save, and by the world alone for what the level looks and sounds like:
+its artwork, the sky among it, the ball, the sun, the lights of the exits, the teleporters and the switches, the colours a bonus level's blocks go through, and the music.
+So a level in another world's slot shows that world's look, unless the program is changed.
+
+Each release's file carries as `program` what a patch writes over that release's executable to give every place of the campaign a look of its own, which `tools/kula_looks.py` works out from the executable and whose head says how the routines go about it:
+where the table lies in the executable's file, each stretch of code with where it goes, and the check of what the disc has under them.
+
+The table holds a byte for each place, the number of the world whose look it shows, twenty for each world's pack and then two for each world's finals, then the place the game ends at and the look on show.
+
+A change of look takes a load, as a change of world does, between levels and never within one.
+
+On the Japanese disc the ball is the one the player picked, in every world, so there no look changes it.
+
+The Simon rooms have no place in the table, since each is played in the world whose turn it is.
+
+**The game ends at a place** as it ends past LEVEL 150: the movie, the scores, which name the place come to, and the title, with the arcade counted as finished, which opens the finals.
+A bonus level the last level leads to is played first, and the end follows it won or lost.
+
+The offer to save comes before the end does, so a save made after the last level is an ordinary save of the next one, and a game loaded from it goes on with the disc's own levels.
+
+The scores name LEVEL 151 for any place of the last world, since they read the end of that world as the end of the arcade.
+
 ## Placing a level
 
 A level arrives as a zlib stream of the file [editor.md](editor.md) writes, deflated at level 6 as the disc's own streams are, and goes into a slot by the first of three paths that fits, each a reading of how the game reads a pack.

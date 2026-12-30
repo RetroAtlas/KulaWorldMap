@@ -5,10 +5,10 @@ public/objects.json; the sprites the game's effects draw, and write their
 sheet to public/tex/sparks.png; the sound bank, held to its shapes, and write
 it whole to public/sfx/HIRO.sfx, which the motion table's sound names; and
 for each release its file under
-public/releases/, its identity, the rules of its executable, its packs'
-layout, from which a level is fitted to a slot without the image, the levels
-of its disc that differ from the US data, its artwork against the US
-atlases, the sheets of the textures its disc draws otherwise, laid under
+public/releases/, its identity, the rules of its executable, what a patch
+writes over that executable to set the places' looks, its packs' layout, from
+which a level is fitted to a slot without the image, the levels of its disc
+that differ from the US data, its artwork against the US atlases, the sheets of the textures its disc draws otherwise, laid under
 public/tex/<id>/, and the tint of a world it
 colours otherwise, its objects against the US models, the model lists of the
 types its mesh file draws otherwise and the jump's arc where that differs,
@@ -46,6 +46,7 @@ from kula_disc import BASE, DISC_VARS, RELEASE_FILES, RELEASES, THEMES, open_rel
 from kula_ggi import FILE as GGI, OBJECTS, SPARKS, Ggi, jump, overlay, shadows, sparks, write_objects
 from kula_kwl_check import executable, figure_failures
 from kula_level import DEFAULT_TIME, Level, SIDE, STYLES, FIRST_RECORD, PLATFORM_KIND
+from kula_looks import program
 from kula_map import check_base
 from kula_motion import readings, table
 from kula_motion_code import MAPS, Code, Map
@@ -471,14 +472,14 @@ def rooms_of(code, base, copycat):
     return worlds
 
 
-def release_json(release, rules, layout, art, objects, levels):
-    """The release's file: its identity, the rules of its executable, the layout
-    of its packs, its artwork laid against the base's atlases, its objects
-    against the base's models and tables and the levels of its disc that differ
-    from the base's."""
+def release_json(release, rules, program, layout, art, objects, levels):
+    """The release's file: its identity, the rules of its executable, what a
+    patch writes over it to set the places' looks, the layout of its packs, its
+    artwork laid against the base's atlases, its objects against the base's
+    models and tables and the levels of its disc that differ from the base's."""
     entry = RELEASES[release]
-    return {"id": release, **{k: entry[k] for k in IDENTITY}, "rules": rules, "packs": layout, "art": art,
-            "objects": objects, "levels": levels}
+    return {"id": release, **{k: entry[k] for k in IDENTITY}, "rules": rules, "program": program, "packs": layout,
+            "art": art, "objects": objects, "levels": levels}
 
 
 def other_release(disc, release):
@@ -533,26 +534,28 @@ def other_release(disc, release):
     theirs = with_bank(theirs, path, sound_bank(blob))
     motion, faces = motion_overlay(theirs, shapes["motion"]), skins_overlay(skins, shapes["skins"], art["tint"])
     models = release_objects(Ggi(disc.read_file(GGI)), shapes, mesh, motion=motion, skins=faces)
-    return release_json(release, rules, layout_of(disc), art, models, levels), read, pixels, own
+    return (release_json(release, rules, program(code, release), layout_of(disc), art, models, levels), read, pixels,
+            own)
 
 
 def laid_out(data):
-    """The release file's text, a space a level, but for the models of its
-    objects entry, each on a line as the base's objects file lays them, and
-    the keys of its motion and skins, a type's or a kind's entry and any other
-    key on a line of its own the same way, so a rebuild diffs by model or by
-    entry."""
+    """The release file's text, a space a level, but for each stretch of the
+    code a patch writes, on a line, the models of its objects entry, each on a
+    line as the base's objects file lays them, and the keys of its motion and
+    skins, a type's or a kind's entry and any other key on a line of its own
+    the same way, so a rebuild diffs by stretch, by model or by entry."""
     held = []
 
     def hold(value):
         held.append(value)
         return f"\0{len(held) - 1}\0"
 
-    objects = data["objects"]
+    objects, patched = data["objects"], data["program"]
     types = {t: [hold(m) for m in lst] for t, lst in objects["types"].items()}
     motion = {k: {e: hold(x) for e, x in v.items()} if k in NESTED else hold(v) for k, v in objects["motion"].items()}
     skins = {k: hold(v) for k, v in objects["skins"].items()}
-    text = json.dumps({**data, "objects": {**objects, "types": types, "motion": motion, "skins": skins}}, indent=1)
+    text = json.dumps({**data, "program": {**patched, "code": [hold(c) for c in patched["code"]]},
+                       "objects": {**objects, "types": types, "motion": motion, "skins": skins}}, indent=1)
     for i, value in enumerate(held):
         text = text.replace(json.dumps(f"\0{i}\0"), json.dumps(value, separators=(",", ":")))
     return text
@@ -634,7 +637,7 @@ def build_base(disc):
     write_bank(BASE, sounds)
     shapes = write_objects(g, OBJECTS, placed, motion, skins, cast, arc, burst)
     OUT.write_text(json.dumps(data, indent=1))
-    own = write_release(BASE, release_json(BASE, rules, layout, base_art(tgis), base_objects(mesh), {}))
+    own = write_release(BASE, release_json(BASE, rules, program(code, BASE), layout, base_art(tgis), base_objects(mesh), {}))
     report(read)
     print(f"{counted(levels)} -> {written(OUT)}")
     models = sum(len(v) for v in shapes["types"].values()) + len(shapes["balls"])
