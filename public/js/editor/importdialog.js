@@ -59,10 +59,12 @@ const packLabel = (path, release) => {
 };
 const onScreen = (world) =>
   `the level opens with ${worldName(world)}'s artwork, the world on screen. The Level card's World changes it.`;
-const packNote = (path, world, release) => {
+const packNote = (path, worlds, world, release) => {
   if (!worldOf(path))
     return `This pack lies under none of the disc's worlds, so ${onScreen(world)}`;
   const own = packWorld(path, release);
+  if (own && worlds.some((shown) => shown !== own))
+    return "A level opens in the world whose artwork this disc shows it in.";
   return own
     ? `A level opens in the world its pack belongs to, ${worldName(own)}.`
     : "A level opens in the world the map lists it under.";
@@ -194,18 +196,18 @@ export async function pickFromPack(names, world) {
 
 /**
  * Which level of a disc image to open: { path, slot } of the chosen pack, or
- * null where the visitor declines. packs are [{ path, names }] as the image
- * has them, release the id of the disc the image is, whose titles the slots
- * and whose worlds the packs take, and a pack under none of the disc's worlds
- * opens in the world given.
+ * null where the visitor declines. packs are [{ path, names, worlds }] as the
+ * image has them, worlds the one each slot opens in, release the id of the disc
+ * the image is, whose titles the slots and whose worlds the packs take, and a
+ * pack under none of the disc's worlds opens in the world given.
  */
 export function pickFromDisc(packs, world, release) {
   return pick({
     heading: "Open a level from a disc",
-    packs: packs.map(({ path, names }) => ({
+    packs: packs.map(({ path, names, worlds }) => ({
       path,
       label: packLabel(path, release),
-      note: packNote(path, world, release),
+      note: packNote(path, worlds, world, release),
       slots: names.map((name, i) => slotTitle(path, i, name, release)),
     })),
   });

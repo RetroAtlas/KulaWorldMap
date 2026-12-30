@@ -2,10 +2,17 @@ import { inflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import { settle, trackErrors } from "./helpers.js";
 import { shown } from "./drafthelpers.js";
-import { docOf, file, fixture, listed, opened, rows } from "./patchhelpers.js";
-import { BLOCK_AT, description, planAll, ppf, vcdiff } from "../../public/js/format/patch.js";
+import { docOf, file, fixture, listed, opened, programmed, rows } from "./patchhelpers.js";
+import {
+  BLOCK_AT,
+  description,
+  patchedImage,
+  planAll,
+  ppf,
+  vcdiff,
+} from "../../public/js/format/patch.js";
 import { readKwl, writeKwl } from "../../public/js/format/kwl.js";
-import { streamOf, synthetic, syntheticImage } from "../unit/synthetic.js";
+import { EXE, PROGRAM, streamOf, synthetic, syntheticImage } from "../unit/synthetic.js";
 import { discs } from "../unit/fixtures.js";
 
 const EDIT_MARS = "/#MARS/0/45,35/fit/33";
@@ -103,6 +110,47 @@ test("an xdelta opens the same levels, with no line on a block check", async ({ 
   await expect(page.locator("#draftRows button")).toHaveCount(2);
   expect(await made(page)).toEqual(DRAFTS);
   await expect(toasts(page)).toHaveText(["Opened 2 levels from set.xdelta."]);
+  expect(errors).toEqual([]);
+});
+
+test("a level opens in the world whose look the patch gives its slot, out of the patch and out of the patched disc", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await programmed(page);
+  await page.goto(EDIT_MARS);
+  await settle(page);
+  const { items: members, ending } = fixture.run;
+  const items = members.map(({ blocks, ...level }) => ({
+    ...level,
+    stream: streamOf(synthetic(blocks, level.title)),
+  }));
+  const blob = new Blob([syntheticImage(EXE)]);
+  const table = discs.map((r) => ({ ...r, program: PROGRAM }));
+  const { writes } = await planAll(blob, items, inflate, table, ending);
+  const patch = file("run.ppf", await ppf(blob, writes, "run"));
+  await page.locator("#draftFile").setInputFiles(patch);
+  const dialog = page.locator("#fromPatch");
+  await dialog
+    .locator("#fromPatchImage")
+    .setInputFiles(file("image.bin", await blob.arrayBuffer()));
+  await dialog.locator("#fromPatchOpen").click();
+  await expect(page.locator("#draftRows button")).toHaveCount(items.length);
+  const all = (await listed(page)).sort((a, b) => a.id - b.id);
+  const worlds = await Promise.all(all.map(async (d) => (await docOf(page, d.id)).world));
+  const worldAt = Object.fromEntries(items.map((i) => [`${i.pack}#${i.slot}`, i.world]));
+  expect(worlds).toEqual(all.map((d) => worldAt[d.into]));
+
+  const patched = await patchedImage(blob, writes).arrayBuffer();
+  await page.locator("#draftFile").setInputFiles(file("patched.bin", patched));
+  const picker = page.locator("#import");
+  await expect(picker.locator("#importNote")).toHaveText(
+    "A level opens in the world whose artwork this disc shows it in.",
+  );
+  await picker.locator("#importSlot").selectOption({ index: 1 });
+  await picker.locator("#importOpen").click();
+  await expect(page.locator("#draftRows button")).toHaveCount(items.length + 1);
+  expect((await shown(page)).theme).toBe("HELL");
   expect(errors).toEqual([]);
 });
 

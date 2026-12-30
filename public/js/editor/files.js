@@ -17,7 +17,8 @@ import { BUNDLE_FORMAT, readBundle } from "../format/bundle.js";
 import { overCaps, recordOverflow } from "../format/checks.js";
 import { readPak } from "../format/pak.js";
 import { openDisc } from "../format/iso.js";
-import { PACKS, PPF_MAGIC, identify } from "../format/patch.js";
+import { PACKS, PPF_MAGIC, identify, programOn } from "../format/patch.js";
+import { lookAt } from "../format/looks.js";
 import {
   PPF,
   appliedImage,
@@ -34,7 +35,7 @@ import { LETTER, decodeSegment } from "../format/share.js";
 import { inflate as unpack } from "../format/inflate.js";
 import { skinsTable } from "../viewer/data.js";
 import { carriesLevel, parseHash } from "../viewer/permalink.js";
-import { releases } from "../viewer/release.js";
+import { releaseOf, releases } from "../viewer/release.js";
 import { pickFromDisc, pickFromPack, pickFromPatch, slotTitle, slotWorld } from "./importdialog.js";
 
 const NOT_MAP = "That file is not one of the map's level files.";
@@ -166,6 +167,14 @@ async function readFromPak(pak, name, world) {
   return read;
 }
 
+/** The world a slot of the image opens in: the one whose look its program shows there, else the one
+    the map lists the slot under, else the world given. */
+async function worldsOn(disc, release, world) {
+  const looks = (await programOn(disc, releaseOf(release)))?.looks;
+  return (pack, slot) =>
+    (looks && lookAt(pack, slot, looks)) ?? slotWorld(pack, slot, release) ?? world;
+}
+
 async function readFromDisc(blob, world) {
   let disc;
   try {
@@ -175,11 +184,12 @@ async function readFromDisc(blob, world) {
   }
   const { release } = await identify(disc, releases());
   const others = [...disc.files.keys()].filter((p) => p.endsWith(".PAK") && !PACKS.includes(p));
+  const worldOf = await worldsOn(disc, release, world);
   const packs = [];
   for (const path of [...PACKS.filter((p) => disc.files.has(p)), ...others.sort()]) {
     try {
-      const pak = readPak(await disc.readFile(path));
-      packs.push({ path, names: pak.names, streams: pak.streams });
+      const { names, streams } = readPak(await disc.readFile(path));
+      packs.push({ path, names, streams, worlds: names.map((_, slot) => worldOf(path, slot)) });
     } catch {
       continue;
     }
@@ -190,7 +200,7 @@ async function readFromDisc(blob, world) {
   const pack = packs.find((p) => p.path === choice.path);
   const read = readGame(
     await inflate(pack.streams[choice.slot]),
-    slotWorld(pack.path, choice.slot, release) ?? world,
+    pack.worlds[choice.slot],
     NOT_A_LEVEL,
   );
   read.project.title = slotTitle(pack.path, choice.slot, pack.names[choice.slot], release);
@@ -213,8 +223,8 @@ async function releaseOfImage(image) {
 // A patch carries only the stretches that differ, so its levels come back
 // whole only over the image it was made for: the box asks for one unless the
 // disc box holds one read, and over it the patch is applied and every slot
-// whose level changed is listed, then read in the world the map lists the slot
-// under, titled as the patched pack names the slot and targeted back at it.
+// whose level changed is listed, then read in the world the patched game shows
+// it in, titled as the patched pack names the slot and targeted back at it.
 async function readFromPatch(bytes, kind, name, world, held) {
   let patch;
   try {
@@ -231,16 +241,19 @@ async function readFromPatch(bytes, kind, name, world, held) {
       check = made === null ? UNCHECKED : MADE_FOR;
     }
     let slots;
+    let worldOf;
     try {
       const stretches = kind === PPF ? patch.stretches : await vcdiffStretches(image, patch);
-      slots = await changedSlots(image, appliedImage(image, stretches), inflate);
+      const patched = appliedImage(image, stretches);
+      slots = await changedSlots(image, patched, inflate);
+      worldOf = await worldsOn(await openDisc(patched), release, world);
     } catch (e) {
       throw new Error(notApplied(image.name, e.message));
     }
     const levels = slots.map((slot) => ({
       ...slot,
       title: slotTitle(slot.pack, slot.index, slot.name, release),
-      world: slotWorld(slot.pack, slot.index, release) ?? world,
+      world: worldOf(slot.pack, slot.index),
     }));
     return { check, levels };
   };

@@ -342,11 +342,11 @@ A bundle is saved from its group: the bar's `save the bundle` writes the bundle 
 
 `open a file…`, under `new level`, opens either file, or a level file from elsewhere, read for what it holds rather than by its name, as a new draft, saying what it had to repair, in full in a fold above the Level card's heading until another draft is shown, and a bundle file as new levels of your own gathered into a bundle.
 
-It takes one of the game's packs too, which asks which of its levels to open and opens it in the world on screen, since a pack does not say which world it is from, and a disc image, which asks for the pack and the level and opens it in the world the map lists the level under, named as the disc its boot line names names it, or as the disc the map shows where it names none of the three.
+It takes one of the game's packs too, which asks which of its levels to open and opens it in the world on screen, since a pack does not say which world it is from, and a disc image, which asks for the pack and the level and opens it in the world the map lists the level under, or the one a patch shows it in, named as the disc its boot line names names it, or as the disc the map shows where it names none of the three.
 
 It takes a level saved by the community's level viewer too, read in the world on screen.
 
-It takes a patch the disc box made too, a PPF or an xdelta, which asks for the disc image it was made for, since a patch carries only what it changes and its levels come back whole only over that image, and opens the levels the patch puts on the disc as drafts on their slots.
+It takes a patch the disc box made too, a PPF or an xdelta, which asks for the disc image it was made for, since a patch carries only what it changes and its levels come back whole only over that image, and opens the levels the patch puts on the disc as drafts on their slots, each in the world whose artwork the patched game shows there.
 
 `open a link…` beside it makes a level of your own out of a link that carries a level, the map's own link or one shared from the community's level viewer, where following the map's link shows the level without keeping it.
 
