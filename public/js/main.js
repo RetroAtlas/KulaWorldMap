@@ -170,8 +170,8 @@ function showAbout(opener) {
     Floor's Roll Away page first named most of what the Japanese and PAL releases changed.</p>
     <p>You can make levels of your own: build them block by block on the map, keep them in this
     browser, save them as files, in the map's own format or as the level the game loads, gather
-    them into a bundle saved as one file, and put one on the game's disc as a patch an emulator
-    applies. A level can also travel by a link that carries it whole, so it opens on any device.
+    them into a bundle saved as one file, and put them on the game's disc as a patch an emulator
+    applies, each in its own world's artwork. A level can also travel by a link that carries it whole, so it opens on any device.
     The community levels are levels other players made and sent in, shared under
     <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> with credit to their
     authors; the page reads them from this site when their panel is opened and sends nothing

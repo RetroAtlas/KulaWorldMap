@@ -78,7 +78,7 @@ test("two drafts go onto the disc as one patch, the second added from the select
   await expect(dialog.locator("#patchSlot")).toHaveValue("/HIRO/HIRO.PAK#0");
   await expect(second.locator("select")).toHaveValue("/HIRO/HIRO.PAK#1");
   await expect(second.locator(".reach")).toHaveText(
-    /^It takes LEVEL 2's place, reached with a save that has got that far in .+\.$/,
+    "It takes LEVEL 2's place, which a new game comes to after LEVEL 1.",
   );
   await expect(dialog.locator("#patchFit")).toHaveText(
     "The pack is rebuilt to make room, with 1127 bytes to spare, so the patch carries its other levels too.",

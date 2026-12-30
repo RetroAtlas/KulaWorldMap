@@ -1,9 +1,10 @@
 // The slot each row of the disc box takes: the slots of every pack, grouped
 // by world with the Simon rooms last, titled as the disc the patch is for
 // titles them and listed in every row, the passes that settle a slot for each
-// row, whose place the level takes and how the game reaches it, and the rows
-// that clash on one slot. The box hands in its state, that disc's layout and
-// the line under its rows the clashes go on.
+// row, whose place the level takes, whose artwork it wears and how the game
+// reaches it, how many of the campaign's levels the rows fill from its first
+// on, and the rows that clash on one slot. The box hands in its state, that
+// disc's layout and the line under its rows the clashes go on.
 import { el } from "../viewer/ui/dom.js";
 import { levelsOf } from "../viewer/release.js";
 import { levelTitle, skinsTable, worldName } from "../viewer/data.js";
@@ -16,6 +17,7 @@ import {
   spelled,
 } from "../format/kwl.js";
 import { playsRoom } from "../format/checks.js";
+import { otherLook, placeAfter, placeOf, runOf } from "../format/looks.js";
 import { guessSlot } from "./slotguess.js";
 
 // --- the words and the constants -----------------------------------------------------------
@@ -106,6 +108,9 @@ export function retarget(d, layout, errors) {
     return [...optionsOf(row)].find((key) => !taken.has(key) && (split(key)[0] === rooms) === room);
   });
   settle((row) => [...optionsOf(row)].find((key) => !taken.has(key)));
+  d.run = d.lookable
+    ? runOf(d.rows.map((row) => (row.into ? placeOf(...split(row.into)) : null)))
+    : 0;
   for (const row of d.rows) {
     row.u.slot.value = row.into ?? "";
     target(d, row);
@@ -158,8 +163,32 @@ const listedOf = (row) =>
   [...row.u.slot.options].filter((o) => o.value).map((o) => [o.value, o.textContent]);
 const optionsOf = (row) => new Set(listedOf(row).map(([key]) => key));
 
-// Whose place the level takes and how the game reaches it, and under that where
-// the level and the slot disagree on how it plays, and whose artwork it wears.
+/** Whether the row's level shows its own world's artwork in a slot of another world. */
+export const keepsLook = (d, row) =>
+  d.lookable && row.into !== null && otherLook(...split(row.into), row.doc.world);
+
+// How the game reaches the slot, for a sentence that goes on from whose place
+// the level takes, and for one of its own.
+function reached(d, key) {
+  const [pack, slot] = split(key);
+  const world = worldName(slotTheme(d, key));
+  if (key === FIRST) return ["where a new game starts", "A new game starts there"];
+  if (pack.endsWith("FI.PAK"))
+    return ["reached once the arcade is finished", "It is reached once the arcade is finished"];
+  const place = placeOf(pack, slot);
+  for (let n = 1; n < d.run; n++)
+    if (placeAfter(n) === place)
+      return [
+        `which a new game comes to after LEVEL ${n}`,
+        `A new game comes to it after LEVEL ${n}`,
+      ];
+  const save = `reached with a save that has got that far in ${world}`;
+  return [save, `It is ${save}`];
+}
+
+// Whose place the level takes, whose artwork it keeps and how the game reaches
+// it, and under that where the level and the slot disagree on how it plays, and
+// whose artwork it wears where it cannot keep its own.
 function target(d, row) {
   const { u, into } = row;
   if (into === null) {
@@ -174,17 +203,18 @@ function target(d, row) {
   const theme = slotTheme(d, into);
   const title = slotTitle(d, into);
   const world = worldName(theme);
+  const keeps = keepsLook(d, row);
+  const taken = `It takes ${title}'s place${pack.endsWith("FI.PAK") ? ` among ${world}'s finals` : ""}`;
+  const [on, apart] = reached(d, into);
   if (room)
-    u.reach.textContent = `It takes ${title}'s place, the room Simon mode plays in ${world} on its first round.`;
-  else if (into === FIRST)
-    u.reach.textContent = `It takes ${title}'s place, where a new game starts.`;
-  else if (pack.endsWith("FI.PAK"))
-    u.reach.textContent = `It takes ${title}'s place among ${world}'s finals, reached once the arcade is finished.`;
-  else
-    u.reach.textContent = `It takes ${title}'s place, reached with a save that has got that far in ${world}.`;
+    u.reach.textContent = `${taken}, the room Simon mode plays in ${world} on its first round.`;
+  else if (keeps)
+    u.reach.textContent = `${taken} and keeps ${worldName(row.doc.world)}'s artwork. ${apart}.`;
+  else u.reach.textContent = `${taken}, ${on}.`;
   const plays = playsRoom(row.doc);
   u.mode.textContent = room === plays ? "" : room ? IN_SIMON : AS_BONUS;
-  u.wear.textContent = theme === row.doc.world ? "" : `It will wear ${world}'s artwork there.`;
+  u.wear.textContent =
+    keeps || theme === row.doc.world ? "" : `It will wear ${world}'s artwork there.`;
 }
 
 // Rows on one slot, each an error line under the rows that keeps the patches back.

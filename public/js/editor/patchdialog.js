@@ -1,13 +1,14 @@
 // Your levels onto the disc, in one scrolling box: a row for each level, with
-// its checks, the slot it takes and its fit, then the disc the patch is for,
-// the image and the patches, then where each emulator wants them. The fits are
-// worked out from the chosen disc's layout until the image is given and read
-// from the image after, and from the layout again while the rows cannot be
-// placed as they stand; every byte of the patches is written here.
+// its checks, the slot it takes and its fit, and whether the game ends after
+// them, then the disc the patch is for, the image and the patches, then where
+// each emulator wants them. The fits are worked out from the chosen disc's
+// layout until the image is given and read from the image after, and from the
+// layout again while the rows cannot be placed as they stand; every byte of the
+// patches is written here.
 import { $, el, on } from "../viewer/ui/dom.js";
 import { state } from "../viewer/state.js";
 import { NAMES, skinsTable } from "../viewer/data.js";
-import { current, layoutOf, releaseOf, releases } from "../viewer/release.js";
+import { current, layoutOf, programOf, releaseOf, releases } from "../viewer/release.js";
 import { closeDialog, openDialog } from "../viewer/ui/dialog.js";
 import { toast } from "../viewer/ui/toast.js";
 import { download, slug } from "../viewer/ui/download.js";
@@ -17,7 +18,7 @@ import { UNTITLED, setMeta } from "../format/project.js";
 import { ERROR, describe, playsAs, validate } from "../format/checks.js";
 import { RAW_ONLY, isIso } from "./files.js";
 import { draftsOf, readLevel, readsOf } from "./intake.js";
-import { CHOOSE, keyShaped, retarget, split } from "./patchslots.js";
+import { CHOOSE, keepsLook, keyShaped, retarget, split } from "./patchslots.js";
 import { discBar, readAs, reflectDiscs } from "./discbar.js";
 import * as drafts from "./drafts.js";
 import { edit } from "./trail.js";
@@ -32,6 +33,7 @@ import {
   placements,
   planAll,
   ppf,
+  programOn,
   vcdiff,
   verifyAll,
 } from "../format/patch.js";
@@ -59,6 +61,8 @@ const ADD = "add a level…";
 const FILE = "a file…";
 const PICKER = "file";
 const UNWRITTEN = "the level cannot be written";
+const ends = (n) =>
+  `End the game after LEVEL ${n}, with its ending and the scores, instead of going on to LEVEL ${n + 1}`;
 const gone = (name) => `Another tab deleted ${name}, so the box closed without a patch.`;
 const left = (name) => `Another tab deleted ${name}, so the patch goes on without it.`;
 const tooBig = (pack, several) =>
@@ -82,6 +86,9 @@ const blocked = () => d.rows.map((row) => row.blocked).find(Boolean) ?? null;
 const offered = () => !!d.placed && !blocked();
 /** The layout of the disc the patch is for, or null where its file did not load. */
 const discLayout = () => layoutOf(d.chosen);
+/** Whether the game ends after the rows' last level: as the box was ticked, else where one of them
+    keeps another world's artwork. */
+const ending = () => d.ending ?? d.rows.some((row) => keepsLook(d, row));
 
 /** What the downloads are called: the first level's slug, and how many more there are. */
 function base() {
@@ -133,6 +140,8 @@ function build() {
       accept: $("draftFile").accept,
       hidden: true,
     }),
+    ending: el("input", { id: "patchEnding", type: "checkbox" }),
+    ends: el("span"),
     bar: discBar(chooseDisc),
     disc: el("input", { id: "patchDisc", type: "file", accept: ".bin,.img,.iso" }),
     status: el("p", { id: "patchStatus" }),
@@ -168,6 +177,11 @@ function build() {
     const file = u.file.files[0];
     u.file.value = "";
     if (file) fromFile(file);
+  };
+  u.last = el("label", { className: "check" }, u.ending, u.ends);
+  u.ending.onchange = () => {
+    d.ending = u.ending.checked;
+    if (d.disc) placed();
   };
   // Cleared before the picker opens, so that choosing the same image again fires change.
   u.disc.onclick = () => (u.disc.value = "");
@@ -206,7 +220,13 @@ function build() {
     x,
     el("h3", { id: "patchTitle", textContent: "Patch the game's disc" }),
     el("p", { id: "patchNote", textContent: NOTE }),
-    section("The levels", u.rows, u.clash, el("div", { className: "add" }, u.add, u.clear, u.file)),
+    section(
+      "The levels",
+      u.rows,
+      u.clash,
+      el("div", { className: "add" }, u.add, u.clear, u.file),
+      u.last,
+    ),
     section(
       "The disc",
       u.bar.group,
@@ -313,6 +333,9 @@ export function openPatchDialog(id) {
     chosen: null,
     picked: false,
     clashed: false,
+    lookable: false,
+    run: 0,
+    ending: null,
     file: null,
     disc: null,
     packs: null,
@@ -382,7 +405,7 @@ function refresh() {
   }
   d.rows = kept;
   for (const row of d.rows) load(row);
-  retarget(d, discLayout(), ui.clash);
+  settle();
   if (!d.disc) layoutFits();
   additions();
   ui.clear.disabled = !d.rows.length;
@@ -397,6 +420,16 @@ function refresh() {
     closeDialog();
     toast(gone(deleted[0]));
   } else for (const name of deleted) toast(left(name));
+}
+
+// Each row's slot and the words under it, and the end the game can come to
+// after them, which a program no patch can change has none of.
+function settle() {
+  if (!d.disc) d.lookable = programOf(d.chosen) !== null;
+  retarget(d, discLayout(), ui.clash);
+  ui.last.hidden = !d.run;
+  ui.ending.checked = ending();
+  ui.ends.textContent = d.run ? ends(d.run) : "";
 }
 
 // What a row shows of its level and what the placer takes of it: its name, how
@@ -567,11 +600,13 @@ async function take(file) {
   reflectDiscs(ui.bar, d);
   let disc;
   let known;
+  let lookable;
   let packs = null;
   try {
     if (await isIso(file)) throw new Error(RAW_ONLY);
     disc = await openDisc(file);
     known = await identify(disc, releases());
+    lookable = (await programOn(disc, releaseOf(known.release))) !== null;
     if (!layoutOf(known.release ?? d.chosen)) packs = await packsOf(disc);
   } catch (e) {
     if (mine !== turn) return;
@@ -585,16 +620,17 @@ async function take(file) {
   d.disc = disc;
   d.packs = packs;
   d.release = known.release;
+  d.lookable = lookable;
   if (d.release) d.chosen = d.release;
   ui.status.textContent = readAs(file.name, releaseOf(d.release));
-  retarget(d, discLayout(), ui.clash);
+  settle();
   reflectDiscs(ui.bar, d);
   await placed(mine);
 }
 
 const itemOf = (row) => {
   const [pack, slot] = split(row.into);
-  return { pack, slot, stream: row.stream, title: row.doc.title };
+  return { pack, slot, stream: row.stream, title: row.doc.title, world: row.doc.world };
 };
 
 // The fits of the rows above the first the image refuses, planned in order.
@@ -632,7 +668,13 @@ async function placed(mine = ++turn) {
   let planned;
   let image;
   try {
-    planned = await planAll(file, items, inflate, releases());
+    planned = await planAll(
+      file,
+      items,
+      inflate,
+      releases(),
+      d.run ? (ending() ? d.run : 0) : null,
+    );
     image = patchedImage(file, planned.writes);
     await verifyAll(await openDisc(image), items, planned, inflate);
   } catch (e) {

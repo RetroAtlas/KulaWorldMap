@@ -370,12 +370,21 @@ a row's `take out` drops it, and `take all out` drops every row.
 
 A row shows the level's title, how it plays and what the checks find, and a level with errors cannot go on the disc until they are fixed.
 
-A row's slot is one of any of the ten worlds' packs or their finals packs, or one of the ten Simon rooms' slots, named as the pause screen names the level there, with whose place the level takes and how the game reaches it, and a note that the level will wear that world's artwork where it is not the draft's own artwork.
+A row's slot is one of any of the ten worlds' packs or their finals packs, or one of the ten Simon rooms' slots, named as the pause screen names the level there, with whose place the level takes and how the game reaches it.
+
+A level shows its own world's artwork, light and music in whatever slot it takes, and its row says so where the slot belongs to another world.
+In a Simon room's slot it wears the artwork of the world the game plays that room in, as it wears its slot's artwork over an image whose program something else has changed, and the row says that instead.
 
 The game decides how a level plays by where it lies, so a row says where the level and its slot disagree:
 a level that is not a Simon room is played in Simon mode in a room's slot, and a Simon room in any other slot as a bonus level.
 
 A row opens on the slot its file names, else the slot its title names, else the slot its copy came from, else the first slot no other row takes, a Simon room's slot where the level plays as one, and the choice stays with the draft and in its file.
+
+So levels that name no slot take LEVEL 1, LEVEL 2 and on in the rows' order, and play one after another from a new game, whatever their worlds.
+Everything the game counts goes by the slot, as the number the pause screen shows, what a lost ball costs and where a save is offered.
+
+Under the rows, while they fill LEVEL 1 and the slots after it with none left out, a tick ends the game after the last of them, with the game's ending and the scores, where it would go on to the disc's next level.
+It stands ticked where a level keeps another world's artwork and unticked where none does, so that a patch of levels in their own worlds changes nothing but the levels, and a tick given by hand stays for as long as the page lives.
 
 A row shows its fit, whether the level fits the slot's own bytes, needs the pack rebuilt or moves the pack into the disc's free sectors, each level fitted after the rows above it, worked out from the chosen disc until the image is given and read from the image after.
 

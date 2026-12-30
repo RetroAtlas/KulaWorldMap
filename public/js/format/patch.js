@@ -1,6 +1,7 @@
 // A level's stream put into a slot of a pack on the image, or several each
-// into its own slot, and what carries the result: the sectors a placement
-// writes, each built whole, and the patches made of them.
+// into its own slot, the look each shows there and where the game ends, and
+// what carries the result: the sectors a placement writes, each built whole,
+// and the patches made of them.
 import {
   DATA_SUBMODE,
   EOF_SUBMODE,
@@ -14,6 +15,7 @@ import {
 import { IN_PLACE, REBUILD, fitPak, readPak, writePak } from "./pak.js";
 import { PVD, openDisc, setRecord } from "./iso.js";
 import { WORLDS, spelled } from "./kwl.js";
+import { alike, lookAt, looksOf, otherLook, placeAfter, placeOf, withLooks } from "./looks.js";
 
 export const ROOM = "/3.00";
 export const SYSTEM_ID = "PLAYSTATION";
@@ -30,6 +32,8 @@ export const BLOCK_AT = 0x9320;
 export const BLOCK = 1024;
 export const RECORD_MOST = 255;
 export const PREFIX = "Kula World Map: ";
+export const CHANGED =
+  "the image's program is not the disc's, so each level wears its slot's artwork and the game goes on after the last";
 
 export const VCDIFF_MAGIC = Uint8Array.of(0xd6, 0xc3, 0xc4, 0x00);
 export const WINDOW = 8 << 20;
@@ -77,7 +81,8 @@ function bootLine(cnf) {
  * SYSTEM.CNF boots or null, and what says it is not an image of that disc,
  * each a warning rather than a refusal. An entry of the table is { id, name,
  * boot, sectors }: the disc's id, the word for it, the executable its boot
- * line names and its sector count.
+ * line names and its sector count, with `program` beside them where the looks
+ * are to be set, what a patch writes over that executable.
  */
 export async function identify(disc, releases) {
   const warnings = [];
@@ -100,6 +105,55 @@ export async function identify(disc, releases) {
   const missing = PACKS.filter((p) => !disc.files.has(p)).length;
   if (missing) warnings.push(`${missing} of the ${PACKS.length} packs are missing`);
   return { release: entry?.id ?? null, warnings };
+}
+
+/**
+ * The image's program and the looks it shows, as { path, exe, looks }, or null
+ * where the release's entry carries nothing to set them by or the program is
+ * neither its disc's nor one a patch has written.
+ */
+export async function programOn(disc, entry) {
+  const path = `/${entry?.boot}`;
+  if (!entry?.program || !disc.files.has(path)) return null;
+  const exe = await disc.readFile(path);
+  const looks = looksOf(exe, entry.program);
+  return looks && { path, exe, looks };
+}
+
+// The sectors of a file that differ once it holds the bytes given, as many as
+// it held, each under its own subheader.
+async function rewritten(disc, path, bytes) {
+  const { lba, size } = disc.files.get(path);
+  const have = await disc.raw(lba, sectorCount(size));
+  const out = [];
+  for (let i = 0; i < sectorCount(size); i++) {
+    const old = have.subarray(i * SECTOR_RAW, (i + 1) * SECTOR_RAW);
+    const user = padded(bytes.subarray(i * USER, (i + 1) * USER), USER);
+    if (!same(user, old.subarray(USER_OFF, USER_OFF + USER)))
+      out.push([lba + i, rewrite(old, user)]);
+  }
+  return out;
+}
+
+// What the image's program shows once every item's level wears its world's
+// look and the game ends where it is to: the looks, or null where the program
+// is not one a patch can change, the program's path and bytes where that
+// changes it, else null, and the sectors that writes.
+async function shown(disc, items, ending, entry) {
+  const held = await programOn(disc, entry);
+  if (!held) return { looks: null, program: null, writes: [] };
+  const looks = {
+    worlds: held.looks.worlds.slice(),
+    ending: ending === null ? held.looks.ending : ending ? placeAfter(ending) : null,
+  };
+  for (const { pack, slot, world } of items) {
+    const place = placeOf(pack, slot);
+    if (place !== null) looks.worlds[place] = WORLDS.indexOf(world ?? lookAt(pack, slot));
+  }
+  if (alike(looks, held.looks)) return { looks, program: null, writes: [] };
+  const bytes = withLooks(held.exe, entry.program, looks);
+  const writes = await rewritten(disc, held.path, bytes);
+  return { looks, program: { path: held.path, bytes }, writes };
 }
 
 // The sectors of a file's run that differ once it holds the user data given,
@@ -221,13 +275,18 @@ export async function plan(disc, packPath, slot, stream, title, inflate, release
 
 /**
  * The sectors that put several streams into their slots, the items { pack,
- * slot, stream, title } each planned over the image as the earlier ones left
- * it, in the order given: each item's plan in order, the sectors to write
+ * slot, stream, title, world } each planned over the image as the earlier ones
+ * left it, in the order given: each item's plan in order, the sectors to write
  * merged in address order, a later one replacing an earlier at the same
  * address, which disc of the table the image is and what says it is not an
- * image of that disc.
+ * image of that disc. An item's world is the one whose look the level shows,
+ * its slot's own where it names none, and ending how many of the campaign's
+ * levels the game ends after, 0 for its own end and null for the end the image
+ * has; the looks the program shows afterwards come back beside them, null
+ * where it is not one a patch can change, with its path and bytes where the
+ * plan writes it.
  */
-export async function planAll(blob, items, inflate, releases) {
+export async function planAll(blob, items, inflate, releases, ending = null) {
   const named = new Set();
   for (const { pack, slot } of items) {
     const key = `${pack.toUpperCase()}#${slot}`;
@@ -244,7 +303,19 @@ export async function planAll(blob, items, inflate, releases) {
     placed.push({ ...one, ...known });
     for (const [lba, raw] of one.writes) merged.set(lba, raw);
   }
-  return { placed, writes: [...merged].sort((a, b) => a[0] - b[0]), ...known };
+  const entry = releases.find((r) => r.id === known.release);
+  const { looks, program, writes } = await shown(disc, items, ending, entry);
+  for (const [lba, raw] of writes) merged.set(lba, raw);
+  const asked = ending || items.some(({ pack, slot, world }) => otherLook(pack, slot, world));
+  const warnings = [...known.warnings, ...(!looks && asked ? [CHANGED] : [])];
+  return {
+    placed,
+    writes: [...merged].sort((a, b) => a[0] - b[0]),
+    ...known,
+    warnings,
+    looks,
+    program,
+  };
 }
 
 /**
@@ -278,7 +349,8 @@ export async function verify(disc, packPath, slot, stream, placed, inflate) {
  * Read every pack touched back through the readers and hold it to the plan:
  * the directory places it where the last placement into it put it and it
  * reads back as that placement's records and names, every item's slot
- * inflates to its level, and every merged sector checks.
+ * inflates to its level, the program is the one planned where the plan writes
+ * it, and every merged sector checks.
  */
 export async function verifyAll(disc, items, planned, inflate) {
   const last = new Map(items.map(({ pack }, i) => [pack.toUpperCase(), i]));
@@ -291,6 +363,9 @@ export async function verifyAll(disc, items, planned, inflate) {
         throw new Error(`${pack}#${slot} does not inflate to the level`);
     }
   }
+  const { program } = planned;
+  if (program && !same(await disc.readFile(program.path), program.bytes))
+    throw new Error(`${program.path} does not read back as planned`);
   for (const [lba, raw] of planned.writes)
     if (!check(raw)) throw new Error(`sector ${lba} does not check`);
 }

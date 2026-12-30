@@ -754,12 +754,16 @@ test("one level is planned as plan plans it", async () => {
     writes: one.writes,
     release: one.release,
     warnings: one.warnings,
+    looks: null,
+    program: null,
   });
   assert.deepEqual(await planAll(blob, [], inflate, discs), {
     placed: [],
     writes: [],
     release: "us",
     warnings: WARNINGS,
+    looks: null,
+    program: null,
   });
 });
 

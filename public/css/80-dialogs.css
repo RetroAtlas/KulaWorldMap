@@ -276,6 +276,10 @@
   gap: 6px;
   margin: 0 0 6px;
 }
+#patch .check {
+  align-items: flex-start;
+  font-size: 12.5px;
+}
 
 /* the import picker: which level of a pack or a disc image to open */
 #import .box,

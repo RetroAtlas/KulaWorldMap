@@ -3,7 +3,7 @@
 ## What and why
 
 Choosing a world is the one texture choice the game offers a level:
-the ten `.TGI` files are the artwork, one a world, and a level wears the artwork of the world whose pack it lies in ([docs/tgi.md](../docs/tgi.md)).
+the ten `.TGI` files are the artwork, one a world, and a level wears the artwork of the world whose pack it lies in ([docs/tgi.md](../docs/tgi.md)), or of its own world where a patch puts it in another's pack ([docs/disc.md](../docs/disc.md)).
 
 The editor keeps to that, with `world` the project's one word for the look, and custom textures are a later slice.
 

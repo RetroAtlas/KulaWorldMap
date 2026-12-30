@@ -96,9 +96,8 @@ test("the draft goes onto the disc as the fixture's bytes, the slot kept on the 
   expect((await docOf(page, id)).into).toBe("/HIRO/HIRO.PAK#1");
   await slot.selectOption("/MARS/MARSFI.PAK#1");
   await expect(dialog.locator("#patchReach")).toHaveText(
-    /^It takes FINAL 18's place among .+'s finals, reached once the arcade is finished\.$/,
+    /^It takes FINAL 18's place among .+'s finals and keeps .+'s artwork\. It is reached once the arcade is finished\.$/,
   );
-  await expect(dialog.locator("#patchWear")).toContainText("artwork there.");
   await slot.selectOption("/HIRO/HIRO.PAK#1");
   await expect(dialog.locator("#patchWear")).toHaveText("");
   expect((await docOf(page, id)).into).toBe("/HIRO/HIRO.PAK#1");

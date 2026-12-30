@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { expect } from "@playwright/test";
 import { writeProject } from "../../public/js/format/project.js";
+import { PROGRAM } from "../unit/synthetic.js";
+import { releases } from "../unit/fixtures.js";
 
 export const EDIT = "/#HIRO/0/45,35/fit/33";
 
@@ -68,6 +70,16 @@ export const saved = async (page, locator) => {
   const [download] = await Promise.all([page.waitForEvent("download"), locator.click()]);
   return { name: download.suggestedFilename(), bytes: readFileSync(await download.path()) };
 };
+
+/** Give the page a US release whose program is the one the synthetic image carries. */
+export const programmed = (page) =>
+  page.route("**/releases/us.json", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ...releases[0], program: PROGRAM }),
+    }),
+  );
 
 export const rows = (dialog) => dialog.locator("#patchRows .level");
 

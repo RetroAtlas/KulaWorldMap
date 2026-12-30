@@ -1,8 +1,9 @@
 // The Python tests' synthetic image, built here from the page's own writers:
 // the volume descriptor, the root and one world's directory, SYSTEM.CNF, two
 // one-sector packs of small levels, the world pack's streams at level 1 so
-// that recompression wins room, a /3.00 of zero sectors and a postgap. The
-// fixture holds its digest, so the two builders cannot drift apart.
+// that recompression wins room, a /3.00 of zero sectors, the program
+// SYSTEM.CNF boots where one is asked for and a postgap. The fixture holds its
+// digest with a program and without, so the two builders cannot drift apart.
 import {
   CELLS,
   FORMAT,
@@ -36,10 +37,23 @@ export const ROOM_AT = 27;
 export const ROOM_SECTORS = 12;
 export const POSTGAP = 4;
 export const SYNTHETIC_SECTORS = ROOM_AT + ROOM_SECTORS + POSTGAP;
+export const EXE_AT = ROOM_AT + ROOM_SECTORS;
 export const SYNTHETIC_PACK = "/HIRO/HIRO.PAK";
 export const SYNTHETIC_FINALS = "/HIRO/HIROFI.PAK";
 export const WORLD = "HIRO";
-export const BOOT = "BOOT = cdrom:SLUS_007.24;1";
+export const EXE_NAME = "SLUS_007.24";
+export const BOOT = `BOOT = cdrom:${EXE_NAME};1`;
+/** A made-up program two sectors long and the entry a release's file would set its looks by, whose
+    table lies across the sectors and whose code is a stretch in each. */
+export const EXE = Uint8Array.from({ length: 2 * USER }, (_, i) => 7 * i + (i >> 8));
+export const PROGRAM = {
+  table: 1934,
+  was: 3325216477,
+  code: [
+    { at: 64, words: [0x3c048007, 0x8c84fb1c] },
+    { at: 3072, words: [0x03e00008, 0, 0xffffffff] },
+  ],
+};
 const PVD_AT = 16;
 const PICKUPS = [37, 36, 31, 32, 33, 34, 35, 38];
 const SIDES = [10, 12, 1, 2, 8];
@@ -162,9 +176,10 @@ const padded = (bytes) => {
   return out;
 };
 
-/** The whole image, every sector built whole. */
-export function syntheticImage() {
+/** The whole image, every sector built whole, with the program given where there is one. */
+export function syntheticImage(exe = new Uint8Array(0)) {
   const packs = syntheticPacks();
+  const count = SYNTHETIC_SECTORS + exe.length / USER;
   const pvd = new Uint8Array(USER);
   const view = new DataView(pvd.buffer);
   pvd[0] = 1;
@@ -172,8 +187,8 @@ export function syntheticImage() {
   pvd[6] = 1;
   pvd.set(bytesOf(SYSTEM_ID.padEnd(32)), 8);
   pvd.set(bytesOf(" ".repeat(32)), 40);
-  view.setUint32(80, SYNTHETIC_SECTORS, true);
-  view.setUint32(84, SYNTHETIC_SECTORS, false);
+  view.setUint32(80, count, true);
+  view.setUint32(84, count, false);
   view.setUint16(120, 1, true);
   view.setUint16(122, 1, false);
   view.setUint16(124, 1, true);
@@ -190,6 +205,7 @@ export function syntheticImage() {
     record("\x01", ROOT_AT, USER, 2),
     record("3.00;1", ROOM_AT, ROOM_SECTORS * USER),
     record("HIRO", WORLD_AT, USER, 2),
+    ...(exe.length ? [record(`${EXE_NAME};1`, EXE_AT, exe.length)] : []),
     record("SYSTEM.CNF;1", CNF_AT, CNF.length),
   ]);
   const world = concat([
@@ -206,8 +222,13 @@ export function syntheticImage() {
   ]);
   for (const [, at, blob] of packs) users.set(at, [blob, EOF_SUBMODE]);
   for (let i = 0; i < ROOM_SECTORS; i++) users.set(ROOM_AT + i, [new Uint8Array(0), DATA_SUBMODE]);
+  for (let at = 0; at < exe.length; at += USER)
+    users.set(EXE_AT + at / USER, [
+      exe.subarray(at, at + USER),
+      at + USER < exe.length ? DATA_SUBMODE : EOF_SUBMODE,
+    ]);
   const sectors = [];
-  for (let lba = 0; lba < SYNTHETIC_SECTORS; lba++) {
+  for (let lba = 0; lba < count; lba++) {
     const [user, submode] = users.get(lba) ?? [new Uint8Array(0), 0];
     sectors.push(sector(lba, padded(user), submode));
   }

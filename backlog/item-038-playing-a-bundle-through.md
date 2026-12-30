@@ -62,6 +62,6 @@ a bundle's pick is held in a unit test of its own where it is arithmetic, the br
 
 - A bundle's own pack as a target on the disc, so that a bundle might play through on an emulator as one pack:
   the disc box places levels on the disc's slots alone, `keyShaped` in `public/js/editor/patchslots.js` taking a world's `.PAK`, its `FI.PAK` or the Simon rooms' pack with an index in range, and a level's `into` stays the slot of the disc it is meant for ([docs/editor.md](../docs/editor.md));
-  a bundle's levels go onto the disc as any draft does, each on a slot of its own.
+  a bundle's levels go onto the disc as any draft does, each on a slot of its own, where from LEVEL 1 on they play through one after another as they are ([docs/viewer.md](../docs/viewer.md)).
 - A station for a draft, so that `nextOf` would go on from it:
   a station is a place among the disc's worlds and a slot in a pack, and the count, the bonus and hidden slots and the next world read from it are the disc's tables, so the arithmetic would go on to a disc level and never to the bundle's next level.

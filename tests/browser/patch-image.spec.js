@@ -151,7 +151,7 @@ test("without the disc's layout the fit waits for the image, whose own packs the
   await expect(slot.locator("option")).toHaveCount(1);
   await expect(slot).toHaveValue("/HELL/HELL.PAK#3");
   await expect(dialog.locator("#patchReach")).toHaveText(
-    /^It takes .+'s place, reached with a save that has got that far in .+\.$/,
+    /^It takes .+'s place and keeps .+'s artwork\. It is reached with a save that has got that far in .+\.$/,
   );
   await expect(dialog.locator("#patchFit")).toHaveText(
     "The disc's layout could not be loaded, so the fit waits for the image.",

@@ -46,12 +46,15 @@ const OVER_ALPHA1 = new Uint8Array(256);
 for (let v = 0; v < 256; v++) TIMES_ALPHA[v] = (v << 1) ^ (v & 0x80 ? GF_POLY : 0);
 for (let v = 0; v < 256; v++) OVER_ALPHA1[v ^ TIMES_ALPHA[v]] = v;
 
-/** The CRC-32 of a sector's subheader and user data. */
-export function edc(raw) {
+/** The CRC-32 the disc's sectors are checked by, over any bytes. */
+export function crc(bytes) {
   let e = 0;
-  for (let i = SUBHEADER_OFF; i < EDC_OFF; i++) e = (e >>> 8) ^ EDC_TABLE[(e ^ raw[i]) & 0xff];
+  for (const byte of bytes) e = (e >>> 8) ^ EDC_TABLE[(e ^ byte) & 0xff];
   return e >>> 0;
 }
+
+/** The CRC-32 of a sector's subheader and user data. */
+export const edc = (raw) => crc(raw.subarray(SUBHEADER_OFF, EDC_OFF));
 
 // The two bytes that close the codeword read from body at start, every step
 // bytes, round again at wrap, under a check matrix of a row of ones over a row

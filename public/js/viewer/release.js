@@ -71,6 +71,9 @@ export const differs = (key) =>
 
 export const layoutOf = (id) => releaseOf(id)?.packs ?? null;
 export const rulesOf = (id) => releaseOf(id)?.rules ?? null;
+/** What a patch writes over the release's program to set its levels' looks, or null where the file
+    did not load. */
+export const programOf = (id) => releaseOf(id)?.program ?? null;
 
 /** The clock a release's start fills for a level of `time`: the time in that release's ticks a
     second, one clock made another where its start makes one. */

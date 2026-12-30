@@ -102,6 +102,8 @@ test("a plan and a set's plan carry the image's disc beside its warnings", async
     writes: [],
     release: "eu",
     warnings: one.warnings,
+    looks: null,
+    program: null,
   });
 });
 
