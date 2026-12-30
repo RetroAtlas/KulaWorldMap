@@ -364,8 +364,8 @@ test("the world counts the blocks a level with no key marks: the kinds the game 
   const counted = (c) => w.counted.has(key(c));
   assert.deepEqual(
     [10, 11, 12, 13, 14, 15, 16, 18, 22].map((x) => counted([x, 10, 17])),
-    [true, true, true, false, true, true, true, false, true],
-    "the plain, fire, ice, acid, crumbling and vanishing kinds, and a beam's end, never the invisible block or a laser's own",
+    [true, true, true, false, true, true, true, true, true],
+    "the plain, fire, ice, acid, crumbling and vanishing kinds, a laser's own block and a beam's end, never the invisible block",
   );
   assert.equal(counted([20, 14, 17]), false, "nor a platform");
   assert.equal(counted([25, 25, 25]), false, "nor a block sealed on every side");
@@ -385,7 +385,7 @@ test("the world counts the blocks a level with no key marks: the kinds the game 
     true,
     "and a plain block one toward a crumbling block, unseen",
   );
-  assert.equal(w.counted.size, 27);
+  assert.equal(w.counted.size, 28);
 });
 
 test("the index the frame draws is the level's own index until something is taken, and then the same less that marker alone", () => {

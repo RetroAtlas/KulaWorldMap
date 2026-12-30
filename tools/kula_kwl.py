@@ -146,7 +146,7 @@ SETTINGS_CELL = (0, 0, 0)
 CAPS = {"records": 123, "faces": 768, "blocks": 256, "objects": 255, "platforms": 8,
         "vanishing": 64, "crumbling": 64, "captivators": 32, "lights": 32, "spikes": 64}
 LENGTH_CAP = 7       # the longest run the ride's grid holds a platform of
-COUNTED_KINDS = frozenset({0, 1, 2, 4, CRUMBLING_KIND, VANISHING_KIND})
+COUNTED_KINDS = frozenset({0, 1, 2, 4, CRUMBLING_KIND, VANISHING_KIND, LASER_KIND})   # a laser's own cell stands a plain block
 
 ERROR, WARNING = "error", "warning"
 TIME_MAX = 99

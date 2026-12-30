@@ -25,11 +25,11 @@ NAMES = ROOT / "public" / "annotations.json"
 OBJECTS = ROOT / "public" / "objects.json"
 BLOCK_POINTS = 50
 HOURGLASS = 35
-# The kinds the game's walk over the inner lattice builds and counts.
-COUNTED_KINDS = frozenset({0, 1, 2, 4, 6, 7})
 INNER = range(1, 33)
 LASER_KIND = 8
 CRUMBLING_KIND = 6
+# The kinds the game's walk over the inner lattice builds and counts, where a laser's own cell stands a plain block.
+COUNTED_KINDS = frozenset({0, 1, 2, 4, CRUMBLING_KIND, 7, LASER_KIND})
 NORMALS = ((0, 0, -1), (1, 0, 0), (0, 1, 0), (0, -1, 0), (-1, 0, 0), (0, 0, 1))
 
 

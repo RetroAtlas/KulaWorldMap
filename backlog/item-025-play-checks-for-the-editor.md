@@ -29,7 +29,7 @@ To play, each on PCSX-Redux, which bundles OpenBIOS and reads a PPF beside the i
   the second texture set's models for them are the placeholder, the one whose only quad is texture 8, the first of the moving platform's four textures, and the map draws that on them as the skins table says;
   whether the game draws the same, or lends them something, is for play.
 - A keyless level with a laser, which no keyless level of the disc has outside the Simon rooms, and those score nothing, its beam ending on an empty cell and a plain block standing with plain blocks on five sides and the laser's cell on the sixth side:
-  the editor's block count and the points read the lattice as the loader leaves it, the far end a plain block standing where the file has none, so one more block to mark, and the laser's own cell hiding the faces against it as a plain block does, so the walled-in block is not among the blocks to mark, while the laser's own cell never is;
+  the editor's block count and the points read the lattice as the loader leaves it, the laser's own cell a plain block and the far end one where the file has none, so two more blocks to mark, while the walled-in block, whose face against the laser's cell is hidden as against a plain block, is not among them;
   whether the blocks-left meter at the start and the score at the end agree with the editor's count.
 - A rebuilt and a moved pack: the other levels of the pack still load after a rebuild with recompression, and a pack moved into `/3.00` loads from its new sectors.
 - The downloads on iOS: whether the patched image, a Blob of the original's slices, saves whole, and whether the PPF and xdelta downloads land.

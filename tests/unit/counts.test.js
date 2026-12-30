@@ -258,8 +258,8 @@ test("a level with no key counts the blocks the game builds, and a key turns the
   assert.equal(playsBonus({ ...at([cell(10, 10, 17)]), pack: skins.copycat }), false);
 });
 
-// The loader stands a plain block at a beam's empty end and reads a laser's own
-// cell as one, so the chip, the checks and the score tool count a laser's
+// The loader stands a plain block at a beam's empty end and makes one of a
+// laser's own cell, so the chip, the checks and the score tool count a laser's
 // level the same way.
 test("a keyless level with a laser counts its blocks the same way everywhere", () => {
   state.data = mapData;
@@ -289,9 +289,9 @@ test("a keyless level with a laser counts its blocks the same way everywhere", (
   };
   const l = toLevel(p, 1);
   assert.ok(playsBonus(l));
-  assert.equal(tallied(l), 6);
-  assert.equal(counts(p, objects.skins.hides).blocks, 6);
-  assert.equal(levelPoints(l), 300);
+  assert.equal(tallied(l), 7);
+  assert.equal(counts(p, objects.skins.hides).blocks, 7);
+  assert.equal(levelPoints(l), 350);
 });
 
 test("a level of your own marked a Simon room scores by no bonus rule", () => {

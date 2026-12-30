@@ -282,7 +282,7 @@ The caps, past which a count is an error, are the room the game's memory holds, 
 The caps on platforms, 8, and on the blocks a keyless level counts, 256, are conservative choices with no traced table behind them.
 
 The faces are counted as the loader builds them, replaying `skins.hides` of `public/objects.json` ([tgi.md](tgi.md)) over every block inside 1 to 32 but a platform's, a beam's two ends standing plain blocks first.
-A laser's own cell hides like the plain block the loader has made of it, which, with the ends standing plain blocks, is read off the loader and untested in play, since no keyless level of the disc outside the Simon rooms, which score nothing, has a laser.
+A laser's own cell hides and counts as the plain block the loader has made of it, which, with the ends standing plain blocks, is read off the loader and untested in play, since no keyless level of the disc outside the Simon rooms, which score nothing, has a laser.
 
 A platform's blocks take their faces from the loader's tables whatever stands beside them, six on a lone block and five, four and five along a run, so a run of n blocks counts 4n + 2.
 

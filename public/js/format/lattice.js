@@ -77,6 +77,7 @@ export const COUNTED_KINDS = new Set([
   KIND.ACID,
   KIND.CRUMBLING,
   KIND.VANISHING,
+  KIND.LASER, // the loader makes a plain block of its own cell
 ]);
 // The ball starts on a plain face or on a clock.
 export const STARTS = new Set([TYPE.START, TYPE.START_ON_CLOCK]);

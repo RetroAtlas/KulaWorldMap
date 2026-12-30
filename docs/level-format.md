@@ -133,8 +133,8 @@ it never scores higher than the disc holds.
 On the other 16 the disc holds more: play collects everything on five of them, and on the other 11 something cannot be collected.
 
 A level with no key, the Simon rooms apart, scores 50 for every block the ball rolls onto, the first time, and the game counts the blocks it builds as it builds them:
-a block of the plain, fire, ice, acid, crumbling or vanishing kinds, at the lattice's inner coordinates 1 to 32, with at least one face built.
-So an invisible block is not one of them, nor a block sealed on every side, a platform or a laser's own block, and the map counts the same way.
+a block of the plain, fire, ice, acid, crumbling or vanishing kinds, or a laser's own block, which the loader has made a plain one of by then, at the lattice's inner coordinates 1 to 32, with at least one face built.
+So an invisible block is not one of them, nor a block sealed on every side or a platform, and the map counts the same way.
 
 The points live in `annotations.json`, because the levels do not hold them, and so does the best score on each of the 11, as the level's `score` with a note naming what is out of reach.
 

@@ -1067,7 +1067,7 @@ class Validates(unittest.TestCase):
         ring = [(12, 10, 17), (11, 9, 17), (11, 11, 17), (11, 10, 16), (11, 10, 18)]
         blocks = [{"cell": [10, 10, 17], "kind": LASER_KIND, "far": [10, 14, 17], "colour": 0}, plain((11, 10, 17))]
         blocks += [plain(c) for c in ring]
-        self.assertEqual(counts(project(blocks), HIDES)["blocks"], 6)
+        self.assertEqual(counts(project(blocks), HIDES)["blocks"], 7)
 
     def test_the_record_cap(self):
         blocks = [plain((1 + i % 32, 1 + i // 32, 5), t0={"type": COIN, "variant": 0}) for i in range(123)]
@@ -1141,7 +1141,7 @@ class Validates(unittest.TestCase):
             "warning: 2 starts: the game takes face 0 of 12,5,5",
             "warning: yellow circuit: starts off, no switch",
         ])
-        self.assertEqual(counts(spelled, HIDES), {"records": 10, "cells": 10, "faces": 75, "blocks": 5, "objects": 1, "platforms": 2, "lasers": 4, "vanishing": 1, "crumbling": 0, "captivators": 0, "keys": 0, "lights": 0, "spikes": 0})
+        self.assertEqual(counts(spelled, HIDES), {"records": 10, "cells": 10, "faces": 75, "blocks": 9, "objects": 1, "platforms": 2, "lasers": 4, "vanishing": 1, "crumbling": 0, "captivators": 0, "keys": 0, "lights": 0, "spikes": 0})
         self.assertEqual(plays_as(spelled), "Plays as a hidden bonus level since it has no key, with the glass ball on half-seen blocks.")
 
     def test_the_targets_slot_is_a_run_of_ascii_digits_and_the_world_and_the_target_are_quoted_as_written(self):

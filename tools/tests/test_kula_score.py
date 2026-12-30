@@ -65,7 +65,7 @@ class TheTally(unittest.TestCase):
 
 
 class TheLaser(unittest.TestCase):
-    def test_a_beams_empty_end_is_a_plain_block_and_a_lasers_own_cell_hides_as_one(self):
+    def test_a_beams_empty_end_and_a_lasers_own_cell_are_plain_blocks(self):
         ring = [(12, 10, 17), (11, 9, 17), (11, 11, 17), (11, 10, 16), (11, 10, 18)]
         cells = [10, 10, 17, FIRST, 11, 10, 17, 0]
         for c in ring:
@@ -74,8 +74,8 @@ class TheLaser(unittest.TestCase):
                  "colour": 0, "on": []}
         lv = level(cells, [laser])
         self.assertTrue(plays_bonus(lv, SKINS))
-        self.assertEqual(tallied(lv, FIRST, HIDES), 6)
-        self.assertEqual(level_points(lv, {}, {}, FIRST, SKINS), 300)
+        self.assertEqual(tallied(lv, FIRST, HIDES), 7)
+        self.assertEqual(level_points(lv, {}, {}, FIRST, SKINS), 350)
 
 
 class ThePoints(unittest.TestCase):

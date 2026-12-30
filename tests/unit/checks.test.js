@@ -382,7 +382,7 @@ test("a keyless level with a laser counts the blocks the loader makes", () => {
     plain([11, 10, 17]),
     ...ring.map((cell) => plain(cell)),
   ];
-  assert.equal(counts(project(blocks), HIDES).blocks, 6);
+  assert.equal(counts(project(blocks), HIDES).blocks, 7);
 });
 
 test("the record cap", () => {
@@ -503,7 +503,7 @@ test("a document that bypassed the reader is checked alike on both sides", () =>
     records: 10,
     cells: 10,
     faces: 75,
-    blocks: 5,
+    blocks: 9,
     objects: 1,
     platforms: 2,
     lasers: 4,
