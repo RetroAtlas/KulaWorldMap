@@ -298,6 +298,9 @@ EXECUTABLE = [
     (0x800327dc, "slti $v1, $v1, 8", "8 to a side"),
     (0x8003389c, "lh $v0, 34($v0)", "and a ridden platform marks its run by its length word"),
     (0x8003387c, "sll $v0, $v1, 7", "a row a block"),
+    (0x80027e24, "addiu $t3, $zero, 142", "the platform loader keeps the faces it builds from this byte of the platform's record"),
+    (0x80028068, "addiu $t2, $t2, 24", "24 bytes a block"),
+    (0x80032b84, "lhu $v0, 238($a2)", "up to where the ride reads the platform's place"),
 ]
 # A table's start and the next address the code builds, each a lui and the instruction after it, and the bytes an entry takes.
 TABLES = {
@@ -338,6 +341,9 @@ def executable(code):
     side = code.immediate(0x800327dc, "slti $v1, $v1, {}")
     if room["grid"] != side ** 3:
         sys.exit(f"the ride's grid holds {room['grid']} cells, not {side} cubed")
+    faces, stride, place = (code.immediate(a, p) for a, p in ((0x80027e24, "addiu $t3, $zero, {}"),
+                                                              (0x80028068, "addiu $t2, $t2, {}"),
+                                                              (0x80032b84, "lhu $v0, {}($a2)")))
     stretches = (_built_address(code, *FRAMES_AT) - _built_address(code, *FIRST_RECORD_AT)) // RECORD
     return {
         "records": stretches - 1,
@@ -349,7 +355,7 @@ def executable(code):
         "crumbling": room["crumbling"],
         "vanishing": room["vanishing"],
         "objects": room["objects"] - 1,
-        "platform.length": side - 1,
+        "platform.length": min(side - 1, (place - faces) // stride),
         "spikes.type": code.immediate(0x8002a0dc, "addiu $v0, $zero, {}"),
         "glow.types": frozenset(code.immediate(a, p) for a, p in ((0x80029758, "addiu $t6, $zero, {}"),
                                                                    (0x8002975c, "addiu $t5, $zero, {}"),

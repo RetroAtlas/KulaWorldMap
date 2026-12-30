@@ -103,7 +103,7 @@ class TheFigures(unittest.TestCase):
         r = reading()
         self.assertEqual(figure_failures(r), [])
         self.assertEqual(figure_failures({**r, "faces": 770}), ["the cap on faces is 768, not the executable's figure, 770"])
-        self.assertEqual(figure_failures({**r, "platform.length": 8}), ["the length cap is 7, not the executable's figure, 8"])
+        self.assertEqual(figure_failures({**r, "platform.length": 5}), ["the length cap is 4, not the executable's figure, 5"])
         self.assertEqual(figure_failures({**r, "glow.types": frozenset({5, 7, 10})}),
                          ["the glow loader's set of types is 5, 7, 9, not the executable's figure, 5, 7, 10"])
         self.assertEqual(figure_failures({**r, "numbered.count": r["numbered.count"] + 1}),

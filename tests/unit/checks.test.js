@@ -668,15 +668,15 @@ test("the light and the moving spikes caps", () => {
   assert.ok(errors(spikes).includes("65 moving spikes: over the cap of 64"));
 });
 
-test("a platform longer than the ride's grid", () => {
+test("a platform longer than its record has room for", () => {
   const rail = (length) => [
     plain([5, 5, 5], 0, { 0: start() }),
     { cell: [10, 10, 17], kind: KIND.PLATFORM, far: [10, 14, 17], length, speed: 30 },
   ];
-  assert.deepEqual(errors(rail(7)), []);
-  assert.ok(warnings(rail(7)).includes("length 7: the disc's are 2 and 3"));
-  assert.deepEqual(errors(rail(8)), ["length 8: over the grid's 7"]);
-  assert.ok(!warnings(rail(8)).some((w) => w.startsWith("length 8:")));
+  assert.deepEqual(errors(rail(4)), []);
+  assert.ok(warnings(rail(4)).includes("length 4: the disc's are 2 and 3"));
+  assert.deepEqual(errors(rail(5)), ["length 5: over the cap of 4"]);
+  assert.ok(!warnings(rail(5)).some((w) => w.startsWith("length 5:")));
 });
 
 test("a platform shorter than one block", () => {

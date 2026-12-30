@@ -255,12 +255,12 @@ test("a run's own block types a platform's length and speed or picks a laser's c
   await expect(slow).toHaveCount(0);
   // the stack emptied, so each refusal's toast comes on at once
   await page.clock.runFor(3000 + 150);
-  // a length below one, or one the lattice or the game's grid cannot hold, is refused, said,
+  // a length below one, or one the lattice or the game cannot hold, is refused, said,
   // and the field put back
   for (const [bad, why] of [
     ["0", "Length 0: below 1."],
     ["32767", "Length 32767: past the lattice."],
-    ["8", "Length 8: over the grid's 7."],
+    ["5", "Length 5: over the cap of 4."],
   ]) {
     await field(page, "length").fill(bad);
     await field(page, "length").press("Enter");

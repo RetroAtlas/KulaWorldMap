@@ -146,7 +146,7 @@ SETTINGS_CELL = (0, 0, 0)
 # What the game's memory holds room for.
 CAPS = {"records": 123, "faces": 768, "blocks": 256, "objects": 255, "platforms": 8,
         "vanishing": 64, "crumbling": 64, "captivators": 32, "lights": 32, "spikes": 64}
-LENGTH_CAP = 7       # the longest run the ride's grid holds a platform of
+LENGTH_CAP = 4       # the blocks a platform's record has room for the faces of
 ENTERED_KINDS = frozenset({0, 1, 2, 3, 4, CRUMBLING_KIND, VANISHING_KIND, LASER_KIND})   # the kinds whose blocks the loader enters in its table
 
 ERROR, WARNING = "error", "warning"
@@ -1521,7 +1521,7 @@ def _validate_span(b, at, loader, err, warn):
             err("run: past the edge", cell)
             return
         if length > LENGTH_CAP:
-            err(f"length {length}: over the grid's {LENGTH_CAP}", cell)
+            err(f"length {length}: over the cap of {LENGTH_CAP}", cell)
         elif length not in LENGTHS:
             warn(f"length {length}: the disc's are {' and '.join(str(n) for n in LENGTHS)}", cell)
         if not _is_int(speed) or speed not in WORD:

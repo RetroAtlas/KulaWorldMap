@@ -533,7 +533,7 @@ test("a platform's length that runs past the edge is cut on the way in, to a run
   // the run's edge error stays only where the cell itself is past the edge
   assert.deepEqual(texts(validate(p, HIDES, NAMES), "error"), [
     "block past the edge",
-    "length 19: over the grid's 7",
+    "length 19: over the cap of 4",
     "far end 16,33,17: past the edge",
     "run: past the edge",
   ]);

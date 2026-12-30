@@ -19,7 +19,7 @@ To play, each on PCSX-Redux, which bundles OpenBIOS and reads a PPF beside the i
 
 - A PPF of a draft placed in HIRO's slot 0 loads, and the new game starts on the draft; then the same level as an xdelta applied with xdelta3 and as the patched image with its cue sheet.
 - The acid patch, type 4, which the disc places nowhere: whether it is drawn and what it does to the ball.
-- A platform run with a length past 3, and a speed other than 30, which the checks warn about and the disc never has.
+- A platform of 4 blocks, and a speed other than 30, which the checks warn about and the disc never has.
 - A vanishing block with a phase of 4 or 5, read as "dims at once" from the code and never placed on the disc.
 - A device, a teleporter, exit, switch or hidden exit, on a block that is not plain, which the checks refuse since the glow loader takes kind 0 alone;
   the refusal is a reading of the code and a level that breaks it would say whether it is right.

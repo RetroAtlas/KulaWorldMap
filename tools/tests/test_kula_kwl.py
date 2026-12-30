@@ -833,7 +833,7 @@ class ReadsProjects(unittest.TestCase):
         # the run's edge error stays only where the cell itself is past the edge
         self.assertEqual(texts(validate(p, HIDES), "error"), [
             "block past the edge",
-            "length 19: over the grid's 7",
+            "length 19: over the cap of 4",
             "far end 16,33,17: past the edge",
             "run: past the edge",
         ])
@@ -1238,15 +1238,15 @@ class Validates(unittest.TestCase):
         spikes[11]["faces"]["4"] = {"type": 11, "variant": 0}
         self.assertIn("65 moving spikes: over the cap of 64", self.errors(spikes))
 
-    def test_a_platform_longer_than_the_rides_grid(self):
+    def test_a_platform_longer_than_its_record_has_room_for(self):
         def rail(length):
             return [plain((5, 5, 5), t0=start()),
                     {"cell": [10, 10, 17], "kind": PLATFORM_KIND, "far": [10, 14, 17], "length": length, "speed": 30}]
 
-        self.assertEqual(self.errors(rail(7)), [])
-        self.assertIn("length 7: the disc's are 2 and 3", self.warnings(rail(7)))
-        self.assertEqual(self.errors(rail(8)), ["length 8: over the grid's 7"])
-        self.assertFalse(any(w.startswith("length 8:") for w in self.warnings(rail(8))))
+        self.assertEqual(self.errors(rail(4)), [])
+        self.assertIn("length 4: the disc's are 2 and 3", self.warnings(rail(4)))
+        self.assertEqual(self.errors(rail(5)), ["length 5: over the cap of 4"])
+        self.assertFalse(any(w.startswith("length 5:") for w in self.warnings(rail(5))))
 
     def test_a_platform_shorter_than_one_block(self):
         def rail(length):

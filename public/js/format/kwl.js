@@ -187,8 +187,8 @@ export const CAPS = {
   lights: 32,
   spikes: 64,
 };
-/** The longest run the ride's grid holds a platform of. */
-export const LENGTH_CAP = 7;
+/** The blocks a platform's record has room for the faces of. */
+export const LENGTH_CAP = 4;
 /** A counter's name as a visitor reads it. */
 export const COUNTER_WORDS = {
   records: "records",

@@ -259,7 +259,7 @@ The rules below are those that rest on something the game does which the rule al
 **Errors.**
 
 - A device, 5, 7 or 9, or the moving spikes 11 on a block that is not plain, since the glow loader and the spikes' init take kind 0 alone.
-- A platform longer than 7 blocks, since the ride marks its run in an 8 by 8 by 8 grid by its length word and an eighth block lands past the row.
+- A platform longer than 4 blocks, since the loader keeps the faces of its blocks in the platform's own record, which has room for those of 4, and the faces of a fifth go over the platform's place and into the record after it.
 - A beam crossing a block, or ending on a block that is neither plain nor another laser's block, since the loader writes style 0 over both ends and `-2` between unconditionally.
 - A platform's run through a beam or over a beam's end, a beam through a platform's run, or a beam ending in another's beam, since the loaders fill the lattice in record order and the last to write a cell has it.
 
@@ -510,6 +510,6 @@ the check also holds the three constants the writer puts in an object slot by ty
 The same run holds three of the tools' counts to the game:
 `tools/kula_loader.py` runs the disc's own level loader, out of its executable, on each level as `canonical` writes it until the loader has built the level's faces, and the faces and the blocks it has counted by then have to be what `counts` gives, and the blocks it leaves a level with no key to mark what `tallied` in `tools/kula_score.py` gives.
 
-The disc's levels stand few of the kinds side by side, so the loader also runs on levels made up to stand every kind before and after every other along each axis, and a platform at every length.
+The disc's levels stand few of the kinds side by side, so the loader also runs on levels made up to stand every kind before and after every other along each axis, and two platforms one record after the other at every length the checks allow.
 
 A change to either function or to `skins.hides` is run against the three discs, as a change to a writer is.

@@ -110,9 +110,9 @@ test("what the format takes, and what it warns about", () => {
     errors([...one, plain([7, 5, 5], 0, { top: coin })]).includes('face "top": not one of the six'),
   );
   assert.ok(errors([...one, plain([5, 5, 5])]).includes("two blocks on one cell"));
-  const rail = { cell: [10, 10, 17], kind: KIND.PLATFORM, far: [10, 14, 17], length: 5, speed: 20 };
+  const rail = { cell: [10, 10, 17], kind: KIND.PLATFORM, far: [10, 14, 17], length: 4, speed: 20 };
   assert.deepEqual(errors([...one, rail]), []);
-  assert.ok(warnings([...one, rail]).includes("length 5: the disc's are 2 and 3"));
+  assert.ok(warnings([...one, rail]).includes("length 4: the disc's are 2 and 3"));
   assert.ok(warnings([...one, rail]).includes("speed 20: the disc's is 30"));
 });
 

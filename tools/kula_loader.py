@@ -101,8 +101,8 @@ def standing(kind, cell, along, length=2):
 
 def made_up():
     """Levels of what no disc's level need hold, each a name and a project: for each kind and axis, one that stands the
-    kind before and after every kind and a beam along the axis, and for each length of a platform, one with that
-    platform alone."""
+    kind before and after every kind and a beam along the axis, and for each length the checks allow, one with two
+    platforms of it, the second's record straight after the first's."""
     for axis, letter in enumerate("xyz"):
         along, across = (axis + 1) % 3, (axis + 2) % 3
         for kind in STOOD:
@@ -116,7 +116,7 @@ def made_up():
                         blocks.append(standing(stood, cell, along))
             yield f"kind {kind} beside every kind along {letter}", {"time": 99, "blocks": blocks}
     for length in range(1, LENGTH_CAP + 1):
-        yield f"a platform {length} long", {"time": 99, "blocks": [standing(PLATFORM_KIND, [10, 10, 10], 0, length)]}
+        yield f"two platforms {length} long", {"time": 99, "blocks": [standing(PLATFORM_KIND, [10, y, 10], 0, length) for y in (10, 12)]}
 
 
 def check(disc, release, out=print):

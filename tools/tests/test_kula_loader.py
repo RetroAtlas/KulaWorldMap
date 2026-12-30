@@ -171,9 +171,9 @@ class TheLevelsMadeUp(unittest.TestCase):
             wanted = {p for kind in STOOD for other in others for p in ((kind, other), (other, kind))}
             self.assertEqual(wanted - beside, set(), "xyz"[axis])
 
-    def test_a_platform_stands_at_every_length_the_editor_lets_one_be(self):
-        alone = [level["blocks"][0]["length"] for _, level in made_up() if len(level["blocks"]) == 1]
-        self.assertEqual(alone, list(range(1, LENGTH_CAP + 1)))
+    def test_two_platforms_stand_one_record_after_the_other_at_every_length_the_editor_lets_one_be(self):
+        levels = [level["blocks"] for _, level in made_up() if all(b["kind"] == PLATFORM_KIND for b in level["blocks"])]
+        self.assertEqual([[b["length"] for b in blocks] for blocks in levels], [[n, n] for n in range(1, LENGTH_CAP + 1)])
 
     def test_each_is_a_level_the_game_has_room_for_under_a_name_of_its_own(self):
         names = [name for name, _ in made_up()]

@@ -232,7 +232,7 @@ function validateSpan(b, blocksAt, loader, err, warn) {
     const axis = spanAxis(cell, far);
     if (!inner(Math.max(cell[axis], far[axis]) + length - 1))
       return err("run: past the edge", cell);
-    if (length > LENGTH_CAP) err(`length ${length}: over the grid's ${LENGTH_CAP}`, cell);
+    if (length > LENGTH_CAP) err(`length ${length}: over the cap of ${LENGTH_CAP}`, cell);
     else if (!LENGTHS.includes(length))
       warn(`length ${length}: the disc's are ${LENGTHS.join(" and ")}`, cell);
     if (!inWord(speed)) err(`speed ${speed}: outside the file's range`, cell);
