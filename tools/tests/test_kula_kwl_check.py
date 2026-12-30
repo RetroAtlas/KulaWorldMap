@@ -195,7 +195,7 @@ class TheDisc(unittest.TestCase):
         from kula_motion_code import Code
         with open_disc() as disc:
             r = executable(Code.of(BASE, disc.read_file(EXE)))
-        for what in ("records", "faces", "lights", "spikes", "captivators", "crumbling", "vanishing", "objects"):
+        for what in ("records", "faces", "blocks", "lights", "spikes", "captivators", "crumbling", "vanishing", "objects"):
             self.assertEqual(CAPS[what], r[what], what)
         self.assertEqual(set(CAPS) - set(r), set(UNTRACED))
         self.assertEqual(LENGTH_CAP, r["platform.length"])

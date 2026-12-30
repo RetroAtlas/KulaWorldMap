@@ -1083,8 +1083,9 @@ class Validates(unittest.TestCase):
         self.assertEqual((n["blocks"], n["faces"]), (256, 576))
         self.assertEqual(self.errors(blocks), [])
         self.assertEqual(self.warnings(blocks), [])
-        blocks.append(plain((17, 1, 17)))
-        self.assertIn("257 blocks: over the cap of 256", self.errors(blocks))
+        for kind in (0, 3):
+            with self.subTest(kind):
+                self.assertIn("257 blocks: over the cap of 256", self.errors([*blocks, plain((17, 1, 17), kind)]))
 
     def test_a_document_that_bypassed_the_reader_is_checked_alike_on_both_sides(self):
         findings = validate({

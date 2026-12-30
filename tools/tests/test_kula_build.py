@@ -111,7 +111,7 @@ class TheFigures(unittest.TestCase):
         self.assertEqual(figure_failures({**r, "inner.below": 32}),
                          ["the run of inner cells is 1 to 32, not the executable's figure, 1 to 31"])
         self.assertEqual(figure_failures({**r, "platforms": CAPS["platforms"]}),
-                         ["the list of untraced caps is blocks, platforms, not the executable's figure, blocks"])
+                         ["the list of untraced caps is platforms, not the executable's figure, none"])
         self.assertEqual(figure_failures({**r, "records": 124, "key.type": 32, "captivators.from": 51}),
                          ["the cap on records is 123, not the executable's figure, 124",
                          "the key's type is 31, not the executable's figure, 32",

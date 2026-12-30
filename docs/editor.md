@@ -273,13 +273,14 @@ The caps, past which a count is an error, are the room the game's memory holds, 
 
 - The level's record table runs into the frame buffers after 123 records.
 - The 160-byte face structs run into the per-cell table after 768.
+- The 64-byte entries of the loader's table of blocks run into the next table after 256, one for each block with a face built, an invisible one among them though the blocks a level with no key counts leave it out ([level-format.md](level-format.md)).
 - The 48-byte object entries run to the frame flag, 256 of them, and the loader zeroes the next entry's word before it reads each face, so the 256th object has the loader write past the table.
 - The light maker searches the 32 entries of its list for a free one and, finding none, falls through and writes the 33rd light past the list.
 - The moving spikes' init appends every type 11 on a plain block to a list which has room for 64 before the next table.
 - The captivators' 180-byte entries run to the next table after 32.
 - The crumbling and vanishing blocks' index lists hold 64 each before the tables that follow them.
 
-The caps on platforms, 8, and on the blocks a keyless level counts, 256, are conservative choices with no traced table behind them.
+The cap on platforms, 8, is a conservative choice with no traced table behind it.
 
 The faces are counted as the loader builds them, replaying `skins.hides` of `public/objects.json` ([tgi.md](tgi.md)) over every block inside 1 to 32 but a platform's, a beam's two ends standing plain blocks first.
 A laser's own cell hides and counts as the plain block the loader has made of it, which, with the ends standing plain blocks, is read off the loader and untested in play, since no keyless level of the disc outside the Simon rooms, which score nothing, has a laser.

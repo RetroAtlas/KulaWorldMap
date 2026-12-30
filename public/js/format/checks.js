@@ -54,6 +54,8 @@ export const WARNING = "warning";
 const CAPTIVATOR_SET = new Set(CAPTIVATORS);
 const UNDRAWN_KINDS = new Set(BONUS_UNDRAWN_KINDS);
 const UNDRAWN_TYPES = new Set(BONUS_UNDRAWN_TYPES);
+// The kinds whose blocks the loader enters in its table.
+const ENTERED_KINDS = new Set([...COUNTED_KINDS, KIND.INVISIBLE]);
 
 const beyond = (cell, d) => [cell[0] + d[0], cell[1] + d[1], cell[2] + d[2]];
 const hasFar = (b) => isCell(b.far);
@@ -121,7 +123,7 @@ export function counts(project, hides) {
     }
     const faces = built(hides, kinds, cell, kind);
     n.faces += faces;
-    if (COUNTED_KINDS.has(kind) && faces) n.blocks++;
+    if (ENTERED_KINDS.has(kind) && faces) n.blocks++;
   }
   for (const b of blocks) {
     if (b.kind === KIND.PLATFORM) n.platforms++;

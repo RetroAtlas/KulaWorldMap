@@ -403,8 +403,10 @@ test("the block cap", () => {
   assert.deepEqual([n.blocks, n.faces], [256, 576]);
   assert.deepEqual(errors(blocks), []);
   assert.deepEqual(warnings(blocks), []);
-  blocks.push(plain([17, 1, 17]));
-  assert.ok(errors(blocks).includes("257 blocks: over the cap of 256"));
+  for (const kind of [KIND.PLAIN, KIND.INVISIBLE]) {
+    const over = errors([...blocks, plain([17, 1, 17], kind)]);
+    assert.ok(over.includes("257 blocks: over the cap of 256"), `kind ${kind}`);
+  }
 });
 
 test("a bad colour or variant is a finding and leaves the circuits pass alone", () => {

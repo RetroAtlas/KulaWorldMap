@@ -286,6 +286,8 @@ EXECUTABLE = [
     (0x800279b4, "slti $v0, $t0, 33", "to 32 on one axis"),
     (0x800279e0, "slti $v0, $t1, 33", "on the next"),
     (0x800279f8, "slti $v0, $t0, 33", "and on the third"),
+    (0x80027954, "sll $v0, $v1, 6", "entering a block 64 bytes past the last"),
+    (0x80025c68, "addiu $a0, $zero, 4095", "in a table the loader clears 4,096 words of"),
     (0x8003b644, "slti $v0, $v0, 5", "the captivators are lifted from records of kinds below 5"),
     (0x8003b678, "addiu $v0, $v1, -50", "from type 50 on"),
     (0x80028aac, "addiu $t1, $zero, 6", "the crumbling builder takes kind 6"),
@@ -306,10 +308,11 @@ TABLES = {
     "objects": ((0x80035670, 0x80035678), (0x8003fdb8, 0x8003fdbc), 48),
     "grid": ((0x80032790, 0x80032794), (0x80040920, 0x80040924), 2),
     "faces": ((0x80028de8, 0x80028dec), (0x80025c40, 0x80025c44), 160),
+    "blocks": ((0x80025c5c, 0x80025c60), (0x8005229c, 0x800522a0), 64),
 }
 FIRST_RECORD_AT = (0x80025bf0, 0x80025bfc)   # where the level's first record lies
 FRAMES_AT = (0x80040c74, 0x80040c78)          # the frame buffers the record table runs into
-UNTRACED = ("platforms", "blocks")   # the caps that rest on no table in the executable
+UNTRACED = ("platforms",)   # the caps that rest on no table in the executable
 
 
 def _built_address(code, lui, at):
@@ -339,6 +342,7 @@ def executable(code):
     return {
         "records": stretches - 1,
         "faces": room["faces"],
+        "blocks": room["blocks"],
         "lights": code.immediate(0x8002e42c, "slti $v0, $s5, {}"),
         "spikes": room["spikes"],
         "captivators": room["captivators"],
@@ -364,7 +368,7 @@ def _figure(v):
     if isinstance(v, range):
         return f"{v.start} to {v.stop - 1}"
     if isinstance(v, (set, frozenset)):
-        return ", ".join(str(x) for x in sorted(v))
+        return ", ".join(str(x) for x in sorted(v)) or "none"
     return str(v)
 
 
