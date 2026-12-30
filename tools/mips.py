@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Disassemble the game's MIPS code, and run a routine of it to its return.
+"""Disassemble the game's MIPS code, and run it.
 
     python3 tools/mips.py --at 0x80033f6c --count 60
 
@@ -8,6 +8,7 @@ no such header is loaded wherever its own `jal`s point, which --base says.
 --disc defaults to $KULA_DISC.
 """
 import argparse
+import re
 import struct
 import sys
 from pathlib import Path
@@ -130,113 +131,152 @@ def listing(blob, base, start, count, mark=()):
     return "\n".join(out)
 
 
+# What an instruction does, as Python over the registers its fields name, s, t and d, its shift n and its immediate, i
+# signed and u unsigned. B, H and W are the memory by the byte, the halfword and the word and `at` the address a load or
+# a store reaches; r32 and r33 are hi and lo, M a word of ones and S a word's sign bit.
+DOES = {
+    "nop": "pass",
+    "sll": "{d} = {t} << {n} & M", "srl": "{d} = {t} >> {n}", "sra": "{d} = ({t} ^ S) - S >> {n} & M",
+    "sllv": "{d} = {t} << ({s} & 31) & M", "srlv": "{d} = {t} >> ({s} & 31)",
+    "srav": "{d} = ({t} ^ S) - S >> ({s} & 31) & M",
+    "add": "{d} = {s} + {t} & M", "addu": "{d} = {s} + {t} & M",
+    "sub": "{d} = {s} - {t} & M", "subu": "{d} = {s} - {t} & M",
+    "and": "{d} = {s} & {t}", "or": "{d} = {s} | {t}", "xor": "{d} = {s} ^ {t}", "nor": "{d} = ({s} | {t}) ^ M",
+    "slt": "{d} = +(({s} ^ S) < ({t} ^ S))", "sltu": "{d} = +({s} < {t})",
+    "mult": "r33 = (({s} ^ S) - S) * (({t} ^ S) - S); r32 = r33 >> 32 & M; r33 &= M",
+    "multu": "r33 = {s} * {t}; r32 = r33 >> 32; r33 &= M",
+    "div": "a, b = ({s} ^ S) - S, ({t} ^ S) - S; r33 = abs(a) // abs(b) * (1 if a ^ b >= 0 else -1); "
+           "r32 = a - r33 * b & M; r33 &= M",
+    "divu": "r32 = {s} % {t}; r33 = {s} // {t}",
+    "mfhi": "{d} = r32", "mflo": "{d} = r33",
+    "addi": "{d} = {s} + {i} & M", "addiu": "{d} = {s} + {i} & M",
+    "slti": "{d} = +(({s} ^ S) - S < {i})", "sltiu": "{d} = +({s} < ({i} & M))",
+    "andi": "{d} = {s} & {u}", "ori": "{d} = {s} | {u}", "xori": "{d} = {s} ^ {u}", "lui": "{d} = {u} << 16",
+    "lb": "{d} = (B[{at}] ^ 0x80) - 0x80 & M", "lbu": "{d} = B[{at}]",
+    "lh": "{d} = (H[{at} >> 1] ^ 0x8000) - 0x8000 & M", "lhu": "{d} = H[{at} >> 1]", "lw": "{d} = W[{at} >> 2]",
+    "sb": "B[{at}] = {t} & 0xFF", "sh": "H[{at} >> 1] = {t} & 0xFFFF", "sw": "W[{at} >> 2] = {t}",
+}
+# Where a jump or a branch goes: `to` is its target and `back` the address past the instruction after it. An address out
+# of a register is taken in the mirror of the RAM the code runs in, since a table of cases leaves off its top bit.
+GOES = {
+    "j": "go = {to}", "jal": "go = {to}; r31 = {back}", "jr": "go = {s} | S", "jalr": "go = {s} | S; {d} = {back}",
+    "beq": "go = {to} if {s} == {t} else {back}", "bne": "go = {to} if {s} != {t} else {back}",
+    "blez": "go = {back} if 0 < {s} < S else {to}", "bgtz": "go = {to} if 0 < {s} < S else {back}",
+    "bltz": "go = {to} if {s} >= S else {back}", "bgez": "go = {to} if {s} < S else {back}",
+}
+RAM = 0x200000
+PHYSICAL = 0x1FFFFFFF    # what every mirror of an address has in common
+STACK = 0x801FF000
+HOME = 0x80000000        # where a routine is told to return to, which no code stands at
+LAPS = 64                # the turns a loop takes inside its function before the machine has it back
+RUNAWAY = 2_000_000      # the stretches a run may go through before it is taken never to end
+
+
 class Machine:
-    """Enough of a MIPS to run a routine of the game's code to its return, from
-    the arguments and the words on the stack it is given. A call it makes is
-    answered by `calls`, by the address called, from the four arguments and
-    four stack words the call is made with; what it loads and has not stored
-    is read from the executable. It stops on anything else it meets."""
+    """A MIPS that runs the executable's code over a memory of its own, which every run starts from the executable's
+    bytes and zeros. The first time it comes to a stretch of code, up to a jump or a branch and the instruction after
+    it, it turns the stretch into a Python function, and a loop of one stretch turns inside its function. It has the RAM
+    and the instructions above and nothing else of the console, and stops at whatever would need more."""
 
     def __init__(self, code):
         self.code = code
+        self.ram = bytearray(RAM)
+        self.lay(code.base, code.blob)
+        self.clean = bytes(self.ram)
+        self.words = memoryview(self.ram).cast("I")
+        self.registers = [0] * 34
+        self.names = {"R": self.registers, "B": self.ram, "H": memoryview(self.ram).cast("H"), "W": self.words,
+                      "M": 0xFFFFFFFF, "S": 1 << 31}
+        self.stretches = {}
 
-    def run(self, pc, args, stack, calls=None):
-        R = [0] * 32
-        R[4:4 + len(args)] = args
-        sp = 0x801ff000
-        R[29], R[31] = sp, 0
-        mem = {}
+    def lay(self, at, data):
+        at &= PHYSICAL
+        self.ram[at:at + len(data)] = data
 
-        def ld(a, n):
-            a = ram(a)
-            under = self.code.read(a, n) if self.code.holds(a, n) else bytes(n)
-            return int.from_bytes(bytes(mem.get(a + b, under[b]) for b in range(n)), "little")
+    def word(self, at):
+        return self.words[(at & PHYSICAL) >> 2]
 
-        def st(a, v, n):
-            a = ram(a)
-            for b in range(n):
-                mem[a + b] = (v >> (8 * b)) & 255
+    def run(self, pc, args, stack, calls=None, laid=()):
+        """Run a routine to its return, from its arguments and the words of them on the stack, with the bytes `laid`
+        gives by their address in the memory. A call it makes is answered by `calls`, by the address called, from the
+        four arguments and four stack words the call is made with."""
+        self.afresh([*laid, (STACK + 16, struct.pack(f"<{len(stack)}I", *stack))])
+        self.registers[4:4 + len(args)] = args
+        self.go(pc, HOME, calls or {})
 
-        for i, w in enumerate(stack):
-            st(sp + 16 + 4 * i, w, 4)
+    def run_to(self, pc, stop, laid=()):
+        """Run the code from `pc`, with what it calls, until it jumps or returns to `stop`."""
+        self.afresh(laid)
+        self.go(pc, stop)
 
-        def step(pc):
-            w = self.code.word(pc)
-            op, rs, rt, rd = w >> 26, (w >> 21) & 31, (w >> 16) & 31, (w >> 11) & 31
-            sa, fn, imm = (w >> 6) & 31, w & 63, w & 0xFFFF
-            simm = imm - 0x10000 if imm & 0x8000 else imm
-            target = None
-            if w == 0:
-                pass
-            elif op == 0 and fn == 0:
-                R[rd] = (R[rt] << sa) & 0xFFFFFFFF
-            elif op == 0 and fn == 2:
-                R[rd] = R[rt] >> sa
-            elif op == 0 and fn == 3:
-                R[rd] = (signed(R[rt]) >> sa) & 0xFFFFFFFF
-            elif op == 0 and fn == 8:
-                target = R[rs]
-            elif op == 0 and fn in (0x20, 0x21):
-                R[rd] = (R[rs] + R[rt]) & 0xFFFFFFFF
-            elif op == 0 and fn in (0x22, 0x23):
-                R[rd] = (R[rs] - R[rt]) & 0xFFFFFFFF
-            elif op == 0 and fn == 0x25:
-                R[rd] = R[rs] | R[rt]
-            elif op == 0 and fn == 0x2a:
-                R[rd] = int(signed(R[rs]) < signed(R[rt]))
-            elif op == 2:
-                target = (pc & 0xF0000000) | ((w & 0x3FFFFFF) << 2)
-            elif op == 3:
-                return ("call", (pc & 0xF0000000) | ((w & 0x3FFFFFF) << 2))
-            elif op == 4:
-                target = pc + 4 + simm * 4 if R[rs] == R[rt] else None
-            elif op == 5:
-                target = pc + 4 + simm * 4 if R[rs] != R[rt] else None
-            elif op in (8, 9):
-                R[rt] = (R[rs] + simm) & 0xFFFFFFFF
-            elif op == 0xa:
-                R[rt] = int(signed(R[rs]) < simm)
-            elif op == 0xb:
-                R[rt] = int(R[rs] < (simm & 0xFFFFFFFF))
-            elif op == 0xf:
-                R[rt] = imm << 16
-            elif op == 0x23:
-                R[rt] = ld((R[rs] + simm) & 0xFFFFFFFF, 4)
-            elif op == 0x24:
-                R[rt] = ld((R[rs] + simm) & 0xFFFFFFFF, 1)
-            elif op == 0x2b:
-                st((R[rs] + simm) & 0xFFFFFFFF, R[rt], 4)
-            elif op == 0x28:
-                st((R[rs] + simm) & 0xFFFFFFFF, R[rt], 1)
-            else:
-                sys.exit(f"0x{pc:08x} reads `{self.code.text(pc)}`, which the routine was not expected to hold")
-            R[0] = 0
-            return target
+    def afresh(self, laid):
+        self.ram[:] = self.clean
+        for at, data in laid:
+            self.lay(at, data)
+        self.registers[:] = [0] * len(self.registers)
+        self.registers[28], self.registers[29], self.registers[31] = self.code.gp, STACK, HOME
 
-        for _ in range(10000):
-            target = step(pc)
-            if isinstance(target, tuple):
-                step(pc + 4)
-                answer = (calls or {}).get(target[1])
-                if answer is None:
-                    sys.exit(f"0x{pc:08x} calls 0x{target[1]:08x}, which nothing answers")
-                words = [signed(ld(R[29] + 16 + 4 * i, 4)) for i in range(4)]
-                R[2] = answer([signed(v) for v in R[4:8]], words) & 0xFFFFFFFF
-                pc += 8
-            elif target is not None:
-                step(pc + 4)
-                if target == 0:
-                    return mem
-                pc = ram(target)
-            else:
-                pc += 4
-        sys.exit(f"the routine at 0x{pc:08x} does not return")
+    def go(self, pc, stop, calls=None):
+        start = pc
+        for _ in range(RUNAWAY):
+            if pc == stop:
+                return
+            run, calling = self.stretches.get(pc) or self.stretch(pc)
+            try:
+                pc = run()
+            except IndexError:
+                sys.exit(f"the code at 0x{pc:08x} reaches past the memory")
+            except ZeroDivisionError:
+                sys.exit(f"the code at 0x{pc:08x} divides by nought")
+            if calling and calls is not None:
+                pc = self.answer(pc, calls)
+        sys.exit(f"the code from 0x{start:08x} does not come to 0x{stop:08x}")
 
+    def answer(self, called, calls):
+        """Give a call its answer, and say where it returns to."""
+        R = self.registers
+        if called not in calls:
+            sys.exit(f"0x{R[31] - 8:08x} calls 0x{called:08x}, which nothing answers")
+        words = [signed(self.word(R[29] + 16 + 4 * i)) for i in range(4)]
+        R[2] = calls[called]([signed(v) for v in R[4:8]], words) & 0xFFFFFFFF
+        return R[31]
 
-def ram(a):
-    """An address as the one it mirrors in RAM, where the unmapped mirror
-    names it without the top bit."""
-    return ((a & 0x1FFFFFFF) | 0x80000000) if (a & 0x1FFFFFFF) < 0x00800000 else a
+    def stretch(self, start):
+        """The stretch of code from `start` as a function that runs it and gives the address it goes to, and whether
+        that is by a call."""
+        lines, pc, name = [], start, None
+        while name not in GOES:
+            name, to, line = self.line(pc, DOES | GOES)
+            lines.append(line)
+            pc += 4
+        lines.append(self.line(pc, DOES)[2])
+        if to == start:
+            lines = [f"for _ in range({LAPS}):", *(f"    {line}" for line in lines), f"    if go != {start}: break"]
+        text = "\n".join(lines)
+        used = sorted(set(re.findall(r"r(\d+)", text)))
+        changed = sorted(set(re.findall(r"r(\d+) &?= ", text)))
+        lines = [*(f"r{n} = R[{n}]" for n in used), *lines, *(f"R[{n}] = r{n}" for n in changed), "return go"]
+        scope = dict(self.names)
+        exec("\n    ".join(["def run():", *lines]), scope)
+        self.stretches[start] = scope["run"], name in ("jal", "jalr")
+        return self.stretches[start]
+
+    def line(self, pc, table):
+        """The instruction at `pc` by its name, the address it goes to if it names one and its Python out of `table`."""
+        if not self.code.holds(pc):
+            sys.exit(f"0x{pc:08x} lies outside the executable")
+        word = self.code.word(pc)
+        text, to = decode(word, pc)
+        name = text.split()[0]
+        if name not in table:
+            sys.exit(f"0x{pc:08x} reads `{text}`, which the machine does not run there")
+        rs, rt = word >> 21 & 31, word >> 16 & 31
+        rd = rt if word >> 26 else word >> 11 & 31
+        s, t = (f"r{n}" if n else "0" for n in (rs, rt))
+        u = word & 0xFFFF
+        i = u - (u >> 15 << 16)
+        return name, to, table[name].format(s=s, t=t, d=f"r{rd}" if rd else "_", n=word >> 6 & 31, i=i, u=u,
+                                            at=f"({s} + {i} & {PHYSICAL})", to=to, back=pc + 8)
 
 
 def signed(v):

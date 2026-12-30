@@ -11,6 +11,9 @@ What each tool does is said at its head, with its commands where it takes a swit
 The build does not write the worlds' atlases:
 `python3 tools/kula_tex.py` does, and the build cuts another release's sheets against the committed atlases, so where a change alters them `kula_tex.py` runs first.
 
+A figure many instructions work out between them is read by running them:
+`Machine` in `tools/mips.py` runs a routine of the executable, or its code from one address to another, over the console's memory and none of its other hardware, so code that waits on the disc, the screen or the pad does not get through it.
+
 A release's map, `tools/maps/<id>.json`, says where each instruction the readers match on the US executable stands on that release's executable.
 `python3 tools/kula_map.py --release <id>` writes it from the two executables and the hand table, `tools/kula_map_hand.py`, after a change to the rows a reader lists or to the hand table and before the build.
 What the aligner, `tools/kula_align.py`, and the hand table do not settle between them, such as an instruction with no place or a value that stands in no relation to the US value, stays in the map as its pending rows, and the map is not finished while it has any.

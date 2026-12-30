@@ -30,6 +30,7 @@ TURNS = 4            # the quarter turns a texture can be laid at
 TYPES = 50           # the models past the stones, one per type
 BLOCK = 512
 STRUCT = 0x80191000  # where the loader builds its first face
+UNSET = b"\xff" * 160   # a face's record with nothing in it written
 HEADER = {"shade": 300, "turn": 324, "groups": 336}
 GROUPS = 5           # header words counting the model table's groups
 SHADES = 3           # the shades a face can wear, a light for each
@@ -319,10 +320,10 @@ def face_corners(code):
         routine = 0x80000000 | code.word(table + 4 * face)
         turns = []
         for turn in range(TURNS):
-            mem = m.run(routine, [STRUCT, BLOCK, centre[0], centre[1]], [centre[2], turn])
-            if mem.get(STRUCT + 6) != turn:
+            m.run(routine, [STRUCT, BLOCK, centre[0], centre[1]], [centre[2], turn], laid=[(STRUCT, UNSET)])
+            if m.word(STRUCT + 4) >> 16 & 0xFF != turn:
                 sys.exit(f"the routine for face {face} did not keep its turn")
-            words = [sum(mem.get(STRUCT + o + b, 0) << (8 * b) for b in range(4)) for o in (32, 36, 40, 44, 48, 52)]
+            words = [m.word(STRUCT + o) for o in (32, 36, 40, 44, 48, 52)]
             zs = [words[4] & 0xFFFF, words[4] >> 16, words[5] & 0xFFFF, words[5] >> 16]
             corners = []
             for k in range(4):

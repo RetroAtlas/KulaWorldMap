@@ -100,7 +100,7 @@ class Glow(unittest.TestCase):
         """A routine where the game's routine makes a light, which takes the face it is
         given at `own`, then the first of three faces for one edge that is
         there."""
-        words = [addu("s0", "a0", "zero"), addu("v1", "a2", "zero")]
+        words = [addu("s5", "ra", "zero"), addu("s0", "a0", "zero"), addu("v1", "a2", "zero")]
 
         def take(levels):
             for i, v in enumerate(levels):
@@ -116,7 +116,7 @@ class Glow(unittest.TestCase):
         end = GLOW_MAKE + 4 * len(words)
         for i in ends:
             words[i] = beq("v0", "zero", GLOW_MAKE + 4 * i, end)
-        words.extend([jr("ra"), 0])
+        words.extend([jr("s5"), 0])
         blob = bytearray(GLOW_MAKE - EXE_BASE) + b"".join(struct.pack("<I", w) for w in words)
         return Code(bytes(blob))
 
