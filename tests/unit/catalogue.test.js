@@ -12,6 +12,7 @@ import {
   NOTES_MOST,
   documentOf,
   entryOf,
+  levelIn,
   readCatalogue,
   writeCatalogue,
 } from "../../public/js/format/catalogue.js";
@@ -117,6 +118,17 @@ test("the writer orders the entries by id and the retired ids by value, whatever
 });
 
 // --- an entry and its document -------------------------------------------------
+
+test("a level of a bundle is by the bundle's author where it names none, the entry's own document left as it was sent", () => {
+  const levels = ["Ada", "", "  "].map((author) => one("One", { author }));
+  const entry = entryOf(1, bundle(structuredClone(levels)));
+  assert.deepEqual(
+    [1, 2, 3].map((n) => levelIn(entry, n)),
+    levels.map((level) => ({ ...level, author: "Ada" })),
+  );
+  assert.deepEqual(documentOf(entry).levels, levels);
+  for (const n of [0, 4]) assert.equal(levelIn(entry, n), null);
+});
 
 test("entryOf fills an entry's figures from the document, its notes cut to the page's cap and a bundle's sentence its first level's sentence, and documentOf gives the document back", () => {
   const p = fromLevel(level("LEVEL 1"));

@@ -119,7 +119,9 @@ The index grows by the rule the project file grows by, as "The project file" in 
 
 The index is one page while it holds under 200 entries; past that a later page hangs off a new head key, which an older reader passes over, so the first page stays whole for every reader.
 
-A bundle in an entry holds as many levels as a bundle file does, 230 at most, `BUNDLE_MOST` of `public/js/format/bundle.js`, one for every slot of the disc, so a whole campaign is one entry.
+A bundle in an entry holds as many levels as a bundle file does, 230 at most, `BUNDLE_MOST` of `public/js/format/bundle.js`, one for every slot of the disc.
+
+A level of a bundle that names no author is credited to the bundle's author, under the level line and in a copy of it.
 
 **The slots.**
 A community level opens under the pack `/COMMUNITY/COMMUNITY.PAK`, `COMMUNITY_PACK`, at the index of its record's id, so the link to the level of record 17 reads `#COMMUNITY/17/...`, and a bundle's levels open at `<id>-<n>`, `n` the level's place in the record's list counted from 1 as the record writes it, `#COMMUNITY/17-3/...` for the third level.
@@ -131,7 +133,7 @@ A retired id covers every `<id>-<n>` under it, so a link to any level of a bundl
 ## Sending a level in
 
 A level is sent in from the share box of its card, whose second part, "Send it to the community levels", offers two roads, an email to the contact address and an issue on the repository, once the level has no errors, names an author and is not refused as a copy ("Adding a level by hand" below).
-Both carry the link that holds the level whole, so no file is sent, and the author's name travels inside the link.
+Both carry the link, which holds the level whole with its author's name.
 
 `send it in as a GitHub issue (needs an account)` opens the repository's form for a level, `.github/ISSUE_TEMPLATE/level.yml`, with the title and the link filled in through the query keys `title` and `link`, the link's text area rendered as text so the form keeps the link as it is.
 
@@ -142,7 +144,6 @@ A bundle has no link, so it is sent in as its file, by the same two roads from t
 Either button saves the file first, since no address can carry one, and the sender attaches it to the email or to the form for a bundle, `.github/ISSUE_TEMPLATE/bundle.yml`, which opens with the title filled in.
 
 Anything to put right first the box lists in place of the two buttons: no author, notes past the page's cap, or a level with errors, with such notes, by another author or too close to a game level.
-It leaves the tool's other refusals to the tool.
 
 What a sender states, by either road, is that the level is their own, not an edit of one of the game's levels, and that they share it under CC BY 4.0 with credit to the name in its Author field, and for a bundle the same of every level in it;
 the statement is what the commit that adds the record points at, as "Adding a level by hand" says.

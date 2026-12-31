@@ -83,6 +83,14 @@ export function documentOf(entry) {
   };
 }
 
+/** The level at place `n` of a bundle's entry, counted from one, by the bundle's author where it
+    names none; null where the bundle has no such place. */
+export function levelIn(entry, n) {
+  const level = entry.levels[n - 1];
+  if (!level) return null;
+  return level.author.trim() ? level : { ...level, author: entry.author };
+}
+
 // --- reading ------------------------------------------------------------------------
 
 /** Why a level's read cannot stand in the catalogue, or null where it passes the gates a link's

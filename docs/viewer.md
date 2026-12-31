@@ -418,7 +418,7 @@ choosing a tile shows the level, or the bundle's first level, marked "Community"
 
 Once there are two or more, a row above them offers a sort, newest first, by title, by author or by world, and a filter, which start afresh on every visit.
 
-Under the level line the note names the author, gives the notes as written and offers `copy this level`, which makes a level of your own out of it with its author and notes kept, and `save the file`, which saves it as the map's own file, or for a level of a bundle the whole bundle.
+Under the level line the note names the author, the bundle's author for a level of a bundle that names none, gives the notes as written and offers `copy this level`, which makes a level of your own out of it with its author and notes kept, and `save the file`, which saves it as the map's own file, or for a level of a bundle the whole bundle.
 
 Under a level of a bundle the note also says where the level stands in the bundle and lists the bundle's levels as links, so the rest of the bundle is a step away wherever the level was opened from.
 

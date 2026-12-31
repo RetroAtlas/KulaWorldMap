@@ -422,6 +422,23 @@ test("a link to a level of a bundle at the start shows that level, its place sai
   expect(errors).toEqual([]);
 });
 
+test("a level that names no author is credited to the author of its bundle, under the line and in a copy of it", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  const levels = CAMPAIGN.levels.map((level) => ({ ...level, author: "" }));
+  await serving(page, indexOf({ 2: { ...CAMPAIGN, levels } }));
+  await page.goto("/#COMMUNITY/2-2/45,35/fit/33");
+  await settle(page);
+  const note = page.locator("#chipNote");
+  await expect(note).toContainText("By Ada.");
+  await note.getByRole("button", { name: "copy this level" }).click();
+  await expect(page.locator("#chipLine .tag")).toHaveText("Draft");
+  const copy = await docOf(page, (await shown(page)).draft);
+  expect(copy).toMatchObject({ title: "Spiral 2", author: "Ada" });
+  expect(errors).toEqual([]);
+});
+
 test("save the file under a level of a bundle saves the whole bundle as the map's own bundle file, named by the bundle's title", async ({
   page,
 }) => {

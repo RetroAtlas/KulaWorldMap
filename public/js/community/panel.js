@@ -9,7 +9,7 @@ import { paintLevel } from "../viewer/draw/still.js";
 import { parseHash, slotOf } from "../viewer/permalink.js";
 import { noteWith, provideLevels, showLevel } from "../viewer/chrome/navigate.js";
 import { sidebarOverlays } from "../viewer/chrome/sidebar.js";
-import { COMMUNITY_PACK, documentOf, readCatalogue } from "../format/catalogue.js";
+import { COMMUNITY_PACK, documentOf, levelIn, readCatalogue } from "../format/catalogue.js";
 import { UNTITLED_BUNDLE, writeBundle } from "../format/bundle.js";
 import { UNTITLED, toLevel, writeProject } from "../format/project.js";
 import { SORTS, matches, ordering } from "./sort.js";
@@ -92,7 +92,7 @@ const firstOf = (e) => (isBundle(e) ? 1 : undefined);
 function documentAt(id, n) {
   const entry = entryAt(id);
   if (!entry) return null;
-  if (isBundle(entry)) return n === undefined ? null : (entry.levels[n - 1] ?? null);
+  if (isBundle(entry)) return n === undefined ? null : levelIn(entry, n);
   return n === undefined ? entry.level : null;
 }
 
