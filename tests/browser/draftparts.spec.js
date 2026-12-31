@@ -197,12 +197,12 @@ test("the browser's Back goes from level to level whatever part stood, and stand
   expect(errors).toEqual([]);
 });
 
-test("edit the bundle stands the bundle's card in the list's place and says which bundle's card it is, and the card's way back stands the list with the keyboard on edit the bundle, or where it goes with no bundle once the filter hides the group", async ({
+test("edit on a bundle's bar stands the bundle's card in the list's place and says which bundle's card it is, and the card's way back stands the list with the keyboard on edit, or where it goes with no bundle once the filter hides the group", async ({
   page,
 }) => {
   const errors = trackErrors(page);
   await kept(page, ["Alpha", "Beta", "Gamma"], { bundles: { 4: SPIRAL } });
-  const opener = group(page).locator(".bar").getByRole("button", { name: "edit the bundle" });
+  const opener = group(page).locator(".bar").getByRole("button", { name: "edit" });
   await group(page).locator("summary").click();
   await opener.click();
   await expect(bundleCard(page)).toBeVisible();

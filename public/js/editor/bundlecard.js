@@ -1,7 +1,7 @@
 // The bundle's card: the form that sets the bundle's title, author and notes
 // and the order of its levels, saves the bundle, shares it, takes a level out
-// or takes the bundle apart, and the button that saves a bundle wherever it
-// stands.
+// or takes the bundle apart, and the buttons that save and share a bundle
+// wherever they stand.
 import { $, el } from "../viewer/ui/dom.js";
 import { say } from "../viewer/chrome/a11y.js";
 import { TEXT_MOST, TITLE_MOST } from "../format/project.js";
@@ -21,20 +21,34 @@ import { bundleLine } from "./draftwords.js";
 import * as drafts from "./drafts.js";
 
 const SAVE = "Save the bundle, every level of it in order, as one file";
+const SHARE = "Share this bundle as its file, or send it in to the community levels";
 
 const levelName = (l) => nameOf(drafts.get(l).doc);
 
-// --- the save ------------------------------------------------------------------------------
-/** A button that saves bundle `id`, with what brings it up to date: greyed while the bundle holds
-    no level, and wearing the dot while a level of it is not saved to a file. */
-export function saveButton(id) {
-  const button = el("button", { type: "button", textContent: "save the bundle", title: SAVE });
+// --- the save and the share ----------------------------------------------------------------
+/** A button worded `label` that saves bundle `id`, with what brings it up to date: greyed while the
+    bundle holds no level, and wearing the dot while a level of it is not saved to a file. */
+export function saveButton(id, label) {
+  const button = el("button", { type: "button", textContent: label, title: SAVE });
   button.onclick = () => saveBundle(id);
   return {
     button,
     sync(b) {
       button.disabled = !b.levels.length;
       button.classList.toggle("unsaved", unsavedIn(b) > 0);
+    },
+  };
+}
+
+/** A button that opens the share box of bundle `id`, with what brings it up to date: greyed while
+    the bundle holds no level. */
+export function shareButton(id) {
+  const button = el("button", { type: "button", textContent: "share…", title: SHARE });
+  button.onclick = () => shareBundle(id, button);
+  return {
+    button,
+    sync(b) {
+      button.disabled = !b.levels.length;
     },
   };
 }
@@ -77,13 +91,8 @@ export function buildBundleCard(id, box, choose) {
   });
   typed(notes, "notes");
   const state = el("p", { className: "state" });
-  const save = saveButton(id);
-  const share = el("button", {
-    type: "button",
-    textContent: "share…",
-    title: "Share this bundle as its file, or send it in to the community levels",
-  });
-  share.onclick = () => shareBundle(id, share);
+  const save = saveButton(id, "save the bundle");
+  const share = shareButton(id);
   const caption = el("p", {
     id: "bundleOrder",
     className: "order",
@@ -109,7 +118,7 @@ export function buildBundleCard(id, box, choose) {
     field("Title", title),
     state,
     captioned("bundleFileCaption", "File", save.button),
-    captioned("bundleShareCaption", "Share", share),
+    captioned("bundleShareCaption", "Share", share.button),
     field("Author", author),
     field("Notes", notes),
     caption,
@@ -128,7 +137,7 @@ export function buildBundleCard(id, box, choose) {
       set(notes, b.notes);
       state.textContent = bundleLine(b.levels.length, unsavedIn(b));
       save.sync(b);
-      share.disabled = !b.levels.length;
+      share.sync(b);
       caption.hidden = !b.levels.length;
       list(levels, id, b, shown, choose);
     },

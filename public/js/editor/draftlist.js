@@ -16,7 +16,7 @@ import { pasteLevelLink } from "./importdialog.js";
 import { draftsOf, openedFrom, readLevel, readsOf } from "./intake.js";
 import { heldImage } from "./patchdialog.js";
 import { buildForm, bundleName, nameOf, signed, twice, unsavedIn } from "./levelcard.js";
-import { buildBundleCard, saveButton } from "./bundlecard.js";
+import { buildBundleCard, saveButton, shareButton } from "./bundlecard.js";
 import { SORTS, grouping, listed, matches, ordering, stepFrom } from "./draftsort.js";
 import {
   ASKED,
@@ -439,7 +439,7 @@ function layout(box, groups, loose) {
 
 /** The group of bundle `b`, made once and worded afresh: its title, how many levels it holds and
     whether all of them are saved to a file, its author, and under them the bar that saves the
-    bundle and stands its card; opened as it comes to hold the level on screen. */
+    bundle, stands its card and shares it; opened as it comes to hold the level on screen. */
 function foldOf(b) {
   let g = folds.get(b.id);
   if (!g) {
@@ -447,22 +447,19 @@ function foldOf(b) {
     const n = el("span", { className: "n" });
     const note = el("span", { className: "sr" });
     const by = el("span", { className: "by" });
-    const save = saveButton(b.id);
-    const edit = el("button", {
-      type: "button",
-      textContent: "edit the bundle",
-      title: EDIT_BUNDLE,
-    });
+    const save = saveButton(b.id, "save");
+    const edit = el("button", { type: "button", textContent: "edit", title: EDIT_BUNDLE });
+    const share = shareButton(b.id);
     const members = el("div", { className: "members" });
     const fold = el(
       "details",
       { className: "bundle" },
       el("summary", {}, name, n, note, by),
-      el("div", { className: "bar" }, save.button, edit),
+      el("div", { className: "bar" }, save.button, edit, share.button),
       members,
     );
     fold.dataset.bundle = b.id;
-    g = { fold, name, n, note, by, save, edit, members, grid: null, levels: [] };
+    g = { fold, name, n, note, by, save, edit, share, members, grid: null, levels: [] };
     edit.onclick = () => editBundle(b.id);
     folds.set(b.id, g);
   }
@@ -478,6 +475,10 @@ function foldOf(b) {
   g.by.textContent = b.author ? `by ${b.author}` : "";
   g.by.hidden = !b.author;
   g.save.sync(b);
+  g.share.sync(b);
+  // the list may hold several bars of the same three words
+  for (const button of [g.save.button, g.edit, g.share.button])
+    button.setAttribute("aria-label", `${button.textContent}, ${bundleName(b)}`);
   return g;
 }
 

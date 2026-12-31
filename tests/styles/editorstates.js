@@ -29,7 +29,7 @@ import {
   visible,
 } from "./statehelpers.js";
 
-const EDIT_BUNDLE = '#draftRows details.bundle > .bar button:has-text("edit the bundle")';
+const EDIT_BUNDLE = '#draftRows details.bundle > .bar button:has-text("edit")';
 
 /** Open the share box of the bundle's card, once the notices have left. */
 async function shareBundle(page) {

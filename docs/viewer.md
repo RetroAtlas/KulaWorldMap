@@ -257,7 +257,7 @@ Under its heading the section shows one part at a time: the list of your levels,
 
 A level of your own coming on screen stands its card, whether by its tile or row, `new level`, `copy this level`, a file, a link, the browser's Back or Forward or the key `w`.
 
-`edit the bundle` on a bundle's bar stands that bundle's card, whatever level is on screen.
+`edit` on a bundle's bar stands that bundle's card, whatever level is on screen.
 
 The bundle's title on the Level card of a level in a bundle stands that bundle's card too.
 
@@ -293,7 +293,7 @@ A bundle of your levels stands among them as a group under the bundle's title, i
 
 The count wears a dot while a level of the bundle is not saved to a file, one never saved or one changed since its save, so a folded group does not hide it.
 
-Under the bundle's title a bar holds two buttons, `save the bundle` and `edit the bundle`.
+Under the bundle's title a bar holds three buttons, `save`, `edit` and `share…`, short since the title stands over them, each saying the rest in its tooltip and naming its bundle to a screen reader.
 
 A group opens when one of its levels comes on screen, or when it comes to hold the level on screen, so the shown level never disappears into a closed group, and nothing of the groups' folds is kept across visits.
 
@@ -340,7 +340,7 @@ A level whose link would run past 8,000 characters has the file put first, the b
 
 The File row's `save as .json` writes the draft as the map's own file and `save as .kwl` as the file the game loads.
 
-A bundle is saved from its group: the bar's `save the bundle` writes the bundle as one file, its levels in order.
+A bundle is saved from its group: the bar's `save` writes the bundle as one file, its levels in order.
 
 `open a file…`, under `new level`, opens either file, or a level file from elsewhere, read for what it holds rather than by its name, as a new draft, saying what it had to repair, in full in a fold above the Level card's heading until another draft is shown, and a bundle file as new levels of your own gathered into a bundle.
 
@@ -356,7 +356,7 @@ The Bundle row's `add to a bundle…` puts the level last in a bundle this brows
 
 On a level that is in a bundle the button reads `move to another bundle…`, and its box is worded as a move and says which bundle the level leaves.
 
-A bundle's card holds the bundle's title, author and notes, a button that saves it as the bar's button does, a `share…` of its own, and its levels in play order, each to show, to move up or down or to take out, and last `take apart`, which asks to be pressed again and then forgets the bundle and leaves its levels among your levels.
+A bundle's card holds the bundle's title, author and notes, buttons that save and share it as the bar's buttons do, and its levels in play order, each to show, to move up or down or to take out, and last `take apart`, which asks to be pressed again and then forgets the bundle and leaves its levels among your levels.
 
 The bundle's `share…` opens a box that saves the bundle's file, and sends the bundle in to the community levels by email or as a GitHub issue.
 Either way saves the file first, and the box stays up and says to attach it.

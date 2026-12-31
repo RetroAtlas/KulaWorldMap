@@ -119,10 +119,10 @@ export async function toCard(page) {
   await expect(page.locator("#draftCard")).toBeVisible();
 }
 
-/** Stand the card of the bundle whose group is `fold` by edit the bundle on the group's bar, where
+/** Stand the card of the bundle whose group is `fold` by edit on the group's bar, where
     the list stands. */
 export async function toBundle(page, fold = page.locator("#draftRows details.bundle")) {
-  await fold.locator(".bar").getByRole("button", { name: "edit the bundle" }).click();
+  await fold.locator(".bar").getByRole("button", { name: "edit" }).click();
   await expect(page.locator("#bundleCard")).toBeVisible();
 }
 

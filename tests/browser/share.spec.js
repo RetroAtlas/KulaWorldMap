@@ -540,7 +540,7 @@ test("a level with errors has no second part, since there is no link to send in"
   expect(errors).toEqual([]);
 });
 
-test("share… on a bundle's card opens a box on its save, which writes the bundle's file and closes the box", async ({
+test("share… on a bundle's card, and on the bar of its group, opens a box on its save, which writes the bundle's file and closes the box", async ({
   page,
 }) => {
   const errors = trackErrors(page);
@@ -553,6 +553,13 @@ test("share… on a bundle's card opens a box on its save, which writes the bund
   expect(readBundle(out.bytes.toString("utf8")).bundle.levels).toEqual(LEVELS);
   await expect(box).toBeHidden();
   await expect(bundleShare(page)).toBeFocused();
+  await toList(page);
+  const onBar = page.locator("#draftRows .bar").getByRole("button", { name: "share…" });
+  await onBar.click();
+  await expect(save).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(box).toBeHidden();
+  await expect(onBar).toBeFocused();
   expect(errors).toEqual([]);
 });
 

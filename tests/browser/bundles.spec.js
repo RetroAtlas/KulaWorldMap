@@ -97,7 +97,7 @@ const cardSave = (page) =>
     .getByRole("button", { name: "save the bundle" });
 
 /** Open the page with the bundle file and, from the list, stand the bundle's card through its
-    group's edit the bundle, giving the group, the card and the levels' ids in the file's order. */
+    group's edit, giving the group, the card and the levels' ids in the file's order. */
 async function carded(page) {
   await openedBundle(page);
   await toList(page);
@@ -132,13 +132,13 @@ test("a bundle file opens its levels as drafts marked saved and gathered into a 
   expect(errors).toEqual([]);
 });
 
-test("a group's save the bundle writes the bundle as one file that reads back with its levels in order, and marks each of them saved", async ({
+test("save on a group's bar writes the bundle as one file that reads back with its levels in order, and marks each of them saved", async ({
   page,
 }) => {
   const errors = trackErrors(page);
   await openedBundle(page);
   await toList(page);
-  const button = onBar(group(page), "save the bundle");
+  const button = onBar(group(page), "save");
   await expect(button).toHaveAttribute(
     "title",
     "Save the bundle, every level of it in order, as one file",
@@ -546,21 +546,22 @@ test("the box for a level in a bundle is worded as a move, says which bundle it 
   expect(errors).toEqual([]);
 });
 
-test("edit the bundle, on the bar under a group's heading, stands the bundle's card, which reads in the Level card's order with the bundle's save in its File row, and whose fields write the bundle that save then writes", async ({
+test("edit, on the bar under a group's heading, stands the bundle's card, which reads in the Level card's order with the bundle's save in its File row, and whose fields write the bundle that save then writes", async ({
   page,
 }) => {
   const errors = trackErrors(page);
   await openedBundle(page);
   await toList(page);
   const fold = group(page);
-  const opener = onBar(fold, "edit the bundle");
+  const opener = onBar(fold, "edit");
   const card = bundleCard(page);
   // the bar stands directly under the heading, which holds no button of its own, and over the
   // levels
-  await expect(fold.locator("summary + .bar button")).toHaveText([
-    "save the bundle",
-    "edit the bundle",
-  ]);
+  await expect(fold.locator("summary + .bar button")).toHaveText(["save", "edit", "share…"]);
+  const named = (title) => [`save, ${title}`, `edit, ${title}`, `share…, ${title}`];
+  const labels = () =>
+    fold.locator(".bar button").evaluateAll((all) => all.map((b) => b.ariaLabel));
+  expect(await labels()).toEqual(named("Spiral campaign"));
   await expect(fold.locator("summary button")).toHaveCount(0);
   await expect(fold.locator(".bar + .members .tile")).toHaveCount(3);
   await expect(opener).toHaveAttribute(
@@ -601,6 +602,7 @@ test("edit the bundle, on the bar under a group's heading, stands the bundle's c
   await expect(save).toHaveClass(/unsaved/);
   await card.locator(".title").fill("Spiral set");
   await expect(fold.locator("summary .name")).toHaveText("Spiral set");
+  expect(await labels()).toEqual(named("Spiral set"));
   await card.locator(".author").fill("Grace");
   await expect(fold.locator("summary .by")).toHaveText("by Grace");
   await card.locator(".notes").fill("Four up the wall.");
@@ -702,7 +704,8 @@ test("take out, on the card's row and on the Level card, leaves the level among 
   await expect(card.locator(".row button", { hasText: /^take apart/ })).toBeFocused();
   await expect(loose(page)).toHaveText(["Spiral 1", "Spiral 2", "Spiral 3"]);
   await toList(page);
-  await expect(onBar(fold, "save the bundle")).toBeDisabled();
+  await expect(onBar(fold, "save")).toBeDisabled();
+  await expect(onBar(fold, "share…")).toBeDisabled();
   expect(errors).toEqual([]);
 });
 
