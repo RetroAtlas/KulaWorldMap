@@ -132,7 +132,7 @@ A retired id covers every `<id>-<n>` under it, so a link to any level of a bundl
 
 ## Sending a level in
 
-A level is sent in from the share box of its card, whose second part, "Send it to the community levels", offers two roads, an email to the contact address and an issue on the repository, once the level has no errors, names an author and is not refused as a copy ("Adding a level by hand" below).
+A level is sent in from the share box of its card by two roads, an email to the contact address and an issue on the repository, once it has no errors, names an author, keeps its notes within the page's cap and is not refused as a copy ("Adding a level by hand" below).
 Both carry the link, which holds the level whole with its author's name.
 
 `send it in as a GitHub issue (needs an account)` opens the repository's form for a level, `.github/ISSUE_TEMPLATE/level.yml`, with the title and the link filled in through the query keys `title` and `link`, the link's text area rendered as text so the form keeps the link as it is.

@@ -1,6 +1,7 @@
 // The box that shares a level of your own: the link that carries it whole, with the ways to send
 // it and the ways to send it in to the community levels, or the file alone where the checks find
-// errors; a copy of one of the game's levels is told it cannot be sent in.
+// errors; a level with no author, or with notes too long to show, is asked to mend that first, and a
+// copy of one of the game's levels is told it cannot be sent in.
 import { $, el } from "../viewer/ui/dom.js";
 import { NAMES, skinsTable } from "../viewer/data.js";
 import { address } from "../viewer/ui/address.js";
@@ -8,9 +9,11 @@ import { closeDialog, openDialog } from "../viewer/ui/dialog.js";
 import { toast } from "../viewer/ui/toast.js";
 import { say } from "../viewer/chrome/a11y.js";
 import { settle, viewParts } from "../viewer/chrome/navigate.js";
+import { NOTES_MOST } from "../format/catalogue.js";
 import { ERROR, validate } from "../format/checks.js";
 import { UNTITLED } from "../format/project.js";
 import { LINK_MOST, shareLink } from "./sharelink.js";
+import { overlong } from "./sendcheck.js";
 import { ISSUE_FORM, issueFor, mailtoFor } from "./sendlink.js";
 import { kinName } from "./shipped.js";
 import * as drafts from "./drafts.js";
@@ -25,6 +28,7 @@ const UNCOPIED = "The link could not be copied. Select it in the field and copy 
 const SEND_NOTE =
   "Shared under CC BY 4.0, credited to its author. A person checks every level before it appears. Community levels must be your own, not edits of the game's levels.";
 const GATE = "Give the level an author first, so it can be credited.";
+const LONG_NOTES = `Shorten the level's notes to ${NOTES_MOST} characters first. The community levels show no more.`;
 const KIN = (title) =>
   `Too close to ${title} to send in: community levels must be your own. The link and the file still work.`;
 const PASTE =
@@ -95,6 +99,7 @@ function build() {
       title: "Open the repository's form for sending a level in",
     }),
     gate: el("p", { id: "shareGate", textContent: GATE }),
+    notes: el("p", { id: "shareNotes", textContent: LONG_NOTES }),
     kin: el("p", { id: "shareKin" }),
     sendRow: el("div", { className: "row" }),
     send: null,
@@ -127,6 +132,7 @@ function build() {
     u.sendPaste,
     u.sendRow,
     u.gate,
+    u.notes,
     u.kin,
   );
   const box = el(
@@ -194,8 +200,8 @@ function sendIssue() {
  * Open the box for the draft `id`: its link, with the ways to send it, where the checks find no
  * error, the file leading where the link would run past the bound; the file alone, with the
  * sentence that says why, where they find one. `save` writes the draft as the card's save does.
- * Under the link, the ways to send the level in stand once it names an author, unless it is a
- * copy of one of the game's levels, which is told so in their place.
+ * Under the link, the ways to send the level in stand once it names an author and its notes are
+ * short enough, unless it is a copy of one of the game's levels, which is told so in their place.
  */
 export function shareLevel(id, save) {
   const d = drafts.get(id);
@@ -225,11 +231,13 @@ export function shareLevel(id, save) {
     u.issue = issueFor({ title: u.title, link: u.url });
     const gated = !u.author;
     const kin = gated ? null : kinName(d.doc);
-    const offered = !gated && kin === null;
+    const wordy = kin === null && overlong(d.doc);
+    const offered = !gated && !wordy && kin === null;
     u.sendNote.hidden = !offered;
     u.sendPaste.hidden = !offered || u.issue !== ISSUE_FORM;
     u.sendRow.hidden = !offered;
     u.gate.hidden = !gated;
+    u.notes.hidden = !wordy;
     u.kin.hidden = kin === null;
     u.kin.textContent = kin === null ? "" : KIN(kin);
   }

@@ -21,6 +21,8 @@ const SEND_NOTE =
 const GATE = "Give the level an author first, so it can be credited.";
 const PASTE =
   "The link is too long for the form to fill in by itself. Copy it and paste it into the form's Link field.";
+const LONG_NOTES =
+  "Shorten the level's notes to 320 characters first. The community levels show no more.";
 const KIN = (title) =>
   `Too close to ${title} to send in: community levels must be your own. The link and the file still work.`;
 
@@ -409,6 +411,28 @@ test("a level with no author is asked for one in place of the ways to send it in
   expect(errors).toEqual([]);
 });
 
+test("a level whose notes are longer than the community levels show is asked for shorter ones in place of the ways to send it in, which stand once it has them", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await sharing(page, { author: "Ada" });
+  const box = page.locator("#share");
+  await expect(box.locator("#shareNotes")).toBeHidden();
+  await box.locator("#shareCancel").click();
+  await page.locator("#draftNotes").fill("n".repeat(321));
+  await page.locator("#draftShare").click();
+  await expect(box.locator("#shareNotes")).toHaveText(LONG_NOTES);
+  await expect(box.locator("#shareNotes")).toBeVisible();
+  await expect(box.locator("#shareSendMail")).toBeHidden();
+  await expect(box.locator("#shareSendIssue")).toBeHidden();
+  await box.locator("#shareCancel").click();
+  await page.locator("#draftNotes").fill("n".repeat(320));
+  await page.locator("#draftShare").click();
+  await expect(box.locator("#shareNotes")).toBeHidden();
+  await expect(box.locator("#shareSendMail")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("a copy of one of the game's levels is told it cannot be sent in, in place of the offer, once it names an author, while the link and its ways stand", async ({
   page,
 }) => {
@@ -481,9 +505,9 @@ test("a link past the form's room and short of the link's own bound opens the fo
   await settle(page);
   await page.locator("#draftNew").click();
   await expect(page.locator("#draftRows button")).toHaveCount(1);
-  const notes = wide(1000, seeded(7));
-  await texted(page, { author: "Ada", notes });
-  await expect(page.locator("#draftNotes")).toHaveValue(notes);
+  const author = wide(1000, seeded(7));
+  await texted(page, { author });
+  await expect(page.locator("#draftAuthor")).toHaveValue(author);
   await page.locator("#draftShare").click();
   const box = page.locator("#share");
   await expect(box).toBeVisible();

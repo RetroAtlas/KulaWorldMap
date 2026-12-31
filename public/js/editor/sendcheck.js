@@ -1,5 +1,5 @@
-// What is to be put right in a bundle before it can be sent in to the community levels, with no
-// page in it.
+// What is to be put right in a level or a bundle before it can be sent in to the community levels,
+// with no page in it.
 import { NAMES, skinsTable } from "../viewer/data.js";
 import { otherAuthor } from "../format/bundle.js";
 import { NOTES_MOST } from "../format/catalogue.js";
@@ -7,7 +7,8 @@ import { ERROR, validate } from "../format/checks.js";
 import { UNTITLED } from "../format/project.js";
 import { kinName } from "./shipped.js";
 
-const overlong = ({ notes }) => [...(notes ?? "")].length > NOTES_MOST;
+/** Whether the notes of a level or a bundle are longer than the community levels show. */
+export const overlong = ({ notes }) => [...(notes ?? "")].length > NOTES_MOST;
 
 function levelFaults(bundle, level) {
   const faults = [];

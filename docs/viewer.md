@@ -330,6 +330,8 @@ The box's second part says that a level sent in is shared under CC BY 4.0 with c
 
 A level with no author is asked for one before it can be sent in, since the name in the Author field is the name the level is credited to.
 
+A level with notes over 320 characters is asked for shorter ones, since the community levels show no more.
+
 A level that names an author but is a copy of one of the game's levels by the rule [community.md](community.md) states under "Adding a level by hand" cannot be sent in, the part saying so in place of the offer and naming the level it came from, with its disc where that is not the US one, while its link and its file work as for any level.
 
 A level the checks find errors in gets no link until they are fixed, only the file.
