@@ -182,6 +182,7 @@ The tool refuses, naming the record in one sentence each:
 - a document the writer refuses, over the record cap or one `writeKwl` cannot write, and one over the game's caps as `overCaps` counts them;
 - a level that is, byte for byte, a level one of the three discs ships or a level another record carries, a bundle's levels among them, since the catalogue holds no copies;
 - a copy whose share with the level its `from` names is a half or more, by the bar above;
+- a bundle with no author, or with a level whose Author field names someone else, since the grant covers the sender's own levels;
 - a title, an author or notes holding a control character, a line break in the notes aside, a bidi formatting character or a zero-width character, any of which could hide or reorder what the page shows;
 - notes past 320 characters, the page's cap;
 - a bundle of more than 230 levels, or of none;

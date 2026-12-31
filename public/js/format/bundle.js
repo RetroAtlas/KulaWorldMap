@@ -25,6 +25,13 @@ export const BUNDLE_MOST = WORLDS.length * (WORLD_SLOTS + FINAL_SLOTS) + COPYCAT
 
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const isLevelDocument = (v) => isObject(v) && v.format === FORMAT;
+const authorOf = (document) => (document.author ?? "").trim();
+
+/** The author `level` names where `bundle` names another, or "". */
+export function otherAuthor(bundle, level) {
+  const [own, author] = [bundle, level].map(authorOf);
+  return own && author !== own ? author : "";
+}
 
 /** { bundle, report, repairs, levels } for a bundle file, as text or parsed, each of `levels` a
     level's read with `at`, its place in the file's list; throws on another format's file. */

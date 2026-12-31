@@ -6,6 +6,7 @@ import { UNTITLED, blank, fromLevel, writeProject } from "../../public/js/format
 import {
   BUNDLE_FORMAT,
   BUNDLE_MOST,
+  otherAuthor,
   readBundle,
   writeBundle,
 } from "../../public/js/format/bundle.js";
@@ -282,6 +283,15 @@ test("a key the language reserves does nothing, at the head or in a level", () =
 });
 
 // --- writing ---------------------------------------------------------------------
+
+test("a level of a bundle is by another author only where both name one and the names differ", () => {
+  const others = (author, levels) =>
+    levels.map((name) => otherAuthor({ author }, { author: name }));
+  assert.deepEqual(others("Ada", ["", "Ada", " Ada ", "Bob"]), ["", "", "", "Bob"]);
+  assert.deepEqual(others(" Ada ", ["Ada"]), [""]);
+  assert.deepEqual(others("  ", ["", "Bob"]), ["", ""]);
+  assert.equal(otherAuthor({}, {}), "");
+});
 
 test("the writer writes the head's keys in order and each level as its own file, indented", () => {
   const p = fromLevel(level("LEVEL 1"));

@@ -8,7 +8,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FORMAT, VERSION, writeKwl } from "../public/js/format/kwl.js";
 import { UNTITLED, fromLevel, readProject, writeProject } from "../public/js/format/project.js";
-import { BUNDLE_FORMAT, readBundle, writeBundle } from "../public/js/format/bundle.js";
+import { BUNDLE_FORMAT, otherAuthor, readBundle, writeBundle } from "../public/js/format/bundle.js";
 import { ERROR, describe, overCaps, recordOverflow, validate } from "../public/js/format/checks.js";
 import { LETTER, decodeSegment } from "../public/js/format/share.js";
 import {
@@ -143,12 +143,19 @@ function admitted(raw, deps) {
   repaired(read.repairs - theirs, own, name);
   const text = refusedText(read.bundle, name);
   if (text !== null) throw new Error(text);
+  const credit = read.bundle.author.trim();
+  if (!credit) throw new Error(`${name} names no author to credit; give one with --author`);
   if (!read.levels.length) throw new Error(`${name} holds no level`);
   const levels = read.levels.map((l) => {
     const where = `level ${l.at} (${shown(l.project.title || UNTITLED)}) of ${name}`;
     repaired(l.repairs, l.report, where);
     const refused = refusedText(l.project, where);
     if (refused !== null) throw new Error(refused);
+    const other = otherAuthor(read.bundle, l.project);
+    if (other)
+      throw new Error(
+        `${where} is by ${other} and not ${credit}; a bundle holds its author's own levels`,
+      );
     return { name: where, ...levelOf(l.project, where, deps) };
   });
   return { document: read.bundle, levels };
@@ -167,11 +174,13 @@ export function canonicalOf(document) {
   return writeProject(readProject(document).project);
 }
 
-/** The document with `author` and `notes` given where its own are empty. */
+const isBlank = (text) => String(text ?? "").trim() === "";
+
+/** The document with `author` and `notes` given where its own are empty or blank. */
 export function filled(document, { author = "", notes = "" } = {}) {
   if (isObject(document)) {
-    if (author && !document.author) document.author = author;
-    if (notes && !document.notes) document.notes = notes;
+    if (author && isBlank(document.author)) document.author = author;
+    if (notes && isBlank(document.notes)) document.notes = notes;
   }
   return document;
 }

@@ -423,6 +423,25 @@ test("a bundle is refused for its head or for any level of its own, the level na
   assert.doesNotThrow(() => recordOf(bundle([{ ...row(2, "Newer"), version: 7 }]), deps));
 });
 
+test("a bundle is refused where it names no author and for a level by someone other than its author, and not for a level that names no author", () => {
+  const two = (author) => row(2, "Two", { author });
+  const three = (author) => row(3, "Three", { author });
+  refuses(
+    bundle([two("Ada"), three("Bob")]),
+    `level 1 (Three) of the bundle "Campaign" is by Bob and not Ada; a bundle holds its author's own levels`,
+  );
+  for (const author of ["", "  "])
+    refuses(
+      bundle([two("Ada"), three("Ada")], { author }),
+      'the bundle "Campaign" names no author to credit; give one with --author',
+    );
+  for (const levels of [
+    [two(""), three("")],
+    [two(" Ada "), three("")],
+  ])
+    assert.equal(recordOf(bundle(levels), deps).author, "Ada");
+});
+
 // --- the index ------------------------------------------------------------------------
 
 test("indexOf gives the catalogue for the records under the ledger, in the records' order, which the writer orders and the reader takes back whole", () => {
@@ -654,13 +673,13 @@ test("canonicalOf writes a level as the project file and a bundle as the bundle 
   assert.throws(() => canonicalOf({ format: "orbit" }), /not a kula-world-level file/);
 });
 
-test("filled gives a document the author and the notes only where its own are empty", () => {
-  const p = row(2, "Spiral", { author: "", notes: "" });
-  assert.deepEqual(filled(p, { author: "Ada", notes: "Mind the gap." }), {
-    ...p,
-    author: "Ada",
-    notes: "Mind the gap.",
-  });
+test("filled gives a document the author and the notes only where its own are empty or blank", () => {
+  const p = row(2, "Spiral");
+  for (const blank of ["", "  "])
+    assert.deepEqual(
+      filled({ ...p, author: blank, notes: blank }, { author: "Ada", notes: "Mind the gap." }),
+      { ...p, author: "Ada", notes: "Mind the gap." },
+    );
   const own = row(2, "Spiral", { author: "Bob", notes: "Own." });
   assert.deepEqual(filled({ ...own }, { author: "Ada", notes: "Mind the gap." }), own);
   assert.deepEqual(filled({ ...own }, {}), own);
