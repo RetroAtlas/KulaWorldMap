@@ -43,6 +43,8 @@ export function slotName(slot, disc) {
     `from` names where the rule refuses it, or null where it is none, a level that merely resembles
     one of the game's levels or keeps a part of its source among them. */
 export function kinName(project) {
+  // without a source to hold it to a level can only resemble others, which takes a look at them all
+  if (typeof project.from !== "string") return null;
   const kin = kinOf(project, shipped());
   if (kin === null || !kin.refused) return null;
   const at = kin.slot.indexOf("@");
