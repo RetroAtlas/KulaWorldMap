@@ -27,9 +27,13 @@ import {
   readProject,
   writeProject,
 } from "../../public/js/format/project.js";
-import { BUNDLE_FORMAT, readBundle, writeBundle } from "../../public/js/format/bundle.js";
 import {
-  BUNDLE_IN_CATALOGUE_MOST,
+  BUNDLE_FORMAT,
+  BUNDLE_MOST,
+  readBundle,
+  writeBundle,
+} from "../../public/js/format/bundle.js";
+import {
   LICENCE,
   NOTES_MOST,
   entryOf,
@@ -377,12 +381,12 @@ test("notes past the page's cap are refused by their count of characters, and a 
     bundle([row(2, "Two")], { notes: "n".repeat(NOTES_MOST + 1) }),
     `the notes of the bundle "Campaign" run to ${NOTES_MOST + 1} characters, more than the ${NOTES_MOST} a record carries`,
   );
-  const many = Array.from({ length: BUNDLE_IN_CATALOGUE_MOST + 1 }, (_, i) => distinct(i, `L${i}`));
+  const many = Array.from({ length: BUNDLE_MOST + 1 }, (_, i) => distinct(i, `L${i}`));
   refuses(
     bundle(many),
-    `the bundle "Campaign" holds ${BUNDLE_IN_CATALOGUE_MOST + 1} levels, more than the ${BUNDLE_IN_CATALOGUE_MOST} a catalogue entry carries`,
+    `the bundle "Campaign" reads with 1 repair: levels lists ${BUNDLE_MOST + 1} levels, more than the ${BUNDLE_MOST} kept; it is cut to ${BUNDLE_MOST}`,
   );
-  assert.equal(recordOf(bundle(many.slice(1)), deps).levels.length, BUNDLE_IN_CATALOGUE_MOST);
+  assert.equal(recordOf(bundle(many.slice(1)), deps).levels.length, BUNDLE_MOST);
   refuses(bundle([]), 'the bundle "Campaign" holds no level');
   refuses(bundle([], { title: "" }), "the untitled bundle holds no level");
 });
@@ -832,7 +836,7 @@ test("docs/community.md says how a level is added by hand: the command, the reco
     return Number(hit[1]);
   };
   assert.equal(figure(/notes past (\d+) characters/), NOTES_MOST);
-  assert.equal(figure(/a bundle of more than (\d+) levels/), BUNDLE_IN_CATALOGUE_MOST);
+  assert.equal(figure(/a bundle of more than (\d+) levels/), BUNDLE_MOST);
   const WORDS = { 0.5: "a half", 0.2: "a fifth" };
   for (const bar of [NEAR, FROM_NOTE])
     assert.ok(

@@ -3,8 +3,7 @@ import { expect, test } from "@playwright/test";
 import { filledTiles, settle, trackErrors } from "./helpers.js";
 import { EDIT, docOf, shown, toasts } from "./drafthelpers.js";
 import { writeProject } from "../../public/js/format/project.js";
-import { writeBundle } from "../../public/js/format/bundle.js";
-import { BUNDLE_IN_CATALOGUE_MOST } from "../../public/js/format/catalogue.js";
+import { BUNDLE_MOST, writeBundle } from "../../public/js/format/bundle.js";
 import {
   BUNDLED,
   CAMPAIGN,
@@ -438,14 +437,14 @@ test("save the file under a level of a bundle saves the whole bundle as the map'
   expect(errors).toEqual([]);
 });
 
-test("a bundle as long as the catalogue takes lists every level under the line, the list scrolling so the note stays inside the window", async ({
+test("a bundle with a level for every slot of the disc lists every level under the line, the list scrolling so the note stays inside the window", async ({
   page,
 }) => {
   const errors = trackErrors(page);
   await serving(page, HAUL);
   await page.goto("/#COMMUNITY/2-1/45,35/fit/33");
   await settle(page);
-  const most = BUNDLE_IN_CATALOGUE_MOST;
+  const most = BUNDLE_MOST;
   await expect(page.locator("#chipNote")).toContainText(`Level 1 of ${most} in Long haul.`);
   expect(await unfolded(page)).toBe(true);
   await expect(links(page)).toHaveCount(most);

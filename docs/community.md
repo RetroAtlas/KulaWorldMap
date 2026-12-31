@@ -119,7 +119,7 @@ The index grows by the rule the project file grows by, as "The project file" in 
 
 The index is one page while it holds under 200 entries; past that a later page hangs off a new head key, which an older reader passes over, so the first page stays whole for every reader.
 
-A bundle in an entry holds at most 60 levels, `BUNDLE_IN_CATALOGUE_MOST`, a cap on what is published rather than on what is read, which only ever grows, so a reader takes a longer list as the bundle reader takes one.
+A bundle in an entry holds as many levels as a bundle file does, 230 at most, `BUNDLE_MOST` of `public/js/format/bundle.js`, one for every slot of the disc, so a whole campaign is one entry.
 
 **The slots.**
 A community level opens under the pack `/COMMUNITY/COMMUNITY.PAK`, `COMMUNITY_PACK`, at the index of its record's id, so the link to the level of record 17 reads `#COMMUNITY/17/...`, and a bundle's levels open at `<id>-<n>`, `n` the level's place in the record's list counted from 1 as the record writes it, `#COMMUNITY/17-3/...` for the third level.
@@ -184,5 +184,5 @@ The tool refuses, naming the record in one sentence each:
 - a copy whose share with the level its `from` names is a half or more, by the bar above;
 - a title, an author or notes holding a control character, a line break in the notes aside, a bidi formatting character or a zero-width character, any of which could hide or reorder what the page shows;
 - notes past 320 characters, the page's cap;
-- a bundle of more than 60 levels, or of none;
+- a bundle of more than 230 levels, or of none;
 - a record whose id the ledger retires or has not issued, an issued id that is neither a record's id nor retired, and a record file not written as the editor saves it.

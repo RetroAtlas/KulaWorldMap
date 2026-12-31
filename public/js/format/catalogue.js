@@ -18,8 +18,6 @@ export const COMMUNITY_PACK = "/COMMUNITY/COMMUNITY.PAK";
 export const LICENCE = "CC-BY-4.0";
 /** The most characters of notes a record carries, a cap sized for the page. */
 export const NOTES_MOST = 320;
-/** The most levels a bundle holds in a catalogue entry. */
-export const BUNDLE_IN_CATALOGUE_MOST = 60;
 
 const LEVEL = "level";
 const BUNDLE = "bundle";

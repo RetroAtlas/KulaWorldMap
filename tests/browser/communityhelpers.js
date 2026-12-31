@@ -1,13 +1,8 @@
 import { expect } from "@playwright/test";
 import { mapData } from "../unit/fixtures.js";
 import { blank, fromLevel, setMeta } from "../../public/js/format/project.js";
-import { BUNDLE_FORMAT } from "../../public/js/format/bundle.js";
-import {
-  BUNDLE_IN_CATALOGUE_MOST,
-  LICENCE,
-  entryOf,
-  writeCatalogue,
-} from "../../public/js/format/catalogue.js";
+import { BUNDLE_FORMAT, BUNDLE_MOST } from "../../public/js/format/bundle.js";
+import { LICENCE, entryOf, writeCatalogue } from "../../public/js/format/catalogue.js";
 
 // The index the page reads the community levels from, served in the page's place by a route.
 export const INDEX_PATH = "/community/index.json";
@@ -41,17 +36,13 @@ const bundleOf = (head, name, n) => ({
     setMeta(blank("HIRO"), { title: `${name} ${i + 1}`, author: head.author }),
   ),
 });
-// a campaign of twelve, and one as long as the catalogue takes, by no one
+// a campaign of twelve, and one with a level for every slot of the disc, by no one
 export const CAMPAIGN = bundleOf(
   { title: "Spiral campaign", author: "Ada", notes: "Twelve up the wall." },
   "Spiral",
   12,
 );
-export const LONG = bundleOf(
-  { title: "Long haul", author: "", notes: "" },
-  "Haul",
-  BUNDLE_IN_CATALOGUE_MOST,
-);
+export const LONG = bundleOf({ title: "Long haul", author: "", notes: "" }, "Haul", BUNDLE_MOST);
 
 /** The index's text over `records`, each a document under its id, with the ids retired. */
 export const indexOf = (records, retired = []) =>

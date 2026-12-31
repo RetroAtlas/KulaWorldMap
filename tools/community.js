@@ -12,7 +12,6 @@ import { BUNDLE_FORMAT, readBundle, writeBundle } from "../public/js/format/bund
 import { ERROR, describe, overCaps, recordOverflow, validate } from "../public/js/format/checks.js";
 import { LETTER, decodeSegment } from "../public/js/format/share.js";
 import {
-  BUNDLE_IN_CATALOGUE_MOST,
   LICENCE,
   NOTES_MOST,
   entryOf,
@@ -145,10 +144,6 @@ function admitted(raw, deps) {
   const text = refusedText(read.bundle, name);
   if (text !== null) throw new Error(text);
   if (!read.levels.length) throw new Error(`${name} holds no level`);
-  if (read.levels.length > BUNDLE_IN_CATALOGUE_MOST)
-    throw new Error(
-      `${name} holds ${read.levels.length} levels, more than the ${BUNDLE_IN_CATALOGUE_MOST} a catalogue entry carries`,
-    );
   const levels = read.levels.map((l) => {
     const where = `level ${l.at} (${shown(l.project.title || UNTITLED)}) of ${name}`;
     repaired(l.repairs, l.report, where);

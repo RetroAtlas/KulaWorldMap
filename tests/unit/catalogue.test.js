@@ -7,7 +7,6 @@ import { TEXT_MOST, TITLE_MOST, fromLevel, writeProject } from "../../public/js/
 import { BUNDLE_FORMAT, BUNDLE_MOST } from "../../public/js/format/bundle.js";
 import { playsAs } from "../../public/js/format/checks.js";
 import {
-  BUNDLE_IN_CATALOGUE_MOST,
   COMMUNITY_PACK,
   LICENCE,
   NOTES_MOST,
@@ -81,8 +80,6 @@ test("the pack, the licence and the caps are what every index ever published is 
   assert.match(COMMUNITY_PACK, /\.PAK$/);
   assert.equal(LICENCE, "CC-BY-4.0");
   assert.equal(NOTES_MOST, 320);
-  assert.equal(BUNDLE_IN_CATALOGUE_MOST, 60);
-  assert.ok(BUNDLE_IN_CATALOGUE_MOST < BUNDLE_MOST);
 });
 
 // --- the fixed point -------------------------------------------------------------
@@ -623,9 +620,7 @@ test("the document names the caps, the pack and the licence as the module holds 
     TEXT_MOST,
   ]);
   assert.deepEqual(figure(/the author's notes, up to (\d+) characters/), [NOTES_MOST]);
-  assert.deepEqual(figure(/holds at most (\d+) levels, `BUNDLE_IN_CATALOGUE_MOST`/), [
-    BUNDLE_IN_CATALOGUE_MOST,
-  ]);
+  assert.deepEqual(figure(/a bundle file does, (\d+) at most, `BUNDLE_MOST`/), [BUNDLE_MOST]);
   assert.ok(doc.includes(`\`${COMMUNITY_PACK}\`, \`COMMUNITY_PACK\``));
   assert.ok(doc.includes(`\`${LICENCE}\``));
 });
