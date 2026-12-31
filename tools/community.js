@@ -116,6 +116,13 @@ function levelOf(project, name, { hides, names, shipped, shapes, titles }) {
   return { digest, note: `${held}, which is worth a look` };
 }
 
+/** The author `document` names, or a thrown sentence where it names none. */
+function creditOf(document, name) {
+  const author = document.author.trim();
+  if (!author) throw new Error(`${name} names no author to credit; give one with --author`);
+  return author;
+}
+
 /** The document as its reader gives it, the name it is credited to, and its levels named with their
     digests and notes, or a thrown sentence. */
 function admitted(raw, deps) {
@@ -125,11 +132,8 @@ function admitted(raw, deps) {
     repaired(read.repairs, read.report, name);
     const text = refusedText(read.project, name);
     if (text !== null) throw new Error(text);
-    return {
-      document: read.project,
-      credit: read.project.author.trim(),
-      levels: [{ name, ...levelOf(read.project, name, deps) }],
-    };
+    const levels = [{ name, ...levelOf(read.project, name, deps) }];
+    return { document: read.project, credit: creditOf(read.project, name), levels };
   }
   if (!isObject(raw) || raw.format !== BUNDLE_FORMAT)
     throw new Error(`neither a ${FORMAT} nor a ${BUNDLE_FORMAT} document`);
@@ -144,8 +148,6 @@ function admitted(raw, deps) {
   repaired(read.repairs - theirs, own, name);
   const text = refusedText(read.bundle, name);
   if (text !== null) throw new Error(text);
-  const credit = read.bundle.author.trim();
-  if (!credit) throw new Error(`${name} names no author to credit; give one with --author`);
   if (!read.levels.length) throw new Error(`${name} holds no level`);
   const levels = read.levels.map((l) => {
     const where = `level ${l.at} (${shown(l.project.title || UNTITLED)}) of ${name}`;
@@ -155,11 +157,11 @@ function admitted(raw, deps) {
     const other = otherAuthor(read.bundle, l.project);
     if (other)
       throw new Error(
-        `${where} is by ${other} and not ${credit}; a bundle holds its author's own levels`,
+        `${where} is by ${other} and not ${creditOf(read.bundle, name)}; a bundle holds its author's own levels`,
       );
     return { name: where, ...levelOf(l.project, where, deps) };
   });
-  return { document: read.bundle, credit, levels };
+  return { document: read.bundle, credit: creditOf(read.bundle, name), levels };
 }
 
 /** Whether two records may hold one level: its author's own record of it beside a bundle of

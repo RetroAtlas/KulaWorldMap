@@ -145,7 +145,7 @@ Either button saves the file first, since no address can carry one, and the send
 
 Anything to put right first the box lists in place of the two buttons: no author, notes past the page's cap, or a level with errors, with such notes, by another author or too close to a game level.
 
-What a sender states, by either road, is that the level is their own, not an edit of one of the game's levels, and that they share it under CC BY 4.0 with credit to the name in its Author field, and for a bundle the same of every level in it;
+What a sender states is that the level is their own, not an edit of one of the game's levels, and that they share it under CC BY 4.0 with credit to the name in its Author field, and for a bundle the same of every level in it;
 the statement is what the commit that adds the record points at, as "Adding a level by hand" says.
 
 ## Adding a level by hand
@@ -154,9 +154,9 @@ A level arrives as the link the share box writes or as the file the editor saves
 
 `node tools/community.js --add <link or file>` reads the level, the `s` segment of a link through `decodeSegment` or a project or bundle file, fills `author` and `notes` from `--author <name>` and `--notes <text>` only where the document's own author and notes are empty, holds it to every refusal below and to the other records, writes it as `catalogue/levels/<id>.json` under the id `catalogue/ids.json` names as `next`, the file as the editor saves it, bumps `next`, writes `public/community/index.json` again and prints the id.
 
-`node tools/community.js` with no argument writes the index again from the records and the ledger, which is how a record corrected by hand or an id retired reaches the page, and prints every refusal in place of writing where there is one.
+`node tools/community.js` with no argument writes the index again from the records and the ledger, which is how a record corrected by hand or an id retired reaches the page, and prints any refusal in place of writing.
 
-`npm test` then holds the committed index to the records and the ledger through the tool's own functions, so a stale index, a hand edit of it or a gap in the ledger fails there before it is pushed.
+`npm test` then holds the committed index to the records and the ledger through the tool's own functions, so a stale index, a hand edit of it or a gap in the ledger fails there.
 
 The record, the ledger and the index land in one commit whose body names the issue by its number, or says the level came by email and when, and says that the author granted CC BY 4.0 there, so `git log` on a record leads to the grant.
 
@@ -191,7 +191,8 @@ The tool refuses, naming the record in one sentence each:
 - a document the writer refuses, over the record cap or one `writeKwl` cannot write, and one over the game's caps as `overCaps` counts them;
 - a level that is, byte for byte, a level one of the three discs ships or a level another record carries, a bundle's levels among them, since the catalogue holds no copies but a level alone that its author's bundle holds too;
 - a copy whose share with the level its `from` names is a half or more, by the bar above;
-- a bundle with no author, or with a level whose Author field names someone else, since the grant covers the sender's own levels;
+- a document with no author, since there is no one to credit;
+- a bundle with a level whose Author field names someone else, since the grant covers the sender's own levels;
 - a title, an author or notes holding a control character, a line break in the notes aside, a bidi formatting character or a zero-width character, any of which could hide or reorder what the page shows;
 - notes past 320 characters, the page's cap;
 - a bundle of more than 230 levels, or of none;

@@ -115,7 +115,9 @@ for (let x = 1; x <= 16; x++) for (let y = 1; y <= 16; y++) slab.push(plain([x, 
 slab[0].faces = { 0: start() };
 slab.push(plain([17, 1, 17]));
 const wide = project(slab, { title: "Slab" });
-const shipped = fromLevel(level("LEVEL 1"));
+/** The shipped level titled `title`, as a project by Ada. */
+const template = (title) => ({ ...fromLevel(level(title)), author: "Ada" });
+const shipped = template("LEVEL 1");
 const refuses = (document, message, id) =>
   assert.throws(() => recordOf(document, deps, id), { message }, message);
 const lines = (fn) => {
@@ -239,7 +241,7 @@ test("a level a disc ships is refused as a copy, whatever its texts say, the var
 });
 
 test("a copy of one of the game's levels is refused by the share of its blocks with the level its from names, a half or more, a corner block added and a variant's edit among them, named with how much of the game's level it holds, while a copy gutted and rebuilt, one that kept a third of its source and one outgrown by more than as many blocks again pass", () => {
-  const forty = fromLevel(level("LEVEL 42"));
+  const forty = template("LEVEL 42");
   const title = `"${forty.title}"`;
   const n = forty.blocks.length;
   const copied = (name, percent, of) =>
@@ -268,7 +270,7 @@ test("a copy of one of the game's levels is refused by the share of its blocks w
   const third = Math.ceil(n / 3);
   assert.ok(third / n >= FROM_NOTE && third / n < NEAR);
   assert.doesNotThrow(() => recordOf(rebuilt(forty, third), deps));
-  const first = fromLevel(level("LEVEL 1"));
+  const first = template("LEVEL 1");
   const outgrown = grown(first, first.blocks.length + 1);
   assert.ok(shareOf(shapeOf(first), shapeOf(outgrown)) < NEAR);
   assert.doesNotThrow(() => recordOf(outgrown, deps));
@@ -276,7 +278,7 @@ test("a copy of one of the game's levels is refused by the share of its blocks w
 });
 
 test("a level the rule does not refuse is admitted with a note where it holds part of one of the game's levels, naming that level and how much of its blocks it holds: a copy stripped of its from, a copy shifted whole, a flat slab and a bundle's level that resemble one, and a copy that kept a third of the level its from names or outgrew it by more than as many blocks again, with none where it holds too few of any", () => {
-  const forty = fromLevel(level("LEVEL 42"));
+  const forty = template("LEVEL 42");
   const title = `"${forty.title}"`;
   const n = forty.blocks.length;
   const look = (name, percent, of) =>
@@ -321,7 +323,7 @@ test("a level the rule does not refuse is admitted with a note where it holds pa
   assert.deepEqual(noted(rebuilt(forty, third)), [
     { id: 1, note: look(title, Math.round((third / n) * 100), "LEVEL 42") },
   ]);
-  const one = fromLevel(level("LEVEL 1"));
+  const one = template("LEVEL 1");
   const outgrown = grown(one, one.blocks.length + 1);
   assert.deepEqual(noted(outgrown), [{ id: 1, note: look(`"${one.title}"`, 100, "LEVEL 1") }]);
   assert.deepEqual(noted(own(rebuilt(forty, third)), rebuilt(forty, 0), row(3, "Own")), []);
@@ -421,6 +423,23 @@ test("a bundle is refused for its head or for any level of its own, the level na
     'the checks find an error in level 0 (Slab) of the bundle "Campaign": 257 blocks: over the cap of 256',
   );
   assert.doesNotThrow(() => recordOf(bundle([{ ...row(2, "Newer"), version: 7 }]), deps));
+});
+
+test("a level or a bundle that names no author is refused, after all that only its author can put right", () => {
+  for (const author of ["", "  "])
+    refuses(
+      row(2, "Spiral", { author }),
+      '"Spiral" names no author to credit; give one with --author',
+    );
+  refuses(
+    { ...shipped, author: "" },
+    `"${shipped.title}" is the disc's level at ${levelKey(level("LEVEL 1"))}, byte for byte`,
+  );
+  refuses(
+    bundle([shipped], { author: "" }),
+    `level 0 (${shipped.title}) of the bundle "Campaign" is the disc's level at ${levelKey(level("LEVEL 1"))}, byte for byte`,
+  );
+  refuses(bundle([], { author: "" }), 'the bundle "Campaign" holds no level');
 });
 
 test("a bundle is refused where it names no author and for a level by someone other than its author, and not for a level that names no author", () => {
@@ -578,7 +597,7 @@ test("indexOf refuses a level that is byte for byte another record's level, or a
   );
 });
 
-test("a level its author sent in alone stands in a bundle of theirs too, whichever came first, with a note naming the other record, while two bundles share none, nor two records of a level alone, nor a bundle and a level alone that names nobody", () => {
+test("a level its author sent in alone stands in a bundle of theirs too, whichever came first, with a note naming the other record, while two bundles share none, nor two records of a level alone", () => {
   const p = row(2, "Spiral");
   const b = bundle([row(3, "Three"), { ...p, title: "Spiral 2", author: "" }]);
   const over = (...documents) =>
@@ -612,13 +631,6 @@ test("a level its author sent in alone stands in a bundle of theirs too, whichev
     lines(() => over(b, bundle([p], { title: "More" }))),
     [
       'record 2: level 0 (Spiral) of the bundle "More" is the same level as level 1 (Spiral 2) of the bundle "Campaign" in record 1, byte for byte',
-    ],
-  );
-  const nobody = { ...p, author: "" };
-  assert.deepEqual(
-    lines(() => over(nobody, bundle([nobody]))),
-    [
-      'record 2: level 0 (Spiral) of the bundle "Campaign" is the same level as "Spiral" in record 1, byte for byte',
     ],
   );
 });
@@ -784,7 +796,7 @@ test("the command writes the index from the records and the ledger, adds a level
     const [entry] = readCatalogue(file(INDEX), { hides: HIDES }).catalogue.entries;
     assert.deepEqual([entry.id, entry.author, entry.notes], [1, "Ada", "Mind the gap."]);
 
-    assert.equal(await run(["--add", link]), 1);
+    assert.equal(await run(["--add", link, "--author", "Ada"]), 1);
     assert.deepEqual(said, [
       'record 2: "Spiral" is the same level as "Spiral" in record 1, byte for byte',
     ]);
@@ -853,7 +865,7 @@ test("the command writes the index from the records and the ledger, adds a level
     assert.deepEqual(said, [`${INDEX}: 3 entries`]);
     assert.deepEqual(readCatalogue(file(INDEX), { hides: HIDES }).catalogue.retired, [4]);
 
-    const forty = fromLevel(level("LEVEL 42"));
+    const forty = template("LEVEL 42");
     const k = forty.blocks.length;
     const look = (id, percent) =>
       `note: record ${id}: "${forty.title}" holds ${percent} percent of the blocks of the game's LEVEL 42, which is worth a look`;
