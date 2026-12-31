@@ -116,8 +116,8 @@ function levelOf(project, name, { hides, names, shipped, shapes, titles }) {
   return { digest, note: `${held}, which is worth a look` };
 }
 
-/** The document as its reader gives it and its levels named with their digests and notes, or a
-    thrown sentence. */
+/** The document as its reader gives it, the name it is credited to, and its levels named with their
+    digests and notes, or a thrown sentence. */
 function admitted(raw, deps) {
   if (isObject(raw) && raw.format === FORMAT) {
     const read = readProject(raw, { collapsed: false });
@@ -127,6 +127,7 @@ function admitted(raw, deps) {
     if (text !== null) throw new Error(text);
     return {
       document: read.project,
+      credit: read.project.author.trim(),
       levels: [{ name, ...levelOf(read.project, name, deps) }],
     };
   }
@@ -158,8 +159,12 @@ function admitted(raw, deps) {
       );
     return { name: where, ...levelOf(l.project, where, deps) };
   });
-  return { document: read.bundle, levels };
+  return { document: read.bundle, credit, levels };
 }
+
+/** Whether two records may hold one level: its author's own record of it beside a bundle of
+    theirs. */
+const mayShare = (a, b) => a.bundled !== b.bundled && a.credit === b.credit;
 
 /** The entry for a record's document under `id`, or a thrown sentence naming the document it
     refuses. */
@@ -216,8 +221,8 @@ export function writeLedger({ next, retired }) {
 }
 
 /** { catalogue, notes } for the records under the ledger, the notes `{ id, note }` for each level
-    that holds part of one of the game's levels, or a thrown error listing every refusal, one a
-    line. */
+    that holds part of one of the game's levels or that its author's other record holds too, or a
+    thrown error listing every refusal, one a line. */
 export function indexOf(records, ledger, deps) {
   const refusals = [];
   const notes = [];
@@ -246,11 +251,14 @@ export function indexOf(records, ledger, deps) {
       refusals.push(`${at}: ${e.message}`);
       continue;
     }
+    const mine = { bundled: got.document.format === BUNDLE_FORMAT, credit: got.credit };
     for (const { name, digest, note } of got.levels) {
-      const other = seen.get(digest);
-      if (other !== undefined)
-        refusals.push(`${at}: ${name} is the same level as ${other}, byte for byte`);
-      else seen.set(digest, `${name} in ${at}`);
+      const others = seen.get(digest) ?? [];
+      const copied = others.find((o) => !mayShare(o, mine));
+      if (copied)
+        refusals.push(`${at}: ${name} is the same level as ${copied.name}, byte for byte`);
+      else for (const o of others) notes.push({ id, note: `${name} is also ${o.name}` });
+      seen.set(digest, [...others, { ...mine, name: `${name} in ${at}` }]);
       if (note !== null) notes.push({ id, note });
     }
     entries.push(entryOf(id, got.document));
@@ -420,8 +428,8 @@ const written = (r) => {
 };
 
 /** The command over `root`, printing through `out`, a character that would hide or reorder what the
-    terminal shows replaced on the way: the index written again, or a level added, and a note for
-    each level that holds part of one of the game's levels; its exit code. */
+    terminal shows replaced on the way: the index written again, or a level added, and each note on
+    a level; its exit code. */
 export async function main(argv, root = ROOT, out = console.log) {
   const noted = (notes) => {
     for (const { id, note } of notes) out(`note: record ${id}: ${note}`);

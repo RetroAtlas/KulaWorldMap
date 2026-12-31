@@ -553,7 +553,12 @@ test("indexOf refuses a level that is byte for byte another record's level, or a
       indexOf(
         [
           { id: 1, document: p },
-          { id: 2, document: bundle([row(3, "Three"), p]) },
+          {
+            id: 2,
+            document: bundle([row(3, "Three", { author: "" }), { ...p, author: "" }], {
+              author: "Bob",
+            }),
+          },
         ],
         { next: 3 },
         deps,
@@ -569,6 +574,51 @@ test("indexOf refuses a level that is byte for byte another record's level, or a
     ),
     [
       'record 1: level 1 (Again) of the bundle "Campaign" is the same level as level 0 (Spiral) of the bundle "Campaign" in record 1, byte for byte',
+    ],
+  );
+});
+
+test("a level its author sent in alone stands in a bundle of theirs too, whichever came first, with a note naming the other record, while two bundles share none, nor two records of a level alone, nor a bundle and a level alone that names nobody", () => {
+  const p = row(2, "Spiral");
+  const b = bundle([row(3, "Three"), { ...p, title: "Spiral 2", author: "" }]);
+  const over = (...documents) =>
+    indexOf(
+      documents.map((document, i) => ({ id: i + 1, document })),
+      { next: documents.length + 1 },
+      deps,
+    );
+  const after = over(p, b);
+  assert.deepEqual(
+    after.catalogue.entries.map((e) => e.kind),
+    ["level", "bundle"],
+  );
+  assert.deepEqual(after.notes, [
+    {
+      id: 2,
+      note: 'level 1 (Spiral 2) of the bundle "Campaign" is also "Spiral" in record 1',
+    },
+  ]);
+  assert.deepEqual(over(b, p).notes, [
+    {
+      id: 2,
+      note: '"Spiral" is also level 1 (Spiral 2) of the bundle "Campaign" in record 1',
+    },
+  ]);
+  assert.deepEqual(
+    lines(() => over(p, b, { ...p, title: "Spiral again" })),
+    ['record 3: "Spiral again" is the same level as "Spiral" in record 1, byte for byte'],
+  );
+  assert.deepEqual(
+    lines(() => over(b, bundle([p], { title: "More" }))),
+    [
+      'record 2: level 0 (Spiral) of the bundle "More" is the same level as level 1 (Spiral 2) of the bundle "Campaign" in record 1, byte for byte',
+    ],
+  );
+  const nobody = { ...p, author: "" };
+  assert.deepEqual(
+    lines(() => over(nobody, bundle([nobody]))),
+    [
+      'record 2: level 0 (Spiral) of the bundle "Campaign" is the same level as "Spiral" in record 1, byte for byte',
     ],
   );
 });

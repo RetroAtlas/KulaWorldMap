@@ -175,12 +175,14 @@ A level that resembles a game level without a recorded source is noted and not r
 
 The percent a note or a refusal gives is how much of the game level's blocks stand in the level, which stays true where the level has outgrown the game level it holds, and not the share the bars are set on.
 
+A level its author sent in alone may stand in a bundle of theirs too, or the other way round, and the tool says so in a note, since taking down the level's own record would break the links to it.
+
 The tool refuses, naming the record in one sentence each:
 
 - a document that reads with a repair, since what the page would show would not be what was sent;
 - a document the checks find an error in, judged with the face table of `public/objects.json` and the names of `public/annotations.json` as the editor judges a draft;
 - a document the writer refuses, over the record cap or one `writeKwl` cannot write, and one over the game's caps as `overCaps` counts them;
-- a level that is, byte for byte, a level one of the three discs ships or a level another record carries, a bundle's levels among them, since the catalogue holds no copies;
+- a level that is, byte for byte, a level one of the three discs ships or a level another record carries, a bundle's levels among them, since the catalogue holds no copies but a level alone that its author's bundle holds too;
 - a copy whose share with the level its `from` names is a half or more, by the bar above;
 - a bundle with no author, or with a level whose Author field names someone else, since the grant covers the sender's own levels;
 - a title, an author or notes holding a control character, a line break in the notes aside, a bidi formatting character or a zero-width character, any of which could hide or reorder what the page shows;
