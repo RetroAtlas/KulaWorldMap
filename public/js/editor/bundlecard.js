@@ -1,6 +1,7 @@
 // The bundle's card: the form that sets the bundle's title, author and notes
-// and the order of its levels, saves the bundle, takes a level out or takes
-// the bundle apart, and the button that saves a bundle wherever it stands.
+// and the order of its levels, saves the bundle, shares it, takes a level out
+// or takes the bundle apart, and the button that saves a bundle wherever it
+// stands.
 import { $, el } from "../viewer/ui/dom.js";
 import { say } from "../viewer/chrome/a11y.js";
 import { TEXT_MOST, TITLE_MOST } from "../format/project.js";
@@ -15,6 +16,7 @@ import {
   twice,
   unsavedIn,
 } from "./levelcard.js";
+import { shareBundle } from "./bundlesharedialog.js";
 import { bundleLine } from "./draftwords.js";
 import * as drafts from "./drafts.js";
 
@@ -76,6 +78,12 @@ export function buildBundleCard(id, box, choose) {
   typed(notes, "notes");
   const state = el("p", { className: "state" });
   const save = saveButton(id);
+  const share = el("button", {
+    type: "button",
+    textContent: "share…",
+    title: "Share this bundle as its file, or send it in to the community levels",
+  });
+  share.onclick = () => shareBundle(id, share);
   const caption = el("p", {
     id: "bundleOrder",
     className: "order",
@@ -101,6 +109,7 @@ export function buildBundleCard(id, box, choose) {
     field("Title", title),
     state,
     captioned("bundleFileCaption", "File", save.button),
+    captioned("bundleShareCaption", "Share", share),
     field("Author", author),
     field("Notes", notes),
     caption,
@@ -119,6 +128,7 @@ export function buildBundleCard(id, box, choose) {
       set(notes, b.notes);
       state.textContent = bundleLine(b.levels.length, unsavedIn(b));
       save.sync(b);
+      share.disabled = !b.levels.length;
       caption.hidden = !b.levels.length;
       list(levels, id, b, shown, choose);
     },

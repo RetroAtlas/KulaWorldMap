@@ -576,7 +576,7 @@ test("edit the bundle, on the bar under a group's heading, stands the bundle's c
   await expect(card.locator("h3")).toHaveText("Bundle");
   await expect(
     card.locator(
-      "h3 + label:has(.title) + .state + .row.named + label:has(.author) + label:has(.notes) + .order + .levels + .row.last",
+      "h3 + label:has(.title) + .state + .row.named + .row.named + label:has(.author) + label:has(.notes) + .order + .levels + .row.last",
     ),
   ).toHaveCount(1);
   const save = cardSave(page);
@@ -658,7 +658,7 @@ test("the card's up and down move a level a place, saying where it stands, the k
   expect(errors).toEqual([]);
 });
 
-test("take out, on the card's row and on the Level card, leaves the level among your levels in no bundle, and an emptied bundle offers no save", async ({
+test("take out, on the card's row and on the Level card, leaves the level among your levels in no bundle, and an emptied bundle offers no save and no share", async ({
   page,
 }) => {
   const errors = trackErrors(page);
@@ -697,6 +697,7 @@ test("take out, on the card's row and on the Level card, leaves the level among 
   await expect(rows).toHaveCount(0);
   await expect(fold.locator("summary .n")).toHaveText("0 levels");
   await expect(cardSave(page)).toBeDisabled();
+  await expect(card.getByRole("button", { name: "share…" })).toBeDisabled();
   await expect(card.getByText("Levels, in play order")).toBeHidden();
   await expect(card.locator(".row button", { hasText: /^take apart/ })).toBeFocused();
   await expect(loose(page)).toHaveText(["Spiral 1", "Spiral 2", "Spiral 3"]);

@@ -126,6 +126,12 @@ function startless() {
   delete doc.blocks[0].faces;
   return doc;
 }
+// a bundle with something to put right before it can be sent in
+export const UNREADY = kept(
+  { 1: entry(startless(), 1) },
+  { 2: { title: "Spiral campaign", author: "", notes: "", levels: [1], updated: 2 } },
+);
+
 // levels the disc box says different things of: a warning, a size and an error
 export const FOR_DISC = kept({
   1: entry(setMeta(synthetic(6), { into: "/HIRO/HIRO.PAK#1" }), 3),

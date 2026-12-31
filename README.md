@@ -41,7 +41,8 @@ several of them can be gathered into a bundle saved as one file, and drafts can 
 
 A draft can also be shared by a link that carries the level whole, so it opens on any device.
 
-From the same box a draft can be sent in to the community levels, by email or as an issue on the repository; [docs/community.md](docs/community.md) says what a sender grants and how a level is added.
+From the same box a draft can be sent in to the community levels, by email or as an issue on the repository, and a bundle from the share box of its card;
+[docs/community.md](docs/community.md) says what a sender grants and how a level is added.
 
 ## What the disc stores
 

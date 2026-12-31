@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { settle, trackErrors } from "./helpers.js";
-import { EDIT, docOf, faced, shown, toasts } from "./drafthelpers.js";
+import { EDIT, docOf, faced, shown, toBundle, toList, toasts } from "./drafthelpers.js";
+import { file, saved } from "./patchhelpers.js";
 import { carriesLevel, parseHash } from "../../public/js/viewer/permalink.js";
 import { decodeSegment } from "../../public/js/format/share.js";
-import { readProject, writeProject } from "../../public/js/format/project.js";
+import { blank, readProject, setMeta, writeProject } from "../../public/js/format/project.js";
+import { readBundle, writeBundle } from "../../public/js/format/bundle.js";
 import { address } from "../../public/js/viewer/ui/address.js";
-import { ISSUE_FORM } from "../../public/js/editor/sendlink.js";
+import { ISSUE_FORM, bundleIssueFor, bundleMailtoFor } from "../../public/js/editor/sendlink.js";
 
 const NOTE =
   "The link holds the whole level as it is now, so share it again after a change. Anyone who opens it can play the level or copy it.";
@@ -49,6 +51,28 @@ async function sharing(
   const box = page.locator("#share");
   await expect(box).toBeVisible();
   return { id, box, link: await box.locator("#shareLink").inputValue() };
+}
+const BUNDLE_FILE = "spiral-campaign.kula-bundle.json";
+const LEVELS = [
+  setMeta(blank("MARS"), { title: "Spiral 1" }),
+  setMeta(blank("INCA"), { title: "Spiral 2" }),
+];
+const bundleShare = (page) =>
+  page.locator("#bundleCard").getByRole("button", { name: "share…", exact: true });
+/** Open the page and a bundle of two levels by `author` from its file, and open the share box of the
+    bundle's card. */
+async function sharingBundle(page, author = "Ada") {
+  await page.goto(EDIT);
+  await settle(page);
+  const bundle = { title: "Spiral campaign", author, notes: "", levels: LEVELS };
+  await page.locator("#draftFile").setInputFiles(file(BUNDLE_FILE, writeBundle(bundle)));
+  await expect(page.locator("#draftRows details.bundle")).toHaveCount(1);
+  await toList(page);
+  await toBundle(page);
+  await bundleShare(page).click();
+  const box = page.locator("#shareBundle");
+  await expect(box).toBeVisible();
+  return box;
 }
 /** The link's own row of ways, the second row of the box left out. */
 const ways = (box) => box.locator(".box > .row button:visible");
@@ -489,5 +513,65 @@ test("a level with errors has no second part, since there is no link to send in"
   await expect(box).toBeVisible();
   await expect(box.locator("#shareSays")).toHaveText(HAS_ERRORS);
   await expect(box.locator("#shareSend")).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("share… on a bundle's card opens a box on its save, which writes the bundle's file and closes the box", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  const box = await sharingBundle(page);
+  await expect(box.locator("h3")).toHaveText("Share this bundle");
+  const save = box.getByRole("button", { name: "save the bundle" });
+  await expect(save).toBeFocused();
+  const out = await saved(page, save);
+  expect(out.name).toBe(BUNDLE_FILE);
+  expect(readBundle(out.bytes.toString("utf8")).bundle.levels).toEqual(LEVELS);
+  await expect(box).toBeHidden();
+  await expect(bundleShare(page)).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test("either way to send a bundle in saves its file, opens the message or the form and keeps the box up, saying where to attach the file", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  await opened(page);
+  const box = await sharingBundle(page);
+  const sent = { title: "Spiral campaign", author: "Ada", file: BUNDLE_FILE, address: address() };
+  const says = box.locator("#shareBundleHow");
+  await expect(says).toHaveText(
+    "Either button saves the file first. Attach it to the email or the form.",
+  );
+  for (const [name, where] of [
+    ["send it in by email", "email"],
+    ["send it in as a GitHub issue (needs an account)", "form"],
+  ]) {
+    const out = await saved(page, box.getByRole("button", { name }));
+    expect(out.name).toBe(BUNDLE_FILE);
+    await expect(says).toHaveText(`Saved ${BUNDLE_FILE}. Attach it to the ${where}.`);
+  }
+  expect(await page.evaluate(() => window.__opened)).toEqual([
+    [bundleMailtoFor(sent), "_blank", "noopener"],
+    [bundleIssueFor(sent), "_blank", "noopener"],
+  ]);
+  await expect(box).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("what is to be put right in a bundle stands in place of the ways to send it in, which stand once it is", async ({
+  page,
+}) => {
+  const errors = trackErrors(page);
+  const box = await sharingBundle(page, "");
+  const faults = box.locator("li");
+  const ways = box.getByRole("button", { name: /^send it in/ });
+  await expect(faults).toHaveText(["The bundle has no author to credit."]);
+  await expect(ways).toHaveCount(0);
+  await box.getByRole("button", { name: "cancel" }).click();
+  await page.locator("#bundleCard .author").fill("Ada");
+  await bundleShare(page).click();
+  await expect(ways).toHaveCount(2);
+  await expect(faults).toHaveCount(0);
   expect(errors).toEqual([]);
 });

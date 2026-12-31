@@ -5,13 +5,22 @@ import { mapData } from "./fixtures.js";
 import { fromLevel } from "../../public/js/format/project.js";
 import { address } from "../../public/js/viewer/ui/address.js";
 import { shareLink } from "../../public/js/editor/sharelink.js";
-import { ISSUE_FORM, ISSUE_MOST, issueFor, mailtoFor } from "../../public/js/editor/sendlink.js";
+import {
+  ISSUE_FORM,
+  ISSUE_MOST,
+  bundleIssueFor,
+  bundleMailtoFor,
+  issueFor,
+  mailtoFor,
+} from "../../public/js/editor/sendlink.js";
 
 const ORIGIN = "https://example.test/map/";
 const LINK = `${ORIGIN}#SHARED/L3K9ZQ2/45,35/fit/33/sAbc-_9&=?`;
 const TITLE = "Spiral & Co";
 const AUTHOR = "Ada #1";
 const SUBJECT = `A level for the community levels: ${TITLE}`;
+const FILE = "spiral-co.kula-bundle.json";
+const BUNDLE_SUBJECT = `A bundle for the community levels: ${TITLE}`;
 const parts = { cam: { yaw: 45, pitch: 35 }, target: null, fitted: true, slice: 33, picked: null };
 const templates = mapData.levels.map((l) => fromLevel(l));
 
@@ -86,22 +95,51 @@ test("a lone surrogate in a text is replaced before it is encoded, so a title or
   assert.equal(query(whole).get("subject"), "A level for the community levels: Añо 😀");
 });
 
-test("the form's required tick states the grant the message states, with the name in the Author field in the author's place", () => {
-  const body = query(
-    mailtoFor({ title: TITLE, author: AUTHOR, link: LINK, address: address() }),
-  ).get("body");
-  const grant = body.split("\r\n\r\n")[2];
-  assert.ok(grant.endsWith(`, credited to ${AUTHOR}.`), grant);
-  const tick = grant.replace(`${AUTHOR}.`, "the name in its Author field.");
-  const form = readFileSync(
-    new URL("../../.github/ISSUE_TEMPLATE/level.yml", import.meta.url),
-    "utf8",
+test("a bundle's message names the file to attach where a level's message carries the link, and grants every level of the bundle", () => {
+  const url = bundleMailtoFor({ title: TITLE, author: AUTHOR, file: FILE, address: address() });
+  assert.ok(url.startsWith(`mailto:${address()}?`), url);
+  const { keys, get } = query(url);
+  assert.deepEqual(keys, ["subject", "body"]);
+  assert.equal(get("subject"), BUNDLE_SUBJECT);
+  assert.equal(
+    get("body"),
+    [
+      `${TITLE}, by ${AUTHOR}.`,
+      `The bundle's file is attached: ${FILE}`,
+      `Every level in this bundle is my own, not an edit of one of the game's levels, and I share them under CC BY 4.0, credited to ${AUTHOR}.`,
+      "Anything else goes here.",
+    ].join("\r\n\r\n"),
   );
-  const lines = form.split("\n").map((line) => line.trim());
-  const at = lines.indexOf(`- label: ${tick}`);
-  assert.ok(at > 0, form);
-  assert.equal(lines[at + 1], "required: true");
-  assert.equal(lines.filter((line) => line.startsWith("- label: ")).length, 1);
+});
+
+test("the form for a bundle opens on the repository, under a template of its own, with the title as its one key", () => {
+  const at = new URL(bundleIssueFor({ title: TITLE }));
+  assert.equal(at.origin + at.pathname, "https://github.com/RetroAtlas/KulaWorldMap/issues/new");
+  const { keys, get } = query(at.href);
+  assert.deepEqual(keys, ["template", "title"]);
+  assert.equal(get("template"), "bundle.yml");
+  assert.equal(get("title"), BUNDLE_SUBJECT);
+});
+
+test("each form's required tick states the grant its message states, with the name in the Author field in the author's place", () => {
+  const sent = { title: TITLE, author: AUTHOR, link: LINK, file: FILE, address: address() };
+  for (const [name, url, whose] of [
+    ["level.yml", mailtoFor(sent), "its"],
+    ["bundle.yml", bundleMailtoFor(sent), "the bundle's"],
+  ]) {
+    const grant = query(url).get("body").split("\r\n\r\n")[2];
+    assert.ok(grant.endsWith(`, credited to ${AUTHOR}.`), grant);
+    const tick = grant.replace(`${AUTHOR}.`, `the name in ${whose} Author field.`);
+    const form = readFileSync(
+      new URL(`../../.github/ISSUE_TEMPLATE/${name}`, import.meta.url),
+      "utf8",
+    );
+    const lines = form.split("\n").map((line) => line.trim());
+    const at = lines.indexOf(`- label: ${tick}`);
+    assert.ok(at > 0, form);
+    assert.equal(lines[at + 1], "required: true");
+    assert.equal(lines.filter((line) => line.startsWith("- label: ")).length, 1);
+  }
 });
 
 test("every shipped level's link fills the form", () => {

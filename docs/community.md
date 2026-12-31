@@ -138,7 +138,13 @@ Both carry the link that holds the level whole, so no file is sent, and the auth
 The form is filled only while its address stays within 3,500 characters, `ISSUE_MOST` of `public/js/editor/sendlink.js`, the room a signed-in visitor's request headers leave a URL;
 past it the form opens bare, the box says to copy the link and paste it into the form's Link field, and it stays up for the copy.
 
-What a sender states, by either road, is that the level is their own, not an edit of one of the game's levels, and that they share it under CC BY 4.0 with credit to the name in its Author field;
+A bundle has no link, so it is sent in as its file, by the same two roads from the share box of its card.
+Either button saves the file first, since no address can carry one, and the sender attaches it to the email or to the form for a bundle, `.github/ISSUE_TEMPLATE/bundle.yml`, which opens with the title filled in.
+
+Anything to put right first the box lists in place of the two buttons: no author, notes past the page's cap, or a level with errors, with such notes, by another author or too close to a game level.
+It leaves the tool's other refusals to the tool.
+
+What a sender states, by either road, is that the level is their own, not an edit of one of the game's levels, and that they share it under CC BY 4.0 with credit to the name in its Author field, and for a bundle the same of every level in it;
 the statement is what the commit that adds the record points at, as "Adding a level by hand" says.
 
 ## Adding a level by hand

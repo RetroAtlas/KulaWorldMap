@@ -354,7 +354,12 @@ The Bundle row's `add to a bundle…` puts the level last in a bundle this brows
 
 On a level that is in a bundle the button reads `move to another bundle…`, and its box is worded as a move and says which bundle the level leaves.
 
-A bundle's card holds the bundle's title, author and notes, a button that saves it as the bar's button does, and its levels in play order, each to show, to move up or down or to take out, and last `take apart`, which asks to be pressed again and then forgets the bundle and leaves its levels among your levels.
+A bundle's card holds the bundle's title, author and notes, a button that saves it as the bar's button does, a `share…` of its own, and its levels in play order, each to show, to move up or down or to take out, and last `take apart`, which asks to be pressed again and then forgets the bundle and leaves its levels among your levels.
+
+The bundle's `share…` opens a box that saves the bundle's file, and sends the bundle in to the community levels by email or as a GitHub issue.
+Either way saves the file first, and the box stays up and says to attach it.
+
+A bundle that cannot be sent in yet, as one with no author or with a level that has errors, has what is to be put right listed in place of the two buttons, level by level, since a campaign may have many to go through.
 
 Your levels stay in this browser, written a moment after each change, and travel only as a file or as a link that carries one whole; a browser that cannot keep them says so.
 

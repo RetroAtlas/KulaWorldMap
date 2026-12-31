@@ -14,6 +14,7 @@ import {
   RICH,
   SHELF,
   UNFOLDED,
+  UNREADY,
   WIDE,
   bundleFile,
   draggedOver,
@@ -29,6 +30,14 @@ import {
 } from "./statehelpers.js";
 
 const EDIT_BUNDLE = '#draftRows details.bundle > .bar button:has-text("edit the bundle")';
+
+/** Open the share box of the bundle's card, once the notices have left. */
+async function shareBundle(page) {
+  await quiet(page);
+  await page.click("#draftBack");
+  await page.click(EDIT_BUNDLE);
+  await page.click('#bundleCard button:has-text("share…")');
+}
 
 export const editorStates = [
   ...on(WIDE, [
@@ -302,6 +311,19 @@ export const editorStates = [
       ...OVERFULL,
       steps: (page) => page.click("#draftShare"),
       stands: "#share:not([hidden]) #shareSays:not(:empty)",
+    },
+    {
+      name: "the share box for a bundle",
+      ...SHELF,
+      link: own(3),
+      steps: shareBundle,
+      stands: "#shareBundle:not([hidden]) section .row button",
+    },
+    {
+      name: "the share box for a bundle with something to put right",
+      ...UNREADY,
+      steps: shareBundle,
+      stands: "#shareBundle:not([hidden]) li",
     },
     {
       name: "the bundle box for a level in a bundle",

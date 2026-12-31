@@ -348,13 +348,14 @@
 #fromPatch .says:empty {
   display: none;
 }
-#fromPatch ul {
+#fromPatch ul,
+#shareBundle ul {
   margin: 0 0 10px;
   padding-left: 18px;
   font-size: 12.5px;
 }
 
-/* the boxes the sidebar and the Level card open over the page */
+/* the boxes the sidebar and the cards of a level and a bundle open over the page */
 #paste .box,
 #share .box,
 #bundle .box {
@@ -362,6 +363,7 @@
 }
 #paste p,
 #share p,
+#shareBundle p,
 #bundle p {
   margin: 0 0 10px;
   font-size: 12.5px;
@@ -415,21 +417,25 @@
 }
 #paste .row,
 #share .row,
+#shareBundle .row,
 #bundle .row {
   display: flex;
   gap: 6px;
   margin-top: 10px;
 }
-#share .row {
+#share .row,
+#shareBundle .row {
   flex-wrap: wrap;
 }
-#share section {
+#share section,
+#shareBundle section {
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
 #paste .row button,
 #share .row button,
+#shareBundle .row button,
 #bundle .row button {
   background: var(--panel-2);
   border: 1px solid var(--line);
@@ -442,6 +448,7 @@
 }
 #paste .row button:hover,
 #share .row button:hover,
+#shareBundle .row button:hover,
 #bundle .row button:hover {
   border-color: var(--accent-dim);
 }

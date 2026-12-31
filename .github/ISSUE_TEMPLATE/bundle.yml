@@ -1,0 +1,27 @@
+name: A bundle for the community levels
+description: Send in a bundle of levels you made on the map, as its file.
+title: "A bundle for the community levels: "
+body:
+  - type: markdown
+    attributes:
+      value: Attach the file the share box of the bundle's card saves. It holds every level of the bundle, which is credited to the name in its Author field. Community levels must be your own, not edits of the game's levels. A person checks every level before it appears.
+  - type: upload
+    id: file
+    attributes:
+      label: File
+      description: The file the share box saved. Its name ends in .kula-bundle.json.
+    validations:
+      required: true
+      accept: ".json"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything else about the bundle, or about how it should be listed.
+  - type: checkboxes
+    id: licence
+    attributes:
+      label: Licence
+      options:
+        - label: Every level in this bundle is my own, not an edit of one of the game's levels, and I share them under CC BY 4.0, credited to the name in the bundle's Author field.
+          required: true

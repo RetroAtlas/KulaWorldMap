@@ -179,20 +179,24 @@ function saveAs(id, game) {
 /** The bundle the draft is in, with its id, or null where it is in none. */
 const bundleOf = (id) => drafts.bundles().find((b) => b.levels.includes(id)) ?? null;
 
-/** Write bundle `bid` to a file, its levels' documents in its order, and mark each of them
-    saved. */
+/** A bundle as its file holds it, its levels' documents in its order. */
+export const bundleDocument = ({ title, author, notes, levels }) => ({
+  title,
+  author,
+  notes,
+  levels: levels.map((l) => drafts.get(l).doc),
+});
+
+/** Write bundle `bid` to a file and mark each of its levels saved; the file's name, or null where
+    the bundle is gone. */
 export function saveBundle(bid) {
   drafts.flush();
   const b = drafts.bundle(bid);
-  if (!b) return;
-  const { title, author, notes } = b;
-  const levels = b.levels.map((l) => drafts.get(l).doc);
-  download(
-    `${slug(title, "bundle")}.kula-bundle.json`,
-    writeBundle({ title, author, notes, levels }),
-    "application/json",
-  );
+  if (!b) return null;
+  const name = `${slug(b.title, "bundle")}.kula-bundle.json`;
+  download(name, writeBundle(bundleDocument(b)), "application/json");
   for (const l of b.levels) drafts.markSaved(l);
+  return name;
 }
 
 /** What a copy's card says of its source: the level its slot holds on the disc it was read from. */

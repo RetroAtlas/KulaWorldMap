@@ -89,10 +89,12 @@ A later issue from the same id is taken as the author's update, the record repla
 The login is kept beside the number for a person reading the ledger alone, since a login changes hands and the number does not.
 
 **A bundle stays on the hand road.**
-A bundle shares as a file and the form takes a link alone, and a file attached to an issue is something the body names, which the Action never fetches, so a bundle comes by email with its file, as "Adding a level by hand" in [docs/community.md](../docs/community.md) says.
+A bundle is sent in as a file, by email or through a form of its own, and a file attached to an issue is an address in the body, which the Action never fetches, so a person downloads the file and runs the tool on it, as "Adding a level by hand" in [docs/community.md](../docs/community.md) says.
 
 **The form and its address move with the records.**
 The form, `.github/ISSUE_TEMPLATE/level.yml`, moves to the data repository, where it gains the label the Action runs on, and `ISSUE_FORM` of `public/js/editor/sendlink.js` with it, so the issue the box opens is the one the Action runs on.
+
+The form for a bundle, `.github/ISSUE_TEMPLATE/bundle.yml`, and its address, `BUNDLE_FORM`, move beside them without the label, so nothing runs on an issue that brings a bundle.
 
 `send it in by email` stays as it is, a message a person reads.
 
@@ -110,7 +112,6 @@ The form, `.github/ISSUE_TEMPLATE/level.yml`, moves to the data repository, wher
 - Where the owner's id and login live, the ledger or a table beside it, and the growth rule for whatever holds them.
 - How a later issue names the record it updates or takes down:
   the form takes a link alone, a shared link names no record and a removal carries no level, so the form wants a field for the record's id, or for a link to the published level, read as a number and nothing else.
-- Whether a bundle may ever come by the form, which takes a link alone, or stays on the hand road with its file.
 
 ## Ruled out
 
